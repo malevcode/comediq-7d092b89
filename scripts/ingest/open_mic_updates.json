@@ -2091,6 +2091,33 @@
         "frequency": "custom",
         "frequency_custom_text": "Not every week (marked with an asterisk on the Eye Candy list). Check the host's Instagram for dates."
       }
+    },
+    {
+      "note": "New one-night mic. Adam, 2026-11-29, sent only a screenshot (no message) of an Instagram story by @bk_arthaus, reshared from @mitchellgoecke: 'HAUS JAM HAUS HAM HAUS FAM TONIGHT. free improv tonight 9pm @bk_arthaus. sign ups start at 8:30 come do some free improv'. Read as: add it. ASSUMPTION: the story only says 'tonight' (Sunday 2026-11-29), so it is stored as a one-time pop-up for that date (frequency one_off, 'dates 2026-11-29'), not a weekly mic. If it turns out to be a regular weekly jam, rewrite this entry in place with frequency weekly and no date. Name is time-first ('9 Haus Jam'); the story calls it 'Haus Jam'. Venue, address, neighborhood and coordinates are copied from the other Brooklyn Art Haus rows (Community Service, Sapphic Open Mic). End 10:30 PM is the 90 minute default. Cost 'Free' is from the story's 'free improv'. Not stated, so left blank: host (Mitchell Goecke only reshared it, so he is not listed), stage time. Status trial. After 2026-11-29 the row is inert but still exists.",
+      "row": {
+        "open_mic": "9 Haus Jam",
+        "day": "Sunday",
+        "start_time": "9:00 PM",
+        "latest_end_time": "10:30 PM",
+        "venue_name": "Brooklyn Art Haus",
+        "location": "24 Marcy Ave, Brooklyn, NY 11211",
+        "borough": "Brooklyn",
+        "neighborhood": "Williamsburg",
+        "venue_type": "Theatre Space",
+        "cost": "Free",
+        "sign_up_instructions": "Sign-ups start at 8:30 PM.",
+        "other_rules": "Free improv jam.",
+        "changes_updates": "@bk_arthaus",
+        "city": "New York",
+        "status": "trial",
+        "frequency": "one_off",
+        "frequency_custom_text": "dates 2026-11-29",
+        "signup_method": "in_person",
+        "signup_enabled": false,
+        "slots_enabled": false,
+        "latitude": 40.713474913832,
+        "longitude": -73.954996119232
+      }
     }
   ]
 }
