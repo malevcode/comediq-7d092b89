@@ -1150,6 +1150,10 @@
     {
       "unique_identifier": "728267e5-f343-4889-8aff-5e42e57d88fa",
       "note": "The Red Doors Comedy Showcase (Wednesday 7:00 PM, 1205 Surf Ave, Coney Island; host @olegkcomedy). Adam, 2026-11-25, screenshot of the host's own Instagram post (@olegkcomedy): 'Sorry to say but going forward there will be no more Wednesday mic at THE RED DOORS... No More Wednesday Mic', caption 'No more Wednesday mic at The Red Doors.' A permanent closure, not a one-week skip, so deactivated (not deleted). It is the only Red Doors row in the data."
+    },
+    {
+      "unique_identifier": "3071247e-69eb-4649-a4b7-4e95518d93dc",
+      "note": "'Special Night of Comedy at Grove 34' (Fri Dec 4, 2026 9:30 PM, Grove 34, Astoria; submitted by Rishi Mathur through the listing form). Adam, 2026-11-29, after Rishi's WhatsApp: 'I believe I did submit a show. Not sure if it went through as a show'. It is a one-night ticketed show, but the listing form saved it as an open mic row (open_mics_historical, status trial, frequency one_off with no date), so it appeared on the mic list as a Friday mic and not on the Laugh tab. Deactivated here (not deleted) and re-added as a proper show in audience_shows_seed.json."
     }
   ],
   "new_mics": [
