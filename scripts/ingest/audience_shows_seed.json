@@ -87,6 +87,33 @@
             "venue_address": null,
             "age_restriction": null,
             "instagram_handle": "@livin.4.laughs"
+        },
+        {
+            "title": "Special Night of Comedy at Grove 34",
+            "source": null,
+            "status": "active",
+            "borough": "Queens",
+            "is_paid": true,
+            "verified": true,
+            "is_active": true,
+            "show_date": "2026-12-04",
+            "show_time": "21:30",
+            "show_type": "Stand-up",
+            "venue_name": "Grove 34",
+            "venue_address": "31-83 34th St, Astoria, NY 11106",
+            "allows_rsvp": false,
+            "description": "A one-night stand-up showcase at Astoria's comedian-owned comedy club, featuring Rishi Mathur and Alex Payne plus a lot more rising comics. Tickets $15.",
+            "is_featured": false,
+            "is_recurring": false,
+            "price_cents": 1500,
+            "ticket_price": "$15",
+            "ticket_url": "https://www.eventbrite.com/e/2003866846681",
+            "host_name": "Rishi Mathur",
+            "submitted_by": "139458ba-a1a6-4faa-bc68-3e547a96445a",
+            "latitude": 40.761106294003,
+            "longitude": -73.922642140613,
+            "age_restriction": null,
+            "instagram_handle": null
         }
     ],
     "recurring_shows": [
