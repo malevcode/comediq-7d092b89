@@ -2882,3 +2882,21 @@ and that is all.
 `npm run typecheck` is the one that matters, and it only started working recently. The root
 `tsconfig.json` has `"files": []` with only project references, so `tsc --noEmit` there checks
 nothing and exits 0.
+
+## Session: Eye Candy "Fall '26 mic list" check
+
+@eyecandycomedy posts a weekly mic list on Instagram (one story per day). I typed all 85 mics from the
+seven screenshots and compared each one with the database, by day, venue and start time.
+
+- **Mostly there already:** about 60 matched. A few differ in name or time (listed for Adam to decide,
+  nothing changed).
+- **Inactive, not missing:** 9 mics on the list were already in the database but switched off (for example
+  Tammany Hall, Pillow Fight, Hot Mic). Adding them again would have made duplicates, so they were turned
+  back on with `active: true` in `open_mic_updates.json`. Always search inactive rows before adding a mic.
+- **Truly new:** 9 mics, added with only the name, day, time and venue (the list has nothing else). Their
+  addresses come from the same venue's other rows.
+- **The asterisk** on the list means "not every week". The footer is cut off in the screenshots, but the mics
+  we already have with asterisks all carry biweekly or monthly labels. New asterisked mics are stored as
+  `frequency: custom` with the text "Not every week... Check the host's Instagram for dates."
+- **Not added:** Rant (Mood Ring) and Golden Hour (Social House Cafe), because we have no address for those
+  venues and an address is not guessed.

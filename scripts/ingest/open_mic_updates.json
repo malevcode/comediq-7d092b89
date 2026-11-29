@@ -1104,6 +1104,69 @@
         "hosts_organizers": "@malevcomedy",
         "changes_updates": "@malevcomedy"
       }
+    },
+    {
+      "unique_identifier": "c7e33bcb-ff39-4ed7-97a5-84da9aaadaaf",
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. Noise Complaint (Thursday 6:00 PM, Halyards) was in the database but inactive, and the list shows it running this fall: 'Noise Complaint | 6 PM | Halyards'. Set active true; nothing else changed. If it is not actually running, deactivate it again by rewriting this same entry.",
+      "set": {
+        "active": true
+      }
+    },
+    {
+      "unique_identifier": "634f42f8-7c47-48a2-882b-23cae51b8110",
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. *2nd/4th* backyard baseball (Thursday 7:00 PM, Easy Lover BK) was in the database but inactive, and the list shows it running this fall: 'Backyard Baseball* | 7 PM | Easy Lover' (asterisk = not every week, which the row's own *2nd/4th* label already says). Set active true; nothing else changed. If it is not actually running, deactivate it again by rewriting this same entry.",
+      "set": {
+        "active": true
+      }
+    },
+    {
+      "unique_identifier": "b5a06e3b-bfd3-4718-9489-ba116e97fe01",
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. Taylor Drew Review (Thursday 7:00 PM, Secret Pour) was in the database but inactive, and the list shows it running this fall: 'Taylor Drew Review | 7 PM | Secret Pour'. A second inactive row, 'taylor drew feedback mic' (uid c501698b), covers the same slot; this one was picked because its name matches the list. The other stays inactive. Set active true; nothing else changed. If it is not actually running, deactivate it again by rewriting this same entry.",
+      "set": {
+        "active": true
+      }
+    },
+    {
+      "unique_identifier": "94be5bb5-e46c-4d43-bb45-9d734c274d3e",
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. Freddy's mic (Wednesday 7:00 PM, Freddy's Bar) was in the database but inactive, and the list shows it running this fall: 'Freddy's Mic | 7 PM | Freddy's'. A second inactive row, 'Freddy's Mic' at venue 'Freddy's' (uid 0479e780), covers the same slot; this one was picked because the active Monday Fun Mic uses the venue name 'Freddy's Bar'. The other stays inactive. Set active true; nothing else changed. If it is not actually running, deactivate it again by rewriting this same entry.",
+      "set": {
+        "active": true
+      }
+    },
+    {
+      "unique_identifier": "d97a8063-4b17-41b1-bcfc-84aced9f3437",
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. Tammany Hall (Tuesday 6:00 PM, Halyards) was in the database but inactive, and the list shows it running this fall: 'Tammany Hall | 6 PM | Halyards'. Set active true; nothing else changed. If it is not actually running, deactivate it again by rewriting this same entry.",
+      "set": {
+        "active": true
+      }
+    },
+    {
+      "unique_identifier": "17f02914-a631-4103-a1a9-c2517e205c6f",
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. Hot Mic (Tuesday 8:00 PM, Somebody's Darling) was in the database but inactive, and the list shows it running this fall: 'Hot Mic* | 8 PM | Somebody's Darling'. A second inactive row, 'Somebody's Darling Mic' (uid b295d769), covers the same slot; this one was picked because its name matches. The other stays inactive. Set active true; nothing else changed. If it is not actually running, deactivate it again by rewriting this same entry.",
+      "set": {
+        "active": true
+      }
+    },
+    {
+      "unique_identifier": "33b82543-d954-4de2-be6a-0a707d449900",
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. Pillow Fight (Monday 6:00 PM, Pine Box Rock Shop) was in the database but inactive, and the list shows it running this fall: 'Pillow Fight | 6 PM | Pinebox'. Set active true; nothing else changed. If it is not actually running, deactivate it again by rewriting this same entry.",
+      "set": {
+        "active": true
+      }
+    },
+    {
+      "unique_identifier": "f04a0d1f-fabe-4995-82c1-2c2e64bdd65d",
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. Garfield: The Mic (Monday 7:00 PM, Secret Pour) was in the database but inactive, and the list shows it running this fall: 'Garfield: The Mic | 7 PM | Secret Pour'. Set active true; nothing else changed. If it is not actually running, deactivate it again by rewriting this same entry.",
+      "set": {
+        "active": true
+      }
+    },
+    {
+      "unique_identifier": "73494277-eaa9-4419-88f0-c44071f39952",
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. Crush Comedyy *2nd/4th Sun* (Sunday 6:00 PM, Easy Lover) was in the database but inactive, and the list shows it running this fall: 'Crush Comedyy* | 6 PM | Easy Lover'. It alternates with the active '*1st/3rd Sun* Party Salad' in the same slot, which matches this row's own *2nd/4th Sun* label. Set active true; nothing else changed. If it is not actually running, deactivate it again by rewriting this same entry.",
+      "set": {
+        "active": true
+      }
     }
   ],
   "removals": [
@@ -1852,6 +1915,180 @@
         "slots_enabled": false,
         "hosts_organizers": "@the.music.inn",
         "changes_updates": "@the.music.inn"
+      }
+    },
+    {
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. New mic, not in the database at all (checked active and inactive rows): 'Save the Last Mic | 9:15 PM | Brooklyn Improv'. Only the name, day, start time and venue are on the list, so cost, set length, sign-up and host are blank (not guessed). End time is the 90 minute default. Venue address and coordinates are copied from the same venue's existing rows. Status trial.",
+      "row": {
+        "open_mic": "Save the Last Mic",
+        "day": "Sunday",
+        "start_time": "9:15 PM",
+        "latest_end_time": "10:45 PM",
+        "venue_name": "Brooklyn Improv",
+        "location": "64 N 9th St, Brooklyn, NY 11249",
+        "borough": "Brooklyn",
+        "neighborhood": "Williamsburg",
+        "venue_type": "Comedy Club",
+        "latitude": 40.720893820152,
+        "longitude": -73.959871369395,
+        "city": "New York",
+        "status": "trial",
+        "frequency": "weekly"
+      }
+    },
+    {
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. New mic, not in the database at all (checked active and inactive rows): 'Lifeboat | 3 PM | SoHo Playhouse'. Only the name, day, start time and venue are on the list, so cost, set length, sign-up and host are blank (not guessed). End time is the 90 minute default. Venue address and coordinates are copied from the same venue's existing rows. Status trial.",
+      "row": {
+        "open_mic": "Lifeboat",
+        "day": "Saturday",
+        "start_time": "3:00 PM",
+        "latest_end_time": "4:30 PM",
+        "venue_name": "Soho Playhouse",
+        "location": "15 Vandam St, New York, NY 10013",
+        "borough": "Manhattan",
+        "neighborhood": "Greenwich Village",
+        "venue_type": "Theater Space",
+        "latitude": 40.726517783816,
+        "longitude": -74.004368211145,
+        "city": "New York",
+        "status": "trial",
+        "frequency": "weekly"
+      }
+    },
+    {
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. New mic, not in the database at all (checked active and inactive rows): 'Raw Charisma* | 7 PM | Easy Lover'. Only the name, day, start time and venue are on the list, so cost, set length, sign-up and host are blank (not guessed). End time is the 90 minute default. Venue address and coordinates are copied from the same venue's existing rows. The asterisk is read as 'not every week': the existing asterisked mics (Backyard Baseball, Energizer Honeys, Status, Flopsauce) all carry biweekly or monthly labels. The list's footer was cut off in the screenshots, so this is unconfirmed. Status trial.",
+      "row": {
+        "open_mic": "Raw Charisma",
+        "day": "Thursday",
+        "start_time": "7:00 PM",
+        "latest_end_time": "8:30 PM",
+        "venue_name": "Easy Lover BK",
+        "location": "221 N 14th St, Brooklyn, NY 11211",
+        "borough": "Brooklyn",
+        "neighborhood": "Williamsburg",
+        "venue_type": "Other",
+        "latitude": 40.722653642633,
+        "longitude": -73.954882125349,
+        "city": "New York",
+        "status": "trial",
+        "frequency": "custom",
+        "frequency_custom_text": "Not every week (marked with an asterisk on the Eye Candy list). Check the host's Instagram for dates."
+      }
+    },
+    {
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. New mic, not in the database at all (checked active and inactive rows): 'Ugh, I'm Already Crying* | 8 PM | Easy Lover'. Only the name, day, start time and venue are on the list, so cost, set length, sign-up and host are blank (not guessed). End time is the 90 minute default. Venue address and coordinates are copied from the same venue's existing rows. The asterisk is read as 'not every week': the existing asterisked mics (Backyard Baseball, Energizer Honeys, Status, Flopsauce) all carry biweekly or monthly labels. The list's footer was cut off in the screenshots, so this is unconfirmed. Status trial.",
+      "row": {
+        "open_mic": "Ugh, I'm Already Crying",
+        "day": "Wednesday",
+        "start_time": "8:00 PM",
+        "latest_end_time": "9:30 PM",
+        "venue_name": "Easy Lover BK",
+        "location": "221 N 14th St, Brooklyn, NY 11211",
+        "borough": "Brooklyn",
+        "neighborhood": "Williamsburg",
+        "venue_type": "Other",
+        "latitude": 40.722653642633,
+        "longitude": -73.954882125349,
+        "city": "New York",
+        "status": "trial",
+        "frequency": "custom",
+        "frequency_custom_text": "Not every week (marked with an asterisk on the Eye Candy list). Check the host's Instagram for dates."
+      }
+    },
+    {
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. New mic, not in the database at all (checked active and inactive rows): 'Clay Ones | 5 PM | Young Ethels'. Only the name, day, start time and venue are on the list, so cost, set length, sign-up and host are blank (not guessed). End time is the 90 minute default. Venue address and coordinates are copied from the same venue's existing rows. Status trial.",
+      "row": {
+        "open_mic": "Clay Ones",
+        "day": "Tuesday",
+        "start_time": "5:00 PM",
+        "latest_end_time": "6:30 PM",
+        "venue_name": "Young Ethels",
+        "location": "506 5th Ave, Brooklyn, NY 11215",
+        "borough": "Brooklyn",
+        "neighborhood": "",
+        "venue_type": "Other",
+        "latitude": 40.667208442775,
+        "longitude": -73.98826875444,
+        "city": "New York",
+        "status": "trial",
+        "frequency": "weekly"
+      }
+    },
+    {
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. New mic, not in the database at all (checked active and inactive rows): 'Greenpoint Comedy Club | 5:30 PM' (Tuesday). Named like its Wed, Thu and Fri 5:30 siblings. Only the name, day, start time and venue are on the list, so cost, set length, sign-up and host are blank (not guessed). End time is the 90 minute default. Venue address and coordinates are copied from the same venue's existing rows. Status trial.",
+      "row": {
+        "open_mic": "Greenpoint Comedy Club",
+        "day": "Tuesday",
+        "start_time": "5:30 PM",
+        "latest_end_time": "7:00 PM",
+        "venue_name": "Greenpoint Comedy Club",
+        "location": "66 Greenpoint Avenue Brooklyn, NY 11222",
+        "borough": "Brooklyn",
+        "neighborhood": "Greenpoint",
+        "venue_type": "Comedy Club",
+        "latitude": 40.729580279779,
+        "longitude": -73.958290877733,
+        "city": "New York",
+        "status": "trial",
+        "frequency": "weekly"
+      }
+    },
+    {
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. New mic, not in the database at all (checked active and inactive rows): 'Greenpoint Comedy Club | 7:30 PM' (Tuesday). Start time first so it is not confused with the Tuesday 5:30 mic. Only the name, day, start time and venue are on the list, so cost, set length, sign-up and host are blank (not guessed). End time is the 90 minute default. Venue address and coordinates are copied from the same venue's existing rows. Status trial.",
+      "row": {
+        "open_mic": "7:30 Greenpoint Comedy Club",
+        "day": "Tuesday",
+        "start_time": "7:30 PM",
+        "latest_end_time": "9:00 PM",
+        "venue_name": "Greenpoint Comedy Club",
+        "location": "66 Greenpoint Avenue Brooklyn, NY 11222",
+        "borough": "Brooklyn",
+        "neighborhood": "Greenpoint",
+        "venue_type": "Comedy Club",
+        "latitude": 40.729580279779,
+        "longitude": -73.958290877733,
+        "city": "New York",
+        "status": "trial",
+        "frequency": "weekly"
+      }
+    },
+    {
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. New mic, not in the database at all (checked active and inactive rows): 'Cat Salad | 6PM | Commune'. Only the name, day, start time and venue are on the list, so cost, set length, sign-up and host are blank (not guessed). End time is the 90 minute default. Venue address and coordinates are copied from the same venue's existing rows. Status trial.",
+      "row": {
+        "open_mic": "Cat Salad",
+        "day": "Monday",
+        "start_time": "6:00 PM",
+        "latest_end_time": "7:30 PM",
+        "venue_name": "Commune BK",
+        "location": "415 Classon Ave, Brooklyn, NY 11238",
+        "borough": "Brooklyn",
+        "neighborhood": "Bed Stuy",
+        "venue_type": "Coffee Shop",
+        "latitude": 40.686829975195,
+        "longitude": -73.95937926786,
+        "city": "New York",
+        "status": "trial",
+        "frequency": "weekly"
+      }
+    },
+    {
+      "note": "Source: @eyecandycomedy Instagram stories, the 'Fall '26 mic list' (Sun to Sat), screenshots sent by Adam 2026-11-29. New mic, not in the database at all (checked active and inactive rows): 'The Late Night Mic* | 10:30 PM | Halyards'. Only the name, day, start time and venue are on the list, so cost, set length, sign-up and host are blank (not guessed). End time is the 90 minute default. Venue address and coordinates are copied from the same venue's existing rows. The asterisk is read as 'not every week': the existing asterisked mics (Backyard Baseball, Energizer Honeys, Status, Flopsauce) all carry biweekly or monthly labels. The list's footer was cut off in the screenshots, so this is unconfirmed. Status trial.",
+      "row": {
+        "open_mic": "The Late Night Mic",
+        "day": "Wednesday",
+        "start_time": "10:30 PM",
+        "latest_end_time": "12:00 AM",
+        "venue_name": "Halyards",
+        "location": "406 3rd Ave, Brooklyn, NY 11215, USA",
+        "borough": "Brooklyn",
+        "neighborhood": "Gowanus",
+        "venue_type": "Comedy Club",
+        "latitude": 40.673312354215,
+        "longitude": -73.989860477853,
+        "city": "New York",
+        "status": "trial",
+        "frequency": "custom",
+        "frequency_custom_text": "Not every week (marked with an asterisk on the Eye Candy list). Check the host's Instagram for dates."
       }
     }
   ]
