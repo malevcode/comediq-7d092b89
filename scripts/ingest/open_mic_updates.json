@@ -73,9 +73,10 @@
     },
     {
       "unique_identifier": "14429d05-13d7-4f81-96b9-8c1926cab6d6",
-      "note": "Oddball Matt gave his mic to Thomas Purdy",
+      "note": "Last Stop Mic (Saturday 11:30 PM, Eastville Comedy Club). Adam, 2026-11-29: 'eastville comedy club saturday 11:30 pm mic is no longer active'. Deactivated, not deleted (set active false). Earlier note, kept: Oddball Matt gave his mic to Thomas Purdy (hosts_organizers stays as set). To bring it back, set active true in this same entry.",
       "set": {
-        "hosts_organizers": "Angel Contreras and Thomas Purdy"
+        "hosts_organizers": "Angel Contreras and Thomas Purdy",
+        "active": false
       }
     },
     {
