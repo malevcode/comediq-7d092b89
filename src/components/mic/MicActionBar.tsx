@@ -148,6 +148,13 @@ export default function MicActionBar({
 
   const handleSignUp = () => {
     if (signupSheetPath) {
+      // Already on the sheet page: jump to the form instead of reloading the same page.
+      const form = window.location.pathname === signupSheetPath ? document.getElementById('join') : null;
+      if (form) {
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        form.querySelector<HTMLElement>('input, a, button')?.focus({ preventScroll: true });
+        return;
+      }
       navigate(signupSheetPath);
       return;
     }

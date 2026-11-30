@@ -217,7 +217,7 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
           )}
         </div>
 
-        <div className={`${glassPanelClass} lg:order-1`}>
+        <div id="join" className={`${glassPanelClass} lg:order-1 scroll-mt-24`}>
           <div className="mb-4 flex items-center gap-2">
             <UserPlus className="h-4 w-4 text-[#1a5fb4]" />
             <h3 className="font-semibold text-[#07111f] dark:text-white">Join the signup sheet</h3>
@@ -384,12 +384,14 @@ export default function MicSignup() {
             </CardHeader>
           </Card>
         ) : activeEvents.length === 0 ? (
-          <Card className={glassCardClass}>
+          <Card id="join" className={`${glassCardClass} scroll-mt-24`}>
             <CardHeader>
-              <CardTitle className="text-[#07111f] dark:text-white">No Active Signups</CardTitle>
+              <CardTitle className="text-[#07111f] dark:text-white">
+                {!user ? `Grab a spot at ${mic.openMic}` : 'No Active Signups'}
+              </CardTitle>
               <CardDescription className="text-[#07111f]/60 dark:text-white/60">
                 {!user
-                  ? "Sign in to open this mic's signup sheet."
+                  ? "Sign in to see the list and add your name. You'll come right back here."
                   : sheetError
                     ? `We could not open the signup sheet (${sheetError}).`
                     : "Check back later for signup availability."}
@@ -397,8 +399,8 @@ export default function MicSignup() {
             </CardHeader>
             <CardContent>
               {!user ? (
-                <Button asChild variant="outline">
-                  <Link to={`/auth?next=${encodeURIComponent(window.location.pathname)}`}>Sign In</Link>
+                <Button asChild className="bg-[#1a5fb4] text-white hover:bg-[#1550a0]">
+                  <Link to={`/auth?next=${encodeURIComponent(window.location.pathname)}`}>Sign in to sign up</Link>
                 </Button>
               ) : sheetError ? (
                 <Button type="button" variant="outline" onClick={() => setAttemptedEventCreationFor(null)}>
