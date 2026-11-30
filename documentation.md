@@ -2909,3 +2909,9 @@ seven screenshots and compared each one with the database, by day, venue and sta
 - **Claimed mics stay claimed.** If a mic already has a verified host, nobody else sees "Claim this mic". In the database, `mic_has_verified_host()` answers yes or no (it never says who), and `claim_mic_hosts()` saves a claim on someone else's verified mic as *pending* instead of approving it. An admin can still approve a real co-host. Migration: `20261130200000_lock_claimed_mics.sql`.
 - **Signup page font.** Headings on the signup sheet page use DM Sans like the rest of the card instead of squished Archivo.
 - **mics.json refresh token** (`GITHUB_MICS_REFRESH_TOKEN` in Supabase secrets) was expired; replaced with a 1-year fine-grained token (Contents: read and write, this repo only).
+
+## Summarize: calendar links and readable sign-up text (2026-11-30)
+
+- The calendar icon left the bottom action bar so the whole bar fits in one row.
+- Open a mic's details dropdown and you now see two links: "Add to Google Calendar" (opens Google Calendar with the mic filled in) and "Add to Apple Calendar (iCal)" (downloads an .ics file that Calendar opens). The old icon opened a popup that only existed when the dropdown was open, which is why it looked dead.
+- Sign-Up Instructions now sit on their own line as a normal paragraph. Before, they were squeezed into a flex row, which ate the spaces around links ("Checkhttps://...") and made a skinny column on phones.

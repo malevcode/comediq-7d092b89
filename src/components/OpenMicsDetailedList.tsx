@@ -25,7 +25,8 @@ import { generateVenueSlug } from '@/utils/slugify';
 import { isUnconfirmed } from '@/utils/micConfirmation';
 import ClaimMicButton from '@/components/host/ClaimMicButton';
 import { getBoroughOutline } from "@/utils/boroughColors";
-import CalendarSheet from "@/components/mic/CalendarSheet";
+import CalendarSheet from "@/components/mic/CalendarSheet"; // kept for reuse, popup retired here
+import { getGoogleCalendarUrl, downloadMicIcs } from "@/utils/micCalendar";
 
 // Mapbox is a heavy dependency, load it only once someone actually opens the
 // mini map on a row, not on every visit to the mic list.
@@ -297,14 +298,15 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
               </div>
             )}
 
+            {/* Label on its own line, text as a normal paragraph so spaces around links survive on mobile. */}
             <div
-              className="break-words font-normal select-text cursor-text flex flex-row text-xs"
+              className="font-normal select-text cursor-text text-xs"
               onClick={e => e.stopPropagation()}
             >
-              <span className="flex items-center gap-2 mr-1"><UserRoundCheck className="w-3 h-3" />Sign-Up Instructions:</span>
-              <span className="flex dark:[&_a]:!text-[#8ec5ff] dark:[&_a:hover]:!text-[#bde3ff]">
+              <span className="flex items-center gap-2 font-medium text-[#07111f] dark:text-white"><UserRoundCheck className="w-3 h-3" />Sign-Up Instructions</span>
+              <p className="mt-1 whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere] dark:[&_a]:!text-[#8ec5ff] dark:[&_a:hover]:!text-[#bde3ff]">
                 {mic.signUpInstructions ? makeLinksClickable(mic.signUpInstructions) : 'N/A'}
-              </span>
+              </p>
             </div>
             <div className="text-xs">
               <a href={getMapUrl(mic.location, mic.venueName)} target="_blank" rel="noopener noreferrer" className="flex flex-row gap-2 items-center hover:underline font-normal">
@@ -352,7 +354,24 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
                   Add to my schedule
                 </Button>
               )}
-              {/* Retired Nov 30 2026: big "Add to calendar" button, now an icon in the action bar. */}
+              {/* Calendar export lives here (not the action bar): people export once they want the full details. */}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs" onClick={e => e.stopPropagation()}>
+                <a
+                  href={getGoogleCalendarUrl(mic)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:underline"
+                >
+                  <Calendar className="w-3.5 h-3.5" />Add to Google Calendar
+                </a>
+                <button
+                  type="button"
+                  onClick={() => downloadMicIcs(mic)}
+                  className="inline-flex items-center gap-1.5 hover:underline"
+                >
+                  <Calendar className="w-3.5 h-3.5" />Add to Apple Calendar (iCal)
+                </button>
+              </div>
             </div>
             {/* Edit (anyone) and host claim share one quiet text line. */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -376,7 +395,7 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
             />
             */}
             {/* Nominate button moved to top of expanded panel */}
-            <CalendarSheet mic={mic} open={calendarSheetOpen} onOpenChange={setCalendarSheetOpen} />
+            {/* Retired Nov 30 2026: CalendarSheet popup, replaced by the two links above. */}
           </div>
         )}
         {/* Social Action Bar - reduced top margin */}
@@ -388,7 +407,6 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
           venueAddress={mic.location || mic.venueName}
           hostInstagram={mic.instagramHandle}
           signupSheetPath={isComediqPartner ? `/mic/${generateVenueSlug(mic)}/signup` : undefined}
-          onAddToCalendar={() => setCalendarSheetOpen(true)}
           sharedRatings={sharedRatings}
         />
 
