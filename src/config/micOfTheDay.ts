@@ -27,7 +27,7 @@ export const motdPriceLine = (priceCents: number, taking: boolean) =>
     ? "Free for a limited time"
     : taking
       ? `${motdDollars(priceCents)} takes the spot`
-      : `${motdDollars(priceCents)} and everyone sees your mic first`;
+      : `${motdDollars(priceCents)} to be the pinned Mic of the Day`;
 
 /** The rules, in one sentence, for the claim dialog. */
 export const motdAuctionRules = (config: MotdConfig) =>

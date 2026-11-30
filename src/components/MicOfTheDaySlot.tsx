@@ -157,7 +157,9 @@ export function MicOfTheDaySlot({
         className="mt-2 flex h-auto flex-col items-start gap-0 bg-white px-3 py-1.5 text-left text-[#1a5fb4] hover:bg-blue-50"
       >
         <span className="text-sm font-bold">
-          {isToday ? 'Claim your mic for today' : isTomorrow ? 'Claim your mic for tomorrow' : 'Claim Mic of the Day'}
+          {day.price_cents! > 0
+            ? 'Submit your bid'
+            : isToday ? 'Claim your mic for today' : isTomorrow ? 'Claim your mic for tomorrow' : 'Claim Mic of the Day'}
         </span>
         <span className="text-[11px] font-medium">{motdPriceLine(day.price_cents!, false)}</span>
       </Button>
