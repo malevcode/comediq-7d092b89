@@ -2900,3 +2900,12 @@ seven screenshots and compared each one with the database, by day, venue and sta
   `frequency: custom` with the text "Not every week... Check the host's Instagram for dates."
 - **Not added:** Rant (Mood Ring) and Golden Hour (Social House Cafe), because we have no address for those
   venues and an address is not guessed.
+
+## Summarize: cleaner mic card, locked claims (2026-11-30)
+
+- **Calendar moved into the icon row.** The big "Add to calendar" button is gone from the open mic card. A small calendar icon sits next to the map pin and opens the same sheet.
+- **"Show map" retired.** The pin icon and the address link already open the map, so the extra button was doing the same job twice.
+- **Edit and claim share one line.** "Edit mic details" is now a small text link next to "Are you the host? Claim".
+- **Claimed mics stay claimed.** If a mic already has a verified host, nobody else sees "Claim this mic". In the database, `mic_has_verified_host()` answers yes or no (it never says who), and `claim_mic_hosts()` saves a claim on someone else's verified mic as *pending* instead of approving it. An admin can still approve a real co-host. Migration: `20261130200000_lock_claimed_mics.sql`.
+- **Signup page font.** Headings on the signup sheet page use DM Sans like the rest of the card instead of squished Archivo.
+- **mics.json refresh token** (`GITHUB_MICS_REFRESH_TOKEN` in Supabase secrets) was expired; replaced with a 1-year fine-grained token (Contents: read and write, this repo only).

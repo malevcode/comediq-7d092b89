@@ -10,6 +10,8 @@ import HostMicEditForm from '@/components/host/HostMicEditForm';
 interface EditMicButtonProps {
   micUniqueIdentifier: string;
   micName: string;
+  /** "link" renders a small text link instead of the full-width button. */
+  variant?: 'button' | 'link';
 }
 
 /**
@@ -18,7 +20,7 @@ interface EditMicButtonProps {
  * the changes publish instantly. Old values are recorded to
  * mic_edit_history so they can be restored later.
  */
-export default function EditMicButton({ micUniqueIdentifier, micName }: EditMicButtonProps) {
+export default function EditMicButton({ micUniqueIdentifier, micName, variant = 'button' }: EditMicButtonProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -35,6 +37,16 @@ export default function EditMicButton({ micUniqueIdentifier, micName }: EditMicB
 
   return (
     <>
+      {variant === 'link' ? (
+        <button
+          type="button"
+          onClick={handleClick}
+          className="inline-flex items-center gap-1 text-[11px] text-white hover:underline"
+        >
+          <Pencil className="w-3 h-3" />
+          Edit mic details
+        </button>
+      ) : (
       <Button
         size="sm"
         variant="outline"
@@ -44,6 +56,7 @@ export default function EditMicButton({ micUniqueIdentifier, micName }: EditMicB
         {user ? <Pencil className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
         Edit Mic Details
       </Button>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>

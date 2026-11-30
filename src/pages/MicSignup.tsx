@@ -352,7 +352,7 @@ export default function MicSignup() {
         title={`Sign Up - ${mic.openMic} at ${mic.venueName}`}
         description={`Sign up for spots at ${mic.openMic}`}
       />
-      <div className="container mx-auto px-4 sm:px-8 pt-4 space-y-4 pb-12">
+      <div className="container mx-auto px-4 sm:px-8 pt-4 space-y-4 pb-12 font-dmsans [&_h2]:font-dmsans [&_h2]:[font-stretch:100%] [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:leading-tight">
         <h1 className="sr-only">{`Sign up for ${mic.openMic} at ${mic.venueName}`}</h1>
         <Button
           type="button"

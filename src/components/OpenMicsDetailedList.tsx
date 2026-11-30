@@ -311,26 +311,8 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
                 <MapPin className="w-3 h-3" /> {mic.location}
               </a>
                       
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setShowMiniMap((open) => !open)}
-                className="mt-2 h-7 w-fit text-xs"
-              >
-                {showMiniMap ? "Hide map" : "Show map"}
-              </Button>
-
-              {showMiniMap && (
-                <Suspense fallback={<div className="mt-2 h-32 w-full animate-pulse rounded-md bg-white/10" />}>
-                  <MicMiniMap
-                    location={mic.location}
-                    venueName={mic.venueName}
-                    latitude={mic.latitude}
-                    longitude={mic.longitude}
-                  />
-                </Suspense>
-              )}
+              {/* Retired Nov 30 2026: "Show map" button. The pin icon in the action bar
+                  and the address link above both open the map. */}
             </div>
             {mic.otherRules && (
               <div className="mt-2 border-t border-[#07111f]/10 pt-2 text-xs dark:border-white/10">
@@ -370,27 +352,21 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
                   Add to my schedule
                 </Button>
               )}
-              <Button
-                size="sm"
-                variant="outline"
-                className="flex items-center justify-center gap-2 border-comediq-cream bg-comediq-cream text-[#0A1128] hover:bg-comediq-cream/90"
-                onClick={() => setCalendarSheetOpen(true)}
-              >
-                <Calendar className="w-4 h-4" />
-                Add to calendar
-              </Button>
+              {/* Retired Nov 30 2026: big "Add to calendar" button, now an icon in the action bar. */}
             </div>
-            {/* Open editing: anyone can fix listing facts */}
-            <EditMicButton
-              micUniqueIdentifier={mic.uniqueIdentifier}
-              micName={mic.openMic}
-            />
-            {/* Host Claim / Edit */}
-            <ClaimMicButton
-              micUniqueIdentifier={mic.uniqueIdentifier}
-              micName={mic.openMic}
-              venueName={mic.venueName}
-            />
+            {/* Edit (anyone) and host claim share one quiet text line. */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <EditMicButton
+                micUniqueIdentifier={mic.uniqueIdentifier}
+                micName={mic.openMic}
+                variant="link"
+              />
+              <ClaimMicButton
+                micUniqueIdentifier={mic.uniqueIdentifier}
+                micName={mic.openMic}
+                venueName={mic.venueName}
+              />
+            </div>
             {/* Mic of the Day claim (only renders for verified hosts) */}
             {/* Deactivated: Mic of the Day is now a draw, entered from the pinned spot at the
                 top of the list (MicOfTheDaySlot).
@@ -412,6 +388,7 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
           venueAddress={mic.location || mic.venueName}
           hostInstagram={mic.instagramHandle}
           signupSheetPath={isComediqPartner ? `/mic/${generateVenueSlug(mic)}/signup` : undefined}
+          onAddToCalendar={() => setCalendarSheetOpen(true)}
           sharedRatings={sharedRatings}
         />
 

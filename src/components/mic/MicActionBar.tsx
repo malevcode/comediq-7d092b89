@@ -1,5 +1,5 @@
 import { slugify } from "@/lib/seoShared";
-import { ThumbsUp, ThumbsDown, MapPin, Send, ExternalLink, Check, Flag, Instagram } from "lucide-react";
+import { ThumbsUp, ThumbsDown, MapPin, Send, ExternalLink, Check, Flag, Instagram, CalendarPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMicRatings, type SharedMicRatingData } from "@/hooks/useMicRatings";
@@ -30,6 +30,8 @@ interface MicActionBarProps {
    * Register opens that sheet instead of whatever link is in the sign-up instructions.
    */
   signupSheetPath?: string;
+  /** When set, a calendar icon in the icon row opens the add-to-calendar sheet. */
+  onAddToCalendar?: () => void;
   // Legacy props (kept for backward compatibility, no-op)
   onCommentClick?: () => void;
   showCommentSection?: boolean;
@@ -93,6 +95,7 @@ export default function MicActionBar({
   venueAddress,
   hostInstagram,
   signupSheetPath,
+  onAddToCalendar,
   className,
   sharedRatings,
 }: MicActionBarProps) {
@@ -315,6 +318,17 @@ export default function MicActionBar({
         >
           <MapPin className="w-4 h-4" />
         </Button>
+        {onAddToCalendar && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onAddToCalendar}
+            className={quietIconClass}
+            aria-label="Add to calendar"
+          >
+            <CalendarPlus className="w-4 h-4" />
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="sm"
