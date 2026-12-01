@@ -2129,6 +2129,30 @@
         "latitude": 40.713474913832,
         "longitude": -73.954996119232
       }
+    },
+    {
+      "note": "New mic: 'Sinners Anonymous', a free comedy open mic hosted by Pastor Blunt (@thewordtonite), presented by @thesymposium_c3, at St. Mark's Church In-The-Bowery (not St. Mark's Comedy Club). Adam, 2026-12-01, Instagram DM screenshots with the host: his flyer says 'Thursday, December 3rd, 6:30PM, FREE COMEDY OPEN MIC, 131 East 10th St & 2nd Ave' and the post caption says '6:30pm-8pm'. Adam asked 'one time or every week?'. Host: 'Every week I'm allowed to I will. The building will be closed for holiday stuff, and every now and again a deep wallet ... buys out a Thursday, but I mostly have every Thursday', 'at least 3x a month if not 4', and, when Adam said he would keep the listing active only with dates: 'I'm gonna host this mic on the 3rd, 10th and 17th'. Adam replied that after those dates the host should DM the new-year dates so the listing can stay active. So it is stored as a pop-up with exactly those three dates (frequency one_off, 'dates 2026-12-03,2026-12-10,2026-12-17'), not weekly. WHEN HE SENDS MORE DATES: rewrite this same entry in place and add them to frequency_custom_text; do not add a second entry. Name is time-first. End 8:00 PM is from the caption. Neighborhood East Village is my inference from the address. No zip code (not on the flyer), no coordinates, so no map pin until the geocoder runs. Not stated, so left blank: sign-up method and instructions, set length. Searched active and inactive rows: no other Sinners Anonymous, Pastor Blunt or 131 E 10th St mic exists. Status trial. After 2026-12-17 the row is inert but still exists.",
+      "row": {
+        "open_mic": "6:30 Sinners Anonymous",
+        "day": "Thursday",
+        "start_time": "6:30 PM",
+        "latest_end_time": "8:00 PM",
+        "venue_name": "St. Mark's Church In-The-Bowery",
+        "location": "131 E 10th St, New York, NY",
+        "borough": "Manhattan",
+        "neighborhood": "East Village",
+        "venue_type": "Other",
+        "cost": "Free",
+        "hosts_organizers": "Pastor Blunt",
+        "changes_updates": "@thewordtonite",
+        "other_rules": "Free comedy open mic hosted by Pastor Blunt, presented by @thesymposium_c3, at St. Mark's Church In-The-Bowery.",
+        "city": "New York",
+        "status": "trial",
+        "frequency": "one_off",
+        "frequency_custom_text": "dates 2026-12-03,2026-12-10,2026-12-17",
+        "signup_enabled": false,
+        "slots_enabled": false
+      }
     }
   ]
 }
