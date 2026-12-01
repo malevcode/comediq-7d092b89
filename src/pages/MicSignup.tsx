@@ -1,7 +1,8 @@
 import { useParams, Navigate, Link, useNavigate } from 'react-router-dom';
 import { useOpenMics } from '@/hooks/useOpenMics';
-import { useCurrentUserHostForMic, useEventLineup, useEventSignups, useSignupEvents } from '@/hooks/useSignupEvents';
+import { useCurrentUserHostForMic, useEventLineup, useEventSignups, useEventSlots, useSignupEvents } from '@/hooks/useSignupEvents';
 import { ArrivalCheckIn } from '@/components/signup/ArrivalCheckIn';
+import { SlotBoard } from '@/components/signup/SlotBoard';
 import type { OpenMic } from '@/types/openMic';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -37,8 +38,11 @@ interface SignupSheetProps {
 function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
   const { data: signups, isLoading } = useEventSignups(event.id);
   // Some mics run the lineup by arrival: the order is who checks in at the venue first.
-  const lineupByCheckin = !!event.lineup_by_checkin;
+  // Comediq sign-up mics are pick-your-slot: sign up ahead, check in at the venue, then take a numbered slot.
+  const pickSlots = mic.signupMethod === 'comediq_slots';
+  const lineupByCheckin = !!event.lineup_by_checkin || pickSlots;
   const { data: lineup } = useEventLineup(event.id, lineupByCheckin);
+  const { data: slots } = useEventSlots(event.id, pickSlots);
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -55,6 +59,7 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
   const refreshSignupData = () => {
     queryClient.invalidateQueries({ queryKey: ['eventSignups', event.id] });
     queryClient.invalidateQueries({ queryKey: ['eventLineup', event.id] });
+    queryClient.invalidateQueries({ queryKey: ['eventSlots', event.id] });
     queryClient.invalidateQueries({ queryKey: ['signupEvents', micId] });
     queryClient.invalidateQueries({ queryKey: ['allSignupEvents'] });
     queryClient.invalidateQueries({ queryKey: ['userSignups'] });
@@ -149,6 +154,18 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
             <div className={`${glassPanelClass} border border-dashed border-[#07111f]/10 text-sm dark:border-white/10`}>
               No signups yet. Be the first on the list.
             </div>
+          ) : pickSlots && lineup ? (
+            <SlotBoard
+              eventId={event.id}
+              totalSpots={event.total_spots}
+              slots={slots ?? []}
+              lineup={lineup}
+              userId={user?.id}
+              isHost={isHost}
+              canPick={!!currentUserSignup && !!lineup.find((row) => row.user_id === user?.id)?.checked_in_at}
+              onCancel={(signupId) => cancelMutation.mutate(signupId)}
+              cancelPending={cancelMutation.isPending}
+            />
           ) : lineupByCheckin && lineup ? (
             <div className="space-y-2">
               <p className="text-xs text-[#07111f]/60 dark:text-white/60">
@@ -275,7 +292,7 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
                       : 'Sign Up'}
               </Button>
               {lineupByCheckin && currentUserSignup && (
-                <ArrivalCheckIn mic={mic} myRow={lineup?.find((row) => row.user_id === user?.id)} />
+                <ArrivalCheckIn mic={mic} pickSlots={pickSlots} myRow={lineup?.find((row) => row.user_id === user?.id)} />
               )}
             </div>
           )}
