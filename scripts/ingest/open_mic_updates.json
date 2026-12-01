@@ -1179,10 +1179,11 @@
     },
     {
       "unique_identifier": "dcc7b08a-81c9-44c8-b35c-07f5c70e1816",
-      "note": "Phoenix Bar Monday 6:00 PM mic (Phoenix Bar Avenue A). Adam, 2026-12-01, screenshot of its card on comediq.us showing 'Not specified' for set length and the handle @papatlalpan: 'All the Phoenix bar mics should say 5 min. And the @ should be @phoenixcomedynyc'. There are three Phoenix Bar mics. This Monday one was the only one off: stage_time was blank ('Not specified') and the Instagram handle (changes_updates, the @ shown on the card) was @papatlalpan. Set stage_time '5' (the same digit-only form the other two use, which the site shows as '5 min') and changes_updates '@phoenixcomedynyc' (the handle the Wednesday Phoenix Bar mic already has). The host name (hosts_organizers, Brad Aford) is untouched. NOT changed: the Sunday 'C Sweet Comedy' mic at Phoenix Bar already says 5 min and has its own handle, @csweetcomedy, which Adam did not clearly ask to replace.",
+      "note": "UPDATED 2026-12-01 (Adam: 'The phoenix bar mics are not free lol they're a 1 drink minimum'): cost 'Free' -> '1 drink minimum' on the Monday mic. The Sunday (C Sweet Comedy, '1 drink') and Wednesday ('1 drink min ($4 pineapple juice, really $3 with $1 tip)') Phoenix Bar mics already said a drink is required, so they were left as they are. | Phoenix Bar Monday 6:00 PM mic (Phoenix Bar Avenue A). Adam, 2026-12-01, screenshot of its card on comediq.us showing 'Not specified' for set length and the handle @papatlalpan: 'All the Phoenix bar mics should say 5 min. And the @ should be @phoenixcomedynyc'. There are three Phoenix Bar mics. This Monday one was the only one off: stage_time was blank ('Not specified') and the Instagram handle (changes_updates, the @ shown on the card) was @papatlalpan. Set stage_time '5' (the same digit-only form the other two use, which the site shows as '5 min') and changes_updates '@phoenixcomedynyc' (the handle the Wednesday Phoenix Bar mic already has). The host name (hosts_organizers, Brad Aford) is untouched. NOT changed: the Sunday 'C Sweet Comedy' mic at Phoenix Bar already says 5 min and has its own handle, @csweetcomedy, which Adam did not clearly ask to replace.",
       "set": {
         "stage_time": "5",
-        "changes_updates": "@phoenixcomedynyc"
+        "changes_updates": "@phoenixcomedynyc",
+        "cost": "1 drink minimum"
       }
     }
   ],
