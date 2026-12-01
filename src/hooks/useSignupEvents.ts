@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchCurrentUserHostForMic, fetchSignupEvents, fetchEventSignups, fetchEventLineup } from '@/api/signups';
+import { fetchCurrentUserHostForMic, fetchSignupEvents, fetchEventSignups, fetchEventLineup, fetchEventSlots } from '@/api/signups';
 
 export function useSignupEvents(micId: string) {
   return useQuery({
@@ -32,5 +32,15 @@ export function useEventLineup(eventId: string, enabled = true) {
     queryFn: () => fetchEventLineup(eventId),
     enabled: enabled && !!eventId,
     refetchInterval: 20000,
+  });
+}
+
+/** Picked slots on a pick-your-slot sheet. Refreshes while the page is open so a taken slot disappears fast. */
+export function useEventSlots(eventId: string, enabled = true) {
+  return useQuery({
+    queryKey: ['eventSlots', eventId],
+    queryFn: () => fetchEventSlots(eventId),
+    enabled: enabled && !!eventId,
+    refetchInterval: 10000,
   });
 }

@@ -23,8 +23,10 @@ type CheckinResult = {
 export function ArrivalCheckIn({
   mic,
   myRow,
+  pickSlots = false,
 }: {
   mic: Pick<OpenMic, 'uniqueIdentifier' | 'day' | 'startTime' | 'openMic'>;
+  pickSlots?: boolean;
   myRow: LineupRow | null | undefined;
 }) {
   const { toast } = useToast();
@@ -59,9 +61,13 @@ export function ArrivalCheckIn({
           variant: 'destructive',
         });
       } else {
-        toast({ title: "You're checked in", description: 'Your place in the lineup is set by when you arrived.' });
+        toast({
+          title: "You're checked in",
+          description: pickSlots ? 'Now pick your slot.' : 'Your place in the lineup is set by when you arrived.',
+        });
       }
       queryClient.invalidateQueries({ queryKey: ['eventLineup'] });
+      queryClient.invalidateQueries({ queryKey: ['eventSlots'] });
       queryClient.invalidateQueries({ queryKey: ['checkins'] });
     },
     onError: (error: any) => {
@@ -76,7 +82,9 @@ export function ArrivalCheckIn({
   if (myRow?.checked_in_at) {
     return (
       <div className="rounded-lg bg-emerald-500/15 px-3 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-        You're checked in. You are #{myRow.lineup_position} in the lineup.
+        {pickSlots
+          ? "You're checked in. Pick your slot in the list."
+          : `You're checked in. You are #${myRow.lineup_position} in the lineup.`}
       </div>
     );
   }
@@ -94,7 +102,9 @@ export function ArrivalCheckIn({
       </Button>
       <p className="text-xs text-[#07111f]/60 dark:text-white/60">
         {window.isOpen
-          ? 'Tap when you get to the venue. Your place in the lineup is set by when you check in.'
+          ? pickSlots
+            ? 'Tap when you get to the venue. Then you can pick your slot.'
+            : 'Tap when you get to the venue. Your place in the lineup is set by when you check in.'
           : window.reason}
       </p>
     </div>

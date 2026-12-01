@@ -2909,3 +2909,21 @@ seven screenshots and compared each one with the database, by day, venue and sta
 - **Claimed mics stay claimed.** If a mic already has a verified host, nobody else sees "Claim this mic". In the database, `mic_has_verified_host()` answers yes or no (it never says who), and `claim_mic_hosts()` saves a claim on someone else's verified mic as *pending* instead of approving it. An admin can still approve a real co-host. Migration: `20261130200000_lock_claimed_mics.sql`.
 - **Signup page font.** Headings on the signup sheet page use DM Sans like the rest of the card instead of squished Archivo.
 - **mics.json refresh token** (`GITHUB_MICS_REFRESH_TOKEN` in Supabase secrets) was expired; replaced with a 1-year fine-grained token (Contents: read and write, this repo only).
+
+## Pick your slot (Comediq sign-up mics)
+
+Mics that use Comediq sign-up (Gnihton on Thursdays, Crash Landing on Mondays) work like a seat chart at a movie theater.
+
+1. **Sign up ahead of time.** You get on the list for that night. No slot yet.
+2. **Show up and check in.** When your phone says you are at the venue, tap "I'm here". The database checks the distance, so it cannot be faked.
+3. **Pick your slot.** The list shows numbered slots 1 to 15. Tap an open one. First tap wins. If you change your mind, tap another open slot to move.
+
+Rules, all enforced in the database (`pick_lineup_slot`), not just on the screen:
+- You must be signed up AND checked in at the venue that day.
+- One slot holds one person. If two people tap at once, one gets "taken".
+- Cancelling your sign-up frees your slot.
+
+Where the number lives: `mic_signups.signup_order`. `get_event_slots` lists who has which slot. `get_event_lineup` puts slot holders first, in slot order. The website screen is `SlotBoard.tsx`. Which mics use it: any mic whose sign-up method is `comediq_slots`.
+
+### Summarize
+- 2026-12-01: Built pick-your-slot (database, website). Replaces "order by arrival" for Comediq sign-up mics. The phone app screen is built separately in the app repo.

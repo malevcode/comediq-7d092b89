@@ -279,6 +279,30 @@ export async function fetchEventLineup(eventId: string): Promise<LineupRow[]> {
   return (data || []) as LineupRow[];
 }
 
+export interface SlotRow {
+  slot_number: number;
+  signup_id: string;
+  user_id: string | null;
+  display_name: string;
+  checked_in: boolean;
+}
+
+/** Slots that have been picked on a pick-your-slot sheet. Open slots are simply absent. */
+export async function fetchEventSlots(eventId: string): Promise<SlotRow[]> {
+  const { data, error } = await (supabase as any).rpc('get_event_slots', { p_event_id: eventId });
+  if (error) throw error;
+  return (data || []) as SlotRow[];
+}
+
+export type PickSlotStatus = 'ok' | 'taken' | 'not_checked_in' | 'not_signed_up' | 'bad_slot' | 'no_event';
+
+/** Takes a slot. The database only allows it for people who are signed up and checked in at the venue. */
+export async function pickLineupSlot(eventId: string, slot: number): Promise<PickSlotStatus> {
+  const { data, error } = await (supabase as any).rpc('pick_lineup_slot', { p_event_id: eventId, p_slot: slot });
+  if (error) throw error;
+  return (data?.status ?? 'no_event') as PickSlotStatus;
+}
+
 // Cancel a signup
 export async function cancelSignup(signupId: string) {
   const { error } = await supabase
