@@ -1168,6 +1168,13 @@
       "set": {
         "active": true
       }
+    },
+    {
+      "unique_identifier": "892f43cb-b965-412e-81f3-3f0fc3d6811b",
+      "note": "Comedy Mob @Rodney's (Monday 7:00 PM, Rodney's). Adam, 2026-12-01: 'Comedy Mob @Rodney's ... is 4 minutes on stage not 5'. The public set length (stage_time) already read '4 min', so the only 5 left was the hidden whole number slot_duration_minutes (the column default is 5). Set it to 4 so the two agree. stage_time is untouched. The two other Comedy Mob rows (@NYCC East, @NYCC Midtown) have the same 4 min text and 5 in the number; Adam named only Rodney's, so they were not changed.",
+      "set": {
+        "slot_duration_minutes": 4
+      }
     }
   ],
   "removals": [
@@ -1218,6 +1225,10 @@
     {
       "unique_identifier": "3071247e-69eb-4649-a4b7-4e95518d93dc",
       "note": "'Special Night of Comedy at Grove 34' (Fri Dec 4, 2026 9:30 PM, Grove 34, Astoria; submitted by Rishi Mathur through the listing form). Adam, 2026-11-29, after Rishi's WhatsApp: 'I believe I did submit a show. Not sure if it went through as a show'. It is a one-night ticketed show, but the listing form saved it as an open mic row (open_mics_historical, status trial, frequency one_off with no date), so it appeared on the mic list as a Friday mic and not on the Laugh tab. Deactivated here (not deleted) and re-added as a proper show in audience_shows_seed.json."
+    },
+    {
+      "unique_identifier": "158166b2-b4ae-4317-9e1d-f286588ce7f3",
+      "note": "Antidepressant Mic (Monday 8:30 PM, Pubkey, @antidepressantmic). Adam, 2026-12-01, screenshot of the host's own Instagram post (Nov 15): 'Update!!! We are taking the rest of the year off to rest and rejuvenate', image 'WE ARE SO ON HIATUS, see you back in January'. Adam: 'update and deactivate the pubkey antidepressant mic until jan 2027'. Deactivated (active false), not deleted. TO BRING IT BACK in January 2027: rewrite this same entry in place as an edit with set {\"active\": true} (and move it from removals to edits), and confirm with @antidepressantmic that it is back; the post says only 'January', not a date."
     }
   ],
   "new_mics": [
