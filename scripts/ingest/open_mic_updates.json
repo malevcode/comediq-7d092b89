@@ -890,13 +890,14 @@
     },
     {
       "unique_identifier": "d8974b6e-b577-4fb2-9930-5a4ecb32c874",
-      "note": "Adam, 2026-10-15, from @flophouseopenmic posts (Aug 28, 2025: 'Weekday mics' Mon to Fri 6:30-7:45, 'Weekend mics' Sat 4:30 and Sun 4PM, 'Sign up online, $4 for 3-5 minutes (includes a drink!)') and a screenshot of their live Square sign-up form, which lists Mon 6:30-7:15, Tue/Wed/Thu/Fri 6:30-7:45, Sat 4:30-6:30, Sun 4:00-6:30. Where the old post and the live form differ, the live form wins. Adam asked that every Flop House description carry @flophouseopenmic and that exact link. Tuesday 6:30-7:45 already matched. Venue 'Flophouse' -> 'Flop House Comedy Club' and type Other -> Comedy Club so all Flop House mics read the same; cost, stage time (was '3') and sign-up set to the room's wording.",
+      "note": "Flop House is skipping its mic today, Tuesday 2026-12-01 (Adam, 2026-12-01: 'Note that flop house is skipping their mic today'). Flop House's only Tuesday mic is Yikes (6:30 PM), so it is marked with a '*SKIPS 12/1*' label at the end of the name. One skipped night, not a closure: active, day and times unchanged. ASSUMPTION: 'their mic' means the room's Tuesday mic; Adam gave no source (no screenshot), and Yikes is hosted by @yikes_comedy, not by Flop House's own account. TO CLEAR THE LABEL after today, rewrite this same entry in place with the name 'Yikes'; do not delete the entry. Earlier note, kept: Adam, 2026-10-15, from @flophouseopenmic posts (Aug 28, 2025: 'Weekday mics' Mon to Fri 6:30-7:45, 'Weekend mics' Sat 4:30 and Sun 4PM, 'Sign up online, $4 for 3-5 minutes (includes a drink!)') and a screenshot of their live Square sign-up form, which lists Mon 6:30-7:15, Tue/Wed/Thu/Fri 6:30-7:45, Sat 4:30-6:30, Sun 4:00-6:30. Where the old post and the live form differ, the live form wins. Adam asked that every Flop House description carry @flophouseopenmic and that exact link. Tuesday 6:30-7:45 already matched. Venue 'Flophouse' -> 'Flop House Comedy Club' and type Other -> Comedy Club so all Flop House mics read the same; cost, stage time (was '3') and sign-up set to the room's wording.",
       "set": {
         "venue_name": "Flop House Comedy Club",
         "venue_type": "Comedy Club",
         "cost": "$4 (includes a drink)",
         "stage_time": "3-5 minutes",
-        "sign_up_instructions": "Sign up online with @flophouseopenmic: https://checkout.square.site/merchant/MLE3S94S31KSN/checkout/SIS6B57KN346S6DZKXCFZ26T?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAdGRleAU9_w5leHRuA2FlbQIxMQBwZG9mAmZkaWQWUQX1_Wvd055H9jtvcEenPF_ScgTK7HNydGMGYXBwX2lkDzEyNDAyNDU3NDI4NzQxNAABp8KWqojPLe71QcEuDrrLaLSQE1190t3OEdQeekhSRWpvo7nG-uu2f0b7gITc_aem_m7RsRRZAxaKcax-YhZ57Yw&utm_id=97760_v0_s00_e0_tv3"
+        "sign_up_instructions": "Sign up online with @flophouseopenmic: https://checkout.square.site/merchant/MLE3S94S31KSN/checkout/SIS6B57KN346S6DZKXCFZ26T?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAdGRleAU9_w5leHRuA2FlbQIxMQBwZG9mAmZkaWQWUQX1_Wvd055H9jtvcEenPF_ScgTK7HNydGMGYXBwX2lkDzEyNDAyNDU3NDI4NzQxNAABp8KWqojPLe71QcEuDrrLaLSQE1190t3OEdQeekhSRWpvo7nG-uu2f0b7gITc_aem_m7RsRRZAxaKcax-YhZ57Yw&utm_id=97760_v0_s00_e0_tv3",
+        "open_mic": "Yikes *SKIPS 12/1*"
       }
     },
     {
