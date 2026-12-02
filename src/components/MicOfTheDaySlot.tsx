@@ -132,7 +132,7 @@ export function MicOfTheDaySlot({
         </button>
         {forSale && !day.mine && (
           <button type="button" onClick={() => openClaim(day.date)} className="mt-1.5 block text-[11px] font-semibold text-white underline">
-            Hosts: take this spot for {motdDollars(day.price_cents!)}
+            Hosts: bid for this spot
           </button>
         )}
         {outbidNote}

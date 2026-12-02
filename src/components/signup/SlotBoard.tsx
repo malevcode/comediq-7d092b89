@@ -1,3 +1,21 @@
+/* ============================================================================
+   SUPERSEDED (2026-12-02). Kept, not deleted, so the first version of
+   pick-your-slot stays readable.
+
+   This board was the first take: it kept the chosen number in
+   mic_signups.signup_order and only appeared on mics whose signup_method is
+   'comediq_slots'. Numbers now live in mic_signups.preferred_position, with a
+   unique index per sheet, a host override, and one grid drawn the same way on
+   the website and in the phone app:
+
+     src/components/signup/PreferredNumberGrid.tsx   (web, used by the mic page
+                                                      and the signup sheet)
+     src/components/mic/PreferredNumberGrid.tsx      (comediq-app)
+
+   Nothing renders this file any more. See the 2026-12-02 entry in
+   documentation.md.
+   ============================================================================ */
+
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
