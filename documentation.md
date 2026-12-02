@@ -2915,3 +2915,46 @@ seven screenshots and compared each one with the database, by day, venue and sta
 - The calendar icon left the bottom action bar so the whole bar fits in one row.
 - Open a mic's details dropdown and you now see two links: "Add to Google Calendar" (opens Google Calendar with the mic filled in) and "Add to Apple Calendar (iCal)" (downloads an .ics file that Calendar opens). The old icon opened a popup that only existed when the dropdown was open, which is why it looked dead.
 - Sign-Up Instructions now sit on their own line as a normal paragraph. Before, they were squeezed into a flex row, which ate the spaces around links ("Checkhttps://...") and made a skinny column on phones.
+
+## Summarize: the app's check-in flow on the website, and pick your own number (2026-12-02)
+
+- **The three step cards are on the mic page now.** Sign up, Check in, Set, the same three cards and the same
+  copy the phone app shows (`MicDetailScreen.tsx` in comediq-app), with the same three looks: plain, a royal
+  tick when it is done, faded when you have not got there yet. They used to be two bottom sheets you had to
+  open; on the page they let a comic standing in the room check in without tapping anything first. The sheet
+  version is in git history. The cards live in `src/components/signup/MicCheckInSteps.tsx`.
+- **Step 1 is one tap.** Signed in, "Sign me up" puts you on the list with the name and phone from your
+  profile, no form. Signed out, it is "Sign in to sign up" and brings you back to the mic afterwards.
+- **Step 2 opens 30 minutes before start**, the same window `evaluateCheckinWindow` has always used. The
+  button reads your location in the browser and hands it to `check_in_mic`, so the distance test stays the
+  database's: nothing in a browser console can fake standing at the venue. The three answers people actually
+  get now say what to do: "Turn on location for comediq.com to check in", "You're 0.4 mi away. Check in when
+  you get there." (that distance is the one the server measured), and "You're already checked in."
+- **Your place and the whole list** show once you are in, with "You're #N", how many ahead of you have
+  arrived, and everyone else marked Here or Not here yet. It refreshes every 20 seconds while the page is
+  open.
+- **Pick your preferred number.** After you check in, the list shows as a grid of numbered squares, which is
+  the paper signup sheet. Taken squares are filled royal with the comic's initials, yours is a sky outline,
+  open ones are white. Tap an open number to take it; tap yours to keep it. First come, first served: if it
+  went while you were deciding, the grid refreshes and says "Someone just took #3. Pick another." Not checked
+  in yet means the grid is read-only under "Check in at the venue to pick your number."
+- **Hosts override anyone.** On a mic's signup sheet (`/mic/<slug>/signup`) a verified host sees the same grid,
+  taps any square and picks who goes on it. The host always wins: whoever held that number loses it.
+- **The database, add-only.** `mic_signups.preferred_position` (nullable integer) plus a unique index on
+  `(event_id, preferred_position)` for rows that are not cancelled, so one comic per number per sheet. The
+  pick lives on the comic's own row, which is what makes "picking a new number releases the old one" free.
+  `claim_lineup_position(signup, position)` checks you own the signup, that you are checked in (the same
+  `user_mic_checkins` record `check_in_mic` writes, shared now through `is_checked_in_for_event`), and that
+  the number is within the sheet's spots; it answers `taken` when someone holds it.
+  `host_set_lineup_position(signup, position)` is the host's version and takes null to clear a number.
+  `get_event_lineup_v2` is the new running order: picked numbers where they were picked, then the rest of the
+  comics who are here filling the empty numbers in check-in order, then whoever has not arrived.
+  `get_event_lineup` (v1) is untouched, so a phone on the previous build keeps working. Migration:
+  `20261202120000_preferred_lineup_position.sql`.
+- **Numbers are on every sheet**, not only the mics flagged `lineup_by_checkin`, so `MicSignup.tsx` reads the
+  lineup for all of them and the "I'm here" button shows for anyone on a list.
+- **Testing a check-in without being at the venue:** in a dev build only,
+  `localStorage.setItem("comediq.devLocation", "40.6632,-73.9911")` stands in for the GPS reading. It cannot
+  loosen anything, because the server still measures the distance from whatever it is handed.
+- **Known, untouched:** `report_stale_labels.py` lists 9 expired name labels (four Fear City "9/10", Sick Hat
+  "Final: 10/7", and four "SKIPS" from Thanksgiving week). They predate this work and need a mic-name batch.

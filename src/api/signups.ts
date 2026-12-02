@@ -269,14 +269,52 @@ export type LineupRow = {
   display_name: string;
   signed_up_at: string;
   checked_in_at: string | null;
+  /** The number this comic picked for themselves, if any. */
+  preferred_position: number | null;
   lineup_position: number;
 };
 
-// Everyone on a sheet in running order: checked in (at the venue) by arrival time, then the rest.
+/**
+ * Everyone on a sheet in running order.
+ *
+ * Picked numbers first, then the comics who are here filling the empty numbers
+ * in check-in order, then whoever has not arrived. get_event_lineup (v1) is
+ * still in the database for older app builds; everything current reads v2.
+ */
 export async function fetchEventLineup(eventId: string): Promise<LineupRow[]> {
-  const { data, error } = await (supabase as any).rpc('get_event_lineup', { p_event_id: eventId });
+  const { data, error } = await (supabase as any).rpc('get_event_lineup_v2', { p_event_id: eventId });
   if (error) throw error;
   return (data || []) as LineupRow[];
+}
+
+/**
+ * Claim a number on the running order for yourself. First come, first served:
+ * the database throws the bare message 'taken' when someone beat you to it, and
+ * refuses entirely unless you are checked in at the venue.
+ */
+export async function claimLineupPosition(signupId: string, position: number): Promise<number> {
+  const { data, error } = await (supabase as any).rpc('claim_lineup_position', {
+    p_signup_id: signupId,
+    p_position: position,
+  });
+  if (error) throw error;
+  return data as number;
+}
+
+/** The host's version: put any comic on any number, or pass null to take theirs away. */
+export async function hostSetLineupPosition(signupId: string, position: number | null) {
+  const { data, error } = await (supabase as any).rpc('host_set_lineup_position', {
+    p_signup_id: signupId,
+    p_position: position,
+  });
+  if (error) throw error;
+  return data as number | null;
+}
+
+/** True when the database said someone else already holds that number. */
+export function isPositionTaken(error: unknown): boolean {
+  const message = (error as { message?: string } | null)?.message ?? '';
+  return message.trim().toLowerCase() === 'taken';
 }
 
 // Cancel a signup

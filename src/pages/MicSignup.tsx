@@ -13,7 +13,15 @@ import SEO from '@/components/SEO';
 import { ArrowLeft, Loader2, UserPlus } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { cancelSignup, getOrCreateNextEvent, signUpForEvent } from '@/api/signups';
+import {
+  cancelSignup,
+  claimLineupPosition,
+  getOrCreateNextEvent,
+  hostSetLineupPosition,
+  isPositionTaken,
+  signUpForEvent,
+} from '@/api/signups';
+import { PreferredNumberGrid } from '@/components/signup/PreferredNumberGrid';
 import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { generateVenueSlug } from '@/utils/slugify';
@@ -38,7 +46,7 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
   const { data: signups, isLoading } = useEventSignups(event.id);
   // Some mics run the lineup by arrival: the order is who checks in at the venue first.
   const lineupByCheckin = !!event.lineup_by_checkin;
-  const { data: lineup } = useEventLineup(event.id, lineupByCheckin);
+  const { data: lineup } = useEventLineup(event.id);
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -93,6 +101,43 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
     onError: (error: any) => {
       toast({
         title: 'Could not cancel signup',
+        description: error?.message || 'Please try again.',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const myLineupRow = user ? lineup?.find((row) => row.user_id === user.id) ?? null : null;
+
+  const claimMutation = useMutation({
+    mutationFn: (position: number) => claimLineupPosition(currentUserSignup!.id, position),
+    onSuccess: (position) => {
+      toast({ title: `You're #${position}` });
+      refreshSignupData();
+    },
+    onError: (error: any, position) => {
+      // Refresh either way: if it went while they were deciding, the grid they
+      // are looking at is already out of date.
+      refreshSignupData();
+      toast({
+        title: isPositionTaken(error) ? `Someone just took #${position}. Pick another.` : 'Could not take that number',
+        description: isPositionTaken(error) ? undefined : error?.message || 'Please try again.',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const hostAssignMutation = useMutation({
+    mutationFn: ({ signupId, position }: { signupId: string; position: number | null }) =>
+      hostSetLineupPosition(signupId, position),
+    onSuccess: () => {
+      toast({ title: 'Lineup updated' });
+      refreshSignupData();
+    },
+    onError: (error: any) => {
+      refreshSignupData();
+      toast({
+        title: 'Could not set the lineup',
         description: error?.message || 'Please try again.',
         variant: 'destructive',
       });
@@ -215,6 +260,24 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
               ))}
             </div>
           )}
+
+          {lineup && lineup.length > 0 && (
+            <div className="mt-4">
+              <p className="mb-2 text-sm font-semibold text-[#07111f] dark:text-white">
+                {isHost ? 'The numbers. Tap a square to put someone on it.' : 'Pick your preferred number'}
+              </p>
+              <PreferredNumberGrid
+                totalSpots={event.total_spots ?? lineup.length}
+                lineup={lineup}
+                mySignupId={currentUserSignup?.id ?? null}
+                canPick={Boolean(currentUserSignup && myLineupRow?.checked_in_at)}
+                busy={claimMutation.isPending || hostAssignMutation.isPending}
+                onPick={(position) => claimMutation.mutate(position)}
+                isHost={isHost}
+                onHostAssign={(signupId, position) => hostAssignMutation.mutate({ signupId, position })}
+              />
+            </div>
+          )}
         </div>
 
         <div id="join" className={`${glassPanelClass} lg:order-1 scroll-mt-24`}>
@@ -274,9 +337,7 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
                       ? 'Signing up...'
                       : 'Sign Up'}
               </Button>
-              {lineupByCheckin && currentUserSignup && (
-                <ArrivalCheckIn mic={mic} myRow={lineup?.find((row) => row.user_id === user?.id)} />
-              )}
+              {currentUserSignup && <ArrivalCheckIn mic={mic} myRow={myLineupRow} />}
             </div>
           )}
         </div>
