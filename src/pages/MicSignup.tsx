@@ -46,6 +46,8 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
   const { data: signups, isLoading } = useEventSignups(event.id);
   // Some mics run the lineup by arrival: the order is who checks in at the venue first.
   const lineupByCheckin = !!event.lineup_by_checkin;
+  // Numbers are on every sheet now, not only the mics flagged as pick-your-slot,
+  // so the lineup is read for all of them.
   const { data: lineup } = useEventLineup(event.id);
   const { user } = useAuth();
   const { toast } = useToast();
@@ -63,6 +65,7 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
   const refreshSignupData = () => {
     queryClient.invalidateQueries({ queryKey: ['eventSignups', event.id] });
     queryClient.invalidateQueries({ queryKey: ['eventLineup', event.id] });
+    queryClient.invalidateQueries({ queryKey: ['eventSlots', event.id] });
     queryClient.invalidateQueries({ queryKey: ['signupEvents', micId] });
     queryClient.invalidateQueries({ queryKey: ['allSignupEvents'] });
     queryClient.invalidateQueries({ queryKey: ['userSignups'] });
@@ -337,7 +340,9 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
                       ? 'Signing up...'
                       : 'Sign Up'}
               </Button>
-              {currentUserSignup && <ArrivalCheckIn mic={mic} myRow={myLineupRow} />}
+              {currentUserSignup && (
+                <ArrivalCheckIn mic={mic} pickSlots myRow={myLineupRow} />
+              )}
             </div>
           )}
         </div>
@@ -420,11 +425,13 @@ export default function MicSignup() {
           variant="ghost"
           className="gap-2 pl-0 text-[#1a5fb4] hover:bg-transparent hover:text-[#1550a0] dark:text-[#8ec5ff] dark:hover:text-white"
           onClick={() => {
-            if (window.history.length > 1) {
-              navigate(-1);
-            } else {
-              navigate('/open-mics');
-            }
+            // History can hold this same page again (a redirect, a repeated tab). If going back
+            // does not move us off it, go to the open mics page so Back never does nothing.
+            const before = window.location.href;
+            if (window.history.length > 1) navigate(-1);
+            window.setTimeout(() => {
+              if (window.location.href === before) navigate('/open-mics');
+            }, 300);
           }}
         >
           <ArrowLeft className="h-4 w-4" />

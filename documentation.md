@@ -2951,6 +2951,15 @@ seven screenshots and compared each one with the database, by day, venue and sta
   comics who are here filling the empty numbers in check-in order, then whoever has not arrived.
   `get_event_lineup` (v1) is untouched, so a phone on the previous build keeps working. Migration:
   `20261202120000_preferred_lineup_position.sql`.
+- **One column, not two.** Pick-your-slot shipped the day before this (2026-12-01) and kept the number in
+  `mic_signups.signup_order`, drawn by `SlotBoard.tsx` on mics whose signup method is `comediq_slots`. Two
+  columns holding the same fact is how a host ends up with two comics on #3, so `preferred_position` wins: it
+  is the one with the unique index behind it and the one both apps read. `pick_lineup_slot` and
+  `get_event_slots` are kept and now read and write `preferred_position` themselves, so a browser tab left
+  open on yesterday's build takes a number everyone else can see. `SlotBoard.tsx`, `fetchEventSlots`,
+  `pickLineupSlot` and `useEventSlots` are kept too, flagged superseded at the top, and nothing renders them.
+  No rows had to move: both columns were empty. Migration:
+  `20261202130000_one_lineup_number_column.sql`.
 - **Numbers are on every sheet**, not only the mics flagged `lineup_by_checkin`, so `MicSignup.tsx` reads the
   lineup for all of them and the "I'm here" button shows for anyone on a list.
 - **Testing a check-in without being at the venue:** in a dev build only,
@@ -2958,3 +2967,28 @@ seven screenshots and compared each one with the database, by day, venue and sta
   loosen anything, because the server still measures the distance from whatever it is handed.
 - **Known, untouched:** `report_stale_labels.py` lists 9 expired name labels (four Fear City "9/10", Sick Hat
   "Final: 10/7", and four "SKIPS" from Thanksgiving week). They predate this work and need a mic-name batch.
+## Pick your slot (Comediq sign-up mics)
+
+> **Superseded 2026-12-02.** The number moved from `mic_signups.signup_order` to
+> `mic_signups.preferred_position`, every sheet has numbers now (not only
+> `comediq_slots` mics), hosts can override anyone, and one grid draws them on the
+> website and in the phone app. `pick_lineup_slot` still works and writes the new
+> column. The section below is kept as the record of the first version.
+
+
+Mics that use Comediq sign-up (Gnihton on Thursdays, Crash Landing on Mondays) work like a seat chart at a movie theater.
+
+1. **Sign up ahead of time.** You get on the list for that night. No slot yet.
+2. **Show up and check in.** When your phone says you are at the venue, tap "I'm here". The database checks the distance, so it cannot be faked.
+3. **Pick your slot.** The list shows numbered slots 1 to 15. Tap an open one. First tap wins. If you change your mind, tap another open slot to move.
+
+Rules, all enforced in the database (`pick_lineup_slot`), not just on the screen:
+- You must be signed up AND checked in at the venue that day.
+- One slot holds one person. If two people tap at once, one gets "taken".
+- Cancelling your sign-up frees your slot.
+
+Where the number lives: `mic_signups.signup_order`. `get_event_slots` lists who has which slot. `get_event_lineup` puts slot holders first, in slot order. The website screen is `SlotBoard.tsx`. Which mics use it: any mic whose sign-up method is `comediq_slots`.
+
+### Summarize
+- 2026-12-01: Built pick-your-slot (database, website). Replaces "order by arrival" for Comediq sign-up mics. The phone app screen is built separately in the app repo.
+- 2026-12-02: Superseded by `preferred_position`, one grid on both platforms, and a host override. See the 2026-12-02 entry above.
