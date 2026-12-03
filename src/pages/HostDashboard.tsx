@@ -9,6 +9,7 @@ import { RunOfShow } from '@/components/host/RunOfShow';
 import { MicCoverUpload } from '@/components/host/MicCoverUpload';
 import { HostConfirmationTexts } from '@/components/host/HostConfirmationTexts';
 import { SignupSheetToggle } from '@/components/host/SignupSheetToggle';
+import { MicSlotSettings, useIsMicAdmin } from '@/components/host/MicSlotSettings';
 import { useOpenMics } from '@/hooks/useOpenMics';
 import { generateVenueSlug } from '@/utils/slugify';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -124,6 +125,7 @@ function HostMicPanel({ hostId, micId, micName }: { hostId: string; micId: strin
   const { data: mics } = useOpenMics();
   const mic = mics?.find((m) => m.uniqueIdentifier === micId);
   const micSlug = mic ? generateVenueSlug(mic) : undefined;
+  const isMicAdmin = useIsMicAdmin(micId);
 
   return (
     <div className="space-y-6">
@@ -139,6 +141,25 @@ function HostMicPanel({ hostId, micId, micName }: { hostId: string; micId: strin
       <ConfirmStillRunning micId={micId} micName={micName} mic={mic} />
 
       <SignupSheetToggle micId={micId} micSlug={micSlug} />
+
+      {/* The same two controls as the mic page, same function behind them. */}
+      {isMicAdmin && (
+        <Card className={glassCardClass}>
+          <CardHeader className={glassHeaderClass}>
+            <CardTitle>Spots and set length</CardTitle>
+            <CardDescription className={mutedTextClass}>
+              How many spots tonight's list has, and how long each comic gets.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <MicSlotSettings
+              micId={micId}
+              totalSpots={events?.[0]?.total_spots ?? 15}
+              slotMinutes={mic?.slotDurationMinutes ?? 5}
+            />
+          </CardContent>
+        </Card>
+      )}
 
       <HostConfirmationTexts micId={micId} micName={micName} />
 
