@@ -1,18 +1,21 @@
-import { useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import SEO from '@/components/SEO';
+import { MalevTicket } from '@/components/tickets/MalevTicket';
+import { useAuth } from '@/contexts/AuthContext';
+import { fetchUserProfile } from '@/api/profiles';
 import { v3colors, V3_DISPLAY_STYLE } from '@/theme/v3';
 import {
   buildShowIcs,
   fetchNextMalevShow,
+  fetchShowById,
+  fetchShowNumber,
   formatShowDate,
   formatShowTime,
-  formatStoryDue,
   joinShowWaitlist,
-  MALEV_IG_HANDLE,
-  reserveShowSpot,
+  reserveShowTicket,
   type MalevShow,
   type ShowReservation,
 } from '@/api/showReservations';
@@ -97,30 +100,50 @@ function ShowDetails({ show, tone = 'light' }: { show: MalevShow; tone?: 'light'
 
 export default function MalevAndFriends() {
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const { user, subscriptionPlan } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [instagram, setInstagram] = useState('');
   const [partySize, setPartySize] = useState(1);
   const [promoCode, setPromoCode] = useState('');
   const [waitlistEmail, setWaitlistEmail] = useState('');
+  const [useLaughpass, setUseLaughpass] = useState(false);
   const [reservation, setReservation] = useState<ShowReservation | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // ?show=<id> comes from a tap on the Laugh tab or from the app. Without it,
+  // the page falls back to the next upcoming night.
+  const requestedShowId = searchParams.get('show');
+
   const { data: show, isLoading } = useQuery({
-    queryKey: ['malevNextShow'],
-    queryFn: fetchNextMalevShow,
+    queryKey: ['malevShow', requestedShowId ?? 'next'],
+    queryFn: () => (requestedShowId ? fetchShowById(requestedShowId) : fetchNextMalevShow()),
+  });
+
+  const { data: showNumber } = useQuery({
+    queryKey: ['malevShowNumber', show?.id],
+    queryFn: () => fetchShowNumber(show!.id),
+    enabled: Boolean(show?.id),
+  });
+
+  const { data: profile } = useQuery({
+    queryKey: ['userProfile', user?.id],
+    queryFn: () => fetchUserProfile(user!.id),
+    enabled: Boolean(user?.id),
   });
 
   const reserve = useMutation({
     mutationFn: () => {
       if (!show) throw new Error('There is no show on sale right now.');
-      return reserveShowSpot({
+      return reserveShowTicket({
         showId: show.id,
         name,
         email,
         instagramHandle: instagram,
         partySize,
         promoCode,
+        useLaughpass,
       });
     },
     onSuccess: (row) => {
@@ -139,6 +162,16 @@ export default function MalevAndFriends() {
       setError(err instanceof Error ? err.message : 'That email did not go through.');
     },
   });
+
+  // Signed in: fill the two big fields in for them. Only while they are still
+  // untouched, so this never overwrites something being typed.
+  useEffect(() => {
+    if (!user) return;
+    setName((current) => current || profile?.stage_name || profile?.username || '');
+    setEmail((current) => current || user.email || '');
+  }, [user, profile]);
+
+  const isMember = Boolean(user) && subscriptionPlan !== 'free';
 
   // React Router matches paths case-insensitively, so /malevandfriends lands
   // here too. Send it to the one spelling so links and SEO agree. This sits
@@ -166,71 +199,46 @@ export default function MalevAndFriends() {
     return <Navigate to={CANONICAL_PATH} replace />;
   }
 
-  /* --------------------------- confirmation --------------------------- */
+  /* ------------------------------ ticket ------------------------------ */
 
   if (reservation) {
     return (
-      <div className="min-h-screen font-dmsans" style={{ background: v3colors.cream }}>
+      <div className="min-h-screen font-dmsans" style={{ background: v3colors.ink }}>
         <SEO
           title="You're in | Malev & Friends"
           description="Your free spot at Malev & Friends is reserved."
           noindex
         />
-        <div className="mx-auto max-w-2xl px-6 py-14">
-          <QLogo />
-          <h1 className="mb-4 mt-7" style={{ ...V3_DISPLAY_STYLE, fontSize: 52, color: v3colors.royal }}>
+        <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+          <h1 className="mb-6" style={{ ...V3_DISPLAY_STYLE, fontSize: 40, color: v3colors.cream }}>
             You're in.
           </h1>
-          <p className="m-0 text-lg" style={{ color: v3colors.bodyInk }}>
-            {reservation.name
-              ? `${reservation.name.split(' ')[0]}, your spot is reserved`
-              : 'Your spot is reserved'}
-            {reservation.party_size > 1 ? ` for ${reservation.party_size} people.` : '.'} Your name is on
-            the list at the door.
-          </p>
 
-          {show ? (
-            <div
-              className="mt-7 rounded-3xl p-6"
-              style={{ background: v3colors.white, border: `1px solid ${v3colors.border}` }}
-            >
-              <h2 className="m-0 mb-4" style={{ ...V3_DISPLAY_STYLE, fontSize: 26, color: v3colors.ink }}>
-                {show.title}
-              </h2>
-              <ShowDetails show={show} />
-              <button
-                type="button"
-                onClick={downloadIcs}
-                className="mt-5 inline-flex h-12 items-center rounded-full px-6 text-base font-bold"
-                style={{ border: `2px solid ${v3colors.royal}`, color: v3colors.royal }}
+          <MalevTicket reservation={reservation} show={show ?? null} showNumber={showNumber} />
+
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            {!user && reservation.ticket_code ? (
+              <Link
+                to={`/auth/sign-in?next=${encodeURIComponent(`/t/${reservation.ticket_code}`)}`}
+                className="flex h-14 flex-1 items-center justify-center rounded-full text-lg font-bold"
+                style={{ background: v3colors.sky, color: v3colors.ink }}
               >
-                Add to calendar
-              </button>
-            </div>
-          ) : null}
-
-          {reservation.source === 'storytime' && reservation.story_due_at ? (
-            <div
-              className="mt-5 rounded-3xl p-6"
-              style={{ background: v3colors.royal, color: v3colors.white }}
+                Save to my profile
+              </Link>
+            ) : null}
+            <button
+              type="button"
+              onClick={downloadIcs}
+              className="flex h-14 flex-1 items-center justify-center rounded-full text-lg font-bold"
+              style={{ border: `2px solid ${v3colors.sky}`, color: v3colors.sky }}
             >
-              <h2 className="m-0 mb-2" style={{ ...V3_DISPLAY_STYLE, fontSize: 22, color: v3colors.white }}>
-                Your StoryTime part
-              </h2>
-              <p className="m-0 text-lg" style={{ color: v3colors.white }}>
-                Post your StoryTime story by {formatStoryDue(reservation.story_due_at)} at 11:59pm. Tag{' '}
-                <span style={{ color: v3colors.sky }}>@{MALEV_IG_HANDLE}</span>.
-              </p>
-            </div>
-          ) : null}
+              Add to calendar
+            </button>
+          </div>
 
-          <a
-            href={CANONICAL_PATH}
-            className="mt-7 inline-block text-base font-semibold underline underline-offset-2"
-            style={{ color: v3colors.royal }}
-          >
-            Reserve another spot
-          </a>
+          <p className="mt-6 text-sm" style={{ color: 'rgba(244,237,225,0.7)' }}>
+            Screenshot this, or scan the code to keep it on your profile.
+          </p>
         </div>
       </div>
     );
@@ -410,6 +418,52 @@ export default function MalevAndFriends() {
                   />
                 </div>
               </div>
+            </div>
+
+            {/* LaughPass sits under the code, and says something different to a
+                member, a signed-in non-member and a signed-out visitor. The
+                server checks membership again either way. */}
+            <div
+              className="mt-4 rounded-2xl px-4 py-3"
+              style={{ background: v3colors.surfaceBlue, border: `1px solid ${v3colors.border}` }}
+            >
+              {isMember ? (
+                <label className="flex cursor-pointer items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={useLaughpass}
+                    onChange={(event) => setUseLaughpass(event.target.checked)}
+                    className="h-5 w-5"
+                    style={{ accentColor: v3colors.royal }}
+                  />
+                  <span className="text-base font-semibold" style={{ color: v3colors.ink }}>
+                    Claim with LaughPass
+                  </span>
+                </label>
+              ) : user ? (
+                <div className="text-sm" style={{ color: v3colors.muted }}>
+                  LaughPass members get in on their pass.{' '}
+                  {/* The same upgrade path CreditBalance.tsx uses; there is no
+                      standalone /laughpass page to link at. */}
+                  <Link
+                    to={`/auth?next=${encodeURIComponent(location.pathname + location.search)}&plans=true`}
+                    className="font-semibold underline"
+                    style={{ color: v3colors.royal }}
+                  >
+                    Get LaughPass
+                  </Link>
+                </div>
+              ) : (
+                <div className="text-sm" style={{ color: v3colors.muted }}>
+                  <Link
+                    to={`/auth/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`}
+                    className="font-semibold underline"
+                    style={{ color: v3colors.royal }}
+                  >
+                    Sign in to use LaughPass
+                  </Link>
+                </div>
+              )}
             </div>
 
             <button

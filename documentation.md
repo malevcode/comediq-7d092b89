@@ -3128,3 +3128,97 @@ code saved as `direct`. A party size of 9 is clamped to 4, an email with no "@" 
 visitor can reserve, and the same visitor reading the table back gets nothing.
 
 Migration: `supabase/migrations/20261203140000_show_reservations.sql`, add-only.
+
+## Summarize: Malev & Friends tickets, with a QR you can scan (2026-12-04)
+
+**The short version:** reserving a spot now gives you a **real ticket** on screen, with a QR code. Scan it
+and the ticket lands on your Comediq account, where you can find it again under Shows on your profile.
+
+### Tapping the show now goes to the ticket page
+
+On **/laugh**, tapping a Malev & Friends card no longer opens the little show popup. It goes straight to
+**/MalevAndFriends?show=<id>** for that exact night. Every other show still opens the popup, untouched.
+In the **phone app**, tapping that show opens the same web page in a browser window. A show counts as
+Malev & Friends when its title matches `malev & friends` or `malev and friends`, in any capitalisation,
+and that one rule lives in the database (`is_malev_show_title`) and in both apps so they cannot disagree.
+
+If you land on /MalevAndFriends with no `?show=`, it still picks the next upcoming night by itself.
+
+### The ticket
+
+It is drawn in HTML and CSS, not as a picture, so the text stays sharp and the QR is a real QR. It
+matches `docs/design/tickets/MalevFriends_Mock_Ticket.png` (now committed):
+
+- Royal blue body, rounded corners, a faint diagonal grid and a soft glow.
+- "Comediq presents" with the Q logo, then **Malev & Friends** on two lines in big cream letters.
+- A **tilted cream card** reading "Show #14" with "Every Saturday" under it. The number is how many of
+  these nights have run up to and including yours.
+- Date, Doors, Show and Seat along the bottom. Doors is half an hour before the show unless the listing
+  says otherwise.
+- A **dashed perforation** with a notch bitten out of each edge, then the stub: the **QR code**, "Admit
+  one" (or "Admit 3" if you brought people), "Ticket no. 0091", and the website address.
+- On a phone it stacks: the main part on top, the perforation turns sideways, the stub and a bigger QR
+  go underneath.
+- A **LaughPass** tag appears next to the badge if you used your pass, and the StoryTime deadline line
+  sits under the ticket, outside it.
+
+### LaughPass
+
+Under the promo code box the page now says one of three things: **"Claim with LaughPass"** if you are
+signed in and a member, a **"Get LaughPass"** link if you are signed in but not, and **"Sign in to use
+LaughPass"** if you are signed out. Being signed in also fills your name and email in for you.
+
+Ticking the box is not enough on its own: the server checks your plan again before it writes anything,
+using the same list of free plans the phone app uses. A non-member who tries gets **"LaughPass is for
+members. Reserve without it or get LaughPass."** and no reservation is created.
+
+### Scanning the QR: /t/<code>
+
+The QR opens **comediq.com/t/<code>**.
+
+- **Signed out:** you are sent to sign in, and straight back to the ticket afterwards.
+- **Signed in:** the ticket is attached to your account, it says "Added to your show history", and links
+  to your profile.
+- If somebody else already claimed that code, it says **"This ticket is already on another account."**
+- There is **no role check**. A comedian, an audience member and a producer all claim the same way,
+  because the only thing the function looks at is who is signed in.
+
+### Show history
+
+**Website:** a new **Shows** tab on /profile, listing each ticket with the show name, date, venue and a
+"View ticket" link. **App:** a "Show history" card on the profile that opens the ticket in a browser.
+Both say "No shows yet. Find one on the Laugh tab." when empty.
+
+### The database
+
+One add-only migration, `20261204120000_malev_tickets.sql`. **Nothing was altered or replaced**: the
+original `show_reservations` constraints and the `reserve_show_spot` function from 2026-12-03 are
+untouched, and the new work sits beside them.
+
+New columns on `show_reservations`: `user_id`, `laughpass`, `ticket_code` (unique), `ticket_no`,
+`claimed_at`. New policy so a signed-in person can read their own rows, added **next to** the admin
+policy rather than replacing it.
+
+- `reserve_show_ticket(...)` **calls `reserve_show_spot`** rather than repeating it, so the STORYTIME
+  rules still live in exactly one place. It then adds the code and the number, checks LaughPass, and
+  attaches the ticket to the account if somebody is signed in.
+- Ticket numbers run **per show** (1, 2, 3...) and are handed out under a lock, so two people reserving
+  in the same second cannot both get ticket 7.
+- Ticket codes are 8 characters from an alphabet with no 0, O, 1, I or L, so a code read off a screen
+  and typed by hand still works.
+- `claim_ticket(code)` attaches a ticket; `show_number(show_id)` counts the nights.
+
+### Checked
+
+Every path was run against the real functions and rolled back, so nothing was left behind: a signed-out
+STORYTIME reservation (ticket 1, no owner), claiming it after signing in (owner and claim time set),
+claiming it twice (fine), a second account trying the same code (refused), a non-member trying LaughPass
+(refused, nothing written), a member using it (`laughpass` true), and ticket numbers counting up per
+show with unique codes.
+
+In a real browser: the ticket was screenshotted at 1280px and at 390px and compared with the mock, a
+Malev card on /laugh landed on `/MalevAndFriends?show=12038103-...` with the reserve form and no popup,
+and `/t/<code>` while signed out redirected to `/auth/sign-in?next=/t/<code>`. The three test
+reservations the browser wrote were deleted afterwards.
+
+`qrcode.react` is a new dependency. The iOS build number stays at **13**, which has not been uploaded.
