@@ -3376,3 +3376,73 @@ to fix it.
 Migration: `supabase/migrations/20261206120000_promo_codes_and_show_editing.sql`, add-only. No policy or
 function was changed or dropped; `reserve_show_ticket`, `reserve_show_spot` and `publish_show` are all
 exactly as they were.
+
+## Summarize: the cream bottom half, a tidier Mic of the month, and the app's profile on the web (2026-12-07)
+
+### 1. Why the bottom of the screen went cream
+
+**What you saw:** open the home page, tap through to another page like Mic of the month, and the top
+looked right but the bottom part of the screen was cream until you tapped or scrolled.
+
+**What was actually wrong.** The whole app sits on one big background layer that covers the screen
+(it is in `src/App.tsx`). That layer is painted **cream in light mode and dark navy in dark mode**. The
+site is always meant to be dark, but the thing that *tells* the browser "this is dark mode" is a piece
+of JavaScript (next-themes) that only runs **after** the page has already started drawing. So for a
+moment on every page, the browser did not know it was dark mode yet, and painted the layer **cream**.
+The page's own content drew dark on top, which is why only the empty part at the bottom looked wrong.
+A half-second colour fade on that layer stretched the moment out, and tapping or scrolling forced the
+browser to repaint and it snapped to dark.
+
+**The fix, in one place, not page by page:**
+
+1. `index.html` now says `<html lang="en" class="dark">`. The word "dark" is in the file itself, so the
+   very first paint of every page is already dark, before any JavaScript runs.
+2. `src/index.css` paints the page canvas dark (`html { background-color: #07111f }`). That covers the
+   first paint, the area you see when you over-scroll, and anything a floating layer cannot reach.
+
+Nothing was removed; the old background layers are untouched and still there.
+
+**Proof it was really this:** with the fix in place the layer reads `rgb(7, 17, 31)` (dark). Take the
+word "dark" off the page and the same layer immediately reads `rgb(245, 242, 235)`, which is the cream.
+Checked afterwards on `/`, `/laugh`, `/open-mics`, Mic of the month, `/profile` and `/MalevAndFriends`,
+navigating between **every pair of those pages in both directions**, at 390px and 1280px: all dark, edge
+to edge. (`/MalevAndFriends` is cream on purpose, that is its own design.)
+
+**Honest note:** the exact "bottom half" picture never appeared in the headless test browser, which has
+no phone address bar to move around. The mechanism above was found and proven instead, and it explains
+every part of what you described, including why tapping fixed it.
+
+### 2. Mic of the month
+
+- No shouting: "December voting, live now" is a small sky-blue line in sentence case, and the heading is
+  "Mic of the month" in Archivo 800. No all-caps text anywhere on the page.
+- The two blue pills are gone. The stats are now plain: **186** votes so far, a thin divider, **50** mics
+  ranked, with the numbers in Archivo and the labels in DM Sans.
+- A new test (`e2e/leaderboard.spec.ts`) checks the **whole ranked list** is on screen on first load, that
+  the number of rows matches the "mics ranked" count, and that no all-caps text or pill shapes came back.
+
+### 3. The app's profile, now on the web
+
+`/profile` and `/v3/profile` show a port of the phone app's profile, section by section in the same
+order: edit gear, avatar with initials, name, credit, bio, social links, the three refer tiles, the
+member row, comic stats, the performance heat map, your videos, show history, and profile completeness
+at the bottom (and only when it is under 100%).
+
+- **What you see depends on who you are**, the same as the app. Comedians get comic stats and the heat
+  map. Audience members get their show history first and no comic stats. Producers also get a "Your
+  shows" card linking to Manage. Everyone gets show history.
+- **Desktop is the same single column**, centred and about 560px wide. The old six-tab grid is gone from
+  this page.
+- **Nothing is lost.** The old tabbed profile still works at **/classic/profile**, and the new page has a
+  "More" row at the bottom linking to Liked mics, Saved mics, Playlists and Signups.
+- Signed out, it is a simple card: "Sign in to see your profile" and a button.
+- `profileLink`, `videoSource` and friends were ported to `src/utils/socialLinks.ts`, and the counting
+  (`comicStatsFrom`, `fetchComediqPoints`, the heat map) to `src/api/profileStats.ts`, both copied from
+  the app so the two platforms count the same way. Keep them in step.
+
+**Screenshots** of all three account types at 390px and 1280px are in `docs/design/profile-port/`, along
+with the before and after of the cream bug. They were taken with a **made-up sign-in held only in the
+browser**, so nothing was written to the real database; that is why the numbers in them are zero.
+
+**Worth knowing:** the web has no refer pages of its own, so the three refer tiles point at `/growth` and
+`/claim-mics`, which are the closest real pages. Real refer pages would be a better home for them.

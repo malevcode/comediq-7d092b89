@@ -1,5 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<!-- The app is forcedTheme="dark" (see ThemeProvider in src/App.tsx). The
+     class is written here, not left to next-themes, because next-themes only
+     adds it in an effect after mount: until then every `dark:` variant was
+     resolving to its light value, and the full-screen background layer in
+     App.tsx is cream (#f5f2eb) in light mode. That is what painted the bottom
+     of the screen cream on a fresh route until something forced a repaint. -->
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
