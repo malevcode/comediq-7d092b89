@@ -1,11 +1,30 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchCurrentUserHostForMic, fetchSignupEvents, fetchEventSignups, fetchEventLineup, fetchEventSlots } from '@/api/signups';
+import { fetchCurrentUserHostForMic, fetchMicSignupSettings, fetchSignupEvents, fetchEventSignups, fetchEventLineup, fetchEventSlots } from '@/api/signups';
 
 export function useSignupEvents(micId: string) {
   return useQuery({
     queryKey: ['signupEvents', micId],
     queryFn: () => fetchSignupEvents(micId),
     enabled: !!micId,
+  });
+}
+
+/**
+ * A mic's host switches: whether the sheet is on (`slots_enabled`) and whether
+ * comics may pick their own number (`allow_number_picks`).
+ *
+ * Deliberately a one row read rather than a field off the mic list: the list is
+ * served from the static mics.json and would keep showing the grid for minutes
+ * after a host switched it off.
+ *
+ * Shares its key with SignupSheetToggle, so flipping the switch updates every
+ * screen reading it.
+ */
+export function useMicSignupSettings(micId: string, enabled = true) {
+  return useQuery({
+    queryKey: ['micSignupSettings', micId],
+    queryFn: () => fetchMicSignupSettings(micId),
+    enabled: enabled && !!micId,
   });
 }
 

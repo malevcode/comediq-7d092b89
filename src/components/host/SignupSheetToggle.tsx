@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { fetchMicSignupSettings, setMicSignupsEnabled } from '@/api/signups';
+import { fetchMicSignupSettings, setMicNumberPicksEnabled, setMicSignupsEnabled } from '@/api/signups';
 
 /**
  * The on-switch for a mic's signup sheet.
@@ -27,6 +27,9 @@ export function SignupSheetToggle({ micId, micSlug }: { micId: string; micSlug?:
   });
 
   const enabled = settings?.slots_enabled ?? false;
+  // A mic whose row predates the column reads as on, which is the column's own
+  // default: every mic that has numbers today keeps them.
+  const numberPicks = settings?.allow_number_picks ?? true;
 
   const mutation = useMutation({
     mutationFn: (next: boolean) =>
@@ -41,6 +44,27 @@ export function SignupSheetToggle({ micId, micSlug }: { micId: string; micSlug?:
         description: data.slots_enabled
           ? 'Comedians can take a spot on this mic from its listing.'
           : 'The sheet is hidden. Anyone already signed up keeps their spot.',
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Could not change that',
+        description: error.message,
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const numberPicksMutation = useMutation({
+    mutationFn: (next: boolean) => setMicNumberPicksEnabled(micId, next),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['micSignupSettings', micId] });
+      queryClient.invalidateQueries({ queryKey: ['openMics'] });
+      toast({
+        title: data.allow_number_picks ? 'Comics can pick their number' : 'You run the list in check-in order',
+        description: data.allow_number_picks
+          ? 'Once a comic checks in at the venue, they can take an open number.'
+          : 'The grid is hidden. You can still put anyone on any number yourself.',
       });
     },
     onError: (error: Error) => {
@@ -79,6 +103,27 @@ export function SignupSheetToggle({ micId, micSlug }: { micId: string; micSlug?:
             aria-label="Take signups for this mic on Comediq"
           />
         </div>
+
+        {/* Only once the sheet is on: with signups off there is no list for a
+            number to sit on, so the switch would be a question about nothing. */}
+        {enabled && (
+          <div className="mt-6 flex items-center justify-between gap-4 border-t border-[#07111f]/10 pt-5 dark:border-white/10">
+            <div className="min-w-0">
+              <p className="font-medium">Let comics pick their number</p>
+              <p className="mt-1 text-sm text-[#07111f]/70 dark:text-white/70">
+                {numberPicks
+                  ? 'A comic who has checked in at the venue can take an open number, first come first served.'
+                  : 'Comics cannot pick. The list runs in the order people check in, and you can still put anyone on any number.'}
+              </p>
+            </div>
+            <Switch
+              checked={numberPicks}
+              disabled={isLoading || numberPicksMutation.isPending}
+              onCheckedChange={(next) => numberPicksMutation.mutate(next)}
+              aria-label="Let comics pick their number on this mic"
+            />
+          </div>
+        )}
 
         {enabled && micSlug && (
           <Link

@@ -11,7 +11,7 @@ import {
   type LineupRow,
 } from "@/api/signups";
 import { fetchUserProfile } from "@/api/profiles";
-import { useCurrentUserHostForMic } from "@/hooks/useSignupEvents";
+import { useCurrentUserHostForMic, useMicSignupSettings } from "@/hooks/useSignupEvents";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { isLocationDenied, readPreciseLocation } from "@/utils/deviceLocation";
@@ -90,6 +90,8 @@ export interface Registration {
   checkInReason: string;
   /** True for the mic's verified host, who can set anyone's number. */
   isHost: boolean;
+  /** The host's switch. False means this room runs strictly in check-in order. */
+  allowNumberPicks: boolean;
   error: string | null;
   notice: string | null;
   clearMessages: () => void;
@@ -137,6 +139,7 @@ export function useMicRegistration(mic: OpenMic | null): Registration {
   });
 
   const { data: hostRecord } = useCurrentUserHostForMic(micId, Boolean(user?.id && micId));
+  const { data: micSettings } = useMicSignupSettings(micId);
 
   // The order shifts as other comics check in and pick numbers, so this keeps
   // refreshing for as long as the page is open.
@@ -304,6 +307,8 @@ export function useMicRegistration(mic: OpenMic | null): Registration {
       ? "Tap when you get to the venue. Your number comes from when you check in."
       : (window?.reason ?? "Check in opens 30 minutes before the mic starts."),
     isHost: Boolean(hostRecord?.is_verified),
+    // A mic whose row predates the column reads as on, matching the default.
+    allowNumberPicks: micSettings?.allow_number_picks ?? true,
     error,
     notice,
     clearMessages: () => {
