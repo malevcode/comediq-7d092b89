@@ -188,7 +188,15 @@ export function MicCheckInSteps({
           </div>
         )}
 
-        {registered && registration.totalSpots !== null && (
+        {/* The host can switch numbers off for a room they run strictly in
+            arrival order, and then there is no grid to show a comic. */}
+        {registered && !registration.allowNumberPicks && (
+          <div className="mt-4 text-base" style={{ color: v3colors.muted }}>
+            This host runs the list in check-in order.
+          </div>
+        )}
+
+        {registered && registration.allowNumberPicks && registration.totalSpots !== null && (
           <div className="mt-4">
             <div className="mb-2 text-[15px] font-semibold" style={{ color: v3colors.ink }}>
               Pick your preferred number

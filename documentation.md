@@ -2992,3 +2992,49 @@ Where the number lives: `mic_signups.signup_order`. `get_event_slots` lists who 
 ### Summarize
 - 2026-12-01: Built pick-your-slot (database, website). Replaces "order by arrival" for Comediq sign-up mics. The phone app screen is built separately in the app repo.
 - 2026-12-02: Superseded by `preferred_position`, one grid on both platforms, and a host override. See the 2026-12-02 entry above.
+
+## Summarize: a host switch for the numbers, and the stale labels cleared (2026-12-03)
+
+- **"Let comics pick their number" is a host switch now.** Some rooms want the paper sheet. Some hosts run
+  strictly in arrival order, where a grid of numbers only invites an argument. The switch sits under the
+  signup sheet settings in the host panel, under the on-switch for the sheet itself, and only shows once the
+  sheet is on: with signups off there is no list for a number to sit on.
+- **Where it lives: on the mic, not on each weekly sheet.** The brief suggested
+  `mic_signup_events.allow_number_picks` with "or on the mic if that's where host settings live", and it is
+  the mic. `slots_enabled`, the only other host switch, is on `open_mics_historical`, which is what
+  `SignupSheetToggle` writes. On the sheet it would have to be inherited by every new week the way
+  `lineup_by_checkin` is, and a host who switched it off in October would find it back on in November.
+  Column: `open_mics_historical.allow_number_picks`, boolean not null default true, so every mic that has
+  numbers today keeps them. Migration: `20261203120000_allow_number_picks.sql`, add-only.
+- **With the switch off:** the grid is gone for comics, the list runs in the order people check in, and
+  `claim_lineup_position` answers "This host runs the list in check-in order." for every comic, including one
+  moving a number they already hold.
+- **The host override still works, and that is why `get_event_lineup_v2` did not change.** It still honours
+  `preferred_position`; with nobody able to pick, every pick is null and the order is check-in order on its
+  own, except where the host placed someone. The host keeps the grid either way and it reads "Comics cannot
+  pick, but you can still put someone on one."
+- **One thing to know:** a number a comic picked *before* the switch went off keeps its place, because
+  nothing records whether a pick came from the comic or the host and the host's placements have to survive.
+  The host can clear it from the grid they still see.
+- **Read live, not from the mic list.** The switch is a one row read of `open_mics_historical` through
+  `useMicSignupSettings`, sharing its query key with the toggle. The mic list is served from the static
+  `mics.json`, so reading it there would keep showing the grid for minutes after a host switched it off.
+- **The 9 stale name labels are cleared, and a tenth that appeared overnight.**
+  `report_stale_labels.py` now reports 0 of 455 mics.
+  - The four Fear City rows (Sun, Tue, Wed, Thu, all 9 PM) lose the passed `9/10` date and keep
+    `*Show Dependent*`: that is a standing condition, not a dated one, so the mic still only runs when there
+    is a show that night.
+  - `6:30 Flop House Mic`, `Some Good Comedy`, `6 Gnihton Comediq Mic`, `Pure Chaos Mic @Flop House` and
+    `Yikes` (the tenth, `*SKIPS 12/1*`, which expired the day the previous batch shipped) lose their spent
+    `*SKIPS M/D*` labels. Each was one skipped night, not a closure, so the day and times are untouched.
+  - **Sick Hat is no longer listed.** Its label was `*Final: 9/16 & 10/7*`, the hiatus began after 10/7 and
+    the host never said it returns, so this is `active = false` rather than a rename, per the convention that
+    a removal keeps the row and its history. It also has a `removals` entry in
+    `scripts/ingest/open_mic_updates.json` now.
+  - Names were edited to drop only the expired label text. Several of these ("Some Good Comedy", "Yikes")
+    still lack the time-first prefix that `CLAUDE.md` asks for; adding one is a rename rather than a label
+    removal, so it is left for a naming pass.
+  - The ten rows were applied directly rather than by re-running
+    `apply_open_mic_updates.py`, which would have re-asserted all 132 edits, 14 removals and 38 new mics in
+    the batch file. The file is updated in place as the declared state, as the report instructs, so the next
+    full run agrees with the database.

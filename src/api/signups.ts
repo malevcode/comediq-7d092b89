@@ -143,7 +143,7 @@ export async function fetchCurrentUserHostForMic(micId: string) {
 export async function fetchMicSignupSettings(micId: string) {
   const { data, error } = await supabase
     .from('open_mics_historical')
-    .select('unique_identifier, slots_enabled, signup_method, signup_url')
+    .select('unique_identifier, slots_enabled, signup_method, signup_url, allow_number_picks')
     .eq('unique_identifier', micId)
     .maybeSingle();
 
@@ -186,6 +186,34 @@ export async function setMicSignupsEnabled(
   if (!data) {
     throw new Error(
       'That mic could not be updated. Signup sheets can only be switched on by the verified host of the mic, or an admin.',
+    );
+  }
+
+  return data;
+}
+
+/**
+ * Turn "let comics pick their number" on or off for a mic.
+ *
+ * Lives on the mic rather than on each weekly sheet, next to slots_enabled, so
+ * a host sets it once. With it off, claim_lineup_position refuses every comic
+ * and the list runs in check-in order; the host can still place people.
+ */
+export async function setMicNumberPicksEnabled(micId: string, enabled: boolean) {
+  const { data, error } = await supabase
+    .from('open_mics_historical')
+    .update({ allow_number_picks: enabled })
+    .eq('unique_identifier', micId)
+    .select('unique_identifier, allow_number_picks')
+    .maybeSingle();
+
+  if (error) throw error;
+
+  // RLS refusing the write is zero rows touched, not an error. Without this the
+  // switch would report success and change nothing.
+  if (!data) {
+    throw new Error(
+      'That mic could not be updated. The numbers switch can only be changed by the verified host of the mic, or an admin.',
     );
   }
 

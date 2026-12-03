@@ -1517,6 +1517,7 @@ export type Database = {
       open_mics_historical: {
         Row: {
           active: boolean | null
+          allow_number_picks: boolean
           aug_verification_status: string | null
           borough: string | null
           changes_updates: string | null
@@ -1565,6 +1566,7 @@ export type Database = {
         }
         Insert: {
           active?: boolean | null
+          allow_number_picks?: boolean
           aug_verification_status?: string | null
           borough?: string | null
           changes_updates?: string | null
@@ -1613,6 +1615,7 @@ export type Database = {
         }
         Update: {
           active?: boolean | null
+          allow_number_picks?: boolean
           aug_verification_status?: string | null
           borough?: string | null
           changes_updates?: string | null

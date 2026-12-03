@@ -1,6 +1,6 @@
 import { useParams, Navigate, Link, useNavigate } from 'react-router-dom';
 import { useOpenMics } from '@/hooks/useOpenMics';
-import { useCurrentUserHostForMic, useEventLineup, useEventSignups, useSignupEvents } from '@/hooks/useSignupEvents';
+import { useCurrentUserHostForMic, useEventLineup, useEventSignups, useMicSignupSettings, useSignupEvents } from '@/hooks/useSignupEvents';
 import { ArrivalCheckIn } from '@/components/signup/ArrivalCheckIn';
 import type { OpenMic } from '@/types/openMic';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -49,6 +49,10 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
   // Numbers are on every sheet now, not only the mics flagged as pick-your-slot,
   // so the lineup is read for all of them.
   const { data: lineup } = useEventLineup(event.id);
+  // The host's switch, read live rather than off the mic list, which is served
+  // from mics.json and would lag behind the toggle.
+  const { data: micSettings } = useMicSignupSettings(micId);
+  const allowNumberPicks = micSettings?.allow_number_picks ?? true;
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -264,16 +268,26 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
             </div>
           )}
 
-          {lineup && lineup.length > 0 && (
+          {lineup && lineup.length > 0 && !isHost && !allowNumberPicks && (
+            <p className="mt-4 text-sm text-[#07111f]/60 dark:text-white/60">
+              This host runs the list in check-in order.
+            </p>
+          )}
+
+          {lineup && lineup.length > 0 && (isHost || allowNumberPicks) && (
             <div className="mt-4">
               <p className="mb-2 text-sm font-semibold text-[#07111f] dark:text-white">
-                {isHost ? 'The numbers. Tap a square to put someone on it.' : 'Pick your preferred number'}
+                {isHost
+                  ? allowNumberPicks
+                    ? 'The numbers. Tap a square to put someone on it.'
+                    : 'The numbers. Comics cannot pick, but you can still put someone on one.'
+                  : 'Pick your preferred number'}
               </p>
               <PreferredNumberGrid
                 totalSpots={event.total_spots ?? lineup.length}
                 lineup={lineup}
                 mySignupId={currentUserSignup?.id ?? null}
-                canPick={Boolean(currentUserSignup && myLineupRow?.checked_in_at)}
+                canPick={Boolean(allowNumberPicks && currentUserSignup && myLineupRow?.checked_in_at)}
                 busy={claimMutation.isPending || hostAssignMutation.isPending}
                 onPick={(position) => claimMutation.mutate(position)}
                 isHost={isHost}
