@@ -3446,3 +3446,77 @@ browser**, so nothing was written to the real database; that is why the numbers 
 
 **Worth knowing:** the web has no refer pages of its own, so the three refer tiles point at `/growth` and
 `/claim-mics`, which are the closest real pages. Real refer pages would be a better home for them.
+
+## Summarize: hosts set the spots and the set length (2026-12-08)
+
+**What's new:** if you run a mic, you can now say **how many spots your list has** and **how long each
+set is**, right on the mic's signup page. No admin, no waiting.
+
+### Where it is
+
+On the signup page (`/mic/<slug>/signup`), next to "Who has signed up", a host sees a small **Edit**
+link. It opens a little panel right there on the page:
+
+- **Spots on the list**, the big row: a number with minus and plus buttons, 1 to 60.
+- **Minutes per set**, smaller: quick picks of 3, 4, 5, 7, 10, or Other for anything else.
+- **Save**, then a tick and "Saved", and the grid of numbered squares redraws straight away.
+- Underneath: "Changes this week's list and every list after it."
+
+Everyone, host or not, sees the line read **"1 of 12 spots taken · 11 left · 5 min sets"**. The grid
+draws exactly as many squares as there are spots.
+
+The same two controls are on the mic's card in the host dashboard. In the phone app, the mic shows
+"12 · 5 min sets" and a host gets an **Edit** link that opens the web page. There is no native editor on
+purpose: one editor is one thing to keep right.
+
+Two small tidies on the same screen: "Signup Sheet" is now "Signup sheet", and the little "1 / 15 spots"
+badge is gone because the line above already says it.
+
+### The rules it follows
+
+- **Too few spots is refused.** If 4 people have signed up and you try to set 2, nothing is saved and it
+  says "4 comics are already on the list. Set at least 4 spots."
+- **A number nobody can hold any more is handed back.** If someone picked #14 and you drop the list to
+  12, only that pick is cleared, and the panel tells you. That comic keeps their place by check-in time.
+  Everyone else's number is left alone.
+- **Next week starts at your number too.** New sheets open at whatever the mic is set to.
+- **Only the mic's host can do it**, and the database enforces that, not the screen. Someone who is not a
+  host sees no Edit link, and calling the function directly gets "Only this mic's host can change that."
+
+### Who counts as the mic's host
+
+The brief asked to reuse "the exact check `host_update_mics` uses: creator_id, an approved claim, the
+sheet's host, or a site admin". **`host_update_mics` actually tests something narrower**: a site admin,
+or a *verified* `mic_hosts` row. Rather than quietly pick one, the new `is_mic_admin` is the **union of
+both**, so nobody who can already edit a mic loses the ability to set its spots, and all four signals the
+brief named count. (Approving a claim sets `creator_id`, so the claim check is belt and braces.)
+
+### Under the hood
+
+`20261208120000_mic_slot_settings.sql`, add-only, nothing edited or dropped:
+
+- `open_mics_historical.default_total_spots`, 1 to 60, null meaning "carry on as before" (15).
+- `slot_duration_minutes` already existed and is reused. Its 1 to 30 check lives in the function rather
+  than on the table, because older rows hold values a table rule would reject.
+- `host_set_mic_slots(mic, spots, minutes)` saves both, updates this week's sheet, recounts how many
+  spots are left, and returns how many picked numbers it had to clear.
+- `get_or_create_signup_event_v2` **wraps** the original rather than replacing it: the original still
+  opens the sheet and still defaults to 15, and the wrapper corrects a brand new sheet to the mic's own
+  number. Both apps now call the wrapper.
+
+### Checked
+
+Everything was run on **throwaway mics inside transactions that roll back**, so no real mic was touched
+(confirmed afterwards: no leftover test mics, and no real mic has a spot count set):
+
+- Set 12 spots and 5 minutes: the sheet became 12 with 10 left, the mic saved 12 and 5, a comic on #3
+  kept it, and a comic on #14 had theirs cleared (1 cleared, reported back).
+- Setting 1 spot with 2 people signed up: refused with "2 comics are already on the list. Set at least 2
+  spots.", and nothing changed.
+- 61 spots and 45 minutes are both refused.
+- A new sheet on a mic set to 12 opens at 12; a mic with nothing set still opens at 15.
+- A non-host: `is_mic_admin` false, and the function refused.
+
+**Not checked in a browser:** the panel itself only appears to a signed-in host, and there are no host
+test credentials here, so the admin view was verified at the database level and by reading the code, not
+by clicking it. Signed out, the page correctly shows no sheet and no Edit link.

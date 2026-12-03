@@ -22,6 +22,7 @@ import {
   signUpForEvent,
 } from '@/api/signups';
 import { PreferredNumberGrid } from '@/components/signup/PreferredNumberGrid';
+import { MicSlotSettings, useIsMicAdmin } from '@/components/host/MicSlotSettings';
 import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { generateVenueSlug } from '@/utils/slugify';
@@ -53,6 +54,9 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
   // from mics.json and would lag behind the toggle.
   const { data: micSettings } = useMicSignupSettings(micId);
   const allowNumberPicks = micSettings?.allow_number_picks ?? true;
+  const isMicAdmin = useIsMicAdmin(micId);
+  // The mic's own set length. 5 is what the sheet has always assumed.
+  const slotMinutes = mic.slotDurationMinutes ?? 5;
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -169,15 +173,13 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
       <CardHeader>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <CardTitle className="text-xl text-[#07111f] dark:text-white">Signup Sheet</CardTitle>
+            <CardTitle className="text-xl text-[#07111f] dark:text-white">Signup sheet</CardTitle>
             <CardDescription className="text-[#07111f]/60 dark:text-white/60">
               {format(new Date(`${event.event_date}T00:00:00`), 'EEEE, MMMM d, yyyy')}
               {event.event_time ? ` at ${event.event_time}` : ''}
             </CardDescription>
           </div>
-          <Badge variant="outline" className="w-fit border-[#07111f]/10 bg-white/40 text-[#07111f] dark:border-white/10 dark:bg-white/10 dark:text-white">
-            {confirmedSignups.length} / {event.total_spots} spots
-          </Badge>
+          {/* The "N of M spots taken" line below says this already. */}
         </div>
         {event.notes && (
           <CardDescription className="pt-2 text-[#07111f]/60 dark:text-white/60">
@@ -188,11 +190,23 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
       <CardContent className="grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start">
         {/* Phone: the list first, then the form. Desktop: the form on the left, the list on the right. */}
         <div className="lg:order-2">
-          <div className="mb-3 flex items-center justify-between gap-3 text-sm">
-            <p className="font-semibold text-[#07111f] dark:text-white">Who has signed up</p>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
+            <p className="flex items-center gap-2.5 font-semibold text-[#07111f] dark:text-white">
+              Who has signed up
+              {isMicAdmin && (
+                <MicSlotSettings
+                  micId={micId}
+                  totalSpots={event.total_spots}
+                  slotMinutes={slotMinutes}
+                  onSaved={refreshSignupData}
+                />
+              )}
+            </p>
             <span className="font-semibold text-[#07111f] dark:text-white">
               {confirmedSignups.length} of {event.total_spots} spots taken
-              <span className="font-normal text-[#07111f]/60 dark:text-white/60"> · {spotsRemaining} left</span>
+              <span className="font-normal text-[#07111f]/60 dark:text-white/60">
+                {' '}· {spotsRemaining} left · {slotMinutes} min sets
+              </span>
             </span>
           </div>
           {isLoading ? (

@@ -42,7 +42,11 @@ export async function getOrCreateNextEvent(micId: string, micDay: string, micSta
   const pad = (n: number) => String(n).padStart(2, '0');
   const eventDate = `${nextDate.getFullYear()}-${pad(nextDate.getMonth() + 1)}-${pad(nextDate.getDate())}`;
 
-  const { data, error } = await (supabase as any).rpc('get_or_create_signup_event', {
+  // v2 starts a brand new sheet at the mic's own spot count
+  // (open_mics_historical.default_total_spots) when the host has set one. It
+  // wraps the original, which is untouched and still the thing that opens the
+  // sheet.
+  const { data, error } = await (supabase as any).rpc('get_or_create_signup_event_v2', {
     p_mic_id: micId,
     p_event_date: eventDate,
     p_event_time: micStartTime || null,
