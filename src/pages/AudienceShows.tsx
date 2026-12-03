@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { format, parseISO } from "date-fns";
 import { useAudienceShows } from "@/hooks/useAudienceShows";
 import { AudienceShowCard } from "@/components/shows/AudienceShowCard";
@@ -7,6 +7,7 @@ import { FeaturedShowHero } from "@/components/shows/FeaturedShowHero";
 import { AudienceShowDetailModal } from "@/components/shows/AudienceShowDetailModal";
 import AudienceShowsMap from "@/components/map/AudienceShowsMap";
 import { AudienceShow } from "@/api/audienceShows";
+import { isMalevShow } from "@/api/showReservations";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Ticket, Calendar } from "lucide-react";
@@ -39,6 +40,7 @@ interface AudienceShowsProps {
 
 export default function AudienceShows({ searchTerm, borough, showType, viewMode }: AudienceShowsProps) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [selectedShow, setSelectedShow] = useState<AudienceShow | null>(null);
 
   const filters = useMemo(() => ({
@@ -55,13 +57,21 @@ export default function AudienceShows({ searchTerm, borough, showType, viewMode 
   useEffect(() => {
     if (showIdFromUrl && shows && shows.length > 0 && !selectedShow) {
       const showFromUrl = shows.find(s => s.id === showIdFromUrl);
-      if (showFromUrl) {
+      if (showFromUrl && isMalevShow(showFromUrl.title)) {
+        navigate(`/MalevAndFriends?show=${showFromUrl.id}`, { replace: true });
+      } else if (showFromUrl) {
         setSelectedShow(showFromUrl);
       }
     }
-  }, [showIdFromUrl, shows, selectedShow]);
+  }, [showIdFromUrl, shows, selectedShow, navigate]);
 
   const handleShowSelect = (show: AudienceShow) => {
+    // Malev & Friends sells its own tickets on /MalevAndFriends, so a tap goes
+    // there instead of opening the detail modal. Every other show is unchanged.
+    if (isMalevShow(show.title)) {
+      navigate(`/MalevAndFriends?show=${show.id}`);
+      return;
+    }
     setSelectedShow(show);
     setSearchParams({ show: show.id });
   };

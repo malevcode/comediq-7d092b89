@@ -44,6 +44,22 @@ export interface ShowReservation {
   story_due_at: string | null;
   story_posted: boolean;
   created_at: string;
+  /** Set once the reservation becomes a ticket (2026-12-04). */
+  user_id?: string | null;
+  laughpass?: boolean;
+  ticket_code?: string | null;
+  ticket_no?: number | null;
+  claimed_at?: string | null;
+}
+
+/** A show plus the one ticket a person holds for it. */
+export interface TicketWithShow extends ShowReservation {
+  audience_shows?: MalevShow | null;
+}
+
+/** Is this one of ours? The database agrees, in is_malev_show_title. */
+export function isMalevShow(title?: string | null): boolean {
+  return /malev\s*(&|and)\s*friends/i.test(title ?? '');
 }
 
 /** Today in New York as YYYY-MM-DD, so a show tonight still counts as upcoming. */
@@ -89,6 +105,75 @@ export async function reserveShowSpot(input: {
 
   if (error) throw new Error(error.message || 'That reservation did not go through.');
   return (Array.isArray(data) ? data[0] : data) as ShowReservation;
+}
+
+/**
+ * Reserve and get a ticket back: a code for the QR and a running number.
+ *
+ * This wraps the original reserve_show_spot rather than replacing it, so the
+ * promo rules live in exactly one place. A signed-in person has the ticket put
+ * on their account straight away; a signed-out one claims it later by opening
+ * their QR.
+ */
+export async function reserveShowTicket(input: {
+  showId: string;
+  name: string;
+  email: string;
+  instagramHandle?: string;
+  partySize: number;
+  promoCode?: string;
+  useLaughpass?: boolean;
+}): Promise<ShowReservation> {
+  const { data, error } = await (supabase as any).rpc('reserve_show_ticket', {
+    p_show_id: input.showId,
+    p_name: input.name,
+    p_email: input.email,
+    p_instagram_handle: input.instagramHandle || null,
+    p_party_size: input.partySize,
+    p_promo_code: input.promoCode || null,
+    p_use_laughpass: Boolean(input.useLaughpass),
+  });
+
+  if (error) throw new Error(error.message || 'That reservation did not go through.');
+  return (Array.isArray(data) ? data[0] : data) as ShowReservation;
+}
+
+/** Put a ticket on the signed-in account. What the QR link does. */
+export async function claimTicket(code: string): Promise<ShowReservation> {
+  const { data, error } = await (supabase as any).rpc('claim_ticket', { p_code: code });
+  if (error) throw new Error(error.message || 'We could not find that ticket.');
+  return (Array.isArray(data) ? data[0] : data) as ShowReservation;
+}
+
+/** One show by id, for /MalevAndFriends?show=<id>. */
+export async function fetchShowById(showId: string): Promise<MalevShow | null> {
+  const { data, error } = await (supabase as any)
+    .from('audience_shows')
+    .select('id, title, show_date, show_time, doors_time, venue_name, venue_address')
+    .eq('id', showId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return (data as MalevShow | null) ?? null;
+}
+
+/** "Show #14": how many of these nights have run up to and including this one. */
+export async function fetchShowNumber(showId: string): Promise<number | null> {
+  const { data, error } = await (supabase as any).rpc('show_number', { p_show_id: showId });
+  if (error) return null;
+  return typeof data === 'number' ? data : null;
+}
+
+/** Every ticket on the signed-in account, newest show first. */
+export async function fetchMyTickets(): Promise<TicketWithShow[]> {
+  const { data, error } = await (supabase as any)
+    .from('show_reservations')
+    .select('*, audience_shows(id, title, show_date, show_time, doors_time, venue_name, venue_address)')
+    .not('ticket_code', 'is', null)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return (data ?? []) as TicketWithShow[];
 }
 
 /** An email left while no show is on sale. */

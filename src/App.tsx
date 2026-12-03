@@ -28,6 +28,7 @@ import ListingV2 from "./pages/ListingV2";
 // Malev & Friends reservations (2026-12-03) and the admin list behind them.
 const MalevAndFriends = lazy(() => import("./pages/MalevAndFriends"));
 const AdminReservations = lazy(() => import("./pages/AdminReservations"));
+const TicketClaim = lazy(() => import("./pages/TicketClaim"));
 const V3Layout = lazy(() => import("./pages/v3/V3Layout"));
 const V3Home = lazy(() => import("./pages/v3/V3Home"));
 const V3Map = lazy(() => import("./pages/v3/V3Map"));
@@ -361,6 +362,8 @@ function AppShell() {
                 one spelling. */}
             <Route path="/MalevAndFriends" element={<MalevAndFriends />} />
             <Route path="/admin/reservations" element={<AdminReservations />} />
+            {/* What the QR on a ticket opens. */}
+            <Route path="/t/:code" element={<TicketClaim />} />
             <Route path="/playlists" element={<Playlists />} />
             <Route path="/playlists/:playlistId" element={<PlaylistDetail />} />
             <Route path="/home" element={<Navigate to="/" replace />} />
