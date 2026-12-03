@@ -443,15 +443,17 @@ export default function MalevAndFriends() {
               ) : user ? (
                 <div className="text-sm" style={{ color: v3colors.muted }}>
                   LaughPass members get in on their pass.{' '}
-                  {/* The same upgrade path CreditBalance.tsx uses; there is no
-                      standalone /laughpass page to link at. */}
-                  <Link
-                    to={`/auth?next=${encodeURIComponent(location.pathname + location.search)}&plans=true`}
+                  {/* LaughPass is sold on showtn.com, which is a different
+                      site, so this opens in its own tab. */}
+                  <a
+                    href="https://showtn.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="font-semibold underline"
                     style={{ color: v3colors.royal }}
                   >
                     Get LaughPass
-                  </Link>
+                  </a>
                 </div>
               ) : (
                 <div className="text-sm" style={{ color: v3colors.muted }}>
