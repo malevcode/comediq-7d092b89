@@ -3038,3 +3038,93 @@ Where the number lives: `mic_signups.signup_order`. `get_event_slots` lists who 
     `apply_open_mic_updates.py`, which would have re-asserted all 132 edits, 14 removals and 38 new mics in
     the batch file. The file is updated in place as the declared state, as the report instructs, so the next
     full run agrees with the database.
+
+## Summarize: reserve a free spot at Malev & Friends (2026-12-03)
+
+**The short version:** there is a new page at **comediq.com/MalevAndFriends**. You type your name and
+email, pick how many people are coming, and your spot is saved. It is free. It works from anywhere, so
+somebody watching a StoryTime story on their phone can reserve right then.
+
+### What a visitor sees
+
+1. **The show at the top.** The page looks up the next Malev & Friends show by itself and shows the date,
+   time, venue and address. Right now that is Saturday, December 5, 9:00 PM, Brooklyn Art Haus,
+   24 Marcy Avenue. When that show passes, the page moves to the next one with no work from anybody.
+2. **If there is no show booked**, it says "Next show date coming soon" and asks for an email instead, so
+   nobody leaves with nothing.
+3. **The form**, biggest box first, which is why the name and email boxes are the tallest: full name,
+   email, Instagram handle, party size (1 to 4), and a small optional "Have a promo code?" box. The button
+   says "Reserve my spot".
+4. **A thank you page** that says "You're in.", repeats the show details, and has an "Add to calendar"
+   button that downloads a calendar file.
+
+**There is no location check and no sign-in on this page, on purpose.** Checking in at a venue is a
+different feature, for open mic lineups. Reserving a ticket has to work from a couch.
+
+### The promo code
+
+The code is read on the server, not in the browser, so nobody can fake it:
+
+- Type **STORYTIME** (any capitalisation, extra spaces are fine) and the reservation is saved as
+  `source = 'storytime'` with a deadline: **11:59pm New York time on the Monday after the show**. A
+  Saturday, December 5 show gives Monday, December 7. A show that falls on a Monday gives the *next*
+  Monday, not that same night. The thank you page then adds: "Post your StoryTime story by Monday,
+  December 7 at 11:59pm. Tag @malevcomedy."
+- **Any other code** is saved exactly as typed, with `source = 'promo'`.
+- **No code** means `source = 'direct'`.
+- An email left when no show is booked is `source = 'waitlist'`.
+
+### Where the reservations go
+
+A new table, **`show_reservations`**: `show_id`, `name`, `email`, `instagram_handle`, `party_size`,
+`promo_code`, `source`, `story_due_at`, `story_posted`, `created_at`.
+
+**Why a new table, when the rule was to reuse one.** Two tables already existed and neither could hold
+these rows:
+
+- **`show_rsvps`** needs a `user_id` and the code behind it (`rsvpForShow`) turns away anyone who is not
+  signed in. This page has to take a reservation from somebody with no account. Reusing it would have
+  meant removing that requirement, which is not an add-only change, and opening up anonymous writes on
+  the table the signed-in RSVP feature also uses.
+- **`ticket_purchases`** is built for Stripe: it demands a price in cents and a payment id. These
+  reservations are free.
+
+**Both tables were left exactly as they are.** Nothing was dropped or renamed.
+
+Writes go through two database functions, `reserve_show_spot` and `join_show_waitlist`, instead of
+straight from the browser. That keeps the promo rules and the Monday maths in one place and off the
+visitor's device, where a wrong clock or time zone would get the deadline wrong. Emails and Instagram
+handles are **readable by admins only**; a logged-out visitor can write a reservation and cannot read a
+single one back.
+
+### The admin list
+
+**comediq.com/admin/reservations**, locked to admins the same way `/admintest` is (`isAdmin` from the
+profile, and the table's own security rule says the same). It lists show, name and email, Instagram
+handle, party size, source, story due date, and a **story posted checkbox** that saves as soon as it is
+ticked. There are two dropdowns to narrow the list: by show and by source.
+
+### The old Eventbrite flow is still there, untouched
+
+As asked, nothing was deleted, so be aware there are now two ways to get a ticket to this show:
+
+- Every Malev & Friends row in `audience_shows` still carries its
+  **`external_ticket_url`** pointing at Eventbrite
+  (`eventbrite.com/e/malevfriends-comedy-show-tickets-1976414851023`), and
+  `src/components/shows/AudienceShowDetailModal.tsx` still offers it as a ticket link. So the show page
+  inside the app still sends people to Eventbrite, while /MalevAndFriends takes the reservation here.
+  **Clearing `external_ticket_url` on those rows is the one step that would retire Eventbrite,** and it
+  was deliberately not done.
+- `src/config/listYourShow.ts`, `src/pages/ListYourShow.tsx` and `src/pages/ListingV2.tsx` mention
+  Eventbrite as somewhere a producer might already sell tickets. That wording is unrelated to this page
+  and was left alone.
+
+### Checked
+
+All three code paths were run against the real database functions and then rolled back, so no test rows
+were left behind: STORYTIME landed on Monday, December 7 at 11:59pm ET (stored as 04:59 UTC, and a July
+date correctly stores 03:59 UTC on daylight time); another code saved as `promo` with the text kept; no
+code saved as `direct`. A party size of 9 is clamped to 4, an email with no "@" is refused, a logged-out
+visitor can reserve, and the same visitor reading the table back gets nothing.
+
+Migration: `supabase/migrations/20261203140000_show_reservations.sql`, add-only.
