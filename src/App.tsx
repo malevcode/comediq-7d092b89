@@ -29,6 +29,7 @@ import ListingV2 from "./pages/ListingV2";
 const MalevAndFriends = lazy(() => import("./pages/MalevAndFriends"));
 const AdminReservations = lazy(() => import("./pages/AdminReservations"));
 const TicketClaim = lazy(() => import("./pages/TicketClaim"));
+const V3ManageShow = lazy(() => import("./pages/v3/manage/V3ManageShow"));
 const V3Layout = lazy(() => import("./pages/v3/V3Layout"));
 const V3Home = lazy(() => import("./pages/v3/V3Home"));
 const V3Map = lazy(() => import("./pages/v3/V3Map"));
@@ -311,6 +312,9 @@ function AppShell() {
             <Route path="/profile" element={<Profile />} />
             <Route element={<V3Layout />}>
               <Route path="/manage" element={<V3ManageHome />} />
+              {/* More specific than /manage/:listingId, which React Router
+                  ranks ahead of it regardless of order. */}
+              <Route path="/manage/show/:id" element={<V3ManageShow />} />
               <Route path="/manage/:listingId" element={<V3ManageListing />} />
               <Route path="/sets" element={<V3Sets />} />
               <Route path="/sets/:setId" element={<V3SetReview />} />

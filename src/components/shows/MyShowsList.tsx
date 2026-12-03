@@ -46,18 +46,34 @@ export function MyShowsList() {
       <div className="h2">Your shows</div>
       <div className="flex flex-col gap-1.5">
         {shows.map((show) => (
-          <Link key={show.id} to={`/laugh?show=${show.id}`} className="rounded-[14px] p-3">
-            <div className="lf truncate text-[15px]">{show.title}</div>
-            <div className="mt-0.5 text-xs" style={{ color: '#AEB9D6' }}>
-              {[
-                formatShowDate(show.show_date),
-                show.venue_name,
-                show.is_active === false ? 'Hidden' : 'Live',
-              ]
-                .filter(Boolean)
-                .join(' · ')}
+          <div key={show.id} className="flex items-center gap-3 rounded-[14px] p-3">
+            <div className="min-w-0 flex-1">
+              <div className="lf truncate text-[15px]">{show.title}</div>
+              <div className="mt-0.5 text-xs" style={{ color: '#AEB9D6' }}>
+                {[
+                  formatShowDate(show.show_date),
+                  show.venue_name,
+                  show.is_active === false ? 'Hidden' : 'Live',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </div>
             </div>
-          </Link>
+            <Link
+              to={`/laugh?show=${show.id}`}
+              className="shrink-0 text-xs font-semibold underline"
+              style={{ color: '#AEB9D6' }}
+            >
+              View
+            </Link>
+            <Link
+              to={`/manage/show/${show.id}`}
+              className="shrink-0 rounded-full px-4 py-2 text-sm font-bold"
+              style={{ background: '#1E4894', color: '#FFFFFF' }}
+            >
+              Edit
+            </Link>
+          </div>
         ))}
       </div>
     </>

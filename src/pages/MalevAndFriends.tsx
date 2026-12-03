@@ -273,7 +273,17 @@ export default function MalevAndFriends() {
               Loading the next date…
             </p>
           ) : show ? (
-            <ShowDetails show={show} tone="onDeep" />
+            <>
+              <ShowDetails show={show} tone="onDeep" />
+              {/* What the host wrote. The Laugh card never shows a description,
+                  and Malev cards no longer open the modal that did, so this is
+                  where an edited description actually reaches a guest. */}
+              {show.description ? (
+                <p className="mb-0 mt-4 text-[15px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.82)' }}>
+                  {show.description}
+                </p>
+              ) : null}
+            </>
           ) : (
             <div>
               <h2 className="m-0 mb-2" style={{ ...V3_DISPLAY_STYLE, fontSize: 26, color: v3colors.white }}>
