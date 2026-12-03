@@ -120,6 +120,13 @@
     display: none;  /* Chrome, Safari and Opera */
   }
 
+  /* The canvas itself, so the very first paint and the overscroll area are
+     dark no matter which route loads or how the mobile URL bar moves. A
+     `position: fixed` layer cannot cover either case on its own. */
+  html {
+    background-color: #07111f;
+  }
+
   body {
     @apply bg-background text-foreground;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;

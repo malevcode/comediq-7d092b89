@@ -54,3 +54,4 @@ __pycache__/
 
 # Local design handoff reference material, not part of the app
 /comediq-redesign-handoff
+test-results/

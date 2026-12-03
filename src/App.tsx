@@ -30,6 +30,8 @@ const MalevAndFriends = lazy(() => import("./pages/MalevAndFriends"));
 const AdminReservations = lazy(() => import("./pages/AdminReservations"));
 const TicketClaim = lazy(() => import("./pages/TicketClaim"));
 const V3ManageShow = lazy(() => import("./pages/v3/manage/V3ManageShow"));
+// The app's profile, ported. The old tabbed page stays at /classic/profile.
+const V3ProfileNew = lazy(() => import("./pages/v3/V3ProfileNew"));
 const V3Layout = lazy(() => import("./pages/v3/V3Layout"));
 const V3Home = lazy(() => import("./pages/v3/V3Home"));
 const V3Map = lazy(() => import("./pages/v3/V3Map"));
@@ -309,7 +311,7 @@ function AppShell() {
                 versions stay at /v3, /v3/map and /v3/profile. */}
             <Route path="/" element={<Index />} />
             <Route path="/perform" element={<TabProvider><Perform /></TabProvider>} />
-            <Route path="/profile" element={<Profile />} />
+            <Route path="/profile" element={<V3ProfileNew />} />
             <Route element={<V3Layout />}>
               <Route path="/manage" element={<V3ManageHome />} />
               {/* More specific than /manage/:listingId, which React Router
@@ -327,7 +329,7 @@ function AppShell() {
               <Route path="mic/:micId" element={<V3MicDetail />} />
               <Route path="sets" element={<V3Sets />} />
               <Route path="sets/:setId" element={<V3SetReview />} />
-              <Route path="profile" element={<V3Profile />} />
+              <Route path="profile" element={<V3ProfileNew />} />
               <Route path="listing" element={<V3AddListing />} />
               <Route path="manage" element={<V3ManageHome />} />
               <Route path="manage/:listingId" element={<V3ManageListing />} />
