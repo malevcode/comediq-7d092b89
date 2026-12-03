@@ -30,6 +30,8 @@ export interface MalevShow {
   doors_time: string | null;
   venue_name: string;
   venue_address: string | null;
+  /** What the host writes about the night, editable at /manage/show/:id. */
+  description?: string | null;
 }
 
 export interface ShowReservation {
@@ -76,7 +78,7 @@ function todayNY(): string {
 export async function fetchNextMalevShow(): Promise<MalevShow | null> {
   const { data, error } = await (supabase as any)
     .from('audience_shows')
-    .select('id, title, show_date, show_time, doors_time, venue_name, venue_address')
+    .select('id, title, show_date, show_time, doors_time, venue_name, venue_address, description')
     .ilike('title', `%${MALEV_SHOW_TITLE}%`)
     .gte('show_date', todayNY())
     .order('show_date', { ascending: true })
@@ -124,7 +126,9 @@ export async function reserveShowTicket(input: {
   promoCode?: string;
   useLaughpass?: boolean;
 }): Promise<ShowReservation> {
-  const { data, error } = await (supabase as any).rpc('reserve_show_ticket', {
+  // v2 looks the code up in show_promo_codes instead of keying off the
+  // literal word STORYTIME. reserve_show_ticket is left in place behind it.
+  const { data, error } = await (supabase as any).rpc('reserve_show_ticket_v2', {
     p_show_id: input.showId,
     p_name: input.name,
     p_email: input.email,
@@ -149,7 +153,7 @@ export async function claimTicket(code: string): Promise<ShowReservation> {
 export async function fetchShowById(showId: string): Promise<MalevShow | null> {
   const { data, error } = await (supabase as any)
     .from('audience_shows')
-    .select('id, title, show_date, show_time, doors_time, venue_name, venue_address')
+    .select('id, title, show_date, show_time, doors_time, venue_name, venue_address, description')
     .eq('id', showId)
     .maybeSingle();
 

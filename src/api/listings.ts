@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { resolvedVenue, type ListingForm, type ListingKind } from "@/utils/listingForm";
 import { micRowFromForm, type MicChangeRequest } from "@/utils/micRowMapping";
+import { addPromoCode } from "@/api/showEditing";
 
 /**
  * Host listings against the real tables, the same way the mobile app does
@@ -98,8 +99,27 @@ async function publishShow(form: ListingForm): Promise<PublishResult> {
   });
 
   if (error) throw new Error(error.message || "Could not publish that show.");
-  const row = (Array.isArray(data) ? data[0] : data) as { id?: string } | null;
+  const row = (Array.isArray(data) ? data[0] : data) as
+    | { id?: string; parent_show_id?: string | null }
+    | null;
   if (!row?.id) throw new Error("Could not publish that show.");
+
+  // A code typed on the form becomes a real show_promo_codes row once the show
+  // exists. publish_show itself is left alone, so this is the client's job.
+  // A failure here must not lose the show, which is already live.
+  const code = form.promo.trim();
+  if (code) {
+    try {
+      await addPromoCode({
+        show: { id: String(row.id), parent_show_id: row.parent_show_id ?? null },
+        code,
+        note: "Added with the show.",
+      });
+    } catch (codeError) {
+      console.error("The show published, but its promo code did not save.", codeError);
+    }
+  }
+
   return { micId: String(row.id), presentationSaved: true, isShow: true };
 }
 

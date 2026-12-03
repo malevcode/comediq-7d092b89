@@ -3288,3 +3288,91 @@ hide the mic row, which needs an admin.
 Migration: `supabase/migrations/20261205120000_publish_show.sql`, add-only. No existing policy was
 changed or dropped; `publish_show` is security definer because the public insert policy on
 `audience_shows` deliberately refuses `verified = true`.
+
+## Summarize: you own your shows, and you can edit them like Partiful (2026-12-06)
+
+Three things: the Malev & Friends shows are now **yours** in the database, promo codes are **rows you
+manage** instead of one word hardcoded in a function, and you can **edit a show by tapping it**, the way
+Partiful works.
+
+### Who owns the shows
+
+Every Malev & Friends row had `submitted_by` empty, which meant nobody owned them and nobody could edit
+them. All **17 rows** are now yours (`adammalev@gmail.com`, `4e092019-f3ed-4120-a4ff-41d2aa02f83e`).
+Only empty values were filled in; nothing that already had an owner was touched.
+
+The rows: `15a72b89-3ea6-4ad3-ab4e-922782c35f14` (the parent), `5caec9a5-d6ac-4be4-b9b3-b3b6e7f2beb4`,
+`4980ddba-d375-44f2-b3ed-2ad458573bf5`, `da3a0759-6890-4905-92fb-a0db004f7682`,
+`5ba1bead-a270-4288-b1ce-8aaa547699a9`, `5a8f0197-4297-4e5b-8a81-a07b22c5e245`,
+`76fdb1aa-0fb3-4cf4-9e16-d4dffcbe1492`, `18616325-bd30-4a11-b82f-eada594ecc04`,
+`12a080b5-4867-4acd-a3cf-ad28e03118c7`, `6b2b5a97-acc6-4d33-8311-c47495360942`,
+`ee39cfc6-e7a4-466b-958f-66fbb7f13550`, `616b7615-09f4-4436-8b97-6af5fc286a25`,
+`328ceb4c-2a58-4f25-ae06-7c36cce6ca2b`, `12038103-a886-4554-8a90-b0577e7fb475`,
+`2b2f908e-0656-4168-a056-773e7f954db9`, `d74c8c37-6c7c-4eee-ab38-4b3a90e88097`,
+`2dad0330-fec7-4b2a-80fb-bad3c6d6e1ac`.
+
+### Promo codes are rows now
+
+The word STORYTIME used to be written into `reserve_show_spot`. There is a **`show_promo_codes`** table
+instead: a code belongs to a whole series or to one date, and carries a kind (`promo`, or `storytime`
+which adds the Monday post deadline), an on/off switch, an optional max uses and an optional expiry.
+**Only the show's owner (or an admin) can see or change its codes.** There is no delete: turning a code
+off means `active = false`, so a spent code stays on the record.
+
+STORYTIME is seeded as a row on the Malev & Friends series, so it works exactly as before.
+
+**`reserve_show_ticket_v2`** does the reserving now. It looks the typed code up for that show first: if
+it is not there, not active, expired or used up, it refuses with **"That code isn't active for this
+show."** and **writes nothing**. Then it calls the original `reserve_show_ticket` and sets the source
+from the code's kind. The old function is still there, untouched, behind it.
+
+A code typed on the add-a-show form becomes a real code row once the show is live.
+
+### Editing a show
+
+**Manage** gives each show an **Edit** button and a **View** link. Edit opens **/manage/show/:id**, which
+is the show's own page with everything tappable: title, flier, date, doors, show time, venue (searching
+the same venue list the add form uses), description, ticket link and price. There is no separate form.
+A dashed sky outline marks what can be tapped, and a pencil shows on touch screens where there is no
+hover.
+
+Nothing saves until you press **Save changes** on the bar that slides in once something differs.
+**Discard** throws the edits away. For a show in a series there is a **This date / All upcoming dates**
+toggle. After saving you get a tick and **"Saved. It's live."** There is no approval step. At the bottom,
+**Hide this show** takes it off the Laugh tab behind a confirm; **nothing is ever deleted**.
+
+The promo codes section sits below the ticket link, in edit mode only: each code with its kind, how many
+times it has been used, and an active toggle, plus an inline row to add one that saves on Enter.
+
+`update_own_show` enforces the rule in the database too: it refuses anyone who is not the owner or an
+admin, and **"All upcoming dates" deliberately never carries the date across**, because moving every date
+onto one date is never what anybody means.
+
+### One thing that turned up
+
+The Laugh card has never shown a show's description, only the popup did, and Malev & Friends cards stopped
+opening that popup in the 2026-12-04 change. So a description edited here had nowhere to appear. The
+show page now shows it under the date and venue, which is where a guest coming from Laugh actually lands.
+
+### In the app
+
+The add-a-show form gained the **promo code** field as its last and smallest row, saved into
+`show_promo_codes` after publish. **Manage** lists your shows with an **Edit** button that opens
+`comediq.com/manage/show/<id>` in a browser. There is no native editor on purpose: one editor, one place
+to fix it.
+
+### Checked
+
+- Changed the **Dec 12** show to 9:30 PM with **"This date"**: Dec 12 moved, Dec 5, 19 and 26 stayed at
+  9:00 PM. Then set a description with **"All upcoming dates"**: every upcoming date got it and **no date
+  changed**. Both confirmed in a browser on /laugh and on /MalevAndFriends.
+- Added **TESTCODE** (promo), reserved with it (the uses count read **1**), then turned it off and a new
+  reserve with it was refused with no row written. **TESTCODE is left inactive, not deleted**, and its
+  one reservation is named "TEST RESERVATION do not seat" so it is obvious.
+- **STORYTIME through v2** still lands on Monday 11:59pm New York.
+- A **non-owner** calling `update_own_show` is refused with "That show is not yours to edit.", and a
+  signed-out visitor hitting /manage/show/:id gets a plain "That show is not yours to edit" page.
+
+Migration: `supabase/migrations/20261206120000_promo_codes_and_show_editing.sql`, add-only. No policy or
+function was changed or dropped; `reserve_show_ticket`, `reserve_show_spot` and `publish_show` are all
+exactly as they were.
