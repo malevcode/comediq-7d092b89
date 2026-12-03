@@ -76,6 +76,8 @@ export interface ListingForm {
   lineup: string;
   laughpass: boolean;
   lpCount: string;
+  /** Optional discount code shown with the show (audience_shows.showtn_discount_code). */
+  promo: string;
 }
 
 export const EMPTY_LISTING: ListingForm = {
@@ -120,6 +122,7 @@ export const EMPTY_LISTING: ListingForm = {
   desc: '',
   lineup: 'Public',
   laughpass: false,
+  promo: '',
   lpCount: '2',
 };
 

@@ -3222,3 +3222,69 @@ and `/t/<code>` while signed out redirected to `/auth/sign-in?next=/t/<code>`. T
 reservations the browser wrote were deleted afterwards.
 
 `qrcode.react` is a new dependency. The iOS build number stays at **13**, which has not been uploaded.
+
+## Summarize: shows published at /add-show now actually go live (2026-12-05)
+
+**The bug.** You could add a show at /add-show, see "Your show is live", and then never find it anywhere.
+It was not live. The form saved **every** listing into `open_mics_historical`, the open mic table, as a
+"trial" mic. The Laugh tab does not read that table. It reads `audience_shows`, and only rows that are
+verified, active and switched on. So a show saved the old way was invisible to everybody, including the
+person who listed it.
+
+**The fix.** When the thing being listed is a show, it now goes into `audience_shows` through a new
+database function, **`publish_show`**, which writes it **verified, active and live immediately, with no
+admin approval**, under the account of whoever listed it. **Mics are untouched** and still go through
+`open_mics_historical` exactly as before.
+
+### What changed on the website
+
+- **You have to be signed in to list a show.** A show records who listed it, so /add-show now sends a
+  signed-out visitor to sign in *before* the form instead of at the end. Whatever was typed is kept in
+  the draft, so coming back loses nothing. Mics are unchanged: you can still fill a mic in signed out and
+  sign in at the end.
+- **The show form gained two small rows at the bottom:** an optional **promo code**, and the **free for
+  LaughPass members** checkbox with a seat limit. The ticket link field (Partiful, Eventbrite, Posh, or
+  anything else) was already there.
+- **The success screen** still says "Your show is live" and now adds a **"See it on the Laugh tab"**
+  button. For a show it also says "It is on the Laugh tab now, with no approval needed" instead of the
+  mic wording about waiting for an admin.
+- **Manage** lists the shows you have listed under "Your shows", with their date, venue and whether they
+  are live or hidden. **Editing a show from Manage is not built yet.** For now, a wrong detail means
+  listing it again and asking an admin to hide the old row.
+- **"Get LaughPass" on /MalevAndFriends** now opens **https://showtn.com** in a new tab, instead of the
+  old `/auth?...&plans=true` upgrade path.
+
+### What changed in the app
+
+`publishMic` takes the same fork: a show goes through `publish_show`, a mic goes to
+`open_mics_historical` as before. The app's form has no promo code field yet, so it sends none. The app
+has no "Get LaughPass" link anywhere, so there was nothing to repoint there.
+
+### One thing worth knowing
+
+`audience_shows` stores times as **24 hour** text ("20:00"), while the mic table stores them as
+"8:00 PM". The first version of this fix formatted the time before saving it, and the Laugh card then
+formatted it again and printed **"8:00 PM AM"**. Times for shows are now passed straight through from the
+form, which already uses "HH:MM". Caught by looking at a real card in a browser rather than by the types.
+
+### The row that was stuck
+
+`open_mics_historical` **578ed856-152e-495c-9c53-48d4d07c91c5**, "The Canadian Thanksgiving Comedy Show",
+is a show that was saved as a mic before this fix. It has **not** been deleted, moved or changed. It is
+recorded here so it can be dealt with deliberately later; the choice is to list it again as a show and
+hide the mic row, which needs an admin.
+
+### Checked
+
+- Signed in, published a test show dated a week out: it was verified, active, not recurring, `source`
+  null, `submitted_by` set, and a **signed-out visitor saw it on /laugh straight away**. Setting
+  `is_active = false` made it disappear from /laugh while the row stayed in the table, which is how it
+  was left (`df45b063-8394-4abb-b499-94a16d356f3a`, "Test Show Please Ignore").
+- Signed out, **/add-show redirects to `/auth?redirect=/add-show`**.
+- Signed out, **/add-mic still opens the form as before**, so mics are unaffected.
+- Publishing with no title, or a date that is not YYYY-MM-DD, is refused with a plain message, and a
+  signed-out caller gets "Sign in to list a show."
+
+Migration: `supabase/migrations/20261205120000_publish_show.sql`, add-only. No existing policy was
+changed or dropped; `publish_show` is security definer because the public insert policy on
+`audience_shows` deliberately refuses `verified = true`.
