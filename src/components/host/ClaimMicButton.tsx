@@ -10,6 +10,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import HostMicEditForm from './HostMicEditForm';
+import { useHostedMicIds } from '@/hooks/useMicClaims';
+import { micIsHosted } from '@/lib/micClaimRules';
 
 interface ClaimMicButtonProps {
   micUniqueIdentifier: string;
@@ -24,6 +26,7 @@ export default function ClaimMicButton({ micUniqueIdentifier, micName, venueName
   const queryClient = useQueryClient();
   const { data: hostData } = useHostStatus();
   const [showEdit, setShowEdit] = useState(false);
+  const { data: hostedIds } = useHostedMicIds();
 
   const hostRecord = hostData?.find((h: any) => h.mic_id === micUniqueIdentifier);
   const isVerifiedHost = hostRecord?.is_verified === true;
@@ -32,8 +35,9 @@ export default function ClaimMicButton({ micUniqueIdentifier, micName, venueName
   const claimMutation = useMutation({
     mutationFn: () => claimHostStatus(micUniqueIdentifier),
     onSuccess: () => {
-      toast({ title: 'Claim submitted!', description: 'If nobody else hosts this mic it is yours right away. Check your Host Dashboard.' });
+      toast({ title: 'This mic is yours', description: 'Find it on your Host Dashboard.' });
       queryClient.invalidateQueries({ queryKey: ['hostStatus'] });
+      queryClient.invalidateQueries({ queryKey: ['mic-claims'] });
     },
     onError: (error: any) => {
       const msg = error.message?.includes('duplicate') 
@@ -91,6 +95,9 @@ export default function ClaimMicButton({ micUniqueIdentifier, micName, venueName
       </Card>
     );
   }
+
+  // Someone else already hosts it: no claim button at all.
+  if (micIsHosted(micUniqueIdentifier, null, hostedIds)) return null;
 
   // No claim yet
   return (

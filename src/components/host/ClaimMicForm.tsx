@@ -12,6 +12,8 @@ import { useOpenMics } from '@/hooks/useOpenMics';
 import { Check, ChevronsUpDown, Search, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AddMicForm } from './AddMicForm';
+import { useHostedMicIds } from '@/hooks/useMicClaims';
+import { micIsHosted } from '@/lib/micClaimRules';
 
 const glassCardClass = "border border-[#07111f]/10 bg-white/30 text-[#07111f] shadow-[0_18px_60px_rgba(4,20,55,0.12)] backdrop-blur-xl dark:border-white/10 dark:bg-[#07111f]/30 dark:text-white dark:shadow-[0_18px_60px_rgba(4,20,55,0.18)]";
 const glassHeaderClass = "border-b border-[#07111f]/10 bg-white/20 dark:border-white/10 dark:bg-[#102a53]/10";
@@ -23,7 +25,13 @@ export function ClaimMicForm() {
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
-  const { data: mics } = useOpenMics();
+  const { data: allMics } = useOpenMics();
+  const { data: hostedIds } = useHostedMicIds();
+  // A mic that already has a host cannot be claimed, so it is not offered.
+  const mics = useMemo(
+    () => allMics?.filter((m) => !micIsHosted(m.uniqueIdentifier, m.creatorId, hostedIds)),
+    [allMics, hostedIds],
+  );
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -47,14 +55,21 @@ export function ClaimMicForm() {
   const claimMutation = useMutation({
     mutationFn: (ids: string[]) => claimMicHosts(ids),
     onSuccess: (result) => {
+      const rejected = result.rejected ?? 0;
+      const notes = [
+        result.pending > 0 ? `${result.pending} wait${result.pending === 1 ? 's' : ''} for an admin (40 mic limit).` : '',
+        rejected > 0 ? `${rejected} already had a host, so ${rejected === 1 ? 'it was' : 'they were'} not claimed.` : '',
+      ].filter(Boolean).join(' ');
       toast({
-        title: result.approved > 0 ? 'You are the host' : 'Claim submitted',
+        title: result.approved > 0 ? 'You are the host' : 'Nothing claimed',
         description:
           result.approved > 0
-            ? `${result.approved} mic${result.approved === 1 ? ' is' : 's are'} yours now.${result.pending > 0 ? ` ${result.pending} already had a host, so an admin will review ${result.pending === 1 ? 'it' : 'them'}.` : ''}`
-            : 'These mics already have a host, so an admin will review your claim.',
+            ? `${result.approved} mic${result.approved === 1 ? ' is' : 's are'} yours now.${notes ? ` ${notes}` : ''}`
+            : notes || 'These mics already have a host, so they cannot be claimed.',
+        variant: result.approved > 0 ? undefined : 'destructive',
       });
       queryClient.invalidateQueries({ queryKey: ['hostStatus'] });
+      queryClient.invalidateQueries({ queryKey: ['mic-claims'] });
       setSelectedMic(null);
       setExtraIds(new Set());
     },

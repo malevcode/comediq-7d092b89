@@ -2900,3 +2900,56 @@ seven screenshots and compared each one with the database, by day, venue and sta
   `frequency: custom` with the text "Not every week... Check the host's Instagram for dates."
 - **Not added:** Rant (Mood Ring) and Golden Hour (Social House Cafe), because we have no address for those
   venues and an address is not guessed.
+
+## Session: a mic with a host cannot be claimed (undoing PR 328)
+
+**The rule now:** if a mic already has a host, nobody can claim it. If it has no host, the first
+claim wins and is approved on the spot. Think of a coat check: once a ticket is on the hook, the
+next person can't hang theirs there.
+
+**What "has a host" means:** someone else has a verified row in `mic_hosts`, OR the mic's
+`creator_id` is someone else. It does NOT read the free-text `hosts_organizers` column
+("@grislypear"), because 516 of 818 mics have that filled in and the real host has to be able to
+claim their own mic.
+
+**Every place a claim is made or approved (all now follow the rule):**
+
+| Where you tap | Client code | Database |
+| --- | --- | --- |
+| "Claim This Mic" on mic pages | `ClaimMicButton` -> `claimHostStatus` | `claim_mic_host` |
+| Mic of the Day "this is my mic" | `MicOfTheDaySlot` -> `claimHostStatus` | `claim_mic_host` |
+| Host Dashboard "Claim a Mic" (bulk) | `ClaimMicForm` -> `claimMicHosts` | `claim_mic_hosts` |
+| `/claim-mics` page and "Claim this mic" link | `ClaimMics`, `ClaimThisMicLink` -> `claimMics` | insert into `mic_claims` + trigger `mic_claims_first_wins` |
+| Admin claims queue | `AdminClaimsPanel` -> `approveClaims` | `approve_mic_claims_v1` |
+
+Nobody can write to `mic_hosts` directly: RLS is forced on with zero policies, so the functions
+above are the only doors.
+
+**How two people claiming at the same second is handled:** every door takes a per-mic lock
+(`lock_mic_for_claim`, a Postgres advisory lock held until the transaction ends) before checking.
+The second claimer waits in line, then sees the first one's host, then is refused. A unique index
+was not used because live data already breaks it (see the audit below) and this change must not
+touch live data.
+
+**The UI:** `hosted_mic_ids()` returns the ids of every hosted mic (not who hosts them). The hook
+`useHostedMicIds` feeds it to `micIsHosted` / `claimButtonState` in `src/lib/micClaimRules.ts`, and
+the claim buttons and lists hide hosted mics.
+
+**Files:**
+- `supabase/migrations/20261130120000_hosted_mic_cannot_be_claimed.sql` (functions + one trigger, no data changes)
+- `scripts/audit/claims_on_hosted_mics.sql` (read-only audit)
+- `supabase/tests/claim_rules_test.sh` (runs against a throwaway local Postgres, never the live one)
+- `src/lib/micClaimRules.test.ts` (`node --experimental-strip-types --test src/lib/micClaimRules.test.ts`)
+
+**Audit result (run 2026-12-04, read-only):** one approved claim on an already-hosted mic.
+PaulZach at Grisly Pear Midtown (Tuesday): first host claimed 2026-05-23, a second account was
+also verified on 2026-07-27. That is before PR 328, so PR 328's new function did not cause it; it
+may have been the backlog UPDATE, but `mic_hosts` keeps no "approved at" time so the database
+can't say. No claims of any kind were made after PR 328 merged. `mic_claims` is empty. Nothing was
+changed or deleted.
+
+### Summary of this session
+- Replaced PR 328's "approve everything" claim function with "hosted = refused, first unhosted claim wins".
+- Same rule added to the `/claim-mics` path (now auto-approves too) and the admin approve function.
+- Claim buttons hide on hosted mics. 10 database tests and 7 UI rule tests pass.
+- Not deployed. The migration still has to be applied to Supabase.

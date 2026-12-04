@@ -33,9 +33,24 @@ function isMissingSchema(error: unknown): boolean {
 
 export const myClaimsQueryKey = (userId: string | undefined) => ["mic-claims", "mine", userId];
 export const pendingClaimsQueryKey = ["mic-claims", "pending"];
+export const hostedMicIdsQueryKey = ["mic-claims", "hosted-mic-ids"];
 
 /**
- * Files one claim per mic.
+ * Ids of every mic that already has a host (verified mic_hosts row or a
+ * creator_id). Those mics cannot be claimed, so the UI hides the button.
+ */
+export async function fetchHostedMicIds(): Promise<Set<string>> {
+  const { data, error } = await db.rpc("hosted_mic_ids");
+  if (error) {
+    if (isMissingSchema(error)) return new Set();
+    throw error;
+  }
+  return new Set(((data ?? []) as unknown[]).map(String));
+}
+
+/**
+ * Files one claim per mic. The database approves it on the spot if the mic has
+ * no host, and refuses the whole call if any picked mic already has one.
  *
  * The unique constraint on (mic_id, user_id) means re-claiming a mic you have
  * already claimed is a no-op rather than a second row, so submitting twice is
