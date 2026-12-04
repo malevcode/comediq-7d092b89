@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
+import { comediqSignupFirst } from "@/utils/venues";
 import { confirmedFirst } from "@/utils/micConfirmation";
 import { Search, HelpCircle, LogIn, Plus, Map, List } from "lucide-react";
 import SEO from "@/components/SEO";
@@ -455,13 +456,18 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
       // A weekday tab is a timetable for that day, so order it by clock time.
       // Sorting by next occurrence would put whatever already ran today a week
       // out and bury it at the far end of the list.
-      filtered.sort(
-        (a, b) =>
+      filtered.sort((a, b) => {
+        const byTime =
           (timeToMinutes(a.startTime) ?? Number.MAX_SAFE_INTEGER) -
-          (timeToMinutes(b.startTime) ?? Number.MAX_SAFE_INTEGER),
-      );
+          (timeToMinutes(b.startTime) ?? Number.MAX_SAFE_INTEGER);
+        // Same start time: the mics taking signups here go first.
+        return byTime !== 0 ? byTime : comediqSignupFirst(a, b);
+      });
     } else {
-      filtered.sort((a, b) => getNextOccurrence(a).getTime() - getNextOccurrence(b).getTime());
+      filtered.sort((a, b) => {
+        const byNext = getNextOccurrence(a).getTime() - getNextOccurrence(b).getTime();
+        return byNext !== 0 ? byNext : comediqSignupFirst(a, b);
+      });
       // Mics nobody has confirmed in 60+ days are listed after the confirmed ones, not hidden.
       if (tabType === "next") filtered = confirmedFirst(filtered);
     }

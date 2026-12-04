@@ -71,6 +71,8 @@ export interface Venue {
   longitude: number;
   borough: string | null;
   tier: VenueTier;
+  /** True when any mic here takes its signups on Comediq. */
+  hasComediqSignup: boolean;
   /** Faded on the map. */
   isUnverified: boolean;
   /** Every event at this venue, including ones that already ended. */
@@ -125,6 +127,25 @@ export function micIdOf(mic: OpenMic): string | null {
  * `isComediqRun` comes from the real `is_comediq_run` boolean column. The
  * host-name check stays only as a fallback for rows predating the column.
  */
+/**
+ * Does this mic take its signups on Comediq?
+ *
+ * Either switch counts: slots_enabled is what the signup sheet itself reads,
+ * and signup_method 'comediq_slots' is what the mic card tells a browsing
+ * comic. A mic with one but not the other is still ours.
+ */
+export function isComediqSignupMic(mic: OpenMic): boolean {
+  return Boolean(mic.slotsEnabled) || mic.signupMethod === 'comediq_slots';
+}
+
+/**
+ * Tonight's order within one start time: mics taking signups here come first.
+ * Returns 0 for anything else so it can be chained after a time comparison.
+ */
+export function comediqSignupFirst(a: OpenMic, b: OpenMic): number {
+  return Number(isComediqSignupMic(b)) - Number(isComediqSignupMic(a));
+}
+
 export function isComediqRun(mic: OpenMic): boolean {
   if (typeof mic.isComediqRun === 'boolean') return mic.isComediqRun;
   const host = hostOf(mic);
@@ -347,6 +368,8 @@ export function buildVenues(
       longitude: group.longitude,
       borough: text(group.mics[0].borough),
       tier,
+      // One size larger on the map, per the 2026-12-09 featured spot.
+      hasComediqSignup: group.mics.some((mic) => isComediqSignupMic(mic)),
       // `status` is the real signal: a host's new listing comes in as 'trial'
       // and an admin promotes it to 'verified'. Rows with no status at all are
       // the scraped historical ones, which are treated as verified.
