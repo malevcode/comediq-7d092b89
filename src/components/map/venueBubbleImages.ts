@@ -53,7 +53,7 @@ export interface BubbleSpec {
 export function bubbleSpecFor(venue: Venue, featured: boolean): BubbleSpec {
   const logoUrl = venue.iconUrl || venue.bannerUrl || null;
   const useQ = !logoUrl && venue.tier === 'comediq';
-  const square = Boolean((venue as unknown as { isShow?: boolean }).isShow);
+  const square = Boolean(venue.isShow);
   const size = featured ? FEATURED_PX : BUBBLE_PX;
 
   // The id has to change whenever the drawing would, or the map reuses a

@@ -90,6 +90,8 @@ interface Props {
   listHeader?: React.ReactNode;
   /** The list's own heading. Sentence case, per the spec. */
   title?: string;
+  /** Passed straight through to the map; see OpenMicsMapRefactored. */
+  featuredMicIds?: ReadonlySet<string>;
 }
 
 export function MapSplitView({
@@ -97,6 +99,7 @@ export function MapSplitView({
   onMicSelect,
   listHeader,
   title = "Mics tonight near you",
+  featuredMicIds,
 }: Props) {
   const now = useNow();
   const { skips } = useMicSkips();
@@ -188,6 +191,7 @@ export function MapSplitView({
           onSelectVenue={setSelectedKey}
           highlightedVenueKey={hoveredKey}
           hidePreviewCard
+          featuredMicIds={featuredMicIds}
         />
 
         {/* The preview opens over the map, top right, per the plan. */}

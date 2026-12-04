@@ -81,6 +81,12 @@ export interface Venue {
   isFeatured?: boolean;
   /** Faded on the map. */
   isUnverified: boolean;
+  /**
+   * Every row here is an `audience_shows` show rather than an open mic. The
+   * map draws these as a rounded square so a ticketed show never reads as a
+   * mic you can sign up for.
+   */
+  isShow: boolean;
   /** Every event at this venue, including ones that already ended. */
   events: VenueEvent[];
   /** Events that have not ended: "now" first, then "next", then other days. */
@@ -382,6 +388,9 @@ export function buildVenues(
       isUnverified: group.mics.every(
         (mic) => typeof mic.status === 'string' && mic.status !== 'verified',
       ),
+      // Every, not some: a venue that hosts both a mic and a ticketed show is
+      // still somewhere a comic can sign up, so it keeps the circle.
+      isShow: group.mics.every((mic) => Boolean((mic as { isShow?: boolean }).isShow)),
       events,
       liveEvents,
       tonightEvents,

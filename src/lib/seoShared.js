@@ -187,6 +187,17 @@ const fieldText = (value) => String(value ?? "").trim();
 const sentence = (value) => `${value.replace(/[.!?]+$/, "")}.`;
 const stageText = (value) => /^\d+(\.\d+)?$/.test(value) ? `${value} minutes` : value;
 
+/**
+ * "It costs Free." was never English, and 102 of the 453 listings have "Free"
+ * in the cost column. A cost that starts with "free" reads as "It's free",
+ * keeping whatever the host wrote after it ("Free (1 drink minimum)" becomes
+ * "It's free (1 drink minimum)"). Everything else is still priced.
+ */
+const costClause = (cost) => {
+  const free = cost.match(/^free\b(.*)$/i);
+  return free ? `It's free${free[1]}` : `It costs ${cost}`;
+};
+
 /** Read-only detail copy; use the listing filters and totals rather than a separate count source. */
 export function micDescription(mic, mics = []) {
   const name = fieldText(mic.openMic);
@@ -201,8 +212,8 @@ export function micDescription(mic, mics = []) {
   const place = [venue && `at ${venue}`, address].filter(Boolean).join(", ");
   const details = [name, schedule && `runs ${schedule}`, place, area && `in ${area}`].filter(Boolean).join(" ");
   const parts = details ? [sentence(details)] : [];
-  if (cost && stage) parts.push(sentence(`It costs ${cost} and each comic gets ${stage}`));
-  else if (cost) parts.push(sentence(`It costs ${cost}`));
+  if (cost && stage) parts.push(sentence(`${costClause(cost)} and each comic gets ${stage}`));
+  else if (cost) parts.push(sentence(costClause(cost)));
   else if (stage) parts.push(sentence(`Each comic gets ${stage}`));
   const counts = [];
   if (day) {
@@ -223,7 +234,7 @@ export function micFaqs(mic) {
   const stage = stageText(fieldText(mic.stageTime));
   const signup = fieldText(mic.signUpInstructions);
   return [
-    cost && { question: "How much does the mic cost?", answer: sentence(`It costs ${cost}`) },
+    cost && { question: "How much does the mic cost?", answer: sentence(costClause(cost)) },
     stage && { question: "How long is the set?", answer: sentence(`Each comic gets ${stage}`) },
     signup && { question: "How does sign-up work?", answer: signup },
   ].filter(Boolean);

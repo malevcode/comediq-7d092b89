@@ -3829,3 +3829,136 @@ imports it.
 Screenshots at 390px and 1280px are in `docs/design/mic-page-compact/`. On both: no all-caps, no pills,
 the three facts once each in the page's own layout, and the `<title>` still reads
 "6:30 Sinners Anonymous Open Mic Thu 6:30 PM | Comediq".
+
+## Summarize: the map shows what you came for (2026-12-04)
+
+### One map, three audiences
+
+The map used to show every comic the same thing: all 450-odd open mics, every night of the week, whoever
+was looking. An audience member who had never done a set got a wall of 7pm sign-up lists, and a comic
+looking for somewhere to go tonight had to read past six nights they could not attend.
+
+Now the map asks who is looking first:
+
+| Who | What the map draws |
+| --- | --- |
+| Audience, and anyone not signed in | This week's shows, plus the mic of the day and any paid map placement. No other mics. |
+| Comedian | Mics, for the chosen slice of the week. **Tonight** by default. |
+| Producer | The audience map, plus their own rooms, on whatever night. |
+
+Signed out reads as audience on purpose: someone who has not told us anything is far likelier to want a
+show to go to than tonight's sign-up list. Signed in with nothing stated reads as a **comedian**, because
+that is what the rest of the site already assumes and a comic who skipped the signup question should not
+lose the mic map over it.
+
+The rule itself is one pure file, `src/utils/mapAudience.ts`, with a character-for-character twin in the
+app. No React, no Supabase, no Mapbox in it, so the two platforms cannot drift apart on who sees what.
+
+### Tonight / This week / All mics
+
+Comedians get a small toggle over the map. Plain segmented text with a 2px rule under the live one — no
+pills, no capsule, no caps. The choice is remembered in `localStorage` (`comediq.map.scope`), every read
+and write wrapped, because `localStorage` throws outright in Safari private mode and a map that will not
+draw because it could not remember a toggle is worse than one that forgets.
+
+**Tonight means tonight in New York**, not in the browser's time zone. A comic in Los Angeles at 10pm on
+Tuesday is looking at Wednesday's mics, because the mics are in New York.
+
+**Tonight also means the frequency rules, not just the weekday.** A bi-weekly mic drops out on its off
+week, and a "last Thursday of the month" room drops out on the other Thursdays. That logic was already in
+`src/utils/micOccurrences.ts` in a strict form used for texting (`micKnownToRunOn`), and in a lenient copy
+pasted inside `Landing.tsx`. The lenient one is now `micRunsOnDate`, exported from the same file, and
+Landing imports it instead of carrying its own. Lenient means a mic whose schedule cannot be read — a
+bi-weekly row with no anchor date — is **shown**, because the mic's own card spells out the real schedule
+and hiding a mic we are merely unsure about is the worse mistake.
+
+Today: 453 rows become **50 mics tonight**, **430 this week**, **453 under All mics** — 37, and then 180,
+bubbles once the mics are grouped by venue.
+
+### The featured bubble is not featured everywhere
+
+A promoted mic gets the 56px bubble with the sky ring on the audience map **on any night** — that is what
+the spot is sold as. On a comedian's **Tonight** map it only gets it when the mic is actually on tonight.
+A big ringed bubble for a room that is shut is exactly the walk-across-town mistake this map exists to
+prevent.
+
+### A bug in the last session's draw order
+
+PR #356 set `symbol-sort-key` to **0 for featured** and 3 for everything else, with the comment "Mapbox
+paints the LOWEST sort key last, which puts it on top." That is true when `icon-allow-overlap` is **off**.
+This layer has it **on**, and with overlap on the spec says the opposite: "features with a higher sort key
+will overlap over features with a lower sort key". So every paid placement has been drawing
+**underneath** its neighbours, and a tap on a stack has been opening the bubble at the **bottom** of it.
+
+Measured rather than read: two icons at one coordinate, keys 0 and 3, read the pixel at that coordinate.
+It is the key-3 one. The keys are now featured **3**, Comediq-run 2, signup 1, the rest 0, and both the
+web and the app pick the **highest** key under the finger. The numbers live in one exported `BUBBLE_SORT`
+in each repo so they cannot be flipped again by accident.
+
+### Host logos: it was our own server
+
+Logos were falling back to initials because the image came back with no `Access-Control-Allow-Origin`, so
+the canvas the bubble is drawn in could not be read back. Traced to the source rather than guessed:
+
+- **Every map icon a host uploads already goes to Supabase Storage** (`uploadMicIcon` → the public
+  `headshots` bucket), and Supabase sends `access-control-allow-origin: *`. Checked live. Those were never
+  broken.
+- **The ones that were broken are ours.** `cover_image_url` and the show fliers point at
+  `comediq.us/images/...`, which is this repo's own `public/images/`, served by Vercel. `curl -I` on
+  `https://comediq.us/images/sinners-anonymous-flier.jpg` came back 200 with **no** CORS header at all.
+
+  Worth being precise about *who* it broke, because the site answers on **two** domains: a visitor on
+  `comediq.us` was always fine, because the image is then same-origin and the canvas never gets tainted.
+  A visitor on **`comediq.com`** loading a `comediq.us` flier was the broken case, and that is the one
+  the header fixes. It is also why this went unnoticed: it depends which domain you opened.
+
+So this was the "our own host config" branch of the brief, and the fix is six lines of `vercel.json`:
+`Access-Control-Allow-Origin: *` and `Cross-Origin-Resource-Policy: cross-origin` on `/images/`,
+`/lovable-uploads/`, `/brand/`, `/map-pins/` and `/landing/`. **No Supabase Storage copy, no
+`map_icon_storage_url` column, no migration** — there was nothing to copy, because the host-uploaded
+logos were already in Storage and the rest are files we serve ourselves.
+
+The images are loaded with `crossOrigin="anonymous"`, which `venueBubbleImages.ts` already did.
+
+**Still a fallback, by design:** a logo on a host's *own* domain that does not send the header still draws
+as initials. That is their server, not ours.
+
+### The audience map is small, and the reason is permissions
+
+Four show bubbles this week, not 178. That is not a bug in the filter. The SELECT policy on
+`audience_shows` is `verified AND coalesce(status,'active')='active' AND coalesce(is_active,true) AND
+(source IS NULL OR the source is an approved venue_source)`, and it is that last clause that does the
+work. Counted live as an anonymous visitor on 2026-12-04: **28 shows readable in total, 10 upcoming, 4
+inside the eight-day window**. The other 476 rows are scraped from venues that have not approved us in
+`venue_sources`, and nobody outside an admin can see them.
+
+Worth knowing because it is the ceiling on the audience map: **the map gets better when `venue_sources`
+grows, not when the code changes.**
+
+### "It's free."
+
+`micDescription` in `src/lib/seoShared.js` wrote "It costs Free." for the 102 listings whose cost column
+says Free. A cost starting with "free" now reads **"It's free"**, keeping whatever the host wrote after
+it, so "Free (1 drink minimum)" becomes "It's free (1 drink minimum)." The FAQ answer uses the same
+helper. Everything else is still priced: "It costs $5 cash."
+
+**Not fixed, and worth a look:** 37 listings have a cost of just "Paid", so they still read "It costs
+Paid." That is a data problem — no amount is recorded — and changing the copy would be guessing at a
+price.
+
+### Checked
+
+- Screenshots at 390px, zoom 11, 13 and 16, for the **audience** and **comedian Tonight** views, in
+  `docs/design/map-bubbles-v2/`. Each one centred on that view's own densest cluster so zoom 16 is not an
+  empty street.
+- The layer was asked, not eyeballed, at every zoom: `icon-size=1`, `icon-allow-overlap=true`,
+  `icon-ignore-placement=true`, with the featured 56px image present and the shows drawing as rounded
+  squares on the audience map.
+- **Panning with All mics on holds 60fps.** 180 venues in the source, 56 bubbles on screen at zoom 12,
+  181 frames over a 3,012ms pan across the city.
+- `tsc -b` and `npm run build` both clean.
+
+`?mapRole=` and `?featuredMic=` on `/v3/map` draw someone else's map, and add a featured bubble, without
+signing in as them or writing a `mic_map_promotions` row that would hand out a paid spot for free. Both
+are `import.meta.env.DEV` only and compile out of the production bundle, like the `__cqMap` handle the
+map already exposed.
