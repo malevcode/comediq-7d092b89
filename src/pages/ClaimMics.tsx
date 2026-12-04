@@ -117,8 +117,8 @@ export default function ClaimMics() {
     claim.mutate(
       { micIds: claimablePicks, note },
       {
-        onSuccess: (count) => {
-          setSubmitted(count);
+        onSuccess: (result) => {
+          setSubmitted(result.pending);
           setPicks(new Set());
           setNote("");
         },
@@ -137,10 +137,10 @@ export default function ClaimMics() {
           <Check className="h-8 w-8" strokeWidth={3} style={{ color: v3colors.ink }} aria-hidden="true" />
         </span>
         <h1 className="mt-5 text-2xl font-bold" style={{ color: v3colors.ink }}>
-          Mics claimed
+          {submitted > 0 ? "Claim sent" : "Mics claimed"}
         </h1>
         <p className="mt-2 text-base" style={{ color: v3colors.muted }}>
-          They're in Manage now.
+          {submitted > 0 ? "You'll see these in Manage once an admin approves them." : "They're in Manage now."}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link

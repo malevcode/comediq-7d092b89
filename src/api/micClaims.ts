@@ -24,7 +24,7 @@ export interface MicClaim {
 const db = supabase as any;
 
 /** Treated as "that migration has not run here", not as a failure to show. */
-const MISSING_SCHEMA_CODES = new Set(["42703", "42P01", "PGRST205", "PGRST204", "42883"]);
+const MISSING_SCHEMA_CODES = new Set(["42703", "42P01", "PGRST205", "PGRST204", "PGRST202", "42883"]);
 
 function isMissingSchema(error: unknown): boolean {
   const code = (error as { code?: string } | null)?.code;
@@ -60,10 +60,12 @@ export async function claimMics(
   micIds: string[],
   userId: string,
   note?: string,
-): Promise<number> {
-  if (micIds.length === 0) return 0;
+): Promise<{ inserted: number; pending: number }> {
+  if (micIds.length === 0) return { inserted: 0, pending: 0 };
 
-  const rows = micIds.map((micId) => ({
+  // Sorted so two bulk claims lock mics in the same order as claim_mic_hosts
+  // does, and cannot deadlock each other.
+  const rows = [...micIds].sort().map((micId) => ({
     mic_id: micId,
     user_id: userId,
     status: "pending" as const,
@@ -76,7 +78,17 @@ export async function claimMics(
     .select("id");
 
   if (error) throw error;
-  return (data ?? []).length;
+
+  // Read back the status: approved on the spot once the claim rule migration
+  // has run, still pending (waiting for an admin) before it has.
+  const { data: after } = await db
+    .from("mic_claims")
+    .select("status")
+    .eq("user_id", userId)
+    .in("mic_id", micIds);
+  const pending = ((after ?? []) as { status: MicClaimStatus }[]).filter((r) => r.status === "pending").length;
+
+  return { inserted: (data ?? []).length, pending };
 }
 
 /** The signed-in user's own claims, for the Pending list on Manage. */
