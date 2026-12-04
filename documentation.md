@@ -3713,3 +3713,76 @@ environment, so the app's screen was checked by type checking and by reading it,
 **Also not touched:** `/mic/:slug` is a **different page** (`MicDetailPage.tsx`, kept for search engines)
 with its own layout and its own all-caps labels. This work was the sheet. That page still shouts
 "EAST VILLAGE · MANHATTAN" and "how to sign up", and wants the same pass.
+
+## Summarize: map bubbles that stay the same size (2026-12-11)
+
+### What changed
+
+The map used to draw one HTML button per venue, and those bubbles **shrank as you zoomed out**, which
+made a busy city look empty. They are now a single Mapbox symbol layer, drawn from images made once, and
+every bubble is **the same size on screen at every zoom level**: 44 pixels across, or 56 with a sky blue
+ring if the mic is featured.
+
+Proved rather than eyeballed. Asking the map itself, at three zoom levels:
+
+```
+zoom 11: icon-size=1  overlap=true  ignorePlacement=true  image=52x52 @1x = 52css  (92 bubbles)
+zoom 13: icon-size=1  overlap=true  ignorePlacement=true  image=52x52 @1x = 52css  (35 bubbles)
+zoom 16: icon-size=1  overlap=true  ignorePlacement=true  image=52x52 @1x = 52css   (1 bubble)
+```
+
+`icon-size` is a flat `1`, not a zoom formula, so there is nothing that *can* scale with zoom. Bubbles
+also no longer hide each other: `icon-allow-overlap` and `icon-ignore-placement` are both on, which is
+the dense StoryTime look. Draw order is by `symbol-sort-key`: featured on top, then Comediq-run rooms,
+then mics taking signups here, then the rest. Tapping a stack opens the one on top.
+
+Screenshots at 390px, zoom 11, 13 and 16, are in `docs/design/map-bubbles-v2/`.
+
+### The old map is still here
+
+`USE_SYMBOL_BUBBLES` in `OpenMicsMapRefactored.tsx` turns the new layer off and the old HTML markers back
+on. None of that code was removed, and the previous pin and dot layers are switched off rather than
+deleted.
+
+### Paid placement
+
+New table `mic_map_promotions` (mic, a start and end date, an on switch, a note). A mic is featured while
+a placement is **active and today falls inside its window**. Anyone, signed in or not, can read the
+placements running today; **only an admin can add or change one**, and there is no way to delete one:
+switching it off is what ends it. Admin screen at **/admin/map-placements**.
+
+Checked with the database's own rules in force: a logged-out visitor sees only the running placement (not
+the future one, not the switched-off one), and both a logged-out visitor and a signed-in non-admin are
+refused when they try to add or change one.
+
+### What Mapbox costs
+
+**I could not read the current usage.** The account is `adammalev`, and the token in this project is a
+public `pk.` one. Mapbox only reports usage to a secret `sk.` token with the `usage:read` scope, and the
+usage endpoint answers `404` to a public token. **So the current monthly web map loads and the mobile MAU
+are not recorded here.** To fill them in, either read them off the Mapbox dashboard or put an `sk.` token
+somewhere I can use.
+
+What can be said without those numbers: Mapbox's published free allowances are **50,000 web map loads a
+month** and **25,000 mobile monthly active users**, and nothing in this change adds a paid feature.
+Symbol layers, `addImage` and GeoJSON sources are all core Mapbox GL JS.
+
+The arithmetic against the 1,000 daily visitor goal:
+
+- 1,000 visitors a day, **if every one opened the map once**, is about **30,000 map loads a month**, which
+  is roughly **60% of the free allowance**.
+- The same visitors opening the map **twice** a day (list, then map; or a reload) is **60,000 a month**,
+  which is **over** it.
+
+So the goal does not break the free tier on its own, but it gets close enough that map loads are worth
+watching, and worth not re-mounting the map on every navigation.
+
+### Honest limits
+
+- The venue's own logo is drawn into the bubble only when the server hosting it allows it. The images on
+  `comediq.us` currently do **not** send the header that permits this, so those mics fall back to their
+  initials. That is a server header on comediq.us, not a code change here. Logos served from Supabase
+  storage work.
+- **Sections 2 of the brief is not built**: the per-user-type map (audience sees shows and featured mics
+  only, comedians see tonight's mics with a Tonight / This week / All mics toggle, producers see their own
+  listings) has **not** been done, and neither has any of the app side. See the note below.

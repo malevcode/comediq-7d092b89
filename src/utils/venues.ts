@@ -73,6 +73,12 @@ export interface Venue {
   tier: VenueTier;
   /** True when any mic here takes its signups on Comediq. */
   hasComediqSignup: boolean;
+  /**
+   * Mic of the day, or a paid map placement running today. Set by the map from
+   * useFeaturedMicIds rather than by buildVenues, which knows nothing about
+   * promotions.
+   */
+  isFeatured?: boolean;
   /** Faded on the map. */
   isUnverified: boolean;
   /** Every event at this venue, including ones that already ended. */
