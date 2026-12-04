@@ -1,19 +1,11 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  CalendarPlus,
-  ChevronRight,
-  Clock,
-  Instagram,
-  MapPin,
-  Navigation,
-  Star,
-} from "lucide-react";
+import { ArrowLeft, CalendarPlus, ChevronRight, MapPin, Navigation, Star } from "lucide-react";
 
 import SEO from "@/components/SEO";
 import ClaimThisMicLink from "@/components/host/ClaimThisMicLink";
 import { MicMiniMap } from "@/components/map/MicMiniMap";
+import { MicCheckInSteps } from "@/components/signup/MicCheckInSteps";
 import {
   V3Card,
   V3Chip,
@@ -21,8 +13,6 @@ import {
   VenueBubble,
   VenueName,
 } from "@/components/v3/V3Primitives";
-import { V3Sheet } from "@/components/v3/V3Sheet";
-import { useAuth } from "@/contexts/AuthContext";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useMicRegistration } from "@/hooks/useMicRegistration";
 import { useMicSkips } from "@/hooks/useMicSkips";
@@ -39,13 +29,18 @@ import {
 } from "@/utils/venues";
 
 /**
- * Mic detail, from Main.dc.html's "MIC DETAIL" board, plus the Register sheet
- * and the My mic tracker sheet.
+ * Mic detail, from Main.dc.html's "MIC DETAIL" board, plus the three step
+ * cards that run sign up -> check in -> set.
  *
- * Phone is one column with bottom sheets. Desktop is two columns -
- * photo / title / description left, the Open mic card sticky on the right with
- * the mini map under it - and the sheets become a right drawer, per the Mic
- * detail and Register rows of WEB_AND_HOST_PLAN.md.
+ * Phone is one column. Desktop is two - photo / title / description / steps on
+ * the left, the Open mic card sticky on the right with the mini map under it -
+ * per the Mic detail row of WEB_AND_HOST_PLAN.md.
+ *
+ * The steps used to be two bottom sheets (Register, and a My mic tracker). They
+ * are on the page itself now so a comic standing in the room can check in and
+ * take their number without opening anything. The sheet version is in git
+ * history; the step cards themselves live in
+ * src/components/signup/MicCheckInSteps.tsx, shared with the phone app's copy.
  */
 
 function Label({ children }: { children: React.ReactNode }) {
@@ -68,57 +63,14 @@ function DetailRow({ term, value, last = false }: { term: string; value: string;
   );
 }
 
-/** A dashed step card, as the Register sheet draws them. */
-function Step({
-  n,
-  title,
-  children,
-  done = false,
-  faded = false,
-}: {
-  n: number;
-  title: string;
-  children: React.ReactNode;
-  done?: boolean;
-  faded?: boolean;
-}) {
-  return (
-    <section
-      className="rounded-[26px] px-5 py-4 transition-opacity"
-      style={{
-        border: `2px dashed ${v3colors.borderDashed}`,
-        opacity: faded ? 0.45 : 1,
-      }}
-    >
-      <div
-        className="flex items-center gap-3 pb-3.5"
-        style={{ borderBottom: `1px solid ${v3colors.borderSoft}` }}
-      >
-        <span
-          className="flex h-8 w-8 items-center justify-center rounded-full font-bold text-white"
-          // The board paints a done step green. The spec allows no green, so a
-          // finished step is Comediq royal and an unreached one is grey.
-          style={{ background: done || !faded ? v3colors.royal : v3colors.inactive }}
-        >
-          {done ? "✓" : n}
-        </span>
-        <Label>{title}</Label>
-      </div>
-      <div className="pt-3.5">{children}</div>
-    </section>
-  );
-}
-
 export default function V3MicDetail() {
   const { micId = "" } = useParams();
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
   const now = useNow();
-  const { user } = useAuth();
   const { skips } = useMicSkips();
   const { data: mics = [], isLoading } = useOpenMics();
 
-  const [sheet, setSheet] = useState<null | "register" | "tracker">(null);
   const [rating, setRating] = useState(0);
 
   const found = useMemo((): { venue: Venue; event: VenueEvent } | null => {
@@ -168,22 +120,23 @@ export default function V3MicDetail() {
       ? "Rate this mic"
       : "Check in";
 
+  // Sign up, check in and your number are all on the page in the step cards
+  // below, so the card's button walks you down to them rather than opening a
+  // second copy of the same flow in a sheet.
   const onPrimaryAction = () => {
-    if (!registered) {
-      if (!user) {
-        navigate(`/auth/sign-in?next=${encodeURIComponent(`/v3/mic/${micId}`)}`);
-        return;
-      }
-      setSheet("register");
-      return;
-    }
-    if (registration.state === "checkedIn") {
-      setRating((current) => (current === 0 ? 0 : current));
-      setSheet("tracker");
-      return;
-    }
-    setSheet("tracker");
+    document.getElementById("your-mic")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+
+  const steps = (
+    <div id="your-mic" className="scroll-mt-24">
+      <MicCheckInSteps
+        mic={mic}
+        venueName={venue.name}
+        registration={registration}
+        signInTo={`/v3/mic/${micId}`}
+      />
+    </div>
+  );
 
   /* ------------------------------ pieces ------------------------------ */
 
@@ -392,247 +345,6 @@ export default function V3MicDetail() {
       </div>
     ) : null;
 
-  /* ------------------------------ sheets ------------------------------ */
-
-  const registerSheet = (
-    <V3Sheet open={sheet === "register"} onClose={() => setSheet(null)} label={`Register for ${event.name}`}>
-      <div className="px-5 pb-8 pt-3">
-        <div className="text-center text-[19px] font-bold">Register</div>
-
-        <div className="my-5 flex items-center gap-4">
-          <div className="h-[104px] w-[104px] shrink-0 overflow-hidden rounded-3xl">
-            <VenueArtwork seed={venue.key} bannerUrl={venue.bannerUrl} className="h-full w-full" />
-          </div>
-          <div className="min-w-0">
-            <VenueName className="block text-[23px]" style={{ color: v3colors.ink }}>
-              {event.name}
-            </VenueName>
-            <div
-              className="mt-1.5 flex items-center gap-2 text-[17px]"
-              style={{ color: v3colors.muted }}
-            >
-              <VenueBubble
-                seed={venue.key}
-                initials={venue.initials}
-                iconUrl={venue.iconUrl}
-                isComediqRun={event.isComediqRun}
-                size={28}
-                ring={false}
-              />
-              {eventWhenLabel(event)}
-            </div>
-          </div>
-        </div>
-
-        <div className="mb-3 text-[17px]" style={{ color: v3colors.muted }}>
-          Once confirmed:
-        </div>
-
-        <div className="flex flex-col gap-3.5">
-          <Step n={1} title="Sign up">
-            <div className="text-xl font-semibold">Join the list</div>
-            <div className="mt-3 flex items-center gap-2 text-base" style={{ color: v3colors.muted }}>
-              <Clock className="h-4 w-4" aria-hidden="true" />
-              {mic.signUpInstructions || "The host takes the list at the room"}
-            </div>
-          </Step>
-
-          <Step n={2} title="Check in">
-            <div className="text-xl font-semibold leading-snug">
-              Be at {mic.location || venue.name} to lock your spot in the list order
-            </div>
-            <div className="mt-3 flex items-center gap-2.5 text-[17px]">
-              <MapPin className="h-5 w-5" aria-hidden="true" />
-              {mic.location || venue.name}
-            </div>
-            <div className="mt-2.5 flex items-center gap-2 text-base" style={{ color: v3colors.muted }}>
-              <Clock className="h-4 w-4" aria-hidden="true" />
-              Check in opens when you are within 0.1 mi of the room
-            </div>
-          </Step>
-
-          <Step n={3} title="Set">
-            <div className="text-xl font-semibold">Build your set list and record your set</div>
-            {mic.instagramHandle && (
-              <div className="mt-3 flex items-center gap-2.5 text-[17px]">
-                <Instagram className="h-5 w-5" aria-hidden="true" />
-                Tag {mic.instagramHandle} if you post your set
-              </div>
-            )}
-          </Step>
-        </div>
-
-        <div className="sticky bottom-0 bg-gradient-to-b from-transparent via-white to-white pb-6 pt-4">
-          <button
-            type="button"
-            onClick={() => {
-              registration.register();
-              setSheet("tracker");
-            }}
-            disabled={registration.isRegistering}
-            className="flex h-[60px] w-full items-center justify-center rounded-full text-[19px] font-bold text-white"
-            style={{ background: registration.isRegistering ? v3colors.busy : v3colors.royal }}
-          >
-            {registration.isRegistering ? "Confirming…" : "Confirm registration"}
-          </button>
-        </div>
-      </div>
-    </V3Sheet>
-  );
-
-  const atVenue = registration.state === "inRange" || registration.state === "checking" || registration.state === "checkedIn";
-  const checkedIn = registration.state === "checkedIn";
-
-  const trackerSheet = (
-    <V3Sheet
-      open={sheet === "tracker"}
-      onClose={() => setSheet(null)}
-      label={`Your mic at ${venue.name}`}
-      background="#FAFAF8"
-    >
-      <div className="px-5 pb-10 pt-4">
-        <div className="text-center text-xl font-bold">Your mic</div>
-
-        <div className="my-5 flex items-center gap-4">
-          <div className="h-[104px] w-[104px] shrink-0 overflow-hidden rounded-3xl">
-            <VenueArtwork seed={venue.key} bannerUrl={venue.bannerUrl} className="h-full w-full" />
-          </div>
-          <div className="min-w-0">
-            <VenueName className="block text-[23px]" style={{ color: v3colors.ink }}>
-              {event.name}
-            </VenueName>
-            <div className="mt-1 text-[17px]" style={{ color: v3colors.muted }}>
-              {eventWhenLabel(event)}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-3.5">
-          <Step n={1} title="Arrived" done={atVenue} faded={!atVenue}>
-            {atVenue ? (
-              <div className="text-xl font-semibold" style={{ color: v3colors.royal }}>
-                You're at {venue.name}
-              </div>
-            ) : (
-              <div className="text-xl font-semibold">Get within 0.1 mi of the venue</div>
-            )}
-            <div className="mt-2.5 flex items-center gap-2.5 text-[17px]">
-              <MapPin className="h-5 w-5" aria-hidden="true" />
-              {mic.location || venue.name}
-            </div>
-            {registration.distanceMiles !== null && !checkedIn && (
-              <div className="mt-2 text-base" style={{ color: v3colors.muted }}>
-                You are about {registration.distanceMiles.toFixed(1)} mi away
-              </div>
-            )}
-
-            {/* Check-in needs GPS, so the phone gets the button and desktop
-                gets told to use the phone - per the My mic tracker row of
-                WEB_AND_HOST_PLAN.md. */}
-            {!checkedIn &&
-              (isDesktop ? (
-                <p className="mt-4 text-base" style={{ color: v3colors.muted }}>
-                  Check in from your phone. It needs your location to confirm you are in the room.
-                </p>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={registration.checkIn}
-                    disabled={registration.state === "checking"}
-                    className="mt-4 flex h-[60px] w-full items-center justify-center rounded-full text-[19px] font-bold text-white"
-                    style={{
-                      background:
-                        registration.state === "checking" ? v3colors.busy : v3colors.royal,
-                    }}
-                  >
-                    {registration.state === "checking"
-                      ? "Checking in…"
-                      : registration.state === "inRange"
-                        ? "Check in"
-                        : "Use my location"}
-                  </button>
-                  <div
-                    className="mt-2 text-center text-sm"
-                    style={{ color: v3colors.muted }}
-                  >
-                    Your check-in time sets your order on the list
-                  </div>
-                </>
-              ))}
-          </Step>
-
-          <Step n={2} title="Your spot" faded={!checkedIn}>
-            {checkedIn && registration.position !== null ? (
-              <>
-                <div className="flex items-end justify-between">
-                  <div className="text-[40px] font-bold leading-none">
-                    You're #{registration.position}
-                  </div>
-                  {registration.listSize !== null && (
-                    <div className="text-base" style={{ color: v3colors.muted }}>
-                      of {registration.listSize} on the list
-                    </div>
-                  )}
-                </div>
-                {registration.checkedInAhead !== null && (
-                  <div className="mt-3.5 text-base" style={{ color: v3colors.muted }}>
-                    {registration.checkedInAhead === 0
-                      ? "Nobody ahead of you has checked in yet"
-                      : `${registration.checkedInAhead} ahead of you ${
-                          registration.checkedInAhead === 1 ? "has" : "have"
-                        } checked in`}
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                <div className="text-xl font-semibold">Check in to get your spot</div>
-                <div className="mt-1.5 text-base" style={{ color: v3colors.muted }}>
-                  List order follows check-in time
-                </div>
-              </>
-            )}
-          </Step>
-
-          <Step n={3} title="Build and record" faded={!checkedIn}>
-            <div className="text-xl font-semibold">Build your set list, then record</div>
-            <div className="mt-4 grid grid-cols-2 gap-2.5">
-              <Link
-                to={checkedIn ? "/track-sets" : "#"}
-                aria-disabled={!checkedIn}
-                onClick={(e) => !checkedIn && e.preventDefault()}
-                className="flex h-[54px] items-center justify-center rounded-full text-base font-bold"
-                style={{
-                  border: `2px solid ${v3colors.royal}`,
-                  color: v3colors.royal,
-                  opacity: checkedIn ? 1 : 0.5,
-                }}
-              >
-                Build set list
-              </Link>
-              <Link
-                to={checkedIn ? "/track-sets" : "#"}
-                aria-disabled={!checkedIn}
-                onClick={(e) => !checkedIn && e.preventDefault()}
-                className="flex h-[54px] items-center justify-center rounded-full text-base font-bold text-white"
-                style={{ background: v3colors.royal, opacity: checkedIn ? 1 : 0.5 }}
-              >
-                Record set
-              </Link>
-            </div>
-          </Step>
-        </div>
-
-        {registration.error && (
-          <p className="mt-4 text-sm" style={{ color: "#B3261E" }} role="alert">
-            {registration.error}
-          </p>
-        )}
-      </div>
-    </V3Sheet>
-  );
-
   /* ------------------------------ layout ------------------------------ */
 
   return (
@@ -656,6 +368,7 @@ export default function V3MicDetail() {
             {artwork}
             {heading}
             {houseRules && <div className="mt-6">{houseRules}</div>}
+            <div className="mt-6">{steps}</div>
           </div>
           <aside className="flex flex-col gap-5 self-start lg:sticky lg:top-24">
             {openMicCard}
@@ -676,14 +389,13 @@ export default function V3MicDetail() {
           {heading}
           <div className="mt-6 flex flex-col gap-5">
             {openMicCard}
+            {steps}
             {houseRules}
             {miniMap}
           </div>
         </div>
       )}
 
-      {registerSheet}
-      {trackerSheet}
     </div>
   );
 }

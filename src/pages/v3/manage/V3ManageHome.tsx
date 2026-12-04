@@ -8,6 +8,7 @@ import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useComedianProfile } from "@/hooks/useComedianProfile";
 import { useMyListings, type HostListing } from "@/hooks/useMyListings";
 import { useMyMicClaims } from "@/hooks/useMicClaims";
+import { MyShowsList } from "@/components/shows/MyShowsList";
 import { useOpenMics } from "@/hooks/useOpenMics";
 import { V3_DISPLAY_STYLE } from "@/theme/v3";
 import { initialsOf } from "@/utils/venues";
@@ -255,6 +256,8 @@ export default function V3ManageHome() {
                 ))}
               </div>
             )}
+
+            <MyShowsList />
           </main>
         </div>
       </div>
@@ -315,6 +318,9 @@ export default function V3ManageHome() {
         {rest.map((listing) => (
           <ListingRow key={listing.mic.uniqueIdentifier} listing={listing} />
         ))}
+
+        <MyShowsList />
+
         {listings.length > 0 && newListingButton}
       </div>
     </div>

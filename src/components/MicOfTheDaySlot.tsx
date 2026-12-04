@@ -134,7 +134,7 @@ export function MicOfTheDaySlot({
         </button>
         {forSale && !day.mine && (
           <button type="button" onClick={() => openClaim(day.date)} className="mt-1.5 block text-[11px] font-semibold text-white underline">
-            Hosts: take this spot for {motdDollars(day.price_cents!)}
+            Hosts: bid for this spot
           </button>
         )}
         {outbidNote}
@@ -159,7 +159,9 @@ export function MicOfTheDaySlot({
         className="mt-2 flex h-auto flex-col items-start gap-0 bg-white px-3 py-1.5 text-left text-[#1a5fb4] hover:bg-blue-50"
       >
         <span className="text-sm font-bold">
-          {isToday ? 'Claim your mic for today' : isTomorrow ? 'Claim your mic for tomorrow' : 'Claim Mic of the Day'}
+          {day.price_cents! > 0
+            ? 'Submit your bid'
+            : isToday ? 'Claim your mic for today' : isTomorrow ? 'Claim your mic for tomorrow' : 'Claim Mic of the Day'}
         </span>
         <span className="text-[11px] font-medium">{motdPriceLine(day.price_cents!, false)}</span>
       </Button>

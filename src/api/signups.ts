@@ -42,7 +42,11 @@ export async function getOrCreateNextEvent(micId: string, micDay: string, micSta
   const pad = (n: number) => String(n).padStart(2, '0');
   const eventDate = `${nextDate.getFullYear()}-${pad(nextDate.getMonth() + 1)}-${pad(nextDate.getDate())}`;
 
-  const { data, error } = await (supabase as any).rpc('get_or_create_signup_event', {
+  // v2 starts a brand new sheet at the mic's own spot count
+  // (open_mics_historical.default_total_spots) when the host has set one. It
+  // wraps the original, which is untouched and still the thing that opens the
+  // sheet.
+  const { data, error } = await (supabase as any).rpc('get_or_create_signup_event_v2', {
     p_mic_id: micId,
     p_event_date: eventDate,
     p_event_time: micStartTime || null,
@@ -143,7 +147,7 @@ export async function fetchCurrentUserHostForMic(micId: string) {
 export async function fetchMicSignupSettings(micId: string) {
   const { data, error } = await supabase
     .from('open_mics_historical')
-    .select('unique_identifier, slots_enabled, signup_method, signup_url')
+    .select('unique_identifier, slots_enabled, signup_method, signup_url, allow_number_picks')
     .eq('unique_identifier', micId)
     .maybeSingle();
 
@@ -186,6 +190,34 @@ export async function setMicSignupsEnabled(
   if (!data) {
     throw new Error(
       'That mic could not be updated. Signup sheets can only be switched on by the verified host of the mic, or an admin.',
+    );
+  }
+
+  return data;
+}
+
+/**
+ * Turn "let comics pick their number" on or off for a mic.
+ *
+ * Lives on the mic rather than on each weekly sheet, next to slots_enabled, so
+ * a host sets it once. With it off, claim_lineup_position refuses every comic
+ * and the list runs in check-in order; the host can still place people.
+ */
+export async function setMicNumberPicksEnabled(micId: string, enabled: boolean) {
+  const { data, error } = await supabase
+    .from('open_mics_historical')
+    .update({ allow_number_picks: enabled })
+    .eq('unique_identifier', micId)
+    .select('unique_identifier, allow_number_picks')
+    .maybeSingle();
+
+  if (error) throw error;
+
+  // RLS refusing the write is zero rows touched, not an error. Without this the
+  // switch would report success and change nothing.
+  if (!data) {
+    throw new Error(
+      'That mic could not be updated. The numbers switch can only be changed by the verified host of the mic, or an admin.',
     );
   }
 
@@ -269,14 +301,88 @@ export type LineupRow = {
   display_name: string;
   signed_up_at: string;
   checked_in_at: string | null;
+  /** The number this comic picked for themselves, if any. */
+  preferred_position: number | null;
   lineup_position: number;
 };
 
-// Everyone on a sheet in running order: checked in (at the venue) by arrival time, then the rest.
+/**
+ * Everyone on a sheet in running order.
+ *
+ * Picked numbers first, then the comics who are here filling the empty numbers
+ * in check-in order, then whoever has not arrived. get_event_lineup (v1) is
+ * still in the database for older app builds; everything current reads v2.
+ */
 export async function fetchEventLineup(eventId: string): Promise<LineupRow[]> {
-  const { data, error } = await (supabase as any).rpc('get_event_lineup', { p_event_id: eventId });
+  const { data, error } = await (supabase as any).rpc('get_event_lineup_v2', { p_event_id: eventId });
   if (error) throw error;
   return (data || []) as LineupRow[];
+}
+
+/**
+ * Claim a number on the running order for yourself. First come, first served:
+ * the database throws the bare message 'taken' when someone beat you to it, and
+ * refuses entirely unless you are checked in at the venue.
+ */
+export async function claimLineupPosition(signupId: string, position: number): Promise<number> {
+  const { data, error } = await (supabase as any).rpc('claim_lineup_position', {
+    p_signup_id: signupId,
+    p_position: position,
+  });
+  if (error) throw error;
+  return data as number;
+}
+
+/** The host's version: put any comic on any number, or pass null to take theirs away. */
+export async function hostSetLineupPosition(signupId: string, position: number | null) {
+  const { data, error } = await (supabase as any).rpc('host_set_lineup_position', {
+    p_signup_id: signupId,
+    p_position: position,
+  });
+  if (error) throw error;
+  return data as number | null;
+}
+
+/** True when the database said someone else already holds that number. */
+export function isPositionTaken(error: unknown): boolean {
+  const message = (error as { message?: string } | null)?.message ?? '';
+  return message.trim().toLowerCase() === 'taken';
+}
+
+/* ---------------------------------------------------------------------------
+   SUPERSEDED (2026-12-02). The first version of pick-your-slot kept the chosen
+   number in mic_signups.signup_order and reached it through these two
+   functions. The numbers now live in mic_signups.preferred_position, with
+   claim_lineup_position above and a host override, and one grid draws them on
+   the website and in the phone app.
+
+   Nothing calls these any more. They are kept, and pick_lineup_slot in the
+   database now writes preferred_position itself, so a browser tab left open on
+   the old build still takes a number that everyone else can see.
+   --------------------------------------------------------------------------- */
+
+export interface SlotRow {
+  slot_number: number;
+  signup_id: string;
+  user_id: string | null;
+  display_name: string;
+  checked_in: boolean;
+}
+
+/** Slots that have been picked on a pick-your-slot sheet. Open slots are simply absent. */
+export async function fetchEventSlots(eventId: string): Promise<SlotRow[]> {
+  const { data, error } = await (supabase as any).rpc('get_event_slots', { p_event_id: eventId });
+  if (error) throw error;
+  return (data || []) as SlotRow[];
+}
+
+export type PickSlotStatus = 'ok' | 'taken' | 'not_checked_in' | 'not_signed_up' | 'bad_slot' | 'no_event';
+
+/** Takes a slot. The database only allows it for people who are signed up and checked in at the venue. */
+export async function pickLineupSlot(eventId: string, slot: number): Promise<PickSlotStatus> {
+  const { data, error } = await (supabase as any).rpc('pick_lineup_slot', { p_event_id: eventId, p_slot: slot });
+  if (error) throw error;
+  return (data?.status ?? 'no_event') as PickSlotStatus;
 }
 
 // Cancel a signup

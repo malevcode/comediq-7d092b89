@@ -3,6 +3,9 @@
 --
 -- Why: PR 328 (20261126120000_auto_approve_all_claims.sql) made every claim
 -- auto approve, even on a mic someone else already hosts. That is undone here.
+-- It also replaces claim_mic_hosts from 20261130200000_lock_claimed_mics.sql,
+-- which saved such a claim as pending; here it is refused outright. That
+-- file's mic_has_verified_host() is left as is. Timestamped to sort after it.
 --
 -- "Has a host" means either of these, for someone OTHER than the claimer:
 --   * a verified row in mic_hosts            (the older claim table)

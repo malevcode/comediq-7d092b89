@@ -6,7 +6,8 @@ import { Shield, CheckCircle, Clock, LogIn } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useHostStatus } from '@/hooks/useHostStatus';
 import { claimHostStatus } from '@/api/signups';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import HostMicEditForm from './HostMicEditForm';
@@ -31,6 +32,17 @@ export default function ClaimMicButton({ micUniqueIdentifier, micName, venueName
   const hostRecord = hostData?.find((h: any) => h.mic_id === micUniqueIdentifier);
   const isVerifiedHost = hostRecord?.is_verified === true;
   const isPending = hostRecord && !hostRecord.is_verified;
+
+  // A mic that already has a verified host is not open to claims from anyone else.
+  const { data: alreadyClaimed } = useQuery({
+    queryKey: ['micHasVerifiedHost', micUniqueIdentifier],
+    queryFn: async () => {
+      const { data, error } = await (supabase.rpc as any)('mic_has_verified_host', { p_mic_id: micUniqueIdentifier });
+      if (error) return false;
+      return data === true;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
 
   const claimMutation = useMutation({
     mutationFn: () => claimHostStatus(micUniqueIdentifier),
@@ -96,8 +108,9 @@ export default function ClaimMicButton({ micUniqueIdentifier, micName, venueName
     );
   }
 
-  // Someone else already hosts it: no claim button at all.
-  if (micIsHosted(micUniqueIdentifier, null, hostedIds)) return null;
+  // Someone else already hosts it: no claim button at all. The second check
+  // still hides it if hosted_mic_ids is not deployed yet.
+  if (micIsHosted(micUniqueIdentifier, null, hostedIds) || alreadyClaimed) return null;
 
   // No claim yet
   return (

@@ -50,7 +50,8 @@ SQL
 
 $P -f supabase/migrations/20261124120000_create_mic_claims.sql >/dev/null
 $P -f supabase/migrations/20261126120000_auto_approve_all_claims.sql >/dev/null
-$P -f supabase/migrations/20261130120000_hosted_mic_cannot_be_claimed.sql >/dev/null
+$P -f supabase/migrations/20261130200000_lock_claimed_mics.sql >/dev/null
+$P -f supabase/migrations/20261210120000_hosted_mic_cannot_be_claimed.sql >/dev/null
 
 A=00000000-0000-0000-0000-0000000000a1
 B=00000000-0000-0000-0000-0000000000b2

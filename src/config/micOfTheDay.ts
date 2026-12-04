@@ -8,7 +8,7 @@
  */
 export const MOTD_FALLBACK_CONFIG = {
   paid_from: "2026-12-01",
-  start_price_cents: 1500,
+  start_price_cents: 500,
   increment_cents: 500,
   refund_under_minutes: 60,
 };
@@ -27,7 +27,7 @@ export const motdPriceLine = (priceCents: number, taking: boolean) =>
     ? "Free for a limited time"
     : taking
       ? `${motdDollars(priceCents)} takes the spot`
-      : `${motdDollars(priceCents)} and everyone sees your mic first`;
+      : "Be the pinned Mic of the Day";
 
 /** The rules, in one sentence, for the claim dialog. */
 export const motdAuctionRules = (config: MotdConfig) =>

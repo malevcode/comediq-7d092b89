@@ -19,12 +19,25 @@ import { LaughTabProvider } from "@/contexts/LaughTabContext";
 import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
+import { logVisitOncePerDay } from "@/utils/visitorLog";
 import BottomNavigation from "./components/BottomNavigation";
 import ScrollToTop from "./components/ScrollToTop";
 import AddMic from "./pages/AddMic";
 import ListingV2 from "./pages/ListingV2";
 // v3 redesign (docs/design/storytime-redesign-v3). Lazy so the main bundle
 // does not carry these screens for visitors who never open /v3.
+// Malev & Friends reservations (2026-12-03) and the admin list behind them.
+const MalevAndFriends = lazy(() => import("./pages/MalevAndFriends"));
+const AdminReservations = lazy(() => import("./pages/AdminReservations"));
+const TicketClaim = lazy(() => import("./pages/TicketClaim"));
+const V3ManageShow = lazy(() => import("./pages/v3/manage/V3ManageShow"));
+// The app's profile, ported. The old tabbed page stays at /classic/profile.
+const V3ProfileNew = lazy(() => import("./pages/v3/V3ProfileNew"));
+// Host onboarding and the growth screens (2026-12-09).
+const HostStart = lazy(() => import("./pages/host/HostStart"));
+const HostPoster = lazy(() => import("./pages/host/HostPoster"));
+const AdminHosts = lazy(() => import("./pages/admin/AdminHosts"));
+const AdminGrowth = lazy(() => import("./pages/admin/AdminGrowth"));
 const V3Layout = lazy(() => import("./pages/v3/V3Layout"));
 const V3Home = lazy(() => import("./pages/v3/V3Home"));
 const V3Map = lazy(() => import("./pages/v3/V3Map"));
@@ -226,6 +239,14 @@ function SiteFooterWrapper() {
 }
 
 
+/** Counts this browser once a day. See src/utils/visitorLog.ts. */
+function VisitorCounter() {
+  useEffect(() => {
+    void logVisitOncePerDay();
+  }, []);
+  return null;
+}
+
 function KeyboardViewportOffset() {
   useEffect(() => {
     const root = document.documentElement;
@@ -271,6 +292,7 @@ function AppShell() {
     <BrowserRouter>
       <AnalyticsProvider>
         <KeyboardViewportOffset />
+        <VisitorCounter />
         <div className="pointer-events-none fixed inset-0 z-0 bg-[#f5f2eb] transition-colors duration-500 dark:bg-[#07111f]" />
         <div className="pointer-events-none fixed inset-0 z-0 bg-white/5 dark:bg-black/40" />
         <ScrollToTop />
@@ -304,9 +326,12 @@ function AppShell() {
                 versions stay at /v3, /v3/map and /v3/profile. */}
             <Route path="/" element={<Index />} />
             <Route path="/perform" element={<TabProvider><Perform /></TabProvider>} />
-            <Route path="/profile" element={<Profile />} />
+            <Route path="/profile" element={<V3ProfileNew />} />
             <Route element={<V3Layout />}>
               <Route path="/manage" element={<V3ManageHome />} />
+              {/* More specific than /manage/:listingId, which React Router
+                  ranks ahead of it regardless of order. */}
+              <Route path="/manage/show/:id" element={<V3ManageShow />} />
               <Route path="/manage/:listingId" element={<V3ManageListing />} />
               <Route path="/sets" element={<V3Sets />} />
               <Route path="/sets/:setId" element={<V3SetReview />} />
@@ -319,7 +344,7 @@ function AppShell() {
               <Route path="mic/:micId" element={<V3MicDetail />} />
               <Route path="sets" element={<V3Sets />} />
               <Route path="sets/:setId" element={<V3SetReview />} />
-              <Route path="profile" element={<V3Profile />} />
+              <Route path="profile" element={<V3ProfileNew />} />
               <Route path="listing" element={<V3AddListing />} />
               <Route path="manage" element={<V3ManageHome />} />
               <Route path="manage/:listingId" element={<V3ManageListing />} />
@@ -352,6 +377,18 @@ function AppShell() {
             <Route path="/auth/sign-in" element={<Auth />} />
             <Route path="/auth/create" element={<Auth />} />
             <Route path="/admintest" element={<AdminInterface />} />
+            {/* Reserve a free spot at Malev & Friends. React Router matches a
+                path without case sensitivity, so /malevandfriends and any other
+                casing land on this same route; the page then redirects to the
+                one spelling. */}
+            <Route path="/MalevAndFriends" element={<MalevAndFriends />} />
+            <Route path="/admin/reservations" element={<AdminReservations />} />
+            {/* What the QR on a ticket opens. */}
+            <Route path="/t/:code" element={<TicketClaim />} />
+            <Route path="/host/start" element={<HostStart />} />
+            <Route path="/host/poster/:micSlug" element={<HostPoster />} />
+            <Route path="/admin/hosts" element={<AdminHosts />} />
+            <Route path="/admin/growth" element={<AdminGrowth />} />
             <Route path="/playlists" element={<Playlists />} />
             <Route path="/playlists/:playlistId" element={<PlaylistDetail />} />
             <Route path="/home" element={<Navigate to="/" replace />} />

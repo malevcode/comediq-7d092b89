@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { User, Heart, MapPin, Clock, LogIn, Edit, Briefcase, Sparkles, Calendar, X, Upload, ListMusic, Bookmark, NotebookPen } from 'lucide-react';
+import { User, Heart, MapPin, Clock, LogIn, Edit, Briefcase, Sparkles, Calendar, X, Upload, ListMusic, Bookmark, NotebookPen, Ticket } from 'lucide-react';
+import { ShowHistoryList } from '@/components/tickets/ShowHistoryList';
 import { PerformanceHeatmap } from '@/components/profile/PerformanceHeatmap';
 import { useEffect, useState } from 'react';
 import MicDetailModal from '@/components/MicDetailModal';
@@ -168,7 +169,7 @@ const Profile = () => {
               onOpenChange={setShowBulkImport}
             />
 
-            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-0 backdrop-blur-xl bg-white/60 dark:bg-[#102a53]/70 shadow-[0_12px_38px_rgba(2,10,30,0.24)] p-2">
+            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 border-0 backdrop-blur-xl bg-white/60 dark:bg-[#102a53]/70 shadow-[0_12px_38px_rgba(2,10,30,0.24)] p-2">
               <TabsTrigger value="profile" className="text-gray-600 data-[state=active]:bg-white/80 data-[state=active]:text-[#1a5fb4] data-[state=active]:shadow-none dark:text-blue-600 dark:data-[state=active]:bg-white/10 dark:data-[state=active]:text-white data-[state=active]:shadow-none">
                 <User className="h-3.5 w-3.5 mr-1" />
                 My Profile
@@ -192,6 +193,10 @@ const Profile = () => {
               <TabsTrigger value="signups" className="text-gray-600 data-[state=active]:bg-white/80 data-[state=active]:text-[#1a5fb4] data-[state=active]:shadow-none dark:text-blue-600 dark:data-[state=active]:bg-white/10 dark:data-[state=active]:text-white data-[state=active]:shadow-none">
                 <NotebookPen className="h-3.5 w-3.5 mr-1" />
                 Signups{profileSignups.length > 0 && ` (${profileSignups.length})`}
+              </TabsTrigger>
+              <TabsTrigger value="shows" className="text-gray-600 data-[state=active]:bg-white/80 data-[state=active]:text-[#1a5fb4] data-[state=active]:shadow-none dark:text-blue-600 dark:data-[state=active]:bg-white/10 dark:data-[state=active]:text-white data-[state=active]:shadow-none">
+                <Ticket className="h-3.5 w-3.5 mr-1" />
+                Shows
               </TabsTrigger>
             </TabsList>
 
@@ -387,6 +392,12 @@ const Profile = () => {
             <TabsContent value="signups">
               <h2 className="text-xl font-bold text-white">Your Signups</h2>
               <SignupsTabContent userId={user.id} />
+            </TabsContent>
+
+            {/* Tickets you hold, from /MalevAndFriends. */}
+            <TabsContent value="shows">
+              <h2 className="text-xl font-bold text-white">Your Shows</h2>
+              <ShowHistoryList />
             </TabsContent>
           </Tabs>
         </div>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { Calendar, Check, ChevronDown, MapPin, Search, X } from "lucide-react";
 
 import SEO from "@/components/SEO";
@@ -133,7 +133,7 @@ function ChipGroup({
 export default function V3AddListing() {
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [params] = useSearchParams();
 
   // ?kind=show jumps straight to the show form, which is what the old
@@ -211,7 +211,7 @@ export default function V3AddListing() {
   const publish = async () => {
     if (!kind) return;
     if (!user) {
-      navigate(`/auth/sign-in?next=${encodeURIComponent("/v3/listing")}`);
+      navigate(`/auth?redirect=${encodeURIComponent(kind === "show" ? "/add-show" : "/v3/listing")}`);
       return;
     }
     setPublishing(true);
@@ -228,6 +228,13 @@ export default function V3AddListing() {
       setPublishing(false);
     }
   };
+
+  // A show row records who listed it (audience_shows.submitted_by), so the
+  // sign-in has to happen before the form rather than at the end. What has been
+  // typed is kept in the draft either way, so coming back loses nothing.
+  if (kind === "show" && !authLoading && !user) {
+    return <Navigate to={`/auth?redirect=${encodeURIComponent("/add-show")}`} replace />;
+  }
 
   /* -------------------------------- chooser ------------------------------- */
 
@@ -353,7 +360,9 @@ export default function V3AddListing() {
               {kind === "mic" ? "Your mic is live" : "Your show is live"}
             </h1>
             <p className="m-0 max-w-[300px] text-[15px]" style={{ color: "#C9D3EA" }}>
-              Comics can find it now. It shows as new until an admin verifies it.
+              {kind === "show"
+                ? "It is on the Laugh tab now, with no approval needed."
+                : "Comics can find it now. It shows as new until an admin verifies it."}
             </p>
           </div>
 
@@ -375,14 +384,20 @@ export default function V3AddListing() {
           </article>
 
           <div className="mt-6 flex flex-col items-center gap-3">
-            {publishedId && (
-              <button
-                type="button"
-                className="primary-button"
-                onClick={() => navigate(`/v3/mic/${encodeURIComponent(publishedId)}`)}
-              >
-                View the listing
+            {kind === "show" ? (
+              <button type="button" className="primary-button" onClick={() => navigate("/laugh")}>
+                See it on the Laugh tab
               </button>
+            ) : (
+              publishedId && (
+                <button
+                  type="button"
+                  className="primary-button"
+                  onClick={() => navigate(`/v3/mic/${encodeURIComponent(publishedId)}`)}
+                >
+                  View the listing
+                </button>
+              )
             )}
             <div className="flex gap-5">
               <button type="button" className="text-link" onClick={() => navigate("/open-mics")}>
@@ -970,6 +985,43 @@ export default function V3AddListing() {
                       value={form.ig}
                       onChange={(event) => set("ig", event.target.value)}
                     />
+                  </Field>
+                </div>
+
+                {/* The small rows at the foot of the pyramid: a code, and the
+                    LaughPass offer with how many seats it covers. */}
+                <div className="row-desc">
+                  <Field label="Promo code" optional="Optional" htmlFor="lf-promo">
+                    <input
+                      id="lf-promo"
+                      className="text-input"
+                      placeholder="LAUGH10"
+                      value={form.promo}
+                      onChange={(event) => set("promo", event.target.value)}
+                    />
+                  </Field>
+                  <Field label="LaughPass" optional="Optional" htmlFor="lf-laughpass">
+                    <label className="flex items-center gap-2.5 text-[15px]" htmlFor="lf-laughpass">
+                      <input
+                        id="lf-laughpass"
+                        type="checkbox"
+                        checked={form.laughpass}
+                        onChange={(event) => set("laughpass", event.target.checked)}
+                        style={{ width: 20, height: 20, accentColor: "#1E4894" }}
+                      />
+                      Free for LaughPass members
+                    </label>
+                    {form.laughpass && (
+                      <input
+                        id="lf-lpcount"
+                        className="text-input mt-2"
+                        inputMode="numeric"
+                        placeholder="How many seats, e.g. 5"
+                        value={form.lpCount}
+                        onChange={(event) => set("lpCount", event.target.value)}
+                        aria-label="How many LaughPass seats"
+                      />
+                    )}
                   </Field>
                 </div>
               </>

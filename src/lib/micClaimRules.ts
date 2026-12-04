@@ -1,6 +1,6 @@
 /**
  * The claim rule, for the UI. The database enforces the same rule
- * (supabase/migrations/20261130120000_hosted_mic_cannot_be_claimed.sql);
+ * (supabase/migrations/20261210120000_hosted_mic_cannot_be_claimed.sql);
  * this only decides whether to show a claim button at all.
  *
  * A mic is hosted when it has a creator_id, or its id is in the set the

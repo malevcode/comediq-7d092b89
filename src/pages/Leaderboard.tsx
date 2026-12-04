@@ -114,6 +114,14 @@ function MicRow({
   );
 }
 
+/** Archivo 800, the brand's heading face, for the two stat numbers. */
+const statNumberStyle: React.CSSProperties = {
+  fontFamily: "Archivo, 'DM Sans', system-ui, sans-serif",
+  fontStretch: "112%",
+  fontWeight: 800,
+  letterSpacing: "-0.03em",
+};
+
 export default function Leaderboard() {
   const { rows, isLoading, error, totalVotes } = useMicLeaderboard();
   const { data: allMics } = useOpenMics();
@@ -150,12 +158,22 @@ export default function Leaderboard() {
       <div className="min-h-screen bg-transparent page-content-offset-flush pb-24">
         <div className="mx-auto max-w-3xl px-4">
           <section className={`${panelClass} p-4 md:p-6`}>
-            <span className="mb-3 block text-xs font-semibold uppercase tracking-[0.14em] text-comediq-accent">
-              {month} voting &middot; Live
+            {/* Sentence case, and no uppercase tracking: the spec allows no
+                all-caps text anywhere. */}
+            <span className="mb-3 block text-sm font-semibold text-[#8FC2F5]">
+              {month} voting, live now
             </span>
 
-            <h1 className="font-display mb-2 text-[44px] uppercase leading-[0.9] text-comediq-cream sm:text-5xl">
-              {MIC_OF_THE_MONTH_LABEL}
+            <h1
+              className="mb-2 text-[40px] leading-[0.95] text-comediq-cream sm:text-5xl"
+              style={{
+                fontFamily: "Archivo, 'DM Sans', system-ui, sans-serif",
+                fontStretch: "112%",
+                fontWeight: 800,
+                letterSpacing: "-0.03em",
+              }}
+            >
+              Mic of the month
             </h1>
 
             <p className="max-w-xl text-base text-[#E2E8F5]">
@@ -163,13 +181,22 @@ export default function Leaderboard() {
               home page for a month, plus $50 to the host.
             </p>
 
-            <div className="mt-3 flex flex-wrap gap-2">
-              <span className="inline-flex h-9 items-center rounded-full border border-white/16 bg-[#1A3F85] px-3.5 text-sm text-comediq-cream">
-                <b className="mr-1.5">{totalVotes}</b> votes so far
-              </span>
-              <span className="inline-flex h-9 items-center rounded-full border border-white/16 bg-[#1A3F85] px-3.5 text-sm text-comediq-cream">
-                <b className="mr-1.5">{rows.length}</b> mics ranked
-              </span>
+            {/* Plain inline stats, no pill shapes: the number in Archivo, the
+                label in DM Sans, a thin divider between them. */}
+            <div className="mt-4 flex items-center gap-4" data-testid="leaderboard-stats">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-2xl text-comediq-cream" style={statNumberStyle}>
+                  {totalVotes}
+                </span>
+                <span className="text-sm text-[#AEB9D6]">votes so far</span>
+              </div>
+              <span aria-hidden="true" className="h-5 w-px bg-white/20" />
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-2xl text-comediq-cream" style={statNumberStyle}>
+                  {rows.length}
+                </span>
+                <span className="text-sm text-[#AEB9D6]">mics ranked</span>
+              </div>
             </div>
 
             {isLoading ? (
@@ -195,7 +222,7 @@ export default function Leaderboard() {
                 </p>
               </div>
             ) : (
-              <ol className="mt-1">
+              <ol className="mt-1" data-testid="leaderboard-list">
                 {rows.map(({ rank, mic }) => (
                   <MicRow key={mic.uniqueIdentifier} mic={mic} rank={rank} shared={shared} />
                 ))}

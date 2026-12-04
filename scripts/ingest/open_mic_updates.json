@@ -2,9 +2,9 @@
   "edits": [
     {
       "unique_identifier": "51495931-553e-44b2-846d-a643502ee193",
-      "note": "Sick Hat: going on hiatus; only 9/16 and 10/7 left (9/2 has passed)",
+      "note": "Sick Hat: ended after its final 10/7 date; host never confirmed a return, so it is no longer listed",
       "set": {
-        "open_mic": "Sick Hat *Final: 9/16 & 10/7*",
+        "open_mic": "Sick Hat",
         "other_rules": "Going on hiatus after 10/7. The host has not decided whether it returns at a new venue."
       }
     },
@@ -878,25 +878,26 @@
     },
     {
       "unique_identifier": "ca4ac065-5bc5-4bfb-8ad3-d3ba630d756e",
-      "note": "Flop House story (@flophouseopenmic, Grace), screenshot sent by Adam 2026-11-24: 'No mic Wednesday, Thursday, Friday this week. Maybe Saturday idk I will let you know when I figure it out.' This week = Wed 11/25, Thu 11/26, Fri 11/27 (Thanksgiving week). One skipped night, not a closure: active, day and times unchanged. Marked with a '*SKIPS M/D*' label at the end of the name, which report_stale_labels.py flags once the date passes. TO CLEAR IT after the date, rewrite this same entry in place with the label removed; do not delete the entry. Saturday 11/28 is 'maybe', so nothing was marked. (This is the Friday row.) Earlier note: Adam, 2026-10-15, from @flophouseopenmic posts (Aug 28, 2025: 'Weekday mics' Mon to Fri 6:30-7:45, 'Weekend mics' Sat 4:30 and Sun 4PM, 'Sign up online, $4 for 3-5 minutes (includes a drink!)') and a screenshot of their live Square sign-up form, which lists Mon 6:30-7:15, Tue/Wed/Thu/Fri 6:30-7:45, Sat 4:30-6:30, Sun 4:00-6:30. Where the old post and the live form differ, the live form wins. Adam asked that every Flop House description carry @flophouseopenmic and that exact link. Friday 6:30-7:45 already matched. Cost '4' -> '$4 (includes a drink)', stage time '4 minutes' -> '3-5 minutes' (the room's wording for every mic), sign-up now names @flophouseopenmic and carries the exact link Adam gave (the old link ended in a $0 variant). Venue name and type already matched.",
+      "note": "Flop House story (@flophouseopenmic, Grace), screenshot sent by Adam 2026-11-24: 'No mic Wednesday, Thursday, Friday this week. Maybe Saturday idk I will let you know when I figure it out.' This week = Wed 11/25, Thu 11/26, Fri 11/27 (Thanksgiving week). One skipped night, not a closure: active, day and times unchanged. Marked with a '*SKIPS M/D*' label at the end of the name, which report_stale_labels.py flags once the date passes. TO CLEAR IT after the date, rewrite this same entry in place with the label removed; do not delete the entry. Saturday 11/28 is 'maybe', so nothing was marked. (This is the Friday row.) Earlier note: Adam, 2026-10-15, from @flophouseopenmic posts (Aug 28, 2025: 'Weekday mics' Mon to Fri 6:30-7:45, 'Weekend mics' Sat 4:30 and Sun 4PM, 'Sign up online, $4 for 3-5 minutes (includes a drink!)') and a screenshot of their live Square sign-up form, which lists Mon 6:30-7:15, Tue/Wed/Thu/Fri 6:30-7:45, Sat 4:30-6:30, Sun 4:00-6:30. Where the old post and the live form differ, the live form wins. Adam asked that every Flop House description carry @flophouseopenmic and that exact link. Friday 6:30-7:45 already matched. Cost '4' -> '$4 (includes a drink)', stage time '4 minutes' -> '3-5 minutes' (the room's wording for every mic), sign-up now names @flophouseopenmic and carries the exact link Adam gave (the old link ended in a $0 variant). Venue name and type already matched. The *SKIPS 11/27* label is spent, so the name drops it.",
       "set": {
         "venue_name": "Flop House Comedy Club",
         "venue_type": "Comedy Club",
         "cost": "$4 (includes a drink)",
         "stage_time": "3-5 minutes",
         "sign_up_instructions": "Sign up online with @flophouseopenmic: https://checkout.square.site/merchant/MLE3S94S31KSN/checkout/SIS6B57KN346S6DZKXCFZ26T?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAdGRleAU9_w5leHRuA2FlbQIxMQBwZG9mAmZkaWQWUQX1_Wvd055H9jtvcEenPF_ScgTK7HNydGMGYXBwX2lkDzEyNDAyNDU3NDI4NzQxNAABp8KWqojPLe71QcEuDrrLaLSQE1190t3OEdQeekhSRWpvo7nG-uu2f0b7gITc_aem_m7RsRRZAxaKcax-YhZ57Yw&utm_id=97760_v0_s00_e0_tv3",
-        "open_mic": "Pure Chaos Mic @Flop House *SKIPS 11/27*"
+        "open_mic": "Pure Chaos Mic @Flop House"
       }
     },
     {
       "unique_identifier": "d8974b6e-b577-4fb2-9930-5a4ecb32c874",
-      "note": "Adam, 2026-10-15, from @flophouseopenmic posts (Aug 28, 2025: 'Weekday mics' Mon to Fri 6:30-7:45, 'Weekend mics' Sat 4:30 and Sun 4PM, 'Sign up online, $4 for 3-5 minutes (includes a drink!)') and a screenshot of their live Square sign-up form, which lists Mon 6:30-7:15, Tue/Wed/Thu/Fri 6:30-7:45, Sat 4:30-6:30, Sun 4:00-6:30. Where the old post and the live form differ, the live form wins. Adam asked that every Flop House description carry @flophouseopenmic and that exact link. Tuesday 6:30-7:45 already matched. Venue 'Flophouse' -> 'Flop House Comedy Club' and type Other -> Comedy Club so all Flop House mics read the same; cost, stage time (was '3') and sign-up set to the room's wording.",
+      "note": "Flop House is skipping its mic today, Tuesday 2026-12-01 (Adam, 2026-12-01: 'Note that flop house is skipping their mic today'). Flop House's only Tuesday mic is Yikes (6:30 PM), so it is marked with a '*SKIPS 12/1*' label at the end of the name. One skipped night, not a closure: active, day and times unchanged. ASSUMPTION: 'their mic' means the room's Tuesday mic; Adam gave no source (no screenshot), and Yikes is hosted by @yikes_comedy, not by Flop House's own account. TO CLEAR THE LABEL after today, rewrite this same entry in place with the name 'Yikes'; do not delete the entry. Earlier note, kept: Adam, 2026-10-15, from @flophouseopenmic posts (Aug 28, 2025: 'Weekday mics' Mon to Fri 6:30-7:45, 'Weekend mics' Sat 4:30 and Sun 4PM, 'Sign up online, $4 for 3-5 minutes (includes a drink!)') and a screenshot of their live Square sign-up form, which lists Mon 6:30-7:15, Tue/Wed/Thu/Fri 6:30-7:45, Sat 4:30-6:30, Sun 4:00-6:30. Where the old post and the live form differ, the live form wins. Adam asked that every Flop House description carry @flophouseopenmic and that exact link. Tuesday 6:30-7:45 already matched. Venue 'Flophouse' -> 'Flop House Comedy Club' and type Other -> Comedy Club so all Flop House mics read the same; cost, stage time (was '3') and sign-up set to the room's wording. The *SKIPS 12/1* label is spent, so the name drops it.",
       "set": {
         "venue_name": "Flop House Comedy Club",
         "venue_type": "Comedy Club",
         "cost": "$4 (includes a drink)",
         "stage_time": "3-5 minutes",
-        "sign_up_instructions": "Sign up online with @flophouseopenmic: https://checkout.square.site/merchant/MLE3S94S31KSN/checkout/SIS6B57KN346S6DZKXCFZ26T?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAdGRleAU9_w5leHRuA2FlbQIxMQBwZG9mAmZkaWQWUQX1_Wvd055H9jtvcEenPF_ScgTK7HNydGMGYXBwX2lkDzEyNDAyNDU3NDI4NzQxNAABp8KWqojPLe71QcEuDrrLaLSQE1190t3OEdQeekhSRWpvo7nG-uu2f0b7gITc_aem_m7RsRRZAxaKcax-YhZ57Yw&utm_id=97760_v0_s00_e0_tv3"
+        "sign_up_instructions": "Sign up online with @flophouseopenmic: https://checkout.square.site/merchant/MLE3S94S31KSN/checkout/SIS6B57KN346S6DZKXCFZ26T?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAdGRleAU9_w5leHRuA2FlbQIxMQBwZG9mAmZkaWQWUQX1_Wvd055H9jtvcEenPF_ScgTK7HNydGMGYXBwX2lkDzEyNDAyNDU3NDI4NzQxNAABp8KWqojPLe71QcEuDrrLaLSQE1190t3OEdQeekhSRWpvo7nG-uu2f0b7gITc_aem_m7RsRRZAxaKcax-YhZ57Yw&utm_id=97760_v0_s00_e0_tv3",
+        "open_mic": "Yikes"
       }
     },
     {
@@ -976,9 +977,9 @@
     },
     {
       "unique_identifier": "aaa70600-0c2d-43b1-8c57-3c46dfb10bcb",
-      "note": "Flop House story (@flophouseopenmic, Grace), screenshot sent by Adam 2026-11-24: 'No mic Wednesday, Thursday, Friday this week. Maybe Saturday idk I will let you know when I figure it out.' This week = Wed 11/25, Thu 11/26, Fri 11/27 (Thanksgiving week). One skipped night, not a closure: active, day and times unchanged. Marked with a '*SKIPS M/D*' label at the end of the name, which report_stale_labels.py flags once the date passes. TO CLEAR IT after the date, rewrite this same entry in place with the label removed; do not delete the entry. Saturday 11/28 is 'maybe', so nothing was marked. This row used to be a new_mics entry (matched on name+day+time), so renaming it there would have inserted a duplicate: moved to edits keyed by uid, keeping every field the entry set. Original entry note: New Flop House Wednesday mic. Adam, 2026-10-15, from @flophouseopenmic posts (Aug 28, 2025: 'Weekday mics' Mon to Fri 6:30-7:45, 'Weekend mics' Sat 4:30 and Sun 4PM, 'Sign up online, $4 for 3-5 minutes (includes a drink!)') and a screenshot of their live Square sign-up form, which lists Mon 6:30-7:15, Tue/Wed/Thu/Fri 6:30-7:45, Sat 4:30-6:30, Sun 4:00-6:30. Where the old post and the live form differ, the live form wins. Adam asked that every Flop House description carry @flophouseopenmic and that exact link. NAME is a placeholder in the comediq time-first style, because the room's materials call these only 'weekday mics' / 'weekend mics' and we do not know their real names (the open question from the original job). Venue, address and coordinates copied from the verified Friday Pure Chaos row (uid ca4ac065), not invented. Hosts unknown, left blank.",
+      "note": "Flop House story (@flophouseopenmic, Grace), screenshot sent by Adam 2026-11-24: 'No mic Wednesday, Thursday, Friday this week. Maybe Saturday idk I will let you know when I figure it out.' This week = Wed 11/25, Thu 11/26, Fri 11/27 (Thanksgiving week). One skipped night, not a closure: active, day and times unchanged. Marked with a '*SKIPS M/D*' label at the end of the name, which report_stale_labels.py flags once the date passes. TO CLEAR IT after the date, rewrite this same entry in place with the label removed; do not delete the entry. Saturday 11/28 is 'maybe', so nothing was marked. This row used to be a new_mics entry (matched on name+day+time), so renaming it there would have inserted a duplicate: moved to edits keyed by uid, keeping every field the entry set. Original entry note: New Flop House Wednesday mic. Adam, 2026-10-15, from @flophouseopenmic posts (Aug 28, 2025: 'Weekday mics' Mon to Fri 6:30-7:45, 'Weekend mics' Sat 4:30 and Sun 4PM, 'Sign up online, $4 for 3-5 minutes (includes a drink!)') and a screenshot of their live Square sign-up form, which lists Mon 6:30-7:15, Tue/Wed/Thu/Fri 6:30-7:45, Sat 4:30-6:30, Sun 4:00-6:30. Where the old post and the live form differ, the live form wins. Adam asked that every Flop House description carry @flophouseopenmic and that exact link. NAME is a placeholder in the comediq time-first style, because the room's materials call these only 'weekday mics' / 'weekend mics' and we do not know their real names (the open question from the original job). Venue, address and coordinates copied from the verified Friday Pure Chaos row (uid ca4ac065), not invented. Hosts unknown, left blank. The *SKIPS 11/25* label is spent, so the name drops it.",
       "set": {
-        "open_mic": "6:30 Flop House Mic *SKIPS 11/25*",
+        "open_mic": "6:30 Flop House Mic",
         "day": "Wednesday",
         "start_time": "6:30 PM",
         "latest_end_time": "7:45 PM",
@@ -1002,9 +1003,9 @@
     },
     {
       "unique_identifier": "592546a6-4db1-44db-8139-ea99203888bb",
-      "note": "Flop House story (@flophouseopenmic, Grace), screenshot sent by Adam 2026-11-24: 'No mic Wednesday, Thursday, Friday this week. Maybe Saturday idk I will let you know when I figure it out.' This week = Wed 11/25, Thu 11/26, Fri 11/27 (Thanksgiving week). One skipped night, not a closure: active, day and times unchanged. Marked with a '*SKIPS M/D*' label at the end of the name, which report_stale_labels.py flags once the date passes. TO CLEAR IT after the date, rewrite this same entry in place with the label removed; do not delete the entry. Saturday 11/28 is 'maybe', so nothing was marked. This row used to be a new_mics entry (matched on name+day+time), so renaming it there would have inserted a duplicate: moved to edits keyed by uid, keeping every field the entry set. Original entry note: New mic from Adam, 2026-10-15, off an Instagram post screenshot by @justgoodcomedynyc (collab with @flophouseopenmic): 'Some Good Comedy. An open mic every Thursday, 6:30 PM, at Flophouse Comedy Club. Hosted by Hayden Arrington and Elliot Bromberg.' Caption handles: @haydenarrington, @elliot_bromberg. CAUTION: the post is dated March 10, 2025, about 19 months old, and nothing else confirms the mic still runs (a web search found no listing; a July 2026 Thursday show at Flop House was a different show). So status is 'trial' rather than verified. Venue name, address, borough, neighborhood, venue type and coordinates are COPIED from the verified Friday Pure Chaos Mic row at the same venue (uid ca4ac065), not invented. End time 8:00 PM is the comediq 90-minute default, since the poster gives no end time. Cost, stage time, sign-up and rules are left BLANK because the poster states none; the other Flop House mics charge $4 through a Square checkout, but that is not assumed here. The contact handle is the poster's account @justgoodcomedynyc; the hosts' own handles are in this note. No other Thursday mic exists at this venue. | UPDATED Adam, 2026-10-15, from @flophouseopenmic posts (Aug 28, 2025: 'Weekday mics' Mon to Fri 6:30-7:45, 'Weekend mics' Sat 4:30 and Sun 4PM, 'Sign up online, $4 for 3-5 minutes (includes a drink!)') and a screenshot of their live Square sign-up form, which lists Mon 6:30-7:15, Tue/Wed/Thu/Fri 6:30-7:45, Sat 4:30-6:30, Sun 4:00-6:30. Where the old post and the live form differ, the live form wins. Adam asked that every Flop House description carry @flophouseopenmic and that exact link. The live form lists 'Thursday 6:30 pm - 7:45 pm - Out of stock', so a Thursday 6:30 slot is on the room's current sign-up form, which is the first real corroboration; 'Out of stock' may only mean sold out, so status stays trial. End time 8:00 PM (my 90-minute default) -> 7:45 PM per the room. Cost, stage time and sign-up filled in.",
+      "note": "Flop House story (@flophouseopenmic, Grace), screenshot sent by Adam 2026-11-24: 'No mic Wednesday, Thursday, Friday this week. Maybe Saturday idk I will let you know when I figure it out.' This week = Wed 11/25, Thu 11/26, Fri 11/27 (Thanksgiving week). One skipped night, not a closure: active, day and times unchanged. Marked with a '*SKIPS M/D*' label at the end of the name, which report_stale_labels.py flags once the date passes. TO CLEAR IT after the date, rewrite this same entry in place with the label removed; do not delete the entry. Saturday 11/28 is 'maybe', so nothing was marked. This row used to be a new_mics entry (matched on name+day+time), so renaming it there would have inserted a duplicate: moved to edits keyed by uid, keeping every field the entry set. Original entry note: New mic from Adam, 2026-10-15, off an Instagram post screenshot by @justgoodcomedynyc (collab with @flophouseopenmic): 'Some Good Comedy. An open mic every Thursday, 6:30 PM, at Flophouse Comedy Club. Hosted by Hayden Arrington and Elliot Bromberg.' Caption handles: @haydenarrington, @elliot_bromberg. CAUTION: the post is dated March 10, 2025, about 19 months old, and nothing else confirms the mic still runs (a web search found no listing; a July 2026 Thursday show at Flop House was a different show). So status is 'trial' rather than verified. Venue name, address, borough, neighborhood, venue type and coordinates are COPIED from the verified Friday Pure Chaos Mic row at the same venue (uid ca4ac065), not invented. End time 8:00 PM is the comediq 90-minute default, since the poster gives no end time. Cost, stage time, sign-up and rules are left BLANK because the poster states none; the other Flop House mics charge $4 through a Square checkout, but that is not assumed here. The contact handle is the poster's account @justgoodcomedynyc; the hosts' own handles are in this note. No other Thursday mic exists at this venue. | UPDATED Adam, 2026-10-15, from @flophouseopenmic posts (Aug 28, 2025: 'Weekday mics' Mon to Fri 6:30-7:45, 'Weekend mics' Sat 4:30 and Sun 4PM, 'Sign up online, $4 for 3-5 minutes (includes a drink!)') and a screenshot of their live Square sign-up form, which lists Mon 6:30-7:15, Tue/Wed/Thu/Fri 6:30-7:45, Sat 4:30-6:30, Sun 4:00-6:30. Where the old post and the live form differ, the live form wins. Adam asked that every Flop House description carry @flophouseopenmic and that exact link. The live form lists 'Thursday 6:30 pm - 7:45 pm - Out of stock', so a Thursday 6:30 slot is on the room's current sign-up form, which is the first real corroboration; 'Out of stock' may only mean sold out, so status stays trial. End time 8:00 PM (my 90-minute default) -> 7:45 PM per the room. Cost, stage time and sign-up filled in. The *SKIPS 11/26* label is spent, so the name drops it.",
       "set": {
-        "open_mic": "Some Good Comedy *SKIPS 11/26*",
+        "open_mic": "Some Good Comedy",
         "day": "Thursday",
         "start_time": "6:30 PM",
         "latest_end_time": "7:45 PM",
@@ -1081,9 +1082,9 @@
     },
     {
       "unique_identifier": "21c4c8b9-8cc2-42d6-8a60-2534c75dfdaf",
-      "note": "Gdrink at Gnihton (Thursday 6:00 PM, Comediq's own mic at Gnihton, 528 E 11th St). Adam, 2026-11-26: 'have the gdrink at gnihton mic skip a week since it's Thanksgiving, also let's change the name to simply Gnihton Comediq mic'. Renamed 'Gdrink at Gnihton' -> '6 Gnihton Comediq Mic' (start time first per CLAUDE.md; Adam wrote 'Gnihton Comediq mic'), and marked one skipped night, Thu 11/26, with a '*SKIPS 11/26*' label at the end of the name. Not a closure: active, day and times unchanged. The page address does not change: the mic's slug (gdrink-at-gnihton) is stored and only set when empty. NOTE the label does NOT close the Comediq sign-up sheet for 11/26 (the sheet does not read skips). TO CLEAR THE LABEL after 11/26, rewrite this same entry in place with 'SKIPS' removed (name '6 Gnihton Comediq Mic'); do not delete the entry. This was a new_mics entry (matched on name+day+time), so renaming it there would have inserted a duplicate: moved to edits keyed by uid, keeping every field it set, including the sign-up settings. Original entry note: New mic from Adam's 'New Thursday Mic' poster (2026-11-11): 'Gdrink at Gnihton', every Thursday at 6 PM, 528 E 11th St, East Village. Free with a Comediq account + 1 drink minimum ($5 struck through on the poster). The poster is the only source: the NAME is copied exactly as printed, and VENUE NAME 'Gnihton' is READ from 'at Gnihton' in it, so confirm both. No end time on the poster, so the 90-minute default gives 6:00-7:30 PM. No host or Instagram is given. Sign up is 'comediq.com' per the poster; signup_enabled stays false until the time-block signup event for this mic exists. Coordinates are blank: run npm run geocode:open-mics. UPDATED 2026-11-11 (Adam): this is Comediq's own mic. Price text is now '$5 or Subscribe!', sign-ups run on Comediq's sign-up sheet (signup_method comediq_slots, slots_enabled and signup_enabled true), host is Comediq and status is verified so the trial expiry never hides it. This entry is re-asserted on every run, so change the mic HERE, not with a separate edit. UPDATE 2026-11-12 (Adam): host is @malevcomedy (Adam claims the mic on his own account). Signups run through Comediq spots (signup_method comediq_slots, 15 spots), so signup_method, signup_enabled and slots_enabled are asserted here, otherwise the next run would switch the Sign Up for Spots button off. UPDATE 2026-11-12 (Adam): lineup is by arrival, not first come first served. Signing up holds one of 15 spots; the running order is the order people check in at the venue by GPS (events.lineup_by_checkin).",
+      "note": "Gdrink at Gnihton (Thursday 6:00 PM, Comediq's own mic at Gnihton, 528 E 11th St). Adam, 2026-11-26: 'have the gdrink at gnihton mic skip a week since it's Thanksgiving, also let's change the name to simply Gnihton Comediq mic'. Renamed 'Gdrink at Gnihton' -> '6 Gnihton Comediq Mic' (start time first per CLAUDE.md; Adam wrote 'Gnihton Comediq mic'), and marked one skipped night, Thu 11/26, with a '*SKIPS 11/26*' label at the end of the name. Not a closure: active, day and times unchanged. The page address does not change: the mic's slug (gdrink-at-gnihton) is stored and only set when empty. NOTE the label does NOT close the Comediq sign-up sheet for 11/26 (the sheet does not read skips). TO CLEAR THE LABEL after 11/26, rewrite this same entry in place with 'SKIPS' removed (name '6 Gnihton Comediq Mic'); do not delete the entry. This was a new_mics entry (matched on name+day+time), so renaming it there would have inserted a duplicate: moved to edits keyed by uid, keeping every field it set, including the sign-up settings. Original entry note: New mic from Adam's 'New Thursday Mic' poster (2026-11-11): 'Gdrink at Gnihton', every Thursday at 6 PM, 528 E 11th St, East Village. Free with a Comediq account + 1 drink minimum ($5 struck through on the poster). The poster is the only source: the NAME is copied exactly as printed, and VENUE NAME 'Gnihton' is READ from 'at Gnihton' in it, so confirm both. No end time on the poster, so the 90-minute default gives 6:00-7:30 PM. No host or Instagram is given. Sign up is 'comediq.com' per the poster; signup_enabled stays false until the time-block signup event for this mic exists. Coordinates are blank: run npm run geocode:open-mics. UPDATED 2026-11-11 (Adam): this is Comediq's own mic. Price text is now '$5 or Subscribe!', sign-ups run on Comediq's sign-up sheet (signup_method comediq_slots, slots_enabled and signup_enabled true), host is Comediq and status is verified so the trial expiry never hides it. This entry is re-asserted on every run, so change the mic HERE, not with a separate edit. UPDATE 2026-11-12 (Adam): host is @malevcomedy (Adam claims the mic on his own account). Signups run through Comediq spots (signup_method comediq_slots, 15 spots), so signup_method, signup_enabled and slots_enabled are asserted here, otherwise the next run would switch the Sign Up for Spots button off. UPDATE 2026-12-01 (Adam): the lineup is now pick-your-slot, not arrival order: sign up ahead, check in at the venue by GPS, then tap an open numbered slot (pick_lineup_slot). Replaces the 2026-11-12 arrival-order rule below. | UPDATE 2026-11-12 (Adam): lineup is by arrival, not first come first served. Signing up holds one of 15 spots; the running order is the order people check in at the venue by GPS (events.lineup_by_checkin). The *SKIPS 11/26* label is spent, so the name drops it.",
       "set": {
-        "open_mic": "6 Gnihton Comediq Mic *SKIPS 11/26*",
+        "open_mic": "6 Gnihton Comediq Mic",
         "day": "Thursday",
         "start_time": "6:00 PM",
         "latest_end_time": "7:30 PM",
@@ -1094,7 +1095,7 @@
         "venue_type": "Bar",
         "cost": "$5 or Subscribe!",
         "stage_time": "",
-        "sign_up_instructions": "Sign up on comediq.com (15 spots). Your place in the lineup is set by when you arrive and check in at the mic.",
+        "sign_up_instructions": "Sign up on comediq.com (15 spots). When you get to the mic, check in and pick your slot in the lineup.",
         "city": "New York",
         "status": "verified",
         "frequency": "weekly",
@@ -1168,6 +1169,50 @@
       "set": {
         "active": true
       }
+    },
+    {
+      "unique_identifier": "892f43cb-b965-412e-81f3-3f0fc3d6811b",
+      "note": "Comedy Mob @Rodney's (Monday 7:00 PM, Rodney's). Adam, 2026-12-01: 'Comedy Mob @Rodney's ... is 4 minutes on stage not 5'. The public set length (stage_time) already read '4 min', so the only 5 left was the hidden whole number slot_duration_minutes (the column default is 5). Set it to 4 so the two agree. stage_time is untouched. The two other Comedy Mob rows (@NYCC East, @NYCC Midtown) have the same 4 min text and 5 in the number; Adam named only Rodney's, so they were not changed.",
+      "set": {
+        "slot_duration_minutes": 4
+      }
+    },
+    {
+      "unique_identifier": "dcc7b08a-81c9-44c8-b35c-07f5c70e1816",
+      "note": "UPDATED 2026-12-01 (Adam: 'The phoenix bar mics are not free lol they're a 1 drink minimum'): cost 'Free' -> '1 drink minimum' on the Monday mic. The Sunday (C Sweet Comedy, '1 drink') and Wednesday ('1 drink min ($4 pineapple juice, really $3 with $1 tip)') Phoenix Bar mics already said a drink is required, so they were left as they are. | Phoenix Bar Monday 6:00 PM mic (Phoenix Bar Avenue A). Adam, 2026-12-01, screenshot of its card on comediq.us showing 'Not specified' for set length and the handle @papatlalpan: 'All the Phoenix bar mics should say 5 min. And the @ should be @phoenixcomedynyc'. There are three Phoenix Bar mics. This Monday one was the only one off: stage_time was blank ('Not specified') and the Instagram handle (changes_updates, the @ shown on the card) was @papatlalpan. Set stage_time '5' (the same digit-only form the other two use, which the site shows as '5 min') and changes_updates '@phoenixcomedynyc' (the handle the Wednesday Phoenix Bar mic already has). The host name (hosts_organizers, Brad Aford) is untouched. NOT changed: the Sunday 'C Sweet Comedy' mic at Phoenix Bar already says 5 min and has its own handle, @csweetcomedy, which Adam did not clearly ask to replace.",
+      "set": {
+        "stage_time": "5",
+        "changes_updates": "@phoenixcomedynyc",
+        "cost": "1 drink minimum"
+      }
+    },
+    {
+      "unique_identifier": "1de3f6f7-51a7-419f-82fc-9d84582af408",
+      "note": "Fear City Sunday 9 PM: the 9/10 date in the name has passed. *Show Dependent* stays, because the mic still only runs when there is a show that night.",
+      "set": {
+        "open_mic": "*Show Dependent* Fear City mic"
+      }
+    },
+    {
+      "unique_identifier": "c9cc588a-57d7-494c-9625-f52c76afd4b0",
+      "note": "Fear City Tuesday 9 PM: the 9/10 date in the name has passed. *Show Dependent* stays, because the mic still only runs when there is a show that night.",
+      "set": {
+        "open_mic": "*Show Dependent* Fear City Mic"
+      }
+    },
+    {
+      "unique_identifier": "a1fa2241-365d-4c73-b1dd-e79ce6fb08af",
+      "note": "Fear City Wednesday 9 PM: the 9/10 date in the name has passed. *Show Dependent* stays, because the mic still only runs when there is a show that night.",
+      "set": {
+        "open_mic": "*Show Dependent* Fear City Mic"
+      }
+    },
+    {
+      "unique_identifier": "b037539a-8439-4173-a3b7-60a7a17710e2",
+      "note": "Fear City Thursday 9 PM: the 9/10 date in the name has passed. *Show Dependent* stays, because the mic still only runs when there is a show that night.",
+      "set": {
+        "open_mic": "*Show Dependent* Fear City Mic"
+      }
     }
   ],
   "removals": [
@@ -1218,6 +1263,14 @@
     {
       "unique_identifier": "3071247e-69eb-4649-a4b7-4e95518d93dc",
       "note": "'Special Night of Comedy at Grove 34' (Fri Dec 4, 2026 9:30 PM, Grove 34, Astoria; submitted by Rishi Mathur through the listing form). Adam, 2026-11-29, after Rishi's WhatsApp: 'I believe I did submit a show. Not sure if it went through as a show'. It is a one-night ticketed show, but the listing form saved it as an open mic row (open_mics_historical, status trial, frequency one_off with no date), so it appeared on the mic list as a Friday mic and not on the Laugh tab. Deactivated here (not deleted) and re-added as a proper show in audience_shows_seed.json."
+    },
+    {
+      "unique_identifier": "158166b2-b4ae-4317-9e1d-f286588ce7f3",
+      "note": "Antidepressant Mic (Monday 8:30 PM, Pubkey, @antidepressantmic). Adam, 2026-12-01, screenshot of the host's own Instagram post (Nov 15): 'Update!!! We are taking the rest of the year off to rest and rejuvenate', image 'WE ARE SO ON HIATUS, see you back in January'. Adam: 'update and deactivate the pubkey antidepressant mic until jan 2027'. Deactivated (active false), not deleted. TO BRING IT BACK in January 2027: rewrite this same entry in place as an edit with set {\"active\": true} (and move it from removals to edits), and confirm with @antidepressantmic that it is back; the post says only 'January', not a date."
+    },
+    {
+      "unique_identifier": "51495931-553e-44b2-846d-a643502ee193",
+      "note": "Sick Hat: the *Final: 9/16 & 10/7* run is over and the host has not said it returns. Kept as history, dropped from the list."
     }
   ],
   "new_mics": [
@@ -1763,7 +1816,7 @@
       }
     },
     {
-      "note": "New one-time pop-up mic. Adam, 2026-11-17: 'we need to add these as 1 time pop up mics on comediq', from the SESH Comedy open mic sign-up page https://seshcomedy.com/mics.php (SESH Comedy, 55 Chrystie St, NYC) read by Adam on 2026-11-17 at 3:50 PM. One-time pop-up mics are stored with frequency one_off and the exact date in frequency_custom_text ('dates YYYY-MM-DD', per documentation.md), so each shows only on that date and never on later weeks of the same weekday. This is Thursday 2026-11-19 6:30 PM-7:30 PM, sign-up anchor #m24 on that page (each mic has its own anchor; Adam's link was the last one, #m28). Venue, hours, cost, 5 minute sets and rules are from the page. NOT on the page, so left out or inferred: the zip code (not invented), the neighborhood (Lower East Side, my inference from the address), the venue type (Other), any host handle. No coordinates, so it has no map pin until the geocoder runs. Status trial. After 2026-11-19 the row is inert (nothing shows it) but still exists.",
+      "note": "SESH Comedy pop-up, week of 2026-11-30. Adam, 2026-12-01, pasted the SESH sign-up page ('Thu 6:30 / 9 open, Fri 6:30 / 11 open, Sat 5:30 / 10 open', https://seshcomedy.com/mics.php) and asked for these as pop-ups. This Thursday 6:30 PM mic has the same name, day and time as an earlier pop-up, so it is the same database row (new_mics matches on name+day+time): the date moves to 2026-12-03 (Thu Dec 3, 9 of 12 slots open) and the old date is dropped. The sign-up text, link and rules are refreshed to the page's current policy (full refund if released at least 6 hours before; cancel inside 6 hours is refunded but sits out 2 weeks; no-shows no refund and sit out 2 weeks; 8 sign-ups needed). The page text carries no per-mic link, so signup_url is the page itself. Everything else is unchanged. After 2026-12-03 the row is inert but still exists. | Earlier note: New one-time pop-up mic. Adam, 2026-11-17: 'we need to add these as 1 time pop up mics on comediq', from the SESH Comedy open mic sign-up page https://seshcomedy.com/mics.php (SESH Comedy, 55 Chrystie St, NYC) read by Adam on 2026-11-17 at 3:50 PM. One-time pop-up mics are stored with frequency one_off and the exact date in frequency_custom_text ('dates YYYY-MM-DD', per documentation.md), so each shows only on that date and never on later weeks of the same weekday. This is Thursday 2026-11-19 6:30 PM-7:30 PM, sign-up anchor #m24 on that page (each mic has its own anchor; Adam's link was the last one, #m28). Venue, hours, cost, 5 minute sets and rules are from the page. NOT on the page, so left out or inferred: the zip code (not invented), the neighborhood (Lower East Side, my inference from the address), the venue type (Other), any host handle. No coordinates, so it has no map pin until the geocoder runs. Status trial. After 2026-11-19 the row is inert (nothing shows it) but still exists.",
       "row": {
         "open_mic": "6:30 SESH Open Mic",
         "day": "Thursday",
@@ -1776,20 +1829,20 @@
         "venue_type": "Other",
         "cost": "$5",
         "stage_time": "5 minutes",
-        "sign_up_instructions": "Sign up online, $5 holds your spot (the waitlist is free): https://seshcomedy.com/mics.php#m24. Canceled and refunded if fewer than 8 sign up an hour before.",
-        "other_rules": "Each mic needs 8 sign-ups: if it has fewer than 8 one hour before start, it is canceled and everyone is refunded. $5 holds your spot (paid when you sign up); the waitlist is free and you have 30 minutes to pay if a spot opens. Release your spot before the mic starts for a full refund. Stay for the whole mic. No-shows sit out 14 days. 12 spots, 5 minute sets, one hour long.",
+        "sign_up_instructions": "Sign up online, $5 holds your spot (the waitlist is free): https://seshcomedy.com/mics.php. Release at least 6 hours before for a full refund. Canceled and refunded if fewer than 8 sign up an hour before.",
+        "other_rules": "Each mic needs 8 sign-ups: if it has fewer than 8 one hour before start, it is canceled and everyone is refunded. $5 holds your spot (paid when you sign up); the waitlist is free and you have 30 minutes to pay if a spot opens. Release your spot at least 6 hours before the mic for a full refund. Cancel within 6 hours and you are still refunded but sit out 2 weeks. Stay for the whole mic. No-shows get no refund and sit out 2 weeks. 12 spots, 5 minute sets, one hour long.",
         "city": "New York",
         "status": "trial",
         "frequency": "one_off",
-        "frequency_custom_text": "dates 2026-11-19",
+        "frequency_custom_text": "dates 2026-12-03",
         "signup_method": "online",
-        "signup_url": "https://seshcomedy.com/mics.php#m24",
+        "signup_url": "https://seshcomedy.com/mics.php",
         "signup_enabled": false,
         "slots_enabled": false
       }
     },
     {
-      "note": "New one-time pop-up mic. Adam, 2026-11-17: 'we need to add these as 1 time pop up mics on comediq', from the SESH Comedy open mic sign-up page https://seshcomedy.com/mics.php (SESH Comedy, 55 Chrystie St, NYC) read by Adam on 2026-11-17 at 3:50 PM. One-time pop-up mics are stored with frequency one_off and the exact date in frequency_custom_text ('dates YYYY-MM-DD', per documentation.md), so each shows only on that date and never on later weeks of the same weekday. This is Friday 2026-11-20 6:30 PM-7:30 PM, sign-up anchor #m25 on that page (each mic has its own anchor; Adam's link was the last one, #m28). Venue, hours, cost, 5 minute sets and rules are from the page. NOT on the page, so left out or inferred: the zip code (not invented), the neighborhood (Lower East Side, my inference from the address), the venue type (Other), any host handle. No coordinates, so it has no map pin until the geocoder runs. Status trial. After 2026-11-20 the row is inert (nothing shows it) but still exists.",
+      "note": "SESH Comedy pop-up, week of 2026-11-30. Adam, 2026-12-01, pasted the SESH sign-up page ('Thu 6:30 / 9 open, Fri 6:30 / 11 open, Sat 5:30 / 10 open', https://seshcomedy.com/mics.php) and asked for these as pop-ups. This Friday 6:30 PM mic has the same name, day and time as an earlier pop-up, so it is the same database row (new_mics matches on name+day+time): the date moves to 2026-12-04 (Fri Dec 4, 11 of 12 slots open) and the old date is dropped. The sign-up text, link and rules are refreshed to the page's current policy (full refund if released at least 6 hours before; cancel inside 6 hours is refunded but sits out 2 weeks; no-shows no refund and sit out 2 weeks; 8 sign-ups needed). The page text carries no per-mic link, so signup_url is the page itself. Everything else is unchanged. After 2026-12-04 the row is inert but still exists. | Earlier note: New one-time pop-up mic. Adam, 2026-11-17: 'we need to add these as 1 time pop up mics on comediq', from the SESH Comedy open mic sign-up page https://seshcomedy.com/mics.php (SESH Comedy, 55 Chrystie St, NYC) read by Adam on 2026-11-17 at 3:50 PM. One-time pop-up mics are stored with frequency one_off and the exact date in frequency_custom_text ('dates YYYY-MM-DD', per documentation.md), so each shows only on that date and never on later weeks of the same weekday. This is Friday 2026-11-20 6:30 PM-7:30 PM, sign-up anchor #m25 on that page (each mic has its own anchor; Adam's link was the last one, #m28). Venue, hours, cost, 5 minute sets and rules are from the page. NOT on the page, so left out or inferred: the zip code (not invented), the neighborhood (Lower East Side, my inference from the address), the venue type (Other), any host handle. No coordinates, so it has no map pin until the geocoder runs. Status trial. After 2026-11-20 the row is inert (nothing shows it) but still exists.",
       "row": {
         "open_mic": "6:30 SESH Open Mic",
         "day": "Friday",
@@ -1802,14 +1855,14 @@
         "venue_type": "Other",
         "cost": "$5",
         "stage_time": "5 minutes",
-        "sign_up_instructions": "Sign up online, $5 holds your spot (the waitlist is free): https://seshcomedy.com/mics.php#m25. Canceled and refunded if fewer than 8 sign up an hour before.",
-        "other_rules": "Each mic needs 8 sign-ups: if it has fewer than 8 one hour before start, it is canceled and everyone is refunded. $5 holds your spot (paid when you sign up); the waitlist is free and you have 30 minutes to pay if a spot opens. Release your spot before the mic starts for a full refund. Stay for the whole mic. No-shows sit out 14 days. 12 spots, 5 minute sets, one hour long.",
+        "sign_up_instructions": "Sign up online, $5 holds your spot (the waitlist is free): https://seshcomedy.com/mics.php. Release at least 6 hours before for a full refund. Canceled and refunded if fewer than 8 sign up an hour before.",
+        "other_rules": "Each mic needs 8 sign-ups: if it has fewer than 8 one hour before start, it is canceled and everyone is refunded. $5 holds your spot (paid when you sign up); the waitlist is free and you have 30 minutes to pay if a spot opens. Release your spot at least 6 hours before the mic for a full refund. Cancel within 6 hours and you are still refunded but sit out 2 weeks. Stay for the whole mic. No-shows get no refund and sit out 2 weeks. 12 spots, 5 minute sets, one hour long.",
         "city": "New York",
         "status": "trial",
         "frequency": "one_off",
-        "frequency_custom_text": "dates 2026-11-20",
+        "frequency_custom_text": "dates 2026-12-04",
         "signup_method": "online",
-        "signup_url": "https://seshcomedy.com/mics.php#m25",
+        "signup_url": "https://seshcomedy.com/mics.php",
         "signup_enabled": false,
         "slots_enabled": false
       }
@@ -1867,7 +1920,7 @@
       }
     },
     {
-      "note": "New one-time pop-up mic. Adam, 2026-11-17: 'we need to add these as 1 time pop up mics on comediq', from the SESH Comedy open mic sign-up page https://seshcomedy.com/mics.php (SESH Comedy, 55 Chrystie St, NYC) read by Adam on 2026-11-17 at 3:50 PM. One-time pop-up mics are stored with frequency one_off and the exact date in frequency_custom_text ('dates YYYY-MM-DD', per documentation.md), so each shows only on that date and never on later weeks of the same weekday. This is Saturday 2026-11-21 5:30 PM-6:30 PM, sign-up anchor #m28 on that page (each mic has its own anchor; Adam's link was the last one, #m28). Venue, hours, cost, 5 minute sets and rules are from the page. NOT on the page, so left out or inferred: the zip code (not invented), the neighborhood (Lower East Side, my inference from the address), the venue type (Other), any host handle. No coordinates, so it has no map pin until the geocoder runs. Status trial. After 2026-11-21 the row is inert (nothing shows it) but still exists.",
+      "note": "SESH Comedy pop-up, week of 2026-11-30. Adam, 2026-12-01, pasted the SESH sign-up page ('Thu 6:30 / 9 open, Fri 6:30 / 11 open, Sat 5:30 / 10 open', https://seshcomedy.com/mics.php) and asked for these as pop-ups. This Saturday 5:30 PM mic has the same name, day and time as an earlier pop-up, so it is the same database row (new_mics matches on name+day+time): the date moves to 2026-12-05 (Sat Dec 5, 10 of 12 slots open) and the old date is dropped. The sign-up text, link and rules are refreshed to the page's current policy (full refund if released at least 6 hours before; cancel inside 6 hours is refunded but sits out 2 weeks; no-shows no refund and sit out 2 weeks; 8 sign-ups needed). The page text carries no per-mic link, so signup_url is the page itself. Everything else is unchanged. After 2026-12-05 the row is inert but still exists. | Earlier note: New one-time pop-up mic. Adam, 2026-11-17: 'we need to add these as 1 time pop up mics on comediq', from the SESH Comedy open mic sign-up page https://seshcomedy.com/mics.php (SESH Comedy, 55 Chrystie St, NYC) read by Adam on 2026-11-17 at 3:50 PM. One-time pop-up mics are stored with frequency one_off and the exact date in frequency_custom_text ('dates YYYY-MM-DD', per documentation.md), so each shows only on that date and never on later weeks of the same weekday. This is Saturday 2026-11-21 5:30 PM-6:30 PM, sign-up anchor #m28 on that page (each mic has its own anchor; Adam's link was the last one, #m28). Venue, hours, cost, 5 minute sets and rules are from the page. NOT on the page, so left out or inferred: the zip code (not invented), the neighborhood (Lower East Side, my inference from the address), the venue type (Other), any host handle. No coordinates, so it has no map pin until the geocoder runs. Status trial. After 2026-11-21 the row is inert (nothing shows it) but still exists.",
       "row": {
         "open_mic": "5:30 SESH Open Mic",
         "day": "Saturday",
@@ -1880,14 +1933,14 @@
         "venue_type": "Other",
         "cost": "$5",
         "stage_time": "5 minutes",
-        "sign_up_instructions": "Sign up online, $5 holds your spot (the waitlist is free): https://seshcomedy.com/mics.php#m28. Canceled and refunded if fewer than 8 sign up an hour before.",
-        "other_rules": "Each mic needs 8 sign-ups: if it has fewer than 8 one hour before start, it is canceled and everyone is refunded. $5 holds your spot (paid when you sign up); the waitlist is free and you have 30 minutes to pay if a spot opens. Release your spot before the mic starts for a full refund. Stay for the whole mic. No-shows sit out 14 days. 12 spots, 5 minute sets, one hour long.",
+        "sign_up_instructions": "Sign up online, $5 holds your spot (the waitlist is free): https://seshcomedy.com/mics.php. Release at least 6 hours before for a full refund. Canceled and refunded if fewer than 8 sign up an hour before.",
+        "other_rules": "Each mic needs 8 sign-ups: if it has fewer than 8 one hour before start, it is canceled and everyone is refunded. $5 holds your spot (paid when you sign up); the waitlist is free and you have 30 minutes to pay if a spot opens. Release your spot at least 6 hours before the mic for a full refund. Cancel within 6 hours and you are still refunded but sit out 2 weeks. Stay for the whole mic. No-shows get no refund and sit out 2 weeks. 12 spots, 5 minute sets, one hour long.",
         "city": "New York",
         "status": "trial",
         "frequency": "one_off",
-        "frequency_custom_text": "dates 2026-11-21",
+        "frequency_custom_text": "dates 2026-12-05",
         "signup_method": "online",
-        "signup_url": "https://seshcomedy.com/mics.php#m28",
+        "signup_url": "https://seshcomedy.com/mics.php",
         "signup_enabled": false,
         "slots_enabled": false
       }
@@ -2117,6 +2170,31 @@
         "slots_enabled": false,
         "latitude": 40.713474913832,
         "longitude": -73.954996119232
+      }
+    },
+    {
+      "note": "New mic: 'Sinners Anonymous', a free comedy open mic hosted by Pastor Blunt (@thewordtonite), presented by @thesymposium_c3, at St. Mark's Church In-The-Bowery (not St. Mark's Comedy Club). Adam, 2026-12-01, Instagram DM screenshots with the host: his flyer says 'Thursday, December 3rd, 6:30PM, FREE COMEDY OPEN MIC, 131 East 10th St & 2nd Ave' and the post caption says '6:30pm-8pm'. Adam asked 'one time or every week?'. Host: 'Every week I'm allowed to I will. The building will be closed for holiday stuff, and every now and again a deep wallet ... buys out a Thursday, but I mostly have every Thursday', 'at least 3x a month if not 4', and, when Adam said he would keep the listing active only with dates: 'I'm gonna host this mic on the 3rd, 10th and 17th'. Adam replied that after those dates the host should DM the new-year dates so the listing can stay active. So it is stored as a pop-up with exactly those three dates (frequency one_off, 'dates 2026-12-03,2026-12-10,2026-12-17'), not weekly. WHEN HE SENDS MORE DATES: rewrite this same entry in place and add them to frequency_custom_text; do not add a second entry. Name is time-first. End 8:00 PM is from the caption. Neighborhood East Village is my inference from the address. No zip code (not on the flyer), no coordinates, so no map pin until the geocoder runs. Not stated, so left blank: sign-up method and instructions, set length. Searched active and inactive rows: no other Sinners Anonymous, Pastor Blunt or 131 E 10th St mic exists. Status trial. After 2026-12-17 the row is inert but still exists. | UPDATED 2026-12-01 (Adam: 'Can we include the image of his flier'): cover_image_url now points to the host's flyer, cropped out of the DM screenshot Adam sent (so it is the screenshot's resolution, about 715 px wide) and padded with the flyer's own dark edge color to a square so a square banner never cuts the title or the address. File: public/images/sinners-anonymous-flier.jpg. If the host sends the original image, replace that file.",
+      "row": {
+        "open_mic": "6:30 Sinners Anonymous",
+        "day": "Thursday",
+        "start_time": "6:30 PM",
+        "latest_end_time": "8:00 PM",
+        "venue_name": "St. Mark's Church In-The-Bowery",
+        "location": "131 E 10th St, New York, NY",
+        "borough": "Manhattan",
+        "neighborhood": "East Village",
+        "venue_type": "Other",
+        "cost": "Free",
+        "hosts_organizers": "Pastor Blunt",
+        "changes_updates": "@thewordtonite",
+        "other_rules": "Free comedy open mic hosted by Pastor Blunt, presented by @thesymposium_c3, at St. Mark's Church In-The-Bowery.",
+        "city": "New York",
+        "status": "trial",
+        "frequency": "one_off",
+        "frequency_custom_text": "dates 2026-12-03,2026-12-10,2026-12-17",
+        "signup_enabled": false,
+        "slots_enabled": false,
+        "cover_image_url": "https://comediq.us/images/sinners-anonymous-flier.jpg"
       }
     }
   ]

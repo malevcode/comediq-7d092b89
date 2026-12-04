@@ -1,6 +1,6 @@
 import { useParams, Navigate, Link, useNavigate } from 'react-router-dom';
 import { useOpenMics } from '@/hooks/useOpenMics';
-import { useCurrentUserHostForMic, useEventLineup, useEventSignups, useSignupEvents } from '@/hooks/useSignupEvents';
+import { useCurrentUserHostForMic, useEventLineup, useEventSignups, useMicSignupSettings, useSignupEvents } from '@/hooks/useSignupEvents';
 import { ArrivalCheckIn } from '@/components/signup/ArrivalCheckIn';
 import type { OpenMic } from '@/types/openMic';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,7 +13,16 @@ import SEO from '@/components/SEO';
 import { ArrowLeft, Loader2, UserPlus } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { cancelSignup, getOrCreateNextEvent, signUpForEvent } from '@/api/signups';
+import {
+  cancelSignup,
+  claimLineupPosition,
+  getOrCreateNextEvent,
+  hostSetLineupPosition,
+  isPositionTaken,
+  signUpForEvent,
+} from '@/api/signups';
+import { PreferredNumberGrid } from '@/components/signup/PreferredNumberGrid';
+import { MicSlotSettings, useIsMicAdmin } from '@/components/host/MicSlotSettings';
 import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { generateVenueSlug } from '@/utils/slugify';
@@ -38,7 +47,16 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
   const { data: signups, isLoading } = useEventSignups(event.id);
   // Some mics run the lineup by arrival: the order is who checks in at the venue first.
   const lineupByCheckin = !!event.lineup_by_checkin;
-  const { data: lineup } = useEventLineup(event.id, lineupByCheckin);
+  // Numbers are on every sheet now, not only the mics flagged as pick-your-slot,
+  // so the lineup is read for all of them.
+  const { data: lineup } = useEventLineup(event.id);
+  // The host's switch, read live rather than off the mic list, which is served
+  // from mics.json and would lag behind the toggle.
+  const { data: micSettings } = useMicSignupSettings(micId);
+  const allowNumberPicks = micSettings?.allow_number_picks ?? true;
+  const isMicAdmin = useIsMicAdmin(micId);
+  // The mic's own set length. 5 is what the sheet has always assumed.
+  const slotMinutes = mic.slotDurationMinutes ?? 5;
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -55,6 +73,7 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
   const refreshSignupData = () => {
     queryClient.invalidateQueries({ queryKey: ['eventSignups', event.id] });
     queryClient.invalidateQueries({ queryKey: ['eventLineup', event.id] });
+    queryClient.invalidateQueries({ queryKey: ['eventSlots', event.id] });
     queryClient.invalidateQueries({ queryKey: ['signupEvents', micId] });
     queryClient.invalidateQueries({ queryKey: ['allSignupEvents'] });
     queryClient.invalidateQueries({ queryKey: ['userSignups'] });
@@ -99,6 +118,43 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
     },
   });
 
+  const myLineupRow = user ? lineup?.find((row) => row.user_id === user.id) ?? null : null;
+
+  const claimMutation = useMutation({
+    mutationFn: (position: number) => claimLineupPosition(currentUserSignup!.id, position),
+    onSuccess: (position) => {
+      toast({ title: `You're #${position}` });
+      refreshSignupData();
+    },
+    onError: (error: any, position) => {
+      // Refresh either way: if it went while they were deciding, the grid they
+      // are looking at is already out of date.
+      refreshSignupData();
+      toast({
+        title: isPositionTaken(error) ? `Someone just took #${position}. Pick another.` : 'Could not take that number',
+        description: isPositionTaken(error) ? undefined : error?.message || 'Please try again.',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const hostAssignMutation = useMutation({
+    mutationFn: ({ signupId, position }: { signupId: string; position: number | null }) =>
+      hostSetLineupPosition(signupId, position),
+    onSuccess: () => {
+      toast({ title: 'Lineup updated' });
+      refreshSignupData();
+    },
+    onError: (error: any) => {
+      refreshSignupData();
+      toast({
+        title: 'Could not set the lineup',
+        description: error?.message || 'Please try again.',
+        variant: 'destructive',
+      });
+    },
+  });
+
   const handleSignUp = () => {
     if (!name.trim() || !phone.trim()) {
       toast({
@@ -117,15 +173,13 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
       <CardHeader>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <CardTitle className="text-xl text-[#07111f] dark:text-white">Signup Sheet</CardTitle>
+            <CardTitle className="text-xl text-[#07111f] dark:text-white">Signup sheet</CardTitle>
             <CardDescription className="text-[#07111f]/60 dark:text-white/60">
               {format(new Date(`${event.event_date}T00:00:00`), 'EEEE, MMMM d, yyyy')}
               {event.event_time ? ` at ${event.event_time}` : ''}
             </CardDescription>
           </div>
-          <Badge variant="outline" className="w-fit border-[#07111f]/10 bg-white/40 text-[#07111f] dark:border-white/10 dark:bg-white/10 dark:text-white">
-            {confirmedSignups.length} / {event.total_spots} spots
-          </Badge>
+          {/* The "N of M spots taken" line below says this already. */}
         </div>
         {event.notes && (
           <CardDescription className="pt-2 text-[#07111f]/60 dark:text-white/60">
@@ -136,11 +190,23 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
       <CardContent className="grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start">
         {/* Phone: the list first, then the form. Desktop: the form on the left, the list on the right. */}
         <div className="lg:order-2">
-          <div className="mb-3 flex items-center justify-between gap-3 text-sm">
-            <p className="font-semibold text-[#07111f] dark:text-white">Who has signed up</p>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
+            <p className="flex items-center gap-2.5 font-semibold text-[#07111f] dark:text-white">
+              Who has signed up
+              {isMicAdmin && (
+                <MicSlotSettings
+                  micId={micId}
+                  totalSpots={event.total_spots}
+                  slotMinutes={slotMinutes}
+                  onSaved={refreshSignupData}
+                />
+              )}
+            </p>
             <span className="font-semibold text-[#07111f] dark:text-white">
               {confirmedSignups.length} of {event.total_spots} spots taken
-              <span className="font-normal text-[#07111f]/60 dark:text-white/60"> · {spotsRemaining} left</span>
+              <span className="font-normal text-[#07111f]/60 dark:text-white/60">
+                {' '}· {spotsRemaining} left · {slotMinutes} min sets
+              </span>
             </span>
           </div>
           {isLoading ? (
@@ -215,9 +281,37 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
               ))}
             </div>
           )}
+
+          {lineup && lineup.length > 0 && !isHost && !allowNumberPicks && (
+            <p className="mt-4 text-sm text-[#07111f]/60 dark:text-white/60">
+              This host runs the list in check-in order.
+            </p>
+          )}
+
+          {lineup && lineup.length > 0 && (isHost || allowNumberPicks) && (
+            <div className="mt-4">
+              <p className="mb-2 text-sm font-semibold text-[#07111f] dark:text-white">
+                {isHost
+                  ? allowNumberPicks
+                    ? 'The numbers. Tap a square to put someone on it.'
+                    : 'The numbers. Comics cannot pick, but you can still put someone on one.'
+                  : 'Pick your preferred number'}
+              </p>
+              <PreferredNumberGrid
+                totalSpots={event.total_spots ?? lineup.length}
+                lineup={lineup}
+                mySignupId={currentUserSignup?.id ?? null}
+                canPick={Boolean(allowNumberPicks && currentUserSignup && myLineupRow?.checked_in_at)}
+                busy={claimMutation.isPending || hostAssignMutation.isPending}
+                onPick={(position) => claimMutation.mutate(position)}
+                isHost={isHost}
+                onHostAssign={(signupId, position) => hostAssignMutation.mutate({ signupId, position })}
+              />
+            </div>
+          )}
         </div>
 
-        <div className={`${glassPanelClass} lg:order-1`}>
+        <div id="join" className={`${glassPanelClass} lg:order-1 scroll-mt-24`}>
           <div className="mb-4 flex items-center gap-2">
             <UserPlus className="h-4 w-4 text-[#1a5fb4]" />
             <h3 className="font-semibold text-[#07111f] dark:text-white">Join the signup sheet</h3>
@@ -274,8 +368,8 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
                       ? 'Signing up...'
                       : 'Sign Up'}
               </Button>
-              {lineupByCheckin && currentUserSignup && (
-                <ArrivalCheckIn mic={mic} myRow={lineup?.find((row) => row.user_id === user?.id)} />
+              {currentUserSignup && (
+                <ArrivalCheckIn mic={mic} pickSlots myRow={myLineupRow} />
               )}
             </div>
           )}
@@ -352,18 +446,20 @@ export default function MicSignup() {
         title={`Sign Up - ${mic.openMic} at ${mic.venueName}`}
         description={`Sign up for spots at ${mic.openMic}`}
       />
-      <div className="container mx-auto px-4 sm:px-8 pt-4 space-y-4 pb-12">
+      <div className="container mx-auto px-4 sm:px-8 pt-4 space-y-4 pb-12 font-dmsans [&_h2]:font-dmsans [&_h2]:[font-stretch:100%] [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:leading-tight">
         <h1 className="sr-only">{`Sign up for ${mic.openMic} at ${mic.venueName}`}</h1>
         <Button
           type="button"
           variant="ghost"
           className="gap-2 pl-0 text-[#1a5fb4] hover:bg-transparent hover:text-[#1550a0] dark:text-[#8ec5ff] dark:hover:text-white"
           onClick={() => {
-            if (window.history.length > 1) {
-              navigate(-1);
-            } else {
-              navigate('/open-mics');
-            }
+            // History can hold this same page again (a redirect, a repeated tab). If going back
+            // does not move us off it, go to the open mics page so Back never does nothing.
+            const before = window.location.href;
+            if (window.history.length > 1) navigate(-1);
+            window.setTimeout(() => {
+              if (window.location.href === before) navigate('/open-mics');
+            }, 300);
           }}
         >
           <ArrowLeft className="h-4 w-4" />
@@ -384,12 +480,14 @@ export default function MicSignup() {
             </CardHeader>
           </Card>
         ) : activeEvents.length === 0 ? (
-          <Card className={glassCardClass}>
+          <Card id="join" className={`${glassCardClass} scroll-mt-24`}>
             <CardHeader>
-              <CardTitle className="text-[#07111f] dark:text-white">No Active Signups</CardTitle>
+              <CardTitle className="text-[#07111f] dark:text-white">
+                {!user ? `Grab a spot at ${mic.openMic}` : 'No Active Signups'}
+              </CardTitle>
               <CardDescription className="text-[#07111f]/60 dark:text-white/60">
                 {!user
-                  ? "Sign in to open this mic's signup sheet."
+                  ? "Sign in to see the list and add your name. You'll come right back here."
                   : sheetError
                     ? `We could not open the signup sheet (${sheetError}).`
                     : "Check back later for signup availability."}
@@ -397,8 +495,8 @@ export default function MicSignup() {
             </CardHeader>
             <CardContent>
               {!user ? (
-                <Button asChild variant="outline">
-                  <Link to={`/auth?next=${encodeURIComponent(window.location.pathname)}`}>Sign In</Link>
+                <Button asChild className="bg-[#1a5fb4] text-white hover:bg-[#1550a0]">
+                  <Link to={`/auth?next=${encodeURIComponent(window.location.pathname)}`}>Sign in to sign up</Link>
                 </Button>
               ) : sheetError ? (
                 <Button type="button" variant="outline" onClick={() => setAttemptedEventCreationFor(null)}>

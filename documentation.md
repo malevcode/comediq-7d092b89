@@ -2901,6 +2901,697 @@ seven screenshots and compared each one with the database, by day, venue and sta
 - **Not added:** Rant (Mood Ring) and Golden Hour (Social House Cafe), because we have no address for those
   venues and an address is not guessed.
 
+## Summarize: cleaner mic card, locked claims (2026-11-30)
+
+- **Calendar moved into the icon row.** The big "Add to calendar" button is gone from the open mic card. A small calendar icon sits next to the map pin and opens the same sheet.
+- **"Show map" retired.** The pin icon and the address link already open the map, so the extra button was doing the same job twice.
+- **Edit and claim share one line.** "Edit mic details" is now a small text link next to "Are you the host? Claim".
+- **Claimed mics stay claimed.** If a mic already has a verified host, nobody else sees "Claim this mic". In the database, `mic_has_verified_host()` answers yes or no (it never says who), and `claim_mic_hosts()` saves a claim on someone else's verified mic as *pending* instead of approving it. An admin can still approve a real co-host. Migration: `20261130200000_lock_claimed_mics.sql`.
+- **Signup page font.** Headings on the signup sheet page use DM Sans like the rest of the card instead of squished Archivo.
+- **mics.json refresh token** (`GITHUB_MICS_REFRESH_TOKEN` in Supabase secrets) was expired; replaced with a 1-year fine-grained token (Contents: read and write, this repo only).
+
+## Summarize: calendar links and readable sign-up text (2026-11-30)
+
+- The calendar icon left the bottom action bar so the whole bar fits in one row.
+- Open a mic's details dropdown and you now see two links: "Add to Google Calendar" (opens Google Calendar with the mic filled in) and "Add to Apple Calendar (iCal)" (downloads an .ics file that Calendar opens). The old icon opened a popup that only existed when the dropdown was open, which is why it looked dead.
+- Sign-Up Instructions now sit on their own line as a normal paragraph. Before, they were squeezed into a flex row, which ate the spaces around links ("Checkhttps://...") and made a skinny column on phones.
+
+## Summarize: the app's check-in flow on the website, and pick your own number (2026-12-02)
+
+- **The three step cards are on the mic page now.** Sign up, Check in, Set, the same three cards and the same
+  copy the phone app shows (`MicDetailScreen.tsx` in comediq-app), with the same three looks: plain, a royal
+  tick when it is done, faded when you have not got there yet. They used to be two bottom sheets you had to
+  open; on the page they let a comic standing in the room check in without tapping anything first. The sheet
+  version is in git history. The cards live in `src/components/signup/MicCheckInSteps.tsx`.
+- **Step 1 is one tap.** Signed in, "Sign me up" puts you on the list with the name and phone from your
+  profile, no form. Signed out, it is "Sign in to sign up" and brings you back to the mic afterwards.
+- **Step 2 opens 30 minutes before start**, the same window `evaluateCheckinWindow` has always used. The
+  button reads your location in the browser and hands it to `check_in_mic`, so the distance test stays the
+  database's: nothing in a browser console can fake standing at the venue. The three answers people actually
+  get now say what to do: "Turn on location for comediq.com to check in", "You're 0.4 mi away. Check in when
+  you get there." (that distance is the one the server measured), and "You're already checked in."
+- **Your place and the whole list** show once you are in, with "You're #N", how many ahead of you have
+  arrived, and everyone else marked Here or Not here yet. It refreshes every 20 seconds while the page is
+  open.
+- **Pick your preferred number.** After you check in, the list shows as a grid of numbered squares, which is
+  the paper signup sheet. Taken squares are filled royal with the comic's initials, yours is a sky outline,
+  open ones are white. Tap an open number to take it; tap yours to keep it. First come, first served: if it
+  went while you were deciding, the grid refreshes and says "Someone just took #3. Pick another." Not checked
+  in yet means the grid is read-only under "Check in at the venue to pick your number."
+- **Hosts override anyone.** On a mic's signup sheet (`/mic/<slug>/signup`) a verified host sees the same grid,
+  taps any square and picks who goes on it. The host always wins: whoever held that number loses it.
+- **The database, add-only.** `mic_signups.preferred_position` (nullable integer) plus a unique index on
+  `(event_id, preferred_position)` for rows that are not cancelled, so one comic per number per sheet. The
+  pick lives on the comic's own row, which is what makes "picking a new number releases the old one" free.
+  `claim_lineup_position(signup, position)` checks you own the signup, that you are checked in (the same
+  `user_mic_checkins` record `check_in_mic` writes, shared now through `is_checked_in_for_event`), and that
+  the number is within the sheet's spots; it answers `taken` when someone holds it.
+  `host_set_lineup_position(signup, position)` is the host's version and takes null to clear a number.
+  `get_event_lineup_v2` is the new running order: picked numbers where they were picked, then the rest of the
+  comics who are here filling the empty numbers in check-in order, then whoever has not arrived.
+  `get_event_lineup` (v1) is untouched, so a phone on the previous build keeps working. Migration:
+  `20261202120000_preferred_lineup_position.sql`.
+- **One column, not two.** Pick-your-slot shipped the day before this (2026-12-01) and kept the number in
+  `mic_signups.signup_order`, drawn by `SlotBoard.tsx` on mics whose signup method is `comediq_slots`. Two
+  columns holding the same fact is how a host ends up with two comics on #3, so `preferred_position` wins: it
+  is the one with the unique index behind it and the one both apps read. `pick_lineup_slot` and
+  `get_event_slots` are kept and now read and write `preferred_position` themselves, so a browser tab left
+  open on yesterday's build takes a number everyone else can see. `SlotBoard.tsx`, `fetchEventSlots`,
+  `pickLineupSlot` and `useEventSlots` are kept too, flagged superseded at the top, and nothing renders them.
+  No rows had to move: both columns were empty. Migration:
+  `20261202130000_one_lineup_number_column.sql`.
+- **Numbers are on every sheet**, not only the mics flagged `lineup_by_checkin`, so `MicSignup.tsx` reads the
+  lineup for all of them and the "I'm here" button shows for anyone on a list.
+- **Testing a check-in without being at the venue:** in a dev build only,
+  `localStorage.setItem("comediq.devLocation", "40.6632,-73.9911")` stands in for the GPS reading. It cannot
+  loosen anything, because the server still measures the distance from whatever it is handed.
+- **Known, untouched:** `report_stale_labels.py` lists 9 expired name labels (four Fear City "9/10", Sick Hat
+  "Final: 10/7", and four "SKIPS" from Thanksgiving week). They predate this work and need a mic-name batch.
+## Pick your slot (Comediq sign-up mics)
+
+> **Superseded 2026-12-02.** The number moved from `mic_signups.signup_order` to
+> `mic_signups.preferred_position`, every sheet has numbers now (not only
+> `comediq_slots` mics), hosts can override anyone, and one grid draws them on the
+> website and in the phone app. `pick_lineup_slot` still works and writes the new
+> column. The section below is kept as the record of the first version.
+
+
+Mics that use Comediq sign-up (Gnihton on Thursdays, Crash Landing on Mondays) work like a seat chart at a movie theater.
+
+1. **Sign up ahead of time.** You get on the list for that night. No slot yet.
+2. **Show up and check in.** When your phone says you are at the venue, tap "I'm here". The database checks the distance, so it cannot be faked.
+3. **Pick your slot.** The list shows numbered slots 1 to 15. Tap an open one. First tap wins. If you change your mind, tap another open slot to move.
+
+Rules, all enforced in the database (`pick_lineup_slot`), not just on the screen:
+- You must be signed up AND checked in at the venue that day.
+- One slot holds one person. If two people tap at once, one gets "taken".
+- Cancelling your sign-up frees your slot.
+
+Where the number lives: `mic_signups.signup_order`. `get_event_slots` lists who has which slot. `get_event_lineup` puts slot holders first, in slot order. The website screen is `SlotBoard.tsx`. Which mics use it: any mic whose sign-up method is `comediq_slots`.
+
+### Summarize
+- 2026-12-01: Built pick-your-slot (database, website). Replaces "order by arrival" for Comediq sign-up mics. The phone app screen is built separately in the app repo.
+- 2026-12-02: Superseded by `preferred_position`, one grid on both platforms, and a host override. See the 2026-12-02 entry above.
+
+## Summarize: a host switch for the numbers, and the stale labels cleared (2026-12-03)
+
+- **"Let comics pick their number" is a host switch now.** Some rooms want the paper sheet. Some hosts run
+  strictly in arrival order, where a grid of numbers only invites an argument. The switch sits under the
+  signup sheet settings in the host panel, under the on-switch for the sheet itself, and only shows once the
+  sheet is on: with signups off there is no list for a number to sit on.
+- **Where it lives: on the mic, not on each weekly sheet.** The brief suggested
+  `mic_signup_events.allow_number_picks` with "or on the mic if that's where host settings live", and it is
+  the mic. `slots_enabled`, the only other host switch, is on `open_mics_historical`, which is what
+  `SignupSheetToggle` writes. On the sheet it would have to be inherited by every new week the way
+  `lineup_by_checkin` is, and a host who switched it off in October would find it back on in November.
+  Column: `open_mics_historical.allow_number_picks`, boolean not null default true, so every mic that has
+  numbers today keeps them. Migration: `20261203120000_allow_number_picks.sql`, add-only.
+- **With the switch off:** the grid is gone for comics, the list runs in the order people check in, and
+  `claim_lineup_position` answers "This host runs the list in check-in order." for every comic, including one
+  moving a number they already hold.
+- **The host override still works, and that is why `get_event_lineup_v2` did not change.** It still honours
+  `preferred_position`; with nobody able to pick, every pick is null and the order is check-in order on its
+  own, except where the host placed someone. The host keeps the grid either way and it reads "Comics cannot
+  pick, but you can still put someone on one."
+- **One thing to know:** a number a comic picked *before* the switch went off keeps its place, because
+  nothing records whether a pick came from the comic or the host and the host's placements have to survive.
+  The host can clear it from the grid they still see.
+- **Read live, not from the mic list.** The switch is a one row read of `open_mics_historical` through
+  `useMicSignupSettings`, sharing its query key with the toggle. The mic list is served from the static
+  `mics.json`, so reading it there would keep showing the grid for minutes after a host switched it off.
+- **The 9 stale name labels are cleared, and a tenth that appeared overnight.**
+  `report_stale_labels.py` now reports 0 of 455 mics.
+  - The four Fear City rows (Sun, Tue, Wed, Thu, all 9 PM) lose the passed `9/10` date and keep
+    `*Show Dependent*`: that is a standing condition, not a dated one, so the mic still only runs when there
+    is a show that night.
+  - `6:30 Flop House Mic`, `Some Good Comedy`, `6 Gnihton Comediq Mic`, `Pure Chaos Mic @Flop House` and
+    `Yikes` (the tenth, `*SKIPS 12/1*`, which expired the day the previous batch shipped) lose their spent
+    `*SKIPS M/D*` labels. Each was one skipped night, not a closure, so the day and times are untouched.
+  - **Sick Hat is no longer listed.** Its label was `*Final: 9/16 & 10/7*`, the hiatus began after 10/7 and
+    the host never said it returns, so this is `active = false` rather than a rename, per the convention that
+    a removal keeps the row and its history. It also has a `removals` entry in
+    `scripts/ingest/open_mic_updates.json` now.
+  - Names were edited to drop only the expired label text. Several of these ("Some Good Comedy", "Yikes")
+    still lack the time-first prefix that `CLAUDE.md` asks for; adding one is a rename rather than a label
+    removal, so it is left for a naming pass.
+  - The ten rows were applied directly rather than by re-running
+    `apply_open_mic_updates.py`, which would have re-asserted all 132 edits, 14 removals and 38 new mics in
+    the batch file. The file is updated in place as the declared state, as the report instructs, so the next
+    full run agrees with the database.
+
+## Summarize: reserve a free spot at Malev & Friends (2026-12-03)
+
+**The short version:** there is a new page at **comediq.com/MalevAndFriends**. You type your name and
+email, pick how many people are coming, and your spot is saved. It is free. It works from anywhere, so
+somebody watching a StoryTime story on their phone can reserve right then.
+
+### What a visitor sees
+
+1. **The show at the top.** The page looks up the next Malev & Friends show by itself and shows the date,
+   time, venue and address. Right now that is Saturday, December 5, 9:00 PM, Brooklyn Art Haus,
+   24 Marcy Avenue. When that show passes, the page moves to the next one with no work from anybody.
+2. **If there is no show booked**, it says "Next show date coming soon" and asks for an email instead, so
+   nobody leaves with nothing.
+3. **The form**, biggest box first, which is why the name and email boxes are the tallest: full name,
+   email, Instagram handle, party size (1 to 4), and a small optional "Have a promo code?" box. The button
+   says "Reserve my spot".
+4. **A thank you page** that says "You're in.", repeats the show details, and has an "Add to calendar"
+   button that downloads a calendar file.
+
+**There is no location check and no sign-in on this page, on purpose.** Checking in at a venue is a
+different feature, for open mic lineups. Reserving a ticket has to work from a couch.
+
+### The promo code
+
+The code is read on the server, not in the browser, so nobody can fake it:
+
+- Type **STORYTIME** (any capitalisation, extra spaces are fine) and the reservation is saved as
+  `source = 'storytime'` with a deadline: **11:59pm New York time on the Monday after the show**. A
+  Saturday, December 5 show gives Monday, December 7. A show that falls on a Monday gives the *next*
+  Monday, not that same night. The thank you page then adds: "Post your StoryTime story by Monday,
+  December 7 at 11:59pm. Tag @malevcomedy."
+- **Any other code** is saved exactly as typed, with `source = 'promo'`.
+- **No code** means `source = 'direct'`.
+- An email left when no show is booked is `source = 'waitlist'`.
+
+### Where the reservations go
+
+A new table, **`show_reservations`**: `show_id`, `name`, `email`, `instagram_handle`, `party_size`,
+`promo_code`, `source`, `story_due_at`, `story_posted`, `created_at`.
+
+**Why a new table, when the rule was to reuse one.** Two tables already existed and neither could hold
+these rows:
+
+- **`show_rsvps`** needs a `user_id` and the code behind it (`rsvpForShow`) turns away anyone who is not
+  signed in. This page has to take a reservation from somebody with no account. Reusing it would have
+  meant removing that requirement, which is not an add-only change, and opening up anonymous writes on
+  the table the signed-in RSVP feature also uses.
+- **`ticket_purchases`** is built for Stripe: it demands a price in cents and a payment id. These
+  reservations are free.
+
+**Both tables were left exactly as they are.** Nothing was dropped or renamed.
+
+Writes go through two database functions, `reserve_show_spot` and `join_show_waitlist`, instead of
+straight from the browser. That keeps the promo rules and the Monday maths in one place and off the
+visitor's device, where a wrong clock or time zone would get the deadline wrong. Emails and Instagram
+handles are **readable by admins only**; a logged-out visitor can write a reservation and cannot read a
+single one back.
+
+### The admin list
+
+**comediq.com/admin/reservations**, locked to admins the same way `/admintest` is (`isAdmin` from the
+profile, and the table's own security rule says the same). It lists show, name and email, Instagram
+handle, party size, source, story due date, and a **story posted checkbox** that saves as soon as it is
+ticked. There are two dropdowns to narrow the list: by show and by source.
+
+### The old Eventbrite flow is still there, untouched
+
+As asked, nothing was deleted, so be aware there are now two ways to get a ticket to this show:
+
+- Every Malev & Friends row in `audience_shows` still carries its
+  **`external_ticket_url`** pointing at Eventbrite
+  (`eventbrite.com/e/malevfriends-comedy-show-tickets-1976414851023`), and
+  `src/components/shows/AudienceShowDetailModal.tsx` still offers it as a ticket link. So the show page
+  inside the app still sends people to Eventbrite, while /MalevAndFriends takes the reservation here.
+  **Clearing `external_ticket_url` on those rows is the one step that would retire Eventbrite,** and it
+  was deliberately not done.
+- `src/config/listYourShow.ts`, `src/pages/ListYourShow.tsx` and `src/pages/ListingV2.tsx` mention
+  Eventbrite as somewhere a producer might already sell tickets. That wording is unrelated to this page
+  and was left alone.
+
+### Checked
+
+All three code paths were run against the real database functions and then rolled back, so no test rows
+were left behind: STORYTIME landed on Monday, December 7 at 11:59pm ET (stored as 04:59 UTC, and a July
+date correctly stores 03:59 UTC on daylight time); another code saved as `promo` with the text kept; no
+code saved as `direct`. A party size of 9 is clamped to 4, an email with no "@" is refused, a logged-out
+visitor can reserve, and the same visitor reading the table back gets nothing.
+
+Migration: `supabase/migrations/20261203140000_show_reservations.sql`, add-only.
+
+## Summarize: Malev & Friends tickets, with a QR you can scan (2026-12-04)
+
+**The short version:** reserving a spot now gives you a **real ticket** on screen, with a QR code. Scan it
+and the ticket lands on your Comediq account, where you can find it again under Shows on your profile.
+
+### Tapping the show now goes to the ticket page
+
+On **/laugh**, tapping a Malev & Friends card no longer opens the little show popup. It goes straight to
+**/MalevAndFriends?show=<id>** for that exact night. Every other show still opens the popup, untouched.
+In the **phone app**, tapping that show opens the same web page in a browser window. A show counts as
+Malev & Friends when its title matches `malev & friends` or `malev and friends`, in any capitalisation,
+and that one rule lives in the database (`is_malev_show_title`) and in both apps so they cannot disagree.
+
+If you land on /MalevAndFriends with no `?show=`, it still picks the next upcoming night by itself.
+
+### The ticket
+
+It is drawn in HTML and CSS, not as a picture, so the text stays sharp and the QR is a real QR. It
+matches `docs/design/tickets/MalevFriends_Mock_Ticket.png` (now committed):
+
+- Royal blue body, rounded corners, a faint diagonal grid and a soft glow.
+- "Comediq presents" with the Q logo, then **Malev & Friends** on two lines in big cream letters.
+- A **tilted cream card** reading "Show #14" with "Every Saturday" under it. The number is how many of
+  these nights have run up to and including yours.
+- Date, Doors, Show and Seat along the bottom. Doors is half an hour before the show unless the listing
+  says otherwise.
+- A **dashed perforation** with a notch bitten out of each edge, then the stub: the **QR code**, "Admit
+  one" (or "Admit 3" if you brought people), "Ticket no. 0091", and the website address.
+- On a phone it stacks: the main part on top, the perforation turns sideways, the stub and a bigger QR
+  go underneath.
+- A **LaughPass** tag appears next to the badge if you used your pass, and the StoryTime deadline line
+  sits under the ticket, outside it.
+
+### LaughPass
+
+Under the promo code box the page now says one of three things: **"Claim with LaughPass"** if you are
+signed in and a member, a **"Get LaughPass"** link if you are signed in but not, and **"Sign in to use
+LaughPass"** if you are signed out. Being signed in also fills your name and email in for you.
+
+Ticking the box is not enough on its own: the server checks your plan again before it writes anything,
+using the same list of free plans the phone app uses. A non-member who tries gets **"LaughPass is for
+members. Reserve without it or get LaughPass."** and no reservation is created.
+
+### Scanning the QR: /t/<code>
+
+The QR opens **comediq.com/t/<code>**.
+
+- **Signed out:** you are sent to sign in, and straight back to the ticket afterwards.
+- **Signed in:** the ticket is attached to your account, it says "Added to your show history", and links
+  to your profile.
+- If somebody else already claimed that code, it says **"This ticket is already on another account."**
+- There is **no role check**. A comedian, an audience member and a producer all claim the same way,
+  because the only thing the function looks at is who is signed in.
+
+### Show history
+
+**Website:** a new **Shows** tab on /profile, listing each ticket with the show name, date, venue and a
+"View ticket" link. **App:** a "Show history" card on the profile that opens the ticket in a browser.
+Both say "No shows yet. Find one on the Laugh tab." when empty.
+
+### The database
+
+One add-only migration, `20261204120000_malev_tickets.sql`. **Nothing was altered or replaced**: the
+original `show_reservations` constraints and the `reserve_show_spot` function from 2026-12-03 are
+untouched, and the new work sits beside them.
+
+New columns on `show_reservations`: `user_id`, `laughpass`, `ticket_code` (unique), `ticket_no`,
+`claimed_at`. New policy so a signed-in person can read their own rows, added **next to** the admin
+policy rather than replacing it.
+
+- `reserve_show_ticket(...)` **calls `reserve_show_spot`** rather than repeating it, so the STORYTIME
+  rules still live in exactly one place. It then adds the code and the number, checks LaughPass, and
+  attaches the ticket to the account if somebody is signed in.
+- Ticket numbers run **per show** (1, 2, 3...) and are handed out under a lock, so two people reserving
+  in the same second cannot both get ticket 7.
+- Ticket codes are 8 characters from an alphabet with no 0, O, 1, I or L, so a code read off a screen
+  and typed by hand still works.
+- `claim_ticket(code)` attaches a ticket; `show_number(show_id)` counts the nights.
+
+### Checked
+
+Every path was run against the real functions and rolled back, so nothing was left behind: a signed-out
+STORYTIME reservation (ticket 1, no owner), claiming it after signing in (owner and claim time set),
+claiming it twice (fine), a second account trying the same code (refused), a non-member trying LaughPass
+(refused, nothing written), a member using it (`laughpass` true), and ticket numbers counting up per
+show with unique codes.
+
+In a real browser: the ticket was screenshotted at 1280px and at 390px and compared with the mock, a
+Malev card on /laugh landed on `/MalevAndFriends?show=12038103-...` with the reserve form and no popup,
+and `/t/<code>` while signed out redirected to `/auth/sign-in?next=/t/<code>`. The three test
+reservations the browser wrote were deleted afterwards.
+
+`qrcode.react` is a new dependency. The iOS build number stays at **13**, which has not been uploaded.
+
+## Summarize: shows published at /add-show now actually go live (2026-12-05)
+
+**The bug.** You could add a show at /add-show, see "Your show is live", and then never find it anywhere.
+It was not live. The form saved **every** listing into `open_mics_historical`, the open mic table, as a
+"trial" mic. The Laugh tab does not read that table. It reads `audience_shows`, and only rows that are
+verified, active and switched on. So a show saved the old way was invisible to everybody, including the
+person who listed it.
+
+**The fix.** When the thing being listed is a show, it now goes into `audience_shows` through a new
+database function, **`publish_show`**, which writes it **verified, active and live immediately, with no
+admin approval**, under the account of whoever listed it. **Mics are untouched** and still go through
+`open_mics_historical` exactly as before.
+
+### What changed on the website
+
+- **You have to be signed in to list a show.** A show records who listed it, so /add-show now sends a
+  signed-out visitor to sign in *before* the form instead of at the end. Whatever was typed is kept in
+  the draft, so coming back loses nothing. Mics are unchanged: you can still fill a mic in signed out and
+  sign in at the end.
+- **The show form gained two small rows at the bottom:** an optional **promo code**, and the **free for
+  LaughPass members** checkbox with a seat limit. The ticket link field (Partiful, Eventbrite, Posh, or
+  anything else) was already there.
+- **The success screen** still says "Your show is live" and now adds a **"See it on the Laugh tab"**
+  button. For a show it also says "It is on the Laugh tab now, with no approval needed" instead of the
+  mic wording about waiting for an admin.
+- **Manage** lists the shows you have listed under "Your shows", with their date, venue and whether they
+  are live or hidden. **Editing a show from Manage is not built yet.** For now, a wrong detail means
+  listing it again and asking an admin to hide the old row.
+- **"Get LaughPass" on /MalevAndFriends** now opens **https://showtn.com** in a new tab, instead of the
+  old `/auth?...&plans=true` upgrade path.
+
+### What changed in the app
+
+`publishMic` takes the same fork: a show goes through `publish_show`, a mic goes to
+`open_mics_historical` as before. The app's form has no promo code field yet, so it sends none. The app
+has no "Get LaughPass" link anywhere, so there was nothing to repoint there.
+
+### One thing worth knowing
+
+`audience_shows` stores times as **24 hour** text ("20:00"), while the mic table stores them as
+"8:00 PM". The first version of this fix formatted the time before saving it, and the Laugh card then
+formatted it again and printed **"8:00 PM AM"**. Times for shows are now passed straight through from the
+form, which already uses "HH:MM". Caught by looking at a real card in a browser rather than by the types.
+
+### The row that was stuck
+
+`open_mics_historical` **578ed856-152e-495c-9c53-48d4d07c91c5**, "The Canadian Thanksgiving Comedy Show",
+is a show that was saved as a mic before this fix. It has **not** been deleted, moved or changed. It is
+recorded here so it can be dealt with deliberately later; the choice is to list it again as a show and
+hide the mic row, which needs an admin.
+
+### Checked
+
+- Signed in, published a test show dated a week out: it was verified, active, not recurring, `source`
+  null, `submitted_by` set, and a **signed-out visitor saw it on /laugh straight away**. Setting
+  `is_active = false` made it disappear from /laugh while the row stayed in the table, which is how it
+  was left (`df45b063-8394-4abb-b499-94a16d356f3a`, "Test Show Please Ignore").
+- Signed out, **/add-show redirects to `/auth?redirect=/add-show`**.
+- Signed out, **/add-mic still opens the form as before**, so mics are unaffected.
+- Publishing with no title, or a date that is not YYYY-MM-DD, is refused with a plain message, and a
+  signed-out caller gets "Sign in to list a show."
+
+Migration: `supabase/migrations/20261205120000_publish_show.sql`, add-only. No existing policy was
+changed or dropped; `publish_show` is security definer because the public insert policy on
+`audience_shows` deliberately refuses `verified = true`.
+
+## Summarize: you own your shows, and you can edit them like Partiful (2026-12-06)
+
+Three things: the Malev & Friends shows are now **yours** in the database, promo codes are **rows you
+manage** instead of one word hardcoded in a function, and you can **edit a show by tapping it**, the way
+Partiful works.
+
+### Who owns the shows
+
+Every Malev & Friends row had `submitted_by` empty, which meant nobody owned them and nobody could edit
+them. All **17 rows** are now yours (`adammalev@gmail.com`, `4e092019-f3ed-4120-a4ff-41d2aa02f83e`).
+Only empty values were filled in; nothing that already had an owner was touched.
+
+The rows: `15a72b89-3ea6-4ad3-ab4e-922782c35f14` (the parent), `5caec9a5-d6ac-4be4-b9b3-b3b6e7f2beb4`,
+`4980ddba-d375-44f2-b3ed-2ad458573bf5`, `da3a0759-6890-4905-92fb-a0db004f7682`,
+`5ba1bead-a270-4288-b1ce-8aaa547699a9`, `5a8f0197-4297-4e5b-8a81-a07b22c5e245`,
+`76fdb1aa-0fb3-4cf4-9e16-d4dffcbe1492`, `18616325-bd30-4a11-b82f-eada594ecc04`,
+`12a080b5-4867-4acd-a3cf-ad28e03118c7`, `6b2b5a97-acc6-4d33-8311-c47495360942`,
+`ee39cfc6-e7a4-466b-958f-66fbb7f13550`, `616b7615-09f4-4436-8b97-6af5fc286a25`,
+`328ceb4c-2a58-4f25-ae06-7c36cce6ca2b`, `12038103-a886-4554-8a90-b0577e7fb475`,
+`2b2f908e-0656-4168-a056-773e7f954db9`, `d74c8c37-6c7c-4eee-ab38-4b3a90e88097`,
+`2dad0330-fec7-4b2a-80fb-bad3c6d6e1ac`.
+
+### Promo codes are rows now
+
+The word STORYTIME used to be written into `reserve_show_spot`. There is a **`show_promo_codes`** table
+instead: a code belongs to a whole series or to one date, and carries a kind (`promo`, or `storytime`
+which adds the Monday post deadline), an on/off switch, an optional max uses and an optional expiry.
+**Only the show's owner (or an admin) can see or change its codes.** There is no delete: turning a code
+off means `active = false`, so a spent code stays on the record.
+
+STORYTIME is seeded as a row on the Malev & Friends series, so it works exactly as before.
+
+**`reserve_show_ticket_v2`** does the reserving now. It looks the typed code up for that show first: if
+it is not there, not active, expired or used up, it refuses with **"That code isn't active for this
+show."** and **writes nothing**. Then it calls the original `reserve_show_ticket` and sets the source
+from the code's kind. The old function is still there, untouched, behind it.
+
+A code typed on the add-a-show form becomes a real code row once the show is live.
+
+### Editing a show
+
+**Manage** gives each show an **Edit** button and a **View** link. Edit opens **/manage/show/:id**, which
+is the show's own page with everything tappable: title, flier, date, doors, show time, venue (searching
+the same venue list the add form uses), description, ticket link and price. There is no separate form.
+A dashed sky outline marks what can be tapped, and a pencil shows on touch screens where there is no
+hover.
+
+Nothing saves until you press **Save changes** on the bar that slides in once something differs.
+**Discard** throws the edits away. For a show in a series there is a **This date / All upcoming dates**
+toggle. After saving you get a tick and **"Saved. It's live."** There is no approval step. At the bottom,
+**Hide this show** takes it off the Laugh tab behind a confirm; **nothing is ever deleted**.
+
+The promo codes section sits below the ticket link, in edit mode only: each code with its kind, how many
+times it has been used, and an active toggle, plus an inline row to add one that saves on Enter.
+
+`update_own_show` enforces the rule in the database too: it refuses anyone who is not the owner or an
+admin, and **"All upcoming dates" deliberately never carries the date across**, because moving every date
+onto one date is never what anybody means.
+
+### One thing that turned up
+
+The Laugh card has never shown a show's description, only the popup did, and Malev & Friends cards stopped
+opening that popup in the 2026-12-04 change. So a description edited here had nowhere to appear. The
+show page now shows it under the date and venue, which is where a guest coming from Laugh actually lands.
+
+### In the app
+
+The add-a-show form gained the **promo code** field as its last and smallest row, saved into
+`show_promo_codes` after publish. **Manage** lists your shows with an **Edit** button that opens
+`comediq.com/manage/show/<id>` in a browser. There is no native editor on purpose: one editor, one place
+to fix it.
+
+### Checked
+
+- Changed the **Dec 12** show to 9:30 PM with **"This date"**: Dec 12 moved, Dec 5, 19 and 26 stayed at
+  9:00 PM. Then set a description with **"All upcoming dates"**: every upcoming date got it and **no date
+  changed**. Both confirmed in a browser on /laugh and on /MalevAndFriends.
+- Added **TESTCODE** (promo), reserved with it (the uses count read **1**), then turned it off and a new
+  reserve with it was refused with no row written. **TESTCODE is left inactive, not deleted**, and its
+  one reservation is named "TEST RESERVATION do not seat" so it is obvious.
+- **STORYTIME through v2** still lands on Monday 11:59pm New York.
+- A **non-owner** calling `update_own_show` is refused with "That show is not yours to edit.", and a
+  signed-out visitor hitting /manage/show/:id gets a plain "That show is not yours to edit" page.
+
+Migration: `supabase/migrations/20261206120000_promo_codes_and_show_editing.sql`, add-only. No policy or
+function was changed or dropped; `reserve_show_ticket`, `reserve_show_spot` and `publish_show` are all
+exactly as they were.
+
+## Summarize: the cream bottom half, a tidier Mic of the month, and the app's profile on the web (2026-12-07)
+
+### 1. Why the bottom of the screen went cream
+
+**What you saw:** open the home page, tap through to another page like Mic of the month, and the top
+looked right but the bottom part of the screen was cream until you tapped or scrolled.
+
+**What was actually wrong.** The whole app sits on one big background layer that covers the screen
+(it is in `src/App.tsx`). That layer is painted **cream in light mode and dark navy in dark mode**. The
+site is always meant to be dark, but the thing that *tells* the browser "this is dark mode" is a piece
+of JavaScript (next-themes) that only runs **after** the page has already started drawing. So for a
+moment on every page, the browser did not know it was dark mode yet, and painted the layer **cream**.
+The page's own content drew dark on top, which is why only the empty part at the bottom looked wrong.
+A half-second colour fade on that layer stretched the moment out, and tapping or scrolling forced the
+browser to repaint and it snapped to dark.
+
+**The fix, in one place, not page by page:**
+
+1. `index.html` now says `<html lang="en" class="dark">`. The word "dark" is in the file itself, so the
+   very first paint of every page is already dark, before any JavaScript runs.
+2. `src/index.css` paints the page canvas dark (`html { background-color: #07111f }`). That covers the
+   first paint, the area you see when you over-scroll, and anything a floating layer cannot reach.
+
+Nothing was removed; the old background layers are untouched and still there.
+
+**Proof it was really this:** with the fix in place the layer reads `rgb(7, 17, 31)` (dark). Take the
+word "dark" off the page and the same layer immediately reads `rgb(245, 242, 235)`, which is the cream.
+Checked afterwards on `/`, `/laugh`, `/open-mics`, Mic of the month, `/profile` and `/MalevAndFriends`,
+navigating between **every pair of those pages in both directions**, at 390px and 1280px: all dark, edge
+to edge. (`/MalevAndFriends` is cream on purpose, that is its own design.)
+
+**Honest note:** the exact "bottom half" picture never appeared in the headless test browser, which has
+no phone address bar to move around. The mechanism above was found and proven instead, and it explains
+every part of what you described, including why tapping fixed it.
+
+### 2. Mic of the month
+
+- No shouting: "December voting, live now" is a small sky-blue line in sentence case, and the heading is
+  "Mic of the month" in Archivo 800. No all-caps text anywhere on the page.
+- The two blue pills are gone. The stats are now plain: **186** votes so far, a thin divider, **50** mics
+  ranked, with the numbers in Archivo and the labels in DM Sans.
+- A new test (`e2e/leaderboard.spec.ts`) checks the **whole ranked list** is on screen on first load, that
+  the number of rows matches the "mics ranked" count, and that no all-caps text or pill shapes came back.
+
+### 3. The app's profile, now on the web
+
+`/profile` and `/v3/profile` show a port of the phone app's profile, section by section in the same
+order: edit gear, avatar with initials, name, credit, bio, social links, the three refer tiles, the
+member row, comic stats, the performance heat map, your videos, show history, and profile completeness
+at the bottom (and only when it is under 100%).
+
+- **What you see depends on who you are**, the same as the app. Comedians get comic stats and the heat
+  map. Audience members get their show history first and no comic stats. Producers also get a "Your
+  shows" card linking to Manage. Everyone gets show history.
+- **Desktop is the same single column**, centred and about 560px wide. The old six-tab grid is gone from
+  this page.
+- **Nothing is lost.** The old tabbed profile still works at **/classic/profile**, and the new page has a
+  "More" row at the bottom linking to Liked mics, Saved mics, Playlists and Signups.
+- Signed out, it is a simple card: "Sign in to see your profile" and a button.
+- `profileLink`, `videoSource` and friends were ported to `src/utils/socialLinks.ts`, and the counting
+  (`comicStatsFrom`, `fetchComediqPoints`, the heat map) to `src/api/profileStats.ts`, both copied from
+  the app so the two platforms count the same way. Keep them in step.
+
+**Screenshots** of all three account types at 390px and 1280px are in `docs/design/profile-port/`, along
+with the before and after of the cream bug. They were taken with a **made-up sign-in held only in the
+browser**, so nothing was written to the real database; that is why the numbers in them are zero.
+
+**Worth knowing:** the web has no refer pages of its own, so the three refer tiles point at `/growth` and
+`/claim-mics`, which are the closest real pages. Real refer pages would be a better home for them.
+
+## Summarize: hosts set the spots and the set length (2026-12-08)
+
+**What's new:** if you run a mic, you can now say **how many spots your list has** and **how long each
+set is**, right on the mic's signup page. No admin, no waiting.
+
+### Where it is
+
+On the signup page (`/mic/<slug>/signup`), next to "Who has signed up", a host sees a small **Edit**
+link. It opens a little panel right there on the page:
+
+- **Spots on the list**, the big row: a number with minus and plus buttons, 1 to 60.
+- **Minutes per set**, smaller: quick picks of 3, 4, 5, 7, 10, or Other for anything else.
+- **Save**, then a tick and "Saved", and the grid of numbered squares redraws straight away.
+- Underneath: "Changes this week's list and every list after it."
+
+Everyone, host or not, sees the line read **"1 of 12 spots taken · 11 left · 5 min sets"**. The grid
+draws exactly as many squares as there are spots.
+
+The same two controls are on the mic's card in the host dashboard. In the phone app, the mic shows
+"12 · 5 min sets" and a host gets an **Edit** link that opens the web page. There is no native editor on
+purpose: one editor is one thing to keep right.
+
+Two small tidies on the same screen: "Signup Sheet" is now "Signup sheet", and the little "1 / 15 spots"
+badge is gone because the line above already says it.
+
+### The rules it follows
+
+- **Too few spots is refused.** If 4 people have signed up and you try to set 2, nothing is saved and it
+  says "4 comics are already on the list. Set at least 4 spots."
+- **A number nobody can hold any more is handed back.** If someone picked #14 and you drop the list to
+  12, only that pick is cleared, and the panel tells you. That comic keeps their place by check-in time.
+  Everyone else's number is left alone.
+- **Next week starts at your number too.** New sheets open at whatever the mic is set to.
+- **Only the mic's host can do it**, and the database enforces that, not the screen. Someone who is not a
+  host sees no Edit link, and calling the function directly gets "Only this mic's host can change that."
+
+### Who counts as the mic's host
+
+The brief asked to reuse "the exact check `host_update_mics` uses: creator_id, an approved claim, the
+sheet's host, or a site admin". **`host_update_mics` actually tests something narrower**: a site admin,
+or a *verified* `mic_hosts` row. Rather than quietly pick one, the new `is_mic_admin` is the **union of
+both**, so nobody who can already edit a mic loses the ability to set its spots, and all four signals the
+brief named count. (Approving a claim sets `creator_id`, so the claim check is belt and braces.)
+
+### Under the hood
+
+`20261208120000_mic_slot_settings.sql`, add-only, nothing edited or dropped:
+
+- `open_mics_historical.default_total_spots`, 1 to 60, null meaning "carry on as before" (15).
+- `slot_duration_minutes` already existed and is reused. Its 1 to 30 check lives in the function rather
+  than on the table, because older rows hold values a table rule would reject.
+- `host_set_mic_slots(mic, spots, minutes)` saves both, updates this week's sheet, recounts how many
+  spots are left, and returns how many picked numbers it had to clear.
+- `get_or_create_signup_event_v2` **wraps** the original rather than replacing it: the original still
+  opens the sheet and still defaults to 15, and the wrapper corrects a brand new sheet to the mic's own
+  number. Both apps now call the wrapper.
+
+### Checked
+
+Everything was run on **throwaway mics inside transactions that roll back**, so no real mic was touched
+(confirmed afterwards: no leftover test mics, and no real mic has a spot count set):
+
+- Set 12 spots and 5 minutes: the sheet became 12 with 10 left, the mic saved 12 and 5, a comic on #3
+  kept it, and a comic on #14 had theirs cleared (1 cleared, reported back).
+- Setting 1 spot with 2 people signed up: refused with "2 comics are already on the list. Set at least 2
+  spots.", and nothing changed.
+- 61 spots and 45 minutes are both refused.
+- A new sheet on a mic set to 12 opens at 12; a mic with nothing set still opens at 15.
+- A non-host: `is_mic_admin` false, and the function refused.
+
+**Not checked in a browser:** the panel itself only appears to a signed-in host, and there are no host
+test credentials here, so the admin view was verified at the database level and by reading the code, not
+by clicking it. Signed out, the page correctly shows no sheet and no Edit link.
+
+## Summarize: counting visitors, featuring Comediq mics, and onboarding hosts in 2 minutes (2026-12-09)
+
+Three things aimed at getting from about 430 visitors a day to 1,000 by December 31. **Nothing here costs
+money**: the counting is our own table, and the charts are drawn by hand rather than by a paid service.
+
+### 1. We count visitors ourselves now
+
+A new table, `daily_visitors`, holds **one row per browser or device per day**. Your browser makes up a
+random id, keeps it, and tells us once a day that it showed up. That id is **not a name and not an
+email**; if you are signed in we also note who you are, and nobody but an admin can read any of it.
+
+Bots are skipped (anything calling itself a crawler, and headless browsers). Everything is wrapped so a
+browser that blocks storage, or a request that fails, can never stop the page loading.
+
+The app does the same on launch and whenever you come back to it. **One note:** the brief said to use
+AsyncStorage, which this app does not have, and adding it would have meant a new native module and a
+fresh build. The app already uses `react-native-mmkv` for its offline cache, so that is used instead and
+**build 13 stays valid**.
+
+### 2. Mics that take signups on Comediq get the good spot
+
+A mic counts as "on Comediq" when `slots_enabled` is on **or** its signup method is `comediq_slots`.
+Those mics:
+
+- **sort first** among mics starting at the same time, on the open mic list and in the app,
+- carry a small **Q and the line "Sign up on Comediq"** (no badge shape),
+- and get a **bigger bubble on the map**, on both web and app. Comediq-run mics are already the biggest
+  and keep their Q.
+
+### 3. A host can be live in two minutes
+
+**/host/start** walks a host through it on one page: find your mic, claim it, set the spots and the set
+length, turn signups on. Then **"Your mic is live"** with two buttons: **Print door poster** and **Copy
+signup link**. None of that is new machinery, it is the claim flow, `host_set_mic_slots` and the signups
+switch in the order a host needs them.
+
+**/host/poster/:micSlug** is a letter-size door poster: the mic's name in big Archivo, a **large QR code**
+to its signup page with the Q in the middle, and "Sign up here. Check in when you arrive." Royal
+background, cream text. It prints on **exactly one page** (measured at 10 inches tall), and the print
+rules hide the site around it. The mic's name already starts with its time by house convention, so the
+poster does not repeat the time in the heading; it sits under the venue instead.
+
+### For Adam only
+
+**/admin/hosts** lists every active mic **not** yet taking signups here, with venue, day, time, host and
+Instagram handle. Each row has **Copy DM** (the message is on the page so you can read it before sending),
+**Open IG**, and a **Contacted** tick that is remembered in a new `host_outreach` table. Filter by day,
+borough, and contacted or not. Nothing is ever deleted; unticking just clears the date.
+
+**/admin/growth** draws **unique visitors a day for the last 30 days**, web and app, against a flat line
+at 1,000, with the weekly marks (500 by Dec 7, 650 by Dec 14, 800 by Dec 21, 1,000 by Dec 31). Under it, a
+plain row of numbers: today, the 7 day average, mics on Comediq signups against the target of 50, hosts
+contacted this week, mic signups in the last week, and show reservations. Then the five most common
+landing pages and the five most common referrers.
+
+### Checked
+
+- **Two visits from one browser and one from another gave exactly 2 rows for today**, the app row counted
+  separately, and a second visit the same day added nothing. Junk ids are ignored. A logged-out visitor
+  can write their own row and **read none**. The test rows were deleted afterwards (`daily_visitors` is
+  back to 0); the rest was run in rolled-back transactions.
+- A Comediq-signup mic shows "Sign up on Comediq" on the list and sorts above others at its time.
+- `/host/start` sends a signed-out visitor to sign in; `/admin/hosts` and `/admin/growth` say "Not
+  authorized" to anyone who is not an admin.
+- The poster renders with its QR and measures one page.
+
+Migration: `supabase/migrations/20261209120000_growth_tracking.sql`, add-only.
+
+**Not checked in a browser:** the signed-in host and admin views need real accounts, which are not
+available here, so those were verified at the database level and by reading the code.
+
 ## Session: a mic with a host cannot be claimed (undoing PR 328)
 
 **The rule now:** if a mic already has a host, nobody can claim it. If it has no host, the first
@@ -2936,7 +3627,7 @@ touch live data.
 the claim buttons and lists hide hosted mics.
 
 **Files:**
-- `supabase/migrations/20261130120000_hosted_mic_cannot_be_claimed.sql` (functions + one trigger, no data changes)
+- `supabase/migrations/20261210120000_hosted_mic_cannot_be_claimed.sql` (functions + one trigger, no data changes)
 - `scripts/audit/claims_on_hosted_mics.sql` (read-only audit)
 - `supabase/tests/claim_rules_test.sh` (runs against a throwaway local Postgres, never the live one)
 - `src/lib/micClaimRules.test.ts` (`node --experimental-strip-types --test src/lib/micClaimRules.test.ts`)

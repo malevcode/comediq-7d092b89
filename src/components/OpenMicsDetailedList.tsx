@@ -1,4 +1,5 @@
 import { Calendar, Clock, UserRoundCheck, DollarSign, CircleUser, MapPin, ChevronDown, Navigation, ClipboardList } from "lucide-react";
+import { isComediqSignupMic } from '@/utils/venues';
 import { Button } from "@/components/ui/button";
 import { OpenMic } from "@/types/openMic";
 import { useState, useEffect, useRef, Suspense, lazy } from "react";
@@ -25,7 +26,8 @@ import { generateVenueSlug } from '@/utils/slugify';
 import { isUnconfirmed } from '@/utils/micConfirmation';
 import ClaimMicButton from '@/components/host/ClaimMicButton';
 import { getBoroughOutline } from "@/utils/boroughColors";
-import CalendarSheet from "@/components/mic/CalendarSheet";
+import CalendarSheet from "@/components/mic/CalendarSheet"; // kept for reuse, popup retired here
+import { getGoogleCalendarUrl, downloadMicIcs } from "@/utils/micCalendar";
 
 // Mapbox is a heavy dependency, load it only once someone actually opens the
 // mini map on a row, not on every visit to the mic list.
@@ -182,6 +184,14 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
             )}
           </div>
         </div>
+        {/* Mics taking signups here are featured: the Q and one plain line,
+            no badge shape. They also sort first within a start time. */}
+        {isComediqSignupMic(mic) && (
+          <span className="mb-1 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#8FC2F5]">
+            <img src="/brand/comediq-q-logo.png" alt="" width={14} height={14} className="rounded-sm" />
+            Sign up on Comediq
+          </span>
+        )}
         <div className="mb-0.5 text-xs text-[#07111f]/60 dark:text-white/60">
           {isUnconfirmed(mic) ? (
             <span
@@ -297,40 +307,23 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
               </div>
             )}
 
+            {/* Label on its own line, text as a normal paragraph so spaces around links survive on mobile. */}
             <div
-              className="break-words font-normal select-text cursor-text flex flex-row text-xs"
+              className="font-normal select-text cursor-text text-xs"
               onClick={e => e.stopPropagation()}
             >
-              <span className="flex items-center gap-2 mr-1"><UserRoundCheck className="w-3 h-3" />Sign-Up Instructions:</span>
-              <span className="flex dark:[&_a]:!text-[#8ec5ff] dark:[&_a:hover]:!text-[#bde3ff]">
+              <span className="flex items-center gap-2 font-medium text-[#07111f] dark:text-white"><UserRoundCheck className="w-3 h-3" />Sign-Up Instructions</span>
+              <p className="mt-1 whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere] dark:[&_a]:!text-[#8ec5ff] dark:[&_a:hover]:!text-[#bde3ff]">
                 {mic.signUpInstructions ? makeLinksClickable(mic.signUpInstructions) : 'N/A'}
-              </span>
+              </p>
             </div>
             <div className="text-xs">
               <a href={getMapUrl(mic.location, mic.venueName)} target="_blank" rel="noopener noreferrer" className="flex flex-row gap-2 items-center hover:underline font-normal">
                 <MapPin className="w-3 h-3" /> {mic.location}
               </a>
                       
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setShowMiniMap((open) => !open)}
-                className="mt-2 h-7 w-fit text-xs"
-              >
-                {showMiniMap ? "Hide map" : "Show map"}
-              </Button>
-
-              {showMiniMap && (
-                <Suspense fallback={<div className="mt-2 h-32 w-full animate-pulse rounded-md bg-white/10" />}>
-                  <MicMiniMap
-                    location={mic.location}
-                    venueName={mic.venueName}
-                    latitude={mic.latitude}
-                    longitude={mic.longitude}
-                  />
-                </Suspense>
-              )}
+              {/* Retired Nov 30 2026: "Show map" button. The pin icon in the action bar
+                  and the address link above both open the map. */}
             </div>
             {mic.otherRules && (
               <div className="mt-2 border-t border-[#07111f]/10 pt-2 text-xs dark:border-white/10">
@@ -370,27 +363,38 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
                   Add to my schedule
                 </Button>
               )}
-              <Button
-                size="sm"
-                variant="outline"
-                className="flex items-center justify-center gap-2 border-comediq-cream bg-comediq-cream text-[#0A1128] hover:bg-comediq-cream/90"
-                onClick={() => setCalendarSheetOpen(true)}
-              >
-                <Calendar className="w-4 h-4" />
-                Add to calendar
-              </Button>
+              {/* Calendar export lives here (not the action bar): people export once they want the full details. */}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs" onClick={e => e.stopPropagation()}>
+                <a
+                  href={getGoogleCalendarUrl(mic)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:underline"
+                >
+                  <Calendar className="w-3.5 h-3.5" />Add to Google Calendar
+                </a>
+                <button
+                  type="button"
+                  onClick={() => downloadMicIcs(mic)}
+                  className="inline-flex items-center gap-1.5 hover:underline"
+                >
+                  <Calendar className="w-3.5 h-3.5" />Add to Apple Calendar (iCal)
+                </button>
+              </div>
             </div>
-            {/* Open editing: anyone can fix listing facts */}
-            <EditMicButton
-              micUniqueIdentifier={mic.uniqueIdentifier}
-              micName={mic.openMic}
-            />
-            {/* Host Claim / Edit */}
-            <ClaimMicButton
-              micUniqueIdentifier={mic.uniqueIdentifier}
-              micName={mic.openMic}
-              venueName={mic.venueName}
-            />
+            {/* Edit (anyone) and host claim share one quiet text line. */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <EditMicButton
+                micUniqueIdentifier={mic.uniqueIdentifier}
+                micName={mic.openMic}
+                variant="link"
+              />
+              <ClaimMicButton
+                micUniqueIdentifier={mic.uniqueIdentifier}
+                micName={mic.openMic}
+                venueName={mic.venueName}
+              />
+            </div>
             {/* Mic of the Day claim (only renders for verified hosts) */}
             {/* Deactivated: Mic of the Day is now a draw, entered from the pinned spot at the
                 top of the list (MicOfTheDaySlot).
@@ -400,7 +404,7 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
             />
             */}
             {/* Nominate button moved to top of expanded panel */}
-            <CalendarSheet mic={mic} open={calendarSheetOpen} onOpenChange={setCalendarSheetOpen} />
+            {/* Retired Nov 30 2026: CalendarSheet popup, replaced by the two links above. */}
           </div>
         )}
         {/* Social Action Bar - reduced top margin */}
