@@ -81,4 +81,15 @@ export interface OpenMic {
   geocodingProvider?: string | null;
   geocodingScore?: number | null;
   geocodingMatchAddress?: string | null;
+  /**
+   * True for a row that is an `audience_shows` show rather than an open mic.
+   * Shows are drawn as a rounded square on the map, not a circle.
+   */
+  isShow?: boolean;
+  /** A show's one calendar date, "YYYY-MM-DD". Mics repeat and have none. */
+  showDate?: string | null;
+  /** The listing's own on switch, where the row carries one. */
+  active?: boolean | null;
+  /** A show's ticket link, carried through so the sheet can offer it. */
+  ticketUrl?: string | null;
 }

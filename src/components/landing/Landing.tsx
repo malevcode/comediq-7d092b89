@@ -9,13 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useOpenMics } from "@/hooks/useOpenMics";
 import { isExternalVotingLink, votingHref, MIC_OF_THE_MONTH_WINNER } from "@/config/micOfTheMonth";
 import { micPath } from "@/lib/seoShared";
-import {
-  getUpcomingOccurrences,
-  isListedDate,
-  parseBiweeklyAnchor,
-  parseDateList,
-  runsOnBiweeklyDate,
-} from "@/utils/micOccurrences";
+import { micRunsOnDate } from "@/utils/micOccurrences";
 import type { OpenMic } from "@/types/openMic";
 import "./landing.css";
 
@@ -56,22 +50,6 @@ function isBeginnerFriendly(mic: OpenMic): boolean {
   const venue = mic.venueName.toLowerCase();
   const name = mic.openMic.toLowerCase();
   return BEGINNER_VENUES.some((v) => venue.includes(v) || name.includes(v));
-}
-
-/** Does this mic actually run on this calendar day (not just this weekday)? */
-function runsOn(mic: OpenMic, date: Date): boolean {
-  if (mic.day !== DAYS[date.getDay()]) return false;
-  const frequency = mic.frequency || "weekly";
-  if (frequency === "bi_weekly") {
-    const anchor = parseBiweeklyAnchor(mic.frequencyCustomText);
-    return anchor ? runsOnBiweeklyDate(anchor, date) : true;
-  }
-  if (frequency === "one_off" || frequency === "custom") {
-    const listed = parseDateList(mic.frequencyCustomText);
-    return listed.length > 0 ? isListedDate(listed, date) : true;
-  }
-  const [next] = getUpcomingOccurrences(mic.day, frequency, 1, date);
-  return next ? next.toDateString() === date.toDateString() : true;
 }
 
 function verifiedLabel(mic: OpenMic): string {
@@ -264,7 +242,7 @@ const Tonight = () => {
   const todays = useMemo(
     () =>
       mics
-        .filter((mic) => mic.city === "New York" && runsOn(mic, today))
+        .filter((mic) => mic.city === "New York" && micRunsOnDate(mic, today))
         .sort((a, b) => startMinutes(a.startTime) - startMinutes(b.startTime)),
     [mics, today],
   );

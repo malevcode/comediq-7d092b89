@@ -39,6 +39,15 @@ interface OpenMicsMapProps {
   highlightedVenueKey?: string | null;
   /** The split view draws its own preview beside the map, not over it. */
   hidePreviewCard?: boolean;
+  /**
+   * Which mics draw the bigger featured bubble. Left out, the map asks
+   * `useFeaturedMicIds` itself, which is what the older screens want.
+   *
+   * V3Map passes its own set because the rule is not the same for everyone: a
+   * promoted mic is featured on the audience map whatever night it is, but on a
+   * comedian's Tonight map it is only featured if it is actually on tonight.
+   */
+  featuredMicIds?: ReadonlySet<string>;
 }
 
 type MicFeatureProperties = {
@@ -90,6 +99,28 @@ import { useFeaturedMicIds } from '@/hooks/useFeaturedMicIds';
 const USE_SYMBOL_BUBBLES = true;
 
 const USE_BUBBLE_MARKERS = !USE_SYMBOL_BUBBLES;
+
+/**
+ * Draw order, highest on top: featured, then Comediq-run rooms, then mics
+ * taking signups here, then the rest.
+ *
+ * HIGHEST, not lowest. `symbol-sort-key`'s direction flips with
+ * `icon-allow-overlap`: with it off, a LOWER key wins placement; with it on —
+ * which is what this layer uses — "features with a higher sort key will overlap
+ * over features with a lower sort key". The first version of this layer had the
+ * keys the other way up, which quietly drew every paid placement UNDERNEATH its
+ * neighbours and made a tap pick the bubble at the bottom of the stack.
+ * Measured, not read: two bubbles at one point, keys 0 and 3, and the pixel at
+ * that point is the key-3 one.
+ */
+export const BUBBLE_SORT = { featured: 3, comediq: 2, signup: 1, other: 0 } as const;
+
+function bubbleSortKey(venue: Venue, featured: boolean): number {
+  if (featured) return BUBBLE_SORT.featured;
+  if (venue.tier === 'comediq') return BUBBLE_SORT.comediq;
+  if (venue.hasComediqSignup) return BUBBLE_SORT.signup;
+  return BUBBLE_SORT.other;
+}
 
 /** Diameters from the boards. */
 const BUBBLE_SIZE: Record<VenueTier, number> = {
@@ -330,6 +361,7 @@ const OpenMicsMapRefactored = ({
   onSelectVenue,
   highlightedVenueKey = null,
   hidePreviewCard = false,
+  featuredMicIds: featuredMicIdsProp,
 }: OpenMicsMapProps) => {
   const { resolvedTheme } = useTheme();
   const mapShellRef = useRef<HTMLDivElement | null>(null);
@@ -345,7 +377,8 @@ const OpenMicsMapRefactored = ({
 
   const [error, setError] = useState<string | null>(null);
   const [mapReady, setMapReady] = useState(false);
-  const featuredMicIds = useFeaturedMicIds();
+  const ownFeaturedMicIds = useFeaturedMicIds();
+  const featuredMicIds = featuredMicIdsProp ?? ownFeaturedMicIds;
   const [locationLoading, setLocationLoading] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [legendOpen, setLegendOpen] = useState(false);
@@ -789,8 +822,7 @@ const OpenMicsMapRefactored = ({
           properties: {
             venueKey: venue.key,
             icon: spec.id,
-            // Mapbox paints the LOWEST sort key last, which puts it on top.
-            sortKey: featured ? 0 : venue.tier === 'comediq' ? 1 : venue.hasComediqSignup ? 2 : 3,
+            sortKey: bubbleSortKey(venue, featured),
           },
         });
       }
@@ -836,9 +868,9 @@ const OpenMicsMapRefactored = ({
     const openTopmost = (event: mapboxgl.MapMouseEvent) => {
       const hits = map.queryRenderedFeatures(event.point, { layers: ['venue-bubbles'] });
       if (!hits.length) return;
-      // Lowest sort key is drawn on top, so that is the one under the finger.
+      // Highest sort key is drawn on top, so that is the one under the finger.
       const top = hits.reduce((best, f) =>
-        Number(f.properties?.sortKey ?? 9) < Number(best.properties?.sortKey ?? 9) ? f : best,
+        Number(f.properties?.sortKey ?? -1) > Number(best.properties?.sortKey ?? -1) ? f : best,
       );
       const key = top.properties?.venueKey;
       if (typeof key === 'string') setSelectedVenueKey(key);

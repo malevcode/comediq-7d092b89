@@ -214,3 +214,37 @@ export function micKnownToRunOn(
   const [next] = getUpcomingOccurrences(mic.day, frequency, 1, date);
   return Boolean(next) && next.getTime() === startOfDay(date).getTime();
 }
+
+/**
+ * Does this mic run on this calendar date, as the on-screen filters mean it?
+ *
+ * The lenient twin of `micKnownToRunOn`. Where that one says no when the
+ * schedule is unreadable (no bi-weekly anchor, no listed dates), this one says
+ * yes: a map or a list that hides a mic it is merely unsure about is worse than
+ * one that shows it, because the mic card itself spells out the real schedule.
+ * `micKnownToRunOn` stays strict because it decides whether to send a text.
+ *
+ * The weekday still has to match. That part is never a guess.
+ */
+export function micRunsOnDate(
+  mic: { day?: string | null; frequency?: MicFrequency | null; frequencyCustomText?: string | null },
+  date: Date,
+): boolean {
+  if (weekdayIndex(mic.day) !== date.getDay()) return false;
+
+  const frequency = mic.frequency || "weekly";
+  if (frequency === "weekly") return true;
+
+  if (frequency === "bi_weekly") {
+    const anchor = parseBiweeklyAnchor(mic.frequencyCustomText);
+    return anchor ? runsOnBiweeklyDate(anchor, date) : true;
+  }
+
+  if (frequency === "one_off" || frequency === "custom") {
+    const listed = parseDateList(mic.frequencyCustomText);
+    return listed.length > 0 ? isListedDate(listed, date) : true;
+  }
+
+  const [next] = getUpcomingOccurrences(mic.day, frequency, 1, date);
+  return next ? next.toDateString() === date.toDateString() : true;
+}

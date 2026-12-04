@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { supabase } from '@/integrations/supabase/client';
@@ -25,7 +26,10 @@ export function useFeaturedMicIds() {
   // the standing picks and the auction. No second opinion here.
   const { mic: micOfDay } = useMicOfTheDay();
 
-  return new Set<string>(
-    [...promoted, micOfDay?.uniqueIdentifier].filter(Boolean) as string[],
+  // Memoised because the map's symbol layer takes this set as a dependency: a
+  // fresh Set on every render would redraw every bubble on every render.
+  return useMemo(
+    () => new Set<string>([...promoted, micOfDay?.uniqueIdentifier].filter(Boolean) as string[]),
+    [promoted, micOfDay?.uniqueIdentifier],
   );
 }
