@@ -38,6 +38,7 @@ const HostStart = lazy(() => import("./pages/host/HostStart"));
 const HostPoster = lazy(() => import("./pages/host/HostPoster"));
 const AdminHosts = lazy(() => import("./pages/admin/AdminHosts"));
 const AdminGrowth = lazy(() => import("./pages/admin/AdminGrowth"));
+const AdminMapPlacements = lazy(() => import("./pages/admin/AdminMapPlacements"));
 const V3Layout = lazy(() => import("./pages/v3/V3Layout"));
 const V3Home = lazy(() => import("./pages/v3/V3Home"));
 const V3Map = lazy(() => import("./pages/v3/V3Map"));
@@ -389,6 +390,7 @@ function AppShell() {
             <Route path="/host/poster/:micSlug" element={<HostPoster />} />
             <Route path="/admin/hosts" element={<AdminHosts />} />
             <Route path="/admin/growth" element={<AdminGrowth />} />
+            <Route path="/admin/map-placements" element={<AdminMapPlacements />} />
             <Route path="/playlists" element={<Playlists />} />
             <Route path="/playlists/:playlistId" element={<PlaylistDetail />} />
             <Route path="/home" element={<Navigate to="/" replace />} />

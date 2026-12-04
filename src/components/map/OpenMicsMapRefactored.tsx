@@ -17,6 +17,7 @@ import { useNow } from '@/hooks/useNow';
 import { v3bubblePalette, v3colors } from '@/theme/v3';
 import {
   buildVenues,
+  micIdOf,
   sortVenuesForDrawing,
   type Venue,
   type VenueTier,
@@ -75,7 +76,20 @@ const PIN_ZOOM_THRESHOLD = 12.5;
 //
 // Set to false to bring back the old Comediq pin layers (they are still in the
 // file, just hidden).
-const USE_BUBBLE_MARKERS = true;
+/**
+ * Bubbles as a Mapbox symbol layer, drawn once into images, so hundreds stay
+ * smooth and every one is the same size on screen at every zoom.
+ *
+ * Flip this to false to get the old DOM markers back: they shrank with zoom
+ * (bubbleScaleForZoom below) and made one button per venue. The whole of that
+ * path is still here and still works.
+ */
+import { bubbleSpecFor, drawBubble } from '@/components/map/venueBubbleImages';
+import { useFeaturedMicIds } from '@/hooks/useFeaturedMicIds';
+
+const USE_SYMBOL_BUBBLES = true;
+
+const USE_BUBBLE_MARKERS = !USE_SYMBOL_BUBBLES;
 
 /** Diameters from the boards. */
 const BUBBLE_SIZE: Record<VenueTier, number> = {
@@ -331,6 +345,7 @@ const OpenMicsMapRefactored = ({
 
   const [error, setError] = useState<string | null>(null);
   const [mapReady, setMapReady] = useState(false);
+  const featuredMicIds = useFeaturedMicIds();
   const [locationLoading, setLocationLoading] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [legendOpen, setLegendOpen] = useState(false);
@@ -604,6 +619,11 @@ const OpenMicsMapRefactored = ({
         }
 
         setMapReady(true);
+        // Dev only: lets a browser check drive the map (zoom levels, centring)
+        // without shipping a handle to production.
+        if (import.meta.env?.DEV) {
+          (window as unknown as { __cqMap?: mapboxgl.Map }).__cqMap = map;
+        }
       };
 
       map.on('load', addOpenMicLayers);
@@ -727,6 +747,118 @@ const OpenMicsMapRefactored = ({
       bubbleMarkersRef.current = [];
     };
   }, [mapReady, venues, setSelectedVenueKey]);
+
+  // Bubbles as one symbol layer: same screen size at every zoom, and fast
+  // with hundreds on screen.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!USE_SYMBOL_BUBBLES || !mapReady || !map) return;
+
+    let cancelled = false;
+    const ratio = Math.min(window.devicePixelRatio || 1, 3);
+
+    const build = async () => {
+      // Featured first so it paints on top, then shows, then the mics that
+      // take signups here, then everything else.
+      const ordered = sortVenuesForDrawing(venues).map((venue) => ({
+        ...venue,
+        isFeatured: venue.events.some((event) => {
+          const id = micIdOf(event.mic);
+          return id !== null && featuredMicIds.has(id);
+        }),
+      }));
+      const features = [] as Array<GeoJSON.Feature<GeoJSON.Point>>;
+
+      for (const venue of ordered) {
+        const featured = Boolean(venue.isFeatured);
+        const spec = bubbleSpecFor(venue, featured);
+
+        if (!map.hasImage(spec.id)) {
+          const drawn = await drawBubble(spec, ratio);
+          if (cancelled) return;
+          // Another bubble with the same look may have registered it while we
+          // were drawing.
+          if (drawn && !map.hasImage(spec.id)) {
+            map.addImage(spec.id, drawn, { pixelRatio: ratio });
+          }
+        }
+
+        features.push({
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [venue.longitude, venue.latitude] },
+          properties: {
+            venueKey: venue.key,
+            icon: spec.id,
+            // Mapbox paints the LOWEST sort key last, which puts it on top.
+            sortKey: featured ? 0 : venue.tier === 'comediq' ? 1 : venue.hasComediqSignup ? 2 : 3,
+          },
+        });
+      }
+
+      if (cancelled) return;
+
+      const data = { type: 'FeatureCollection', features } as GeoJSON.FeatureCollection<GeoJSON.Point>;
+      const existing = map.getSource('venue-bubbles') as mapboxgl.GeoJSONSource | undefined;
+      if (existing) {
+        existing.setData(data);
+      } else {
+        map.addSource('venue-bubbles', { type: 'geojson', data });
+      }
+
+      // The pin and dot layers are the previous look. They are left in place
+      // and switched off rather than removed, so flipping USE_SYMBOL_BUBBLES
+      // back brings them straight back.
+      for (const old of ['open-mic-pins', 'open-mic-dots']) {
+        if (map.getLayer(old)) map.setLayoutProperty(old, 'visibility', 'none');
+      }
+
+      if (!map.getLayer('venue-bubbles')) {
+        map.addLayer({
+          id: 'venue-bubbles',
+          type: 'symbol',
+          source: 'venue-bubbles',
+          layout: {
+            'icon-image': ['get', 'icon'],
+            // Flat on purpose. No interpolate, no zoom stops: the bubble is
+            // the same number of screen pixels wherever you are.
+            'icon-size': 1,
+            // StoryTime density: nothing hides when bubbles overlap.
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': true,
+            'symbol-sort-key': ['get', 'sortKey'],
+          },
+        });
+      }
+    };
+
+    void build();
+
+    const openTopmost = (event: mapboxgl.MapMouseEvent) => {
+      const hits = map.queryRenderedFeatures(event.point, { layers: ['venue-bubbles'] });
+      if (!hits.length) return;
+      // Lowest sort key is drawn on top, so that is the one under the finger.
+      const top = hits.reduce((best, f) =>
+        Number(f.properties?.sortKey ?? 9) < Number(best.properties?.sortKey ?? 9) ? f : best,
+      );
+      const key = top.properties?.venueKey;
+      if (typeof key === 'string') setSelectedVenueKey(key);
+    };
+
+    const clearOnMiss = (event: mapboxgl.MapMouseEvent) => {
+      if (map.queryRenderedFeatures(event.point, { layers: ['venue-bubbles'] }).length === 0) {
+        setSelectedVenueKey(null);
+      }
+    };
+
+    map.on('click', 'venue-bubbles', openTopmost);
+    map.on('click', clearOnMiss);
+
+    return () => {
+      cancelled = true;
+      map.off('click', 'venue-bubbles', openTopmost);
+      map.off('click', clearOnMiss);
+    };
+  }, [mapReady, venues, featuredMicIds, setSelectedVenueKey]);
 
   // The sky ring the boards draw around the tapped venue. Kept out of the
   // marker effect above so selecting a venue does not rebuild every bubble.
