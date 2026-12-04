@@ -3786,3 +3786,46 @@ watching, and worth not re-mounting the map on every navigation.
 - **Sections 2 of the brief is not built**: the per-user-type map (audience sees shows and featured mics
   only, comedians see tonight's mics with a Tonight / This week / All mics toggle, producers see their own
   listings) has **not** been done, and neither has any of the app side. See the note below.
+
+## Summarize: the public mic page matches the sheet (2026-12-12)
+
+The `/mic/<name>` page is what someone finds from Google. It still looked like the old design while the
+sheet that opens from the list had already been cleaned up, so the two said the same things in different
+words and different cases.
+
+### What changed
+
+- **Nothing is shouted any more.** "EAST VILLAGE · MANHATTAN", "HOW TO SIGN UP", "YOU MIGHT ALSO LIKE"
+  and the little uppercase labels over every box are gone. A check of the rendered page finds **no
+  all-caps text at all**.
+- **The name reads normally.** It used to be forced to lower case, so "6:30 Sinners Anonymous" showed as
+  "6:30 sinners anonymous". It now reads as written, in the same Archivo as the sheet.
+- **No pill shapes.** The rounded badges are gone; a check of the page counts **zero** of them.
+- **The same facts row and host line as the sheet**, in the same words: "5-7 min · Free · Sign up in
+  person", then "Hosted by Pastor Blunt · @thewordtonite". Both surfaces now read those strings from one
+  file, `src/utils/micFacts.ts`, so they cannot drift apart again.
+- **Each fact once.** The old page said the day, time, cost, stage time, host, venue, neighbourhood and
+  borough in a tagline **and again** in a nine box grid underneath. The grid is gone; the meta line and
+  the facts row say each of them once, and "Where" holds the address.
+
+### The SEO content is untouched
+
+The page title, the meta description, the keywords, the structured data, the written description and the
+FAQ block are all exactly as they were. The search listing does not move.
+
+**One thing worth knowing:** the written description and the FAQ answers **restate the facts** ("It costs
+Free.", "Each comic gets 5-7 min."), so those words do appear a second time further down the page. That
+is the SEO copy doing its job and it was out of scope here. It also contains a small grammar bug,
+**"It costs Free."**, which comes from `micDescription` in `src/lib/seoShared.js` rather than from this
+page. Worth a separate fix.
+
+### Nothing was deleted
+
+The old page is kept whole at `src/pages/MicDetailPageClassic.tsx` with a note at the top. Nothing
+imports it.
+
+### Checked
+
+Screenshots at 390px and 1280px are in `docs/design/mic-page-compact/`. On both: no all-caps, no pills,
+the three facts once each in the page's own layout, and the `<title>` still reads
+"6:30 Sinners Anonymous Open Mic Thu 6:30 PM | Comediq".

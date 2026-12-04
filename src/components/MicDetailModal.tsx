@@ -34,6 +34,14 @@ import { linkManager } from "@/utils/linkManager";
 import { makeLinksClickable } from "@/utils/makeLinksClickable";
 import { parseStartTimeToMinutes } from "@/utils/micCheckin";
 import {
+  costShort as micCost,
+  igHandleOf as micIgHandle,
+  metaLine as micMetaLine,
+  signupShort as micSignupShort,
+  stageTimeShort as micStageTime,
+  takesSignupsHere as micTakesSignupsHere,
+} from "@/utils/micFacts";
+import {
   formatOccurrence,
   formatOccurrenceShort,
   getUpcomingOccurrences,
@@ -193,28 +201,14 @@ const MicDetailModal = ({ mic, onClose, onAddToSchedule }: MicDetailModalProps) 
               .join(", ")}`
           : `${FREQUENCY_LABELS[mic.frequency]} · ${mic.day}`;
 
-  /** "Thu · 6:30-8 PM · St. Mark's Church · East Village", one line. */
-  const metaLine = [
-    mic.day?.slice(0, 3),
-    timeRange,
-    mic.venueName,
-    mic.neighborhood,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
-  // Most rows already read "5-7 min"; a few hold just a number. Only add the
-  // unit when it is missing, so the sheet never says "5-7 min min".
-  const stageTimeShort = (() => {
-    const raw = (mic.stageTime ?? "").trim();
-    if (!raw) return "";
-    return /\bmins?\b/i.test(raw) ? raw : `${raw} min`;
-  })();
-  const costShort = isFree(mic.cost) ? "Free" : (mic.cost ?? "").trim();
-  const takesSignupsHere = Boolean(mic.slotsEnabled) || mic.signupMethod === "comediq_slots";
-  const signupShort = takesSignupsHere ? "Sign up on Comediq" : "Sign up in person";
-
-  const igHandle = (mic.instagramHandle ?? "").match(/@?([A-Za-z0-9._]{2,30})/)?.[1] ?? null;
+  // These live in src/utils/micFacts.ts so the sheet and the public mic page
+  // say the same things in the same words.
+  const metaLine = micMetaLine(mic);
+  const stageTimeShort = micStageTime(mic);
+  const costShort = micCost(mic);
+  const takesSignupsHere = micTakesSignupsHere(mic);
+  const signupShort = micSignupShort(mic);
+  const igHandle = micIgHandle(mic);
 
   const isToday = (date: Date) => {
     const now = new Date();

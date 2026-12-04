@@ -14,6 +14,7 @@ import EditMicButton from "@/components/mic/EditMicButton";
 import { useAuth } from "@/contexts/AuthContext";
 import PageHeader from "@/components/PageHeader";
 import { ComediqSticker } from "@/components/ComediqSticker";
+import { factsOf, igHandleOf, metaLine } from "@/utils/micFacts";
 
 function getMapUrl(location: string, venueName: string) {
   const searchQuery = encodeURIComponent(`${venueName}, ${location}`);
@@ -91,8 +92,25 @@ const MicDetailPage = () => {
     </div>
   );
 
+  const facts = factsOf(mic);
+  const igHandle = igHandleOf(mic);
+  const mapUrl = getMapUrl(mic.location, mic.venueName);
+
+  // Plain blue-and-white surfaces. No pill shapes, no uppercase.
+  const cardClass =
+    "rounded-2xl border border-[#07111f]/10 bg-white/25 p-5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#102a53]/20 md:p-6";
+  const linkClass = "text-[#1a5fb4] hover:underline dark:text-[#8ec5ff]";
+  const headingStyle: React.CSSProperties = {
+    fontFamily: "Archivo, 'DM Sans', system-ui, sans-serif",
+    fontStretch: "112%",
+    fontWeight: 800,
+    letterSpacing: "-0.03em",
+  };
+
   return (
     <>
+      {/* The SEO block is unchanged: same title, meta, keywords and structured
+          data as before, so the search listing does not move. */}
       <SEO
         {...micMeta(mic)}
         keywords={`${mic.venueName} open mic, ${mic.neighborhood} comedy, ${mic.borough} open mic, ${mic.day} comedy NYC, ${mic.cost === 'Free' ? 'free' : 'paid'} open mic`}
@@ -102,137 +120,153 @@ const MicDetailPage = () => {
       />
 
       <PageHeader title={mic.openMic} subtitle={`${mic.venueName} · ${mic.neighborhood}, ${mic.borough}`} />
-      <div className="min-h-screen bg-transparent pb-6 pt-8 page-content-offset">
-        <div className="max-w-[1600px] mx-auto px-5 md:px-10">
-          <section className={`${panelClass} rounded-3xl p-5 md:p-8`}>
-            {/* Top row: back + tiny meta */}
-            <div className={`mb-6 flex items-center justify-between gap-4 text-[11px] uppercase tracking-[0.2em] ${mutedTextClass}`}>
-              <button onClick={() => navigate(-1)} className="transition hover:text-[#1a5fb4] dark:hover:text-[#8ec5ff]">
-                back
-              </button>
-              <span className="truncate text-right">{mic.neighborhood?.toLowerCase()} · {mic.borough?.toLowerCase()}</span>
-            </div>
 
-            {mic.isComediqRun && (
-              <div className="mb-3 flex justify-end">
-                <ComediqSticker className="px-3 py-1 text-sm" />
-              </div>
-            )}
+      <div className="min-h-screen bg-transparent pb-10 pt-8 page-content-offset">
+        <div className="mx-auto max-w-3xl px-5 md:px-8">
+          <button
+            onClick={() => navigate(-1)}
+            className={`mb-5 text-sm font-semibold ${linkClass}`}
+          >
+            Back
+          </button>
 
-            {/* Display name */}
-            <h1
-              className={`break-words font-bold leading-[0.85] tracking-[-0.04em] ${titleTextClass}`}
-              style={{
-                fontSize: "clamp(2.25rem, 8vw, 6rem)",
-              }}
-            >
-              {mic.openMic.toLowerCase()}
-            </h1>
+          {/* The name, in its own case rather than forced lower. */}
+          <h1
+            className={`m-0 break-words text-[32px] leading-[1.05] md:text-[44px] ${titleTextClass}`}
+            style={headingStyle}
+          >
+            {mic.openMic}
+          </h1>
 
-            {description && <p className="mt-5 max-w-4xl text-sm leading-relaxed text-muted-foreground md:text-base">{description}</p>}
-            {faqs.length > 0 && (
-              <section aria-labelledby="mic-faq-heading" className="mt-6 border-t border-border pt-4">
-                <h2 id="mic-faq-heading" className="text-base font-semibold text-foreground">Frequently asked questions</h2>
-                <dl className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
-                  {faqs.map(({ question, answer }) => (
-                    <div key={question} className="min-w-0">
-                      <dt className="text-sm font-medium text-foreground">{question}</dt>
-                      <dd className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{answer}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            )}
+          {/* One meta line, tappable for directions. Says the day, the time,
+              the venue and the neighbourhood once each. */}
+          <a href={mapUrl} target="_blank" rel="noopener noreferrer" className={`mt-2 block text-[15px] ${mutedTextClass} hover:underline`}>
+            {metaLine(mic)}
+          </a>
 
-            {/* Tagline + actions */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 md:mt-6">
-              <p className={`max-w-2xl text-sm ${mutedTextClass}`}>
-                {mic.cost?.toLowerCase() === 'free' ? 'free' : mic.cost?.toLowerCase() || 'cost not specified'} · {mic.day?.toLowerCase()} · {mic.venueName?.toLowerCase()}{mic.stageTime ? ` · ${mic.stageTime} on stage` : ''}
-                {formatVerified(mic.lastVerifiedAt) ? ` · verified ${formatVerified(mic.lastVerifiedAt)!.toLowerCase()}` : ''}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <WentUpToggle mic={mic} />
-                <button
-                  onClick={() => {
-                    if (!user) {
-                      // Send them to sign in and bring them straight back here.
-                      navigate(`/auth?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
-                      return;
-                    }
-                    if (userRating === 'like') removeRating(mic.uniqueIdentifier);
-                    else rateMic({ micUniqueIdentifier: mic.uniqueIdentifier, rating: 'like' });
-                  }}
-                  disabled={isRating}
-                  title={user ? 'Upvote this mic' : 'Sign in to upvote'}
-                  className={`${chipClass} inline-flex items-center gap-2 disabled:opacity-50 ${userRating === 'like' ? 'text-[#1a5fb4] dark:text-[#8ec5ff]' : ''}`}
-                >
-                  <Heart className={`w-3 h-3 ${userRating === 'like' ? 'fill-current' : ''}`} />
-                  {ratingCounts?.likes || 0}
-                </button>
-                <a
-                  href={getMapUrl(mic.location, mic.venueName)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#1a5fb4] px-3 py-1.5 text-[11px] uppercase tracking-[0.15em] text-white shadow-[0_10px_30px_rgba(26,95,180,0.24)] transition hover:bg-[#164f96] dark:bg-[#8ec5ff] dark:text-[#07111f] dark:hover:bg-[#bde3ff]"
-                >
-                  <Navigation className="w-3 h-3" />
-                  directions
-                </a>
-              </div>
-            </div>
-          </section>
-
-          {/* Attribute grid */}
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <Attr label="day" value={mic.day} />
-            <Attr label="time" value={`${mic.startTime}${mic.latestEndTime ? '–' + mic.latestEndTime : ''}`} />
-            <Attr label="cost" value={mic.cost || 'Not listed'} />
-            <Attr label="stage time" value={mic.stageTime || 'Not listed'} />
-            <Attr label="host" value={mic.hosts || mic.instagramHandle || 'Not listed'} />
-            <Attr label="venue" value={<Link to={venuePath(mic)} className="underline decoration-dotted underline-offset-4 hover:text-[#1a5fb4] dark:hover:text-[#8ec5ff]">{mic.venueName}</Link>} />
-            <Attr label="neighborhood" value={mic.neighborhood} />
-            <Attr label="borough" value={mic.borough} />
-            <Attr
-              label="address"
-              value={
-                <a href={getMapUrl(mic.location, mic.venueName)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#1a5fb4] transition hover:text-[#164f96] dark:text-[#8ec5ff] dark:hover:text-[#bde3ff]">
-                  {mic.location}<ExternalLink className="w-3 h-3" />
-                </a>
-              }
-            />
+          {/* The same three facts, in the same words, as the mic sheet. */}
+          <div className={`mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] font-semibold ${titleTextClass}`}>
+            {facts.map((fact, index) => (
+              <span key={fact} className="flex items-center gap-3">
+                {index > 0 && <span className="opacity-30">·</span>}
+                {fact}
+              </span>
+            ))}
           </div>
 
-          {/* Sign up */}
-          <div className={`${panelClass} mt-6 rounded-2xl p-5 md:p-6`}>
-            <h2 className={`mb-2 text-[10px] font-normal uppercase tracking-[0.25em] ${mutedTextClass}`}>how to sign up</h2>
-            <p className={`whitespace-pre-wrap text-base leading-relaxed md:text-lg ${descriptionTextClass}`}>
-              {mic.signUpInstructions || 'Contact venue for details.'}
+          {/* The host line, matching the sheet. */}
+          {(mic.hosts || igHandle) && (
+            <p className={`mt-3 text-[15px] ${mutedTextClass}`}>
+              {mic.hosts ? `Hosted by ${mic.hosts}` : 'Hosted on Comediq'}
+              {igHandle && (
+                <>
+                  {' · '}
+                  <a
+                    href={`https://instagram.com/${igHandle}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`font-semibold ${linkClass}`}
+                  >
+                    @{igHandle}
+                  </a>
+                </>
+              )}
+            </p>
+          )}
+
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <WentUpToggle mic={mic} />
+            <button
+              onClick={() => {
+                if (!user) {
+                  navigate(`/auth?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
+                  return;
+                }
+                if (userRating === 'like') removeRating(mic.uniqueIdentifier);
+                else rateMic({ micUniqueIdentifier: mic.uniqueIdentifier, rating: 'like' });
+              }}
+              disabled={isRating}
+              title={user ? 'Upvote this mic' : 'Sign in to upvote'}
+              className={`inline-flex items-center gap-2 rounded-xl border border-[#07111f]/15 px-4 py-2 text-sm font-semibold disabled:opacity-50 dark:border-white/20 ${userRating === 'like' ? 'text-[#1a5fb4] dark:text-[#8ec5ff]' : titleTextClass}`}
+            >
+              <Heart className={`h-4 w-4 ${userRating === 'like' ? 'fill-current' : ''}`} />
+              {ratingCounts?.likes || 0}
+            </button>
+            <a
+              href={mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#1a5fb4] px-4 py-2 text-sm font-bold text-white dark:bg-[#8ec5ff] dark:text-[#07111f]"
+            >
+              <Navigation className="h-4 w-4" />
+              Directions
+            </a>
+          </div>
+
+          {/* SEO copy, kept. */}
+          {description && (
+            <p className={`mt-6 text-[15px] leading-relaxed ${descriptionTextClass}`}>{description}</p>
+          )}
+
+          {/* Signing up: the facts row already says where, so this is only the
+              detail a comic needs on the night. */}
+          <div className={`${cardClass} mt-6`}>
+            <h2 className={`m-0 mb-2 text-lg ${titleTextClass}`} style={headingStyle}>
+              Signing up
+            </h2>
+            <p className={`m-0 whitespace-pre-wrap text-[15px] leading-relaxed ${descriptionTextClass}`}>
+              {mic.signUpInstructions || 'Ask the host when you arrive.'}
             </p>
           </div>
 
-          {/* Browse links */}
-          <div className={`${panelClass} mt-6 flex flex-wrap gap-x-6 gap-y-2 rounded-2xl p-5 text-sm md:p-6`}>
-            <Link to={linkManager.borough(mic.borough)} className="text-[#07111f]/70 transition hover:text-[#1a5fb4] dark:text-white/70 dark:hover:text-[#8ec5ff]">
-              all {mic.borough?.toLowerCase()} mics
-            </Link>
-            <Link to={linkManager.neighborhood(mic.neighborhood)} className="text-[#07111f]/70 transition hover:text-[#1a5fb4] dark:text-white/70 dark:hover:text-[#8ec5ff]">
-              more {mic.neighborhood?.toLowerCase()}
-            </Link>
-            <Link to={linkManager.micsByDay(mic.day)} className="text-[#07111f]/70 transition hover:text-[#1a5fb4] dark:text-white/70 dark:hover:text-[#8ec5ff]">
-              all {mic.day?.toLowerCase()} mics
-            </Link>
+          {/* Where, said once. */}
+          <div className={`${cardClass} mt-4`}>
+            <h2 className={`m-0 mb-2 text-lg ${titleTextClass}`} style={headingStyle}>
+              Where
+            </h2>
+            <p className={`m-0 text-[15px] ${descriptionTextClass}`}>
+              <Link to={venuePath(mic)} className={linkClass}>{mic.venueName}</Link>
+              {mic.location ? <>, <a href={mapUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>{mic.location}</a></> : null}
+              {mic.borough ? `, ${mic.borough}` : ''}
+            </p>
+            {formatVerified(mic.lastVerifiedAt) && (
+              <p className={`m-0 mt-2 text-sm ${mutedTextClass}`}>
+                Verified {formatVerified(mic.lastVerifiedAt)}
+              </p>
+            )}
+          </div>
+
+          {/* The FAQ block is SEO content and stays as it was. */}
+          {faqs.length > 0 && (
+            <section aria-labelledby="mic-faq-heading" className={`${cardClass} mt-4`}>
+              <h2 id="mic-faq-heading" className={`m-0 mb-3 text-lg ${titleTextClass}`} style={headingStyle}>
+                Frequently asked questions
+              </h2>
+              <dl className="m-0 grid grid-cols-1 gap-4 md:grid-cols-2">
+                {faqs.map(({ question, answer }) => (
+                  <div key={question} className="min-w-0">
+                    <dt className={`text-sm font-semibold ${titleTextClass}`}>{question}</dt>
+                    <dd className={`mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed ${descriptionTextClass}`}>
+                      {answer}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
+          {/* Browse links, in sentence case. */}
+          <div className={`${cardClass} mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[15px]`}>
+            <Link to={linkManager.borough(mic.borough)} className={linkClass}>All {mic.borough} mics</Link>
+            <Link to={linkManager.neighborhood(mic.neighborhood)} className={linkClass}>More in {mic.neighborhood}</Link>
+            <Link to={linkManager.micsByDay(mic.day)} className={linkClass}>All {mic.day} mics</Link>
             {mic.cost === 'Free' && (
-              <Link to={linkManager.freeMics()} className="text-[#07111f]/70 transition hover:text-[#1a5fb4] dark:text-white/70 dark:hover:text-[#8ec5ff]">
-                all free mics
-              </Link>
+              <Link to={linkManager.freeMics()} className={linkClass}>All free mics</Link>
             )}
           </div>
 
           <div className="mt-6 space-y-3">
-            <EditMicButton
-              micUniqueIdentifier={mic.uniqueIdentifier}
-              micName={mic.openMic}
-            />
+            <EditMicButton micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} />
             <ClaimMicButton
               micUniqueIdentifier={mic.uniqueIdentifier}
               micName={mic.openMic}
@@ -241,28 +275,24 @@ const MicDetailPage = () => {
             {/* The multi-mic claim, for a mic with no host. ClaimMicButton
                 above is the older single-mic claim against mic_hosts and is
                 left as it is. */}
-            <ClaimThisMicLink
-              mic={mic}
-              className="inline-block text-sm font-semibold text-white underline underline-offset-2"
-            />
+            <ClaimThisMicLink mic={mic} className="inline-block text-sm font-semibold underline underline-offset-2" />
           </div>
 
-          {/* You might also like */}
           {similarMics && similarMics.length > 0 && (
-            <section className={`${panelClass} mt-10 rounded-3xl p-5 md:p-6`}>
-              <h2 className={`mb-4 text-[10px] font-normal uppercase tracking-[0.25em] ${mutedTextClass}`}>you might also like</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4">
-                {similarMics.map(similarMic => (
+            <section className={`${cardClass} mt-8`}>
+              <h2 className={`m-0 mb-3 text-lg ${titleTextClass}`} style={headingStyle}>
+                You might also like
+              </h2>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {similarMics.map((similarMic) => (
                   <Link
                     key={similarMic.uniqueIdentifier}
                     to={linkManager.micDetail(similarMic)}
-                    className="group block rounded-xl border border-[#07111f]/10 bg-white/25 p-3 shadow-[0_20px_70px_rgba(2,10,30,0.14),0_8px_24px_rgba(2,10,30,0.08)] backdrop-blur-2xl transition hover:bg-white/35 dark:border-white/10 dark:bg-[#102a53]/20 dark:hover:bg-white/20 dark:shadow-[0_24px_80px_rgba(2,10,30,0.34)]"
+                    className="block rounded-xl border border-[#07111f]/10 p-3 transition hover:bg-white/20 dark:border-white/10"
                   >
-                    <div className={`text-base font-medium transition group-hover:text-[#1a5fb4] dark:group-hover:text-[#8ec5ff] ${titleTextClass}`}>
-                      {similarMic.openMic.toLowerCase()}
-                    </div>
-                    <div className={`mt-1 text-[11px] uppercase tracking-[0.15em] ${mutedTextClass}`}>
-                      {similarMic.day} · {similarMic.cost} · {similarMic.neighborhood?.toLowerCase()}
+                    <div className={`text-[15px] font-semibold ${titleTextClass}`}>{similarMic.openMic}</div>
+                    <div className={`mt-0.5 text-sm ${mutedTextClass}`}>
+                      {[similarMic.day, similarMic.cost, similarMic.neighborhood].filter(Boolean).join(' · ')}
                     </div>
                   </Link>
                 ))}
