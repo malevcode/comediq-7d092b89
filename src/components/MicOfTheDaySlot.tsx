@@ -9,6 +9,7 @@ import { ComediqSticker } from '@/components/ComediqSticker';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOpenMics } from '@/hooks/useOpenMics';
 import { useHostStatus } from '@/hooks/useHostStatus';
+import { useHostedMicIds } from '@/hooks/useMicClaims';
 import { useToast } from '@/hooks/use-toast';
 import { claimHostStatus } from '@/api/signups';
 import { invokeSupabaseFunction } from '@/utils/supabaseFunctions';
@@ -24,6 +25,7 @@ import {
   motdWeekday,
 } from '@/config/micOfTheDay';
 import type { OpenMic } from '@/types/openMic';
+import { micIsHosted } from '@/lib/micClaimRules';
 
 const panelClass =
   'relative rounded-xl border border-white/15 bg-[#102a53]/85 p-3 text-white shadow-[0_12px_38px_rgba(2,10,30,0.24)] backdrop-blur-xl';
@@ -178,6 +180,8 @@ export function MicOfTheDaySlot({
  */
 function ClaimDialog({ day, week, mics, onClose }: { day: MotdDay; week: MotdWeek; mics: OpenMic[]; onClose: () => void }) {
   const { data: hostRows = [] } = useHostStatus();
+  const { data: hostedIds } = useHostedMicIds();
+  const { user } = useAuth();
   const claimFree = useClaimFreeMicOfTheDay();
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -200,6 +204,8 @@ function ClaimDialog({ day, week, mics, onClose }: { day: MotdDay; week: MotdWee
   const found = term
     ? dayMics
         .filter((m) => !hosted.has(m.uniqueIdentifier))
+        // Someone else hosts it: it cannot be claimed, so it cannot be picked here.
+        .filter((m) => m.creatorId === user?.id || !micIsHosted(m.uniqueIdentifier, m.creatorId, hostedIds))
         .filter((m) => `${m.openMic} ${m.venueName}`.toLowerCase().includes(term))
         .slice(0, 6)
     : [];
