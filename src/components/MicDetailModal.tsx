@@ -21,6 +21,7 @@ import {
 
 import { MicStatusBadge } from "@/components/mic/MicStatusBadge";
 import { WentUpToggle } from "@/components/mic/WentUpToggle";
+import { useAccountType } from "@/hooks/useAccountType";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMicRatings } from "@/hooks/useMicRatings";
 import { useOpenMics } from "@/hooks/useOpenMics";
@@ -28,6 +29,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { FREQUENCY_LABELS, OpenMic } from "@/types/openMic";
 import { getBoroughOutline } from "@/utils/boroughColors";
+import { generateVenueSlug } from "@/utils/slugify";
 import { linkManager } from "@/utils/linkManager";
 import { makeLinksClickable } from "@/utils/makeLinksClickable";
 import { parseStartTimeToMinutes } from "@/utils/micCheckin";
@@ -115,13 +117,13 @@ const Fact = ({
 );
 
 const MicDetailModal = ({ mic, onClose, onAddToSchedule }: MicDetailModalProps) => {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { userRating, ratingCounts, rateMic, removeRating, isRating } =
     useMicRatings(mic.uniqueIdentifier);
   const { data: allMics } = useOpenMics();
-  const [view, setView] = useState<ViewMode>("performer");
+  const { isAudience } = useAccountType();
 
   useEffect(() => {
     const previous = document.body.style.overflow;
@@ -157,6 +159,9 @@ const MicDetailModal = ({ mic, onClose, onAddToSchedule }: MicDetailModalProps) 
     return allMics
       .filter(
         (other) =>
+          // useOpenMics only ever returns active rows (it filters on
+          // active = true, and mics.json is exported the same way), so this
+          // list is active-only without a second test here.
           other.uniqueIdentifier !== mic.uniqueIdentifier &&
           other.venueName?.trim().toLowerCase() === venue,
       )
@@ -168,7 +173,9 @@ const MicDetailModal = ({ mic, onClose, onAddToSchedule }: MicDetailModalProps) 
   const boroughColor = getBoroughOutline(mic.borough);
   const BLUE = "#1a5fb4";
   const link = "text-[#1a5fb4] dark:text-[#8ec5ff]";
-  const isPerformer = view === "performer";
+  // The sheet no longer asks which you are: the account says so, and a
+  // signed-out visitor gets the performer view, which is the busier one.
+  const isPerformer = !isAudience;
   const timeRange = mic.latestEndTime
     ? `${mic.startTime} - ${mic.latestEndTime}`
     : mic.startTime;
@@ -185,6 +192,51 @@ const MicDetailModal = ({ mic, onClose, onAddToSchedule }: MicDetailModalProps) 
               .map((date) => formatOccurrence(date))
               .join(", ")}`
           : `${FREQUENCY_LABELS[mic.frequency]} · ${mic.day}`;
+
+  /** "Thu · 6:30-8 PM · St. Mark's Church · East Village", one line. */
+  const metaLine = [
+    mic.day?.slice(0, 3),
+    timeRange,
+    mic.venueName,
+    mic.neighborhood,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  // Most rows already read "5-7 min"; a few hold just a number. Only add the
+  // unit when it is missing, so the sheet never says "5-7 min min".
+  const stageTimeShort = (() => {
+    const raw = (mic.stageTime ?? "").trim();
+    if (!raw) return "";
+    return /\bmins?\b/i.test(raw) ? raw : `${raw} min`;
+  })();
+  const costShort = isFree(mic.cost) ? "Free" : (mic.cost ?? "").trim();
+  const takesSignupsHere = Boolean(mic.slotsEnabled) || mic.signupMethod === "comediq_slots";
+  const signupShort = takesSignupsHere ? "Sign up on Comediq" : "Sign up in person";
+
+  const igHandle = (mic.instagramHandle ?? "").match(/@?([A-Za-z0-9._]{2,30})/)?.[1] ?? null;
+
+  const isToday = (date: Date) => {
+    const now = new Date();
+    return (
+      date.getFullYear() === now.getFullYear() &&
+      date.getMonth() === now.getMonth() &&
+      date.getDate() === now.getDate()
+    );
+  };
+
+  // One button. "Sign up" only when this mic actually takes signups here, so
+  // the sheet never offers a spot the room does not hand out.
+  const primaryLabel = isPerformer && takesSignupsHere ? "Sign up" : "I'm going";
+  const primaryAction = () => {
+    if (isPerformer && takesSignupsHere) {
+      // The signup sheet lives at /mic/:venueSlug/signup, built the same way
+      // MicSignup.tsx resolves it.
+      navigate(`/mic/${generateVenueSlug(mic)}/signup`);
+      return;
+    }
+    void handleImGoing();
+  };
 
   const mapUrl = (() => {
     const q = encodeURIComponent(`${mic.venueName}, ${mic.location}`);
@@ -300,316 +352,221 @@ const MicDetailModal = ({ mic, onClose, onAddToSchedule }: MicDetailModalProps) 
   const tripleBtn =
     "flex flex-col items-center gap-1 rounded-xl border border-[#07111f]/15 px-1 py-2.5 text-[13px] font-semibold leading-tight transition hover:bg-[#07111f]/[0.06] dark:border-white/15 dark:hover:bg-white/10";
 
+  const facts = [
+    { icon: <Clock className="h-3.5 w-3.5" aria-hidden="true" />, text: stageTimeShort },
+    { icon: <Wallet className="h-3.5 w-3.5" aria-hidden="true" />, text: costShort },
+    { icon: <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />, text: signupShort },
+  ].filter((fact) => Boolean(fact.text));
+
   return createPortal(
     <div
-      className="fixed inset-0 z-[1200] flex flex-col overflow-y-auto overscroll-contain bg-black/70 sm:p-4"
+      className="fixed inset-0 z-[1200] flex flex-col bg-black/70 sm:p-4"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="mx-auto mt-auto w-full max-w-md rounded-t-3xl bg-[#f5f2eb] pb-6 text-[#07111f] shadow-[0_-8px_60px_rgba(2,10,30,0.4)] sm:my-auto sm:rounded-3xl dark:bg-[#0d2244] dark:text-white"
-        style={{ borderTop: `3px solid ${boroughColor}` }}
+        role="dialog"
+        aria-label={mic.openMic}
+        data-testid="mic-sheet"
+        className="mx-auto mt-auto flex w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-[#f5f2eb] pb-5 text-[#07111f] shadow-[0_-8px_60px_rgba(2,10,30,0.4)] sm:my-auto sm:rounded-3xl dark:bg-[#0d2244] dark:text-white"
       >
-        {/* Top bar: close, grab handle, share and save */}
-        <div className="flex items-center gap-3 px-4 pb-1 pt-3">
-          <button onClick={onClose} aria-label="Close" className={iconBtn}>
-            <X className="h-4 w-4" />
-          </button>
-          <div className="mx-auto h-1 w-9 rounded-full bg-[#07111f]/15 dark:bg-white/20" />
-          <button onClick={shareMic} aria-label="Share" className={iconBtn}>
-            <Share2 className="h-4 w-4" />
-          </button>
-          <button
-            onClick={toggleLike}
-            disabled={isRating}
-            aria-label="Save this mic"
-            className={iconBtn}
-            style={userRating === "like" ? { color: BLUE } : undefined}
-          >
-            <Heart
-              className={`h-4 w-4 ${userRating === "like" ? "fill-current" : ""}`}
-            />
-          </button>
-        </div>
+        {/* 1 and 2. The flier sits behind the title area only, dimmed, so the
+            words on top of it stay readable. */}
+        <div className="relative">
+          {mic.coverImageUrl && (
+            <>
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-cover bg-center"
+                style={{ backgroundImage: `url(${mic.coverImageUrl})` }}
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0"
+                style={{ background: "linear-gradient(180deg, rgba(8,20,43,0.62) 0%, rgba(8,20,43,0.88) 100%)" }}
+              />
+            </>
+          )}
 
-        {/* Pills, title, one-line subtitle */}
-        <div className="px-4 pb-3">
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span
-              className="rounded-full px-2.5 py-0.5 text-[12px] font-semibold text-[#fff]"
-              style={{ backgroundColor: boroughColor }}
-            >
-              {mic.borough || "NYC"}
-            </span>
-            <MicStatusBadge
-              status={mic.status}
-              legacyTag={mic.legacyTag}
-              submissionDate={mic.submissionDate}
-              size="md"
-            />
-            {mic.isComediqRun && <ComediqSticker className="ml-auto" />}
-          </div>
-
-          <h2 className="text-[26px] font-bold leading-[1.1] tracking-tight">
-            {mic.openMic}
-          </h2>
-
-          <p className="mt-1.5 text-[15px] leading-snug text-[#07111f]/55 dark:text-white/55">
-            at{" "}
-            <span className="font-semibold text-[#07111f] dark:text-white">
-              {mic.venueName}
-            </span>
-            {mic.location ? ` · ${mic.location}` : ""}
-            {mic.neighborhood ? ` · ${mic.neighborhood}` : ""} · {cadence}
-          </p>
-
-          {/* Audience / Performer, content width, the active one filled */}
-          <div className="mt-3 inline-flex rounded-full border border-[#07111f]/15 p-0.5 dark:border-white/20">
-            {(["audience", "performer"] as const).map((mode) => (
+          <div className={`relative px-4 pb-3 pt-3 ${mic.coverImageUrl ? "text-white" : ""}`}>
+            <div className="flex items-center gap-3">
+              <button onClick={onClose} aria-label="Close" className={iconBtn}>
+                <X className="h-4 w-4" />
+              </button>
+              <div className="mx-auto h-1 w-9 rounded-full bg-current opacity-20" />
+              <button onClick={shareMic} aria-label="Share" className={iconBtn}>
+                <Share2 className="h-4 w-4" />
+              </button>
               <button
-                key={mode}
-                role="tab"
-                aria-selected={view === mode}
-                onClick={() => setView(mode)}
-                className={`rounded-full px-5 py-1.5 text-[15px] font-semibold capitalize transition ${
-                  view === mode
-                    ? "text-[#fff]"
-                    : "text-[#07111f]/50 dark:text-white/50"
-                }`}
-                style={view === mode ? { backgroundColor: BLUE } : undefined}
+                onClick={toggleLike}
+                disabled={isRating}
+                aria-label="Save this mic"
+                className={iconBtn}
+                style={userRating === "like" ? { color: BLUE } : undefined}
               >
-                {mode}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* The Next card, with the signup note and the two pills inside it */}
-        <div className="px-4 pb-3.5">
-          <div
-            className="rounded-2xl border px-3.5 py-3"
-            style={{
-              borderColor: `${BLUE}55`,
-              backgroundColor: `${BLUE}14`,
-            }}
-          >
-            <div className="flex items-center gap-2">
-              <CalendarDays className={`h-[18px] w-[18px] shrink-0 ${link}`} />
-              <span className="text-[15px] font-bold leading-snug">
-                Next · {nextDate ? formatOccurrence(nextDate) : mic.day} ·{" "}
-                {mic.startTime}
-              </span>
-            </div>
-            <p className="mt-1 pl-[26px] text-sm text-[#07111f]/60 dark:text-white/60">
-              {isPerformer
-                ? `${formatStageTime(mic.stageTime)} · ${isFree(mic.cost) ? "free to play" : "paid to play"}`
-                : `${timeRange} · ${isFree(mic.cost) ? "free to watch" : mic.cost}`}
-            </p>
-
-            <div
-              className="my-3 h-px"
-              style={{ backgroundColor: `${BLUE}33` }}
-            />
-
-            {isPerformer ? (
-              <div className="flex gap-2.5">
-                <Info className="mt-[3px] h-4 w-4 shrink-0 text-[#07111f]/35 dark:text-white/40" />
-                <p className="text-sm leading-snug text-[#07111f]/70 dark:text-white/70">
-                  {makeLinksClickable(
-                    mic.signUpInstructions || "Sign up in person at the venue.",
-                  )}
-                </p>
-              </div>
-            ) : (
-              <div className="flex gap-2.5">
-                <Info className="mt-[3px] h-4 w-4 shrink-0 text-[#07111f]/35 dark:text-white/40" />
-                <p className="text-sm leading-snug text-[#07111f]/70 dark:text-white/70">
-                  No ticket needed. Comics get{" "}
-                  {formatStageTime(mic.stageTime).replace(/ sets$/, "")} each, so
-                  the lineup turns over fast.
-                </p>
-              </div>
-            )}
-
-            <div className="mt-3 flex flex-wrap gap-2">
-              {isPerformer && (
-                <Link
-                  to={linkManager.micSignup(mic)}
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#fff] transition hover:opacity-90"
-                  style={{ backgroundColor: BLUE }}
-                >
-                  <ListChecks className="h-3.5 w-3.5" />
-                  Sign up for spots
-                </Link>
-              )}
-              <button onClick={handleImGoing} className={pill}>
-                <Users className="h-3.5 w-3.5" />
-                I'm going
+                <Heart className={`h-4 w-4 ${userRating === "like" ? "fill-current" : ""}`} />
               </button>
             </div>
-          </div>
 
-          {/* Three buttons, full labels on two lines */}
-          <div className="mt-2.5 grid grid-cols-3 gap-2">
-            {user ? (
-              <div className="contents [&>button]:h-full [&>button]:w-full [&>button]:flex-col [&>button]:gap-1 [&>button]:rounded-xl [&>button]:border-[#07111f]/15 [&>button]:bg-transparent [&>button]:px-1 [&>button]:py-2.5 [&>button]:text-[13px] [&>button]:font-semibold [&>button]:leading-tight dark:[&>button]:border-white/15 dark:[&>button]:text-white">
-                <WentUpToggle mic={mic} />
-              </div>
-            ) : (
-              <button onClick={() => navigate("/auth")} className={tripleBtn}>
-                <MapPin className="h-4 w-4 opacity-60" />
-                <span>
-                  Sign in to
-                  <br />
-                  check in
-                </span>
-              </button>
-            )}
-            <button onClick={openGoogleCalendar} className={tripleBtn}>
-              <CalendarPlus className="h-4 w-4 opacity-60" />
-              <span>
-                Add to
-                <br />
-                calendar
-              </span>
-            </button>
+            <h2
+              className="mt-2.5 text-[26px] leading-[1.05]"
+              style={{
+                fontFamily: "Archivo, 'DM Sans', system-ui, sans-serif",
+                fontStretch: "112%",
+                fontWeight: 800,
+                letterSpacing: "-0.03em",
+              }}
+            >
+              {mic.openMic}
+            </h2>
+
+            {/* 3. One meta line, tappable for directions. Two lines at most. */}
             <a
               href={mapUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={tripleBtn}
+              className="mt-1 block text-[13px] leading-snug opacity-80 hover:underline"
+              style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}
             >
-              <Navigation className="h-4 w-4 opacity-60" />
-              <span>
-                Get
-                <br />
-                directions
-              </span>
+              {metaLine}
             </a>
+
+            {/* Admins still see the status; the public never does. */}
+            {isAdmin && mic.status && mic.status !== "verified" && (
+              <span className="mt-1 block text-[11px] opacity-60">{mic.status}</span>
+            )}
           </div>
         </div>
 
-        {/* Facts, per view */}
-        <Section title={isPerformer ? "Before you sign up" : "Know before you go"}>
-          <div className="space-y-2.5">
-            {isPerformer ? (
-              <>
-                <Fact icon={Clock} label={formatStageTime(mic.stageTime)} />
-                <Fact
-                  icon={Wallet}
-                  label={isFree(mic.cost) ? "Free to play" : "Paid to play"}
-                  sub={costDetail(mic.cost)}
-                />
-              </>
-            ) : (
-              <>
-                <Fact
-                  icon={Ticket}
-                  label={isFree(mic.cost) ? "Free to watch" : "Paid entry"}
-                  sub={costDetail(mic.cost)}
-                />
-                <Fact icon={Clock} label={`Doors ${mic.startTime}`} sub={timeRange} />
-              </>
-            )}
-            {mic.otherRules && (
-              <Fact
-                icon={ListChecks}
-                label="House rules"
-                sub={makeLinksClickable(mic.otherRules)}
-              />
-            )}
+        <div className="px-4">
+          {/* 4. Facts, once each, no labels. */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-[13px] font-semibold">
+            {facts.map((fact, index) => (
+              <span key={fact.text} className="flex items-center gap-1.5">
+                {index > 0 && <span className="opacity-30">·</span>}
+                {fact.icon}
+                {fact.text}
+              </span>
+            ))}
           </div>
-        </Section>
 
-        {occurrences.length > 1 && (
-          <Section title="Upcoming">
-            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-              {occurrences.map((date, i) => (
-                <span
-                  key={date.toISOString()}
-                  className={`shrink-0 rounded-lg px-3 py-1.5 text-[13px] font-semibold ${
-                    i === 0
-                      ? "text-[#fff]"
-                      : "bg-[#07111f]/[0.06] text-[#07111f]/70 dark:bg-white/10 dark:text-white/70"
-                  }`}
-                  style={i === 0 ? { backgroundColor: BLUE } : undefined}
-                >
-                  {formatOccurrenceShort(date)}
-                </span>
-              ))}
-            </div>
-          </Section>
-        )}
-
-        <Section title="About this mic">
-          <p className="text-[15px] leading-snug text-[#07111f]/70 dark:text-white/70">
-            {mic.hosts ? `Hosted by ${mic.hosts}. ` : ""}
-            {mic.neighborhood ? `${mic.neighborhood}, ` : ""}
-            {mic.borough}.
-          </p>
-          {mic.instagramHandle && (
-            <p className="mt-2 flex items-start gap-2 text-[15px]">
-              <Instagram className={`mt-[3px] h-4 w-4 shrink-0 ${link}`} />
-              <span className={link}>{makeLinksClickable(mic.instagramHandle)}</span>
-            </p>
-          )}
-          {(ratingCounts?.likes ?? 0) > 0 && (
-            <p className="mt-2 text-sm text-[#07111f]/45 dark:text-white/45">
-              {ratingCounts?.likes} {ratingCounts?.likes === 1 ? "comic" : "comics"}{" "}
-              saved this mic
-            </p>
-          )}
-        </Section>
-
-        <Section title="Where">
-          <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="flex gap-2.5">
-            <MapPin className={`mt-[3px] h-4 w-4 shrink-0 ${link}`} />
-            <span className="min-w-0">
-              <span className="block text-[15px] font-semibold leading-snug">
-                {mic.venueName}
-              </span>
-              <span className="block text-sm leading-snug text-[#07111f]/55 dark:text-white/55">
-                {mic.location}
-              </span>
-            </span>
-          </a>
-
-          {alsoAtVenue.length > 0 && (
-            <p className="mt-2.5 text-sm leading-relaxed text-[#07111f]/55 dark:text-white/55">
-              Also at this venue:{" "}
-              {alsoAtVenue.map((other, i) => (
-                <span key={other.uniqueIdentifier}>
-                  {i > 0 && ", "}
-                  <Link
-                    to={linkManager.micDetail(other)}
-                    onClick={onClose}
-                    className={`font-medium hover:underline ${link}`}
+          {/* 5. The next three dates, as squares. */}
+          {occurrences.length > 0 && (
+            <div className="flex gap-2 pb-3">
+              {occurrences.slice(0, 3).map((date, index) => {
+                const today = index === 0 && isToday(date);
+                return (
+                  <div
+                    key={date.toISOString()}
+                    className="flex min-w-[64px] flex-col items-center rounded-xl px-2 py-1.5 text-[12px] leading-tight"
+                    style={
+                      today
+                        ? { background: BLUE, color: "#ffffff" }
+                        : { border: "1px solid rgba(127,141,176,0.35)" }
+                    }
                   >
-                    {other.openMic.trim().toLowerCase() ===
-                    mic.openMic.trim().toLowerCase()
-                      ? `${other.day.slice(0, 3)} ${other.startTime}`
-                      : other.openMic}
-                  </Link>
-                  {other.openMic.trim().toLowerCase() !==
-                  mic.openMic.trim().toLowerCase()
-                    ? ` (${other.day.slice(0, 3)})`
-                    : ""}
-                </span>
-              ))}
+                    <span className="font-semibold">
+                      {today ? "Today" : formatOccurrenceShort(date)}
+                    </span>
+                    <span className="opacity-70">{mic.startTime}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* 6. One primary action, then three small ones. */}
+          <button
+            type="button"
+            onClick={primaryAction}
+            className="w-full rounded-full py-3 text-[15px] font-bold text-white"
+            style={{ background: BLUE }}
+          >
+            {primaryLabel}
+          </button>
+
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {user ? (
+              // Signed in: the real check-in, which knows the window and the
+              // distance rules. It brings its own button.
+              <div className="flex items-center justify-center">
+                <WentUpToggle mic={mic} />
+              </div>
+            ) : (
+              <button type="button" onClick={() => navigate("/auth")} className={tripleBtn}>
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+                Went up
+              </button>
+            )}
+            <button type="button" onClick={openGoogleCalendar} className={tripleBtn}>
+              <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+              Calendar
+            </button>
+            <a href={mapUrl} target="_blank" rel="noopener noreferrer" className={tripleBtn}>
+              <Navigation className="h-4 w-4" aria-hidden="true" />
+              Directions
+            </a>
+          </div>
+
+          {/* 7. Host. */}
+          {(mic.hosts || mic.instagramHandle) && (
+            <p className="mt-3 text-[13px] opacity-75">
+              {mic.hosts ? `Hosted by ${mic.hosts}` : "Hosted on Comediq"}
+              {igHandle && (
+                <>
+                  {" · "}
+                  <a
+                    href={`https://instagram.com/${igHandle}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`font-semibold ${link}`}
+                  >
+                    @{igHandle}
+                  </a>
+                </>
+              )}
             </p>
           )}
-        </Section>
 
-        <div className="flex items-center justify-between gap-3 border-t border-[#07111f]/10 px-4 pt-3 text-sm dark:border-white/10">
-          <span className="text-[#07111f]/40 dark:text-white/40">
-            {mic.lastVerified ? `Verified ${mic.lastVerified}` : "Listed on Comediq"}
-          </span>
-          <Link
-            to={`/host-dashboard?claim=${mic.uniqueIdentifier}`}
-            className={`shrink-0 font-medium hover:underline ${link}`}
-          >
-            I host this mic →
-          </Link>
+          {/* 8. Everything else, folded away. */}
+          <details className="mt-3">
+            <summary className="cursor-pointer list-none text-[13px] font-semibold" style={{ color: BLUE }}>
+              More
+            </summary>
+            <div className="mt-2.5 flex flex-col gap-2.5 text-[13px] leading-relaxed opacity-85">
+              {mic.signUpInstructions && (
+                <p className="m-0">{makeLinksClickable(mic.signUpInstructions)}</p>
+              )}
+              {mic.otherRules && <p className="m-0">{makeLinksClickable(mic.otherRules)}</p>}
+              {mic.description && <p className="m-0">{makeLinksClickable(mic.description)}</p>}
+              <p className="m-0">
+                {[mic.venueName, mic.location, mic.borough].filter(Boolean).join(", ")}
+              </p>
+              {alsoAtVenue.length > 0 && (
+                <p className="m-0">
+                  Also at this venue:{" "}
+                  {alsoAtVenue.map((other, index) => (
+                    <span key={other.uniqueIdentifier}>
+                      {index > 0 && ", "}
+                      <Link to={linkManager.micDetail(other)} className={link} onClick={onClose}>
+                        {other.openMic}
+                      </Link>
+                    </span>
+                  ))}
+                </p>
+              )}
+            </div>
+          </details>
+
+          {/* 9. One small footer link. */}
+          <div className="mt-3 border-t border-current/10 pt-2.5">
+            <Link
+              to={`/host-dashboard?claim=${mic.uniqueIdentifier}`}
+              className={`text-[13px] font-medium hover:underline ${link}`}
+            >
+              Host this mic?
+            </Link>
+          </div>
         </div>
       </div>
     </div>,

@@ -3644,3 +3644,72 @@ changed or deleted.
 - Same rule added to the `/claim-mics` path (now auto-approves too) and the admin approve function.
 - Claim buttons hide on hosted mics. 10 database tests and 7 UI rule tests pass.
 - Not deployed. The migration still has to be applied to Supabase.
+## Summarize: the mic sheet fits one phone screen now (2026-12-10)
+
+**What changed:** tapping a mic used to open a sheet about **1,000 pixels tall** on a phone that is 844
+tall, so you had to scroll to reach the buttons. It now opens at about **460 pixels** and everything fits
+with nothing cut off.
+
+**It says a third as much.** Measured on three real mics, counting every word in the sheet:
+
+| mic | words before | words after | height before | height after |
+| --- | --- | --- | --- | --- |
+| 6:30 Sinners Anonymous (free, in person, has a flier) | 132 | **55** | 1003px | **471px** |
+| 6 Gnihton Gdrink (takes signups on Comediq) | 133 | **48** | 972px | **453px** |
+| Girl Dinner (paid, no picture) | 119 | **51** | 931px | **445px** |
+
+### The new order, top to bottom
+
+1. Close on the left; share and save on the right.
+2. The mic's name, big.
+3. **One line** you can tap for directions: "Thu · 6:30 PM - 8:00 PM · St. Mark's Church · East Village".
+   It never runs past two lines.
+4. **One row of facts**, each said once, with small icons and no labels: "5-7 min · Free · Sign up in
+   person" (or "Sign up on Comediq"). The old "Before you sign up" block that repeated all of this is
+   gone.
+5. The **next three dates** as small rounded squares. Today is filled blue and says "Today".
+6. **One blue button**: "Sign up" if the mic actually takes signups here, otherwise "I'm going". Under it,
+   three small buttons: Went up, Calendar, Directions. The sheet no longer offers "Sign up for spots" on
+   a mic that signs people up in person, which was a straight contradiction.
+7. **Hosted by Pastor Blunt · @thewordtonite**, the handle being a link.
+8. A **"More"** link, closed to start, holding the house rules, the description, the full address, the
+   borough, and the other mics at that venue.
+9. One small link at the bottom: "Host this mic?"
+
+### Other things that went
+
+- **No shouting.** "BEFORE YOU SIGN UP", "UPCOMING", "ABOUT THIS MIC" and "WHERE" are gone. A check of the
+  rendered sheet finds **no all-caps text at all** on any of the three mics.
+- **No more Audience / Performer switch.** The sheet reads your account type instead. Signed out, you get
+  the performer view.
+- **The "Trial" badge is hidden from the public.** An admin still sees the status, as small grey text
+  rather than a badge.
+- **The borough is no longer a badge.** It lives inside More.
+- **"Also at this venue"** only ever lists live mics, because the mic list it reads is already filtered to
+  active ones.
+- A **flier**, where there is one, now sits behind the **title area only**, dimmed, so the words stay
+  readable. It used to wash out the whole sheet.
+
+### Nothing was deleted
+
+The old long sheet is kept whole at `src/components/MicDetailModalClassic.tsx`, with a note at the top
+saying why. Nothing imports it; it is there to read.
+
+### In the app
+
+The app's mic screen never had the toggle, the badge or the shouted headings, so most of this did not
+apply. What it did have was **three pill-shaped chips** (borough, "Starts 6:30 PM", "Every Thursday"),
+and the brand allows no pills. Those are now one plain line, "Thu · 6:30 PM · Gnihton", and the borough
+reads once in the sentence below it instead of twice.
+
+### Checked
+
+Screenshots of all three mics, before and after, at 390x844, are in `docs/design/mic-sheet-compact/`.
+Each one fits the screen with More closed. `tsc` is clean in both repos and the app's 217 checks pass.
+
+**Not done:** the screenshots are web mobile emulation only. There is no iOS simulator in this
+environment, so the app's screen was checked by type checking and by reading it, not by running it.
+
+**Also not touched:** `/mic/:slug` is a **different page** (`MicDetailPage.tsx`, kept for search engines)
+with its own layout and its own all-caps labels. This work was the sheet. That page still shouts
+"EAST VILLAGE · MANHATTAN" and "how to sign up", and wants the same pass.

@@ -14,3 +14,15 @@
 - **Run `python scripts/ingest/report_stale_labels.py` before shipping a
   batch.** Names carry labels like `*SKIPS 9/14*` that nothing expires.
 - Full detail lives in `documentation.md` under "Open mics".
+
+## Supabase safety (standing rule)
+
+- **Never run `DELETE`, `DROP`, `TRUNCATE`, or an unscoped `UPDATE` against
+  Supabase.** Not on test rows, not to tidy up after yourself, not "just this
+  once". The project is add-only.
+- **To test, either** wrap the whole thing in a transaction that rolls back
+  (a `do $$ ... raise exception 'TEST RESULTS ...' $$` block works), **or**
+  mark the rows you make as test data (`note` containing `TEST`,
+  `active = false`) and **leave them there**.
+- Migrations are add-only too: no dropped columns, no renames, no edits to an
+  existing function or policy. Add a new version beside the old one.
