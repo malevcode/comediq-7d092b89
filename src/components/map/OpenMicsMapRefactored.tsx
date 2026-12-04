@@ -658,7 +658,9 @@ const OpenMicsMapRefactored = ({
 
     // Smaller tiers first, so the bigger bubbles are painted on top.
     bubbleMarkersRef.current = sortVenuesForDrawing(venues).map((venue, index) => {
-      const size = BUBBLE_SIZE[venue.tier];
+      // A venue taking signups on Comediq draws one size larger. A Comediq-run
+      // venue is already the biggest and keeps its Q.
+      const size = BUBBLE_SIZE[venue.tier] + (venue.hasComediqSignup && venue.tier !== 'comediq' ? 10 : 0);
       const wrap = document.createElement('div');
       wrap.style.zIndex = String(size * 1000 + index);
 

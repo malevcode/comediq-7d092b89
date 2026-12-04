@@ -1,4 +1,5 @@
 import { Calendar, Clock, UserRoundCheck, DollarSign, CircleUser, MapPin, ChevronDown, Navigation, ClipboardList } from "lucide-react";
+import { isComediqSignupMic } from '@/utils/venues';
 import { Button } from "@/components/ui/button";
 import { OpenMic } from "@/types/openMic";
 import { useState, useEffect, useRef, Suspense, lazy } from "react";
@@ -183,6 +184,14 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
             )}
           </div>
         </div>
+        {/* Mics taking signups here are featured: the Q and one plain line,
+            no badge shape. They also sort first within a start time. */}
+        {isComediqSignupMic(mic) && (
+          <span className="mb-1 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#8FC2F5]">
+            <img src="/brand/comediq-q-logo.png" alt="" width={14} height={14} className="rounded-sm" />
+            Sign up on Comediq
+          </span>
+        )}
         <div className="mb-0.5 text-xs text-[#07111f]/60 dark:text-white/60">
           {isUnconfirmed(mic) ? (
             <span

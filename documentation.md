@@ -3520,3 +3520,74 @@ Everything was run on **throwaway mics inside transactions that roll back**, so 
 **Not checked in a browser:** the panel itself only appears to a signed-in host, and there are no host
 test credentials here, so the admin view was verified at the database level and by reading the code, not
 by clicking it. Signed out, the page correctly shows no sheet and no Edit link.
+
+## Summarize: counting visitors, featuring Comediq mics, and onboarding hosts in 2 minutes (2026-12-09)
+
+Three things aimed at getting from about 430 visitors a day to 1,000 by December 31. **Nothing here costs
+money**: the counting is our own table, and the charts are drawn by hand rather than by a paid service.
+
+### 1. We count visitors ourselves now
+
+A new table, `daily_visitors`, holds **one row per browser or device per day**. Your browser makes up a
+random id, keeps it, and tells us once a day that it showed up. That id is **not a name and not an
+email**; if you are signed in we also note who you are, and nobody but an admin can read any of it.
+
+Bots are skipped (anything calling itself a crawler, and headless browsers). Everything is wrapped so a
+browser that blocks storage, or a request that fails, can never stop the page loading.
+
+The app does the same on launch and whenever you come back to it. **One note:** the brief said to use
+AsyncStorage, which this app does not have, and adding it would have meant a new native module and a
+fresh build. The app already uses `react-native-mmkv` for its offline cache, so that is used instead and
+**build 13 stays valid**.
+
+### 2. Mics that take signups on Comediq get the good spot
+
+A mic counts as "on Comediq" when `slots_enabled` is on **or** its signup method is `comediq_slots`.
+Those mics:
+
+- **sort first** among mics starting at the same time, on the open mic list and in the app,
+- carry a small **Q and the line "Sign up on Comediq"** (no badge shape),
+- and get a **bigger bubble on the map**, on both web and app. Comediq-run mics are already the biggest
+  and keep their Q.
+
+### 3. A host can be live in two minutes
+
+**/host/start** walks a host through it on one page: find your mic, claim it, set the spots and the set
+length, turn signups on. Then **"Your mic is live"** with two buttons: **Print door poster** and **Copy
+signup link**. None of that is new machinery, it is the claim flow, `host_set_mic_slots` and the signups
+switch in the order a host needs them.
+
+**/host/poster/:micSlug** is a letter-size door poster: the mic's name in big Archivo, a **large QR code**
+to its signup page with the Q in the middle, and "Sign up here. Check in when you arrive." Royal
+background, cream text. It prints on **exactly one page** (measured at 10 inches tall), and the print
+rules hide the site around it. The mic's name already starts with its time by house convention, so the
+poster does not repeat the time in the heading; it sits under the venue instead.
+
+### For Adam only
+
+**/admin/hosts** lists every active mic **not** yet taking signups here, with venue, day, time, host and
+Instagram handle. Each row has **Copy DM** (the message is on the page so you can read it before sending),
+**Open IG**, and a **Contacted** tick that is remembered in a new `host_outreach` table. Filter by day,
+borough, and contacted or not. Nothing is ever deleted; unticking just clears the date.
+
+**/admin/growth** draws **unique visitors a day for the last 30 days**, web and app, against a flat line
+at 1,000, with the weekly marks (500 by Dec 7, 650 by Dec 14, 800 by Dec 21, 1,000 by Dec 31). Under it, a
+plain row of numbers: today, the 7 day average, mics on Comediq signups against the target of 50, hosts
+contacted this week, mic signups in the last week, and show reservations. Then the five most common
+landing pages and the five most common referrers.
+
+### Checked
+
+- **Two visits from one browser and one from another gave exactly 2 rows for today**, the app row counted
+  separately, and a second visit the same day added nothing. Junk ids are ignored. A logged-out visitor
+  can write their own row and **read none**. The test rows were deleted afterwards (`daily_visitors` is
+  back to 0); the rest was run in rolled-back transactions.
+- A Comediq-signup mic shows "Sign up on Comediq" on the list and sorts above others at its time.
+- `/host/start` sends a signed-out visitor to sign in; `/admin/hosts` and `/admin/growth` say "Not
+  authorized" to anyone who is not an admin.
+- The poster renders with its QR and measures one page.
+
+Migration: `supabase/migrations/20261209120000_growth_tracking.sql`, add-only.
+
+**Not checked in a browser:** the signed-in host and admin views need real accounts, which are not
+available here, so those were verified at the database level and by reading the code.
