@@ -1,8 +1,8 @@
 import { supabase } from '@/integrations/supabase/client';
 
-export type ClaimResult = { claimed: number; approved: number; pending: number };
+export type ClaimResult = { claimed: number; approved: number; pending: number; rejected?: number };
 
-/** Claim several mics at once. A mic nobody has verified yet is approved right away; others wait for an admin. */
+/** Claim several mics at once. A mic with no host is approved right away; a mic that already has a host is refused (counted in `rejected`). */
 export async function claimMicHosts(micIds: string[]): Promise<ClaimResult> {
   const { data, error } = await (supabase as any).rpc('claim_mic_hosts', { p_mic_ids: micIds });
   if (error) throw error;

@@ -4,31 +4,38 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   approveClaims,
   claimMics,
+  fetchHostedMicIds,
   fetchMyClaims,
   fetchPendingClaims,
+  hostedMicIdsQueryKey,
   myClaimsQueryKey,
   pendingClaimsQueryKey,
   rejectClaims,
   type MicClaim,
 } from "@/api/micClaims";
 import { useAuth } from "@/contexts/AuthContext";
+import { micIsHosted } from "@/lib/micClaimRules";
 import type { OpenMic } from "@/types/openMic";
 
 /**
- * Whether a mic is going spare.
- *
- * "No host" means `creator_id` is null. That is the column the host Manage tab
- * reads and the column an approved claim sets, so it is the one that decides
- * whether a mic is actually looked after.
- *
- * The older `mic_hosts` table is deliberately not consulted: it has RLS on
- * with no policies at all, so the client cannot read it (which also means the
- * existing ClaimMicButton's "you manage this mic" state never shows - worth
- * fixing separately). Reading it here would need a new policy, and creator_id
- * answers the question we are actually asking.
+ * Whether a mic is going spare: no creator_id and no verified mic_hosts row.
+ * A mic with a host cannot be claimed at all (the database enforces it too).
+ * Pass the set from useHostedMicIds; without it only creator_id is checked.
  */
-export function micHasNoHost(mic: Pick<OpenMic, "creatorId">): boolean {
-  return !mic.creatorId;
+export function micHasNoHost(
+  mic: Pick<OpenMic, "uniqueIdentifier" | "creatorId">,
+  hostedIds?: ReadonlySet<string>,
+): boolean {
+  return !micIsHosted(mic.uniqueIdentifier, mic.creatorId, hostedIds);
+}
+
+/** Every mic that already has a host. Readable logged out. */
+export function useHostedMicIds() {
+  return useQuery({
+    queryKey: hostedMicIdsQueryKey,
+    queryFn: fetchHostedMicIds,
+    staleTime: 60 * 1000,
+  });
 }
 
 /** The signed-in user's claims, with quick lookups by mic. */
@@ -68,6 +75,8 @@ export function useClaimMics() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: myClaimsQueryKey(user?.id) });
       queryClient.invalidateQueries({ queryKey: pendingClaimsQueryKey });
+      queryClient.invalidateQueries({ queryKey: hostedMicIdsQueryKey });
+      queryClient.invalidateQueries({ queryKey: ["openMics"] });
     },
   });
 }

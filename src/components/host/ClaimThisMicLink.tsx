@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-import { useMyMicClaims, micHasNoHost } from "@/hooks/useMicClaims";
+import { useMyMicClaims, useHostedMicIds, micHasNoHost } from "@/hooks/useMicClaims";
 import type { OpenMic } from "@/types/openMic";
 
 /**
@@ -25,6 +25,7 @@ export default function ClaimThisMicLink({
   className?: string;
 }) {
   const { byMicId } = useMyMicClaims();
+  const { data: hostedIds } = useHostedMicIds();
   const existing = byMicId.get(mic.uniqueIdentifier);
 
   if (existing?.status === "pending") {
@@ -35,7 +36,7 @@ export default function ClaimThisMicLink({
 
   // An approved claim means they host it, so there is nothing to offer.
   if (existing?.status === "approved") return null;
-  if (!micHasNoHost(mic)) return null;
+  if (!micHasNoHost(mic, hostedIds)) return null;
 
   return (
     <Link

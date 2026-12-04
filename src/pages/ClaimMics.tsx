@@ -4,7 +4,7 @@ import { Check, Search } from "lucide-react";
 
 import SEO from "@/components/SEO";
 import { useAuth } from "@/contexts/AuthContext";
-import { useMyMicClaims, useClaimMics, micHasNoHost } from "@/hooks/useMicClaims";
+import { useMyMicClaims, useClaimMics, useHostedMicIds, micHasNoHost } from "@/hooks/useMicClaims";
 import { useOpenMics } from "@/hooks/useOpenMics";
 import { v3colors } from "@/theme/v3";
 import type { OpenMic } from "@/types/openMic";
@@ -13,8 +13,9 @@ import type { OpenMic } from "@/types/openMic";
  * Claim your mics.
  *
  * One screen: search every mic, tick as many as you host across as many
- * venues as you like, submit once. An admin approves, and approval sets the
- * mic's creator_id so it turns up in Manage.
+ * venues as you like, submit once. A mic with no host is yours on the spot
+ * (its creator_id is set, so it turns up in Manage). A mic that already has a
+ * host is not listed, and the database refuses it if it is sent anyway.
  *
  * Picks survive the trip through login. A logged-out visitor who ticks three
  * mics is sent to sign in and comes back with the same three ticked, because
@@ -42,6 +43,7 @@ export default function ClaimMics() {
   const [params, setParams] = useSearchParams();
   const { data: mics = [], isLoading } = useOpenMics();
   const { byMicId } = useMyMicClaims();
+  const { data: hostedIds } = useHostedMicIds();
   const claim = useClaimMics();
 
   const [query, setQuery] = useState("");
@@ -74,9 +76,9 @@ export default function ClaimMics() {
       mics.filter((mic) => {
         const existing = byMicId.get(mic.uniqueIdentifier);
         if (existing && existing.status !== "rejected") return false;
-        return micHasNoHost(mic);
+        return micHasNoHost(mic, hostedIds);
       }),
-    [mics, byMicId],
+    [mics, byMicId, hostedIds],
   );
 
   const results = useMemo(() => {
@@ -103,6 +105,9 @@ export default function ClaimMics() {
 
   const submit = () => {
     if (picks.size === 0) return;
+    // Only send mics still claimable: a ?picks= link can name a hosted mic.
+    const claimablePicks = [...picks].filter((id) => claimable.some((m) => m.uniqueIdentifier === id));
+    if (user && claimablePicks.length === 0) return;
     if (!user) {
       // Come back here, with the picks, after signing in.
       const back = `/claim-mics?${PICKS_PARAM}=${[...picks].join(",")}`;
@@ -110,10 +115,10 @@ export default function ClaimMics() {
       return;
     }
     claim.mutate(
-      { micIds: [...picks], note },
+      { micIds: claimablePicks, note },
       {
-        onSuccess: (count) => {
-          setSubmitted(count);
+        onSuccess: (result) => {
+          setSubmitted(result.pending);
           setPicks(new Set());
           setNote("");
         },
@@ -124,7 +129,7 @@ export default function ClaimMics() {
   if (submitted !== null) {
     return (
       <div className="mx-auto max-w-xl px-5 py-16 font-dmsans">
-        <SEO title="Claim sent | Comediq" description="Your mic claim is with an admin." />
+        <SEO title="Claim sent | Comediq" description="Your mics are claimed." />
         <span
           className="flex h-16 w-16 items-center justify-center rounded-full"
           style={{ background: v3colors.sky }}
@@ -132,10 +137,10 @@ export default function ClaimMics() {
           <Check className="h-8 w-8" strokeWidth={3} style={{ color: v3colors.ink }} aria-hidden="true" />
         </span>
         <h1 className="mt-5 text-2xl font-bold" style={{ color: v3colors.ink }}>
-          Claim sent
+          {submitted > 0 ? "Claim sent" : "Mics claimed"}
         </h1>
         <p className="mt-2 text-base" style={{ color: v3colors.muted }}>
-          You'll see these in Manage once approved.
+          {submitted > 0 ? "You'll see these in Manage once an admin approves them." : "They're in Manage now."}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
