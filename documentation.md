@@ -3962,3 +3962,22 @@ price.
 signing in as them or writing a `mic_map_promotions` row that would hand out a paid spot for free. Both
 are `import.meta.env.DEV` only and compile out of the production bundle, like the `__cqMap` handle the
 map already exposed.
+
+## Session: "Check-in closed" looked like "signup is closed"
+
+A host (Crash Landing Comedy, Red Eye, Mondays) asked when signup opens, because the mic page said
+"Check-in closed". Signup was already open: the weekly sheet is made the day after the last mic, so
+Monday's sheet opens Tuesday, and it already had 8 people on it.
+
+The real problem: the public mic page (`src/pages/MicDetailPage.tsx`) had no Sign up button. The only
+button was the day-of "Went up" check-in, which says "Check-in closed" until 30 minutes before the
+mic. Like a restaurant door with only a sign saying "kitchen closed": people assume you can't book.
+
+Fix: a "Sign up" button first in the button row, only for mics that take signups on Comediq
+(`takesSignupsHere`). It goes to `/mic/<venue-slug>/signup`, the same place the mic popup's Sign up
+button goes.
+
+### Summary of this session
+- Added a Sign up button to the mic page. Checked in a browser: it shows on Crash Landing Comedy
+  and lands on its signup sheet.
+- No database change. Signup timing was already right (opens about 6 days before each mic).
