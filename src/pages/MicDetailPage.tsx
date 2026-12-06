@@ -2,7 +2,7 @@ import { useParams, Link, useNavigate, useSearchParams, Navigate } from "react-r
 import { micSlug, micPath, venuePath, eventSchema, breadcrumbSchema, graph, slugify as seoSlugify, formatVerified, micMeta, micDescription, micFaqs, faqSchema } from "@/lib/seoShared";
 import { useOpenMics } from "@/hooks/useOpenMics";
 import { useMicRatings } from "@/hooks/useMicRatings";
-import { parseVenueSlug, slugify } from "@/utils/slugify";
+import { generateVenueSlug, parseVenueSlug, slugify } from "@/utils/slugify";
 import { linkManager } from "@/utils/linkManager";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import EditMicButton from "@/components/mic/EditMicButton";
 import { useAuth } from "@/contexts/AuthContext";
 import PageHeader from "@/components/PageHeader";
 import { ComediqSticker } from "@/components/ComediqSticker";
-import { factsOf, igHandleOf, metaLine } from "@/utils/micFacts";
+import { factsOf, igHandleOf, metaLine, takesSignupsHere } from "@/utils/micFacts";
 
 function getMapUrl(location: string, venueName: string) {
   const searchQuery = encodeURIComponent(`${venueName}, ${location}`);
@@ -175,6 +175,17 @@ const MicDetailPage = () => {
           )}
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
+            {/* The signup sheet opens days ahead. Without this button the only
+                thing here was "Check-in closed", which hosts read as "signup
+                is closed". Same path the mic popup's Sign up button uses. */}
+            {takesSignupsHere(mic) && (
+              <Link
+                to={`/mic/${generateVenueSlug(mic)}/signup`}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#1a5fb4] px-4 py-2 text-sm font-bold text-white dark:bg-[#8ec5ff] dark:text-[#07111f]"
+              >
+                Sign up
+              </Link>
+            )}
             <WentUpToggle mic={mic} />
             <button
               onClick={() => {
