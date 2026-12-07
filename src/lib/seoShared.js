@@ -191,11 +191,15 @@ const stageText = (value) => /^\d+(\.\d+)?$/.test(value) ? `${value} minutes` : 
  * "It costs Free." was never English, and 102 of the 453 listings have "Free"
  * in the cost column. A cost that starts with "free" reads as "It's free",
  * keeping whatever the host wrote after it ("Free (1 drink minimum)" becomes
- * "It's free (1 drink minimum)"). Everything else is still priced.
+ * "It's free (1 drink minimum)"). A bare "Paid" is the same problem from the
+ * other end — 37 listings say only that the room charges, without an amount —
+ * so it reads as "It's a paid mic". Everything else is still priced.
  */
 const costClause = (cost) => {
   const free = cost.match(/^free\b(.*)$/i);
-  return free ? `It's free${free[1]}` : `It costs ${cost}`;
+  if (free) return `It's free${free[1]}`;
+  if (/^paid$/i.test(cost)) return "It's a paid mic";
+  return `It costs ${cost}`;
 };
 
 /** Read-only detail copy; use the listing filters and totals rather than a separate count source. */
