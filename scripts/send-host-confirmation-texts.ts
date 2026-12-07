@@ -1,28 +1,52 @@
 /**
- * Texts mic hosts the day before their mic to confirm it is still on.
+ * Texts each mic host once a week to confirm their mics are still on.
  * Plan: docs/HOST_TEXT_CONFIRMATION_PLAN.md
  *
- *   npx tsx scripts/send-host-confirmation-texts.ts                 dry run (default): prints, sends nothing, writes nothing
- *   npx tsx scripts/send-host-confirmation-texts.ts --send          really sends (needs the Twilio env vars below)
- *   npx tsx scripts/send-host-confirmation-texts.ts --date 2026-11-01   pretend that is "tomorrow"
+ *   npx tsx scripts/send-host-confirmation-texts.ts                  dry run (default): prints, sends nothing, writes nothing
+ *   npx tsx scripts/send-host-confirmation-texts.ts --send           really sends (needs the Twilio env vars below)
+ *   npx tsx scripts/send-host-confirmation-texts.ts --week 2027-01-03  pretend that Sunday is this week
  *
  * Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
  * To send: TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM.
  * Swapping providers means replacing sendSms() and nothing else.
  *
- * Who gets a text, and when:
- *  - A host who opted in but has not replied YES yet gets one "reply YES to start" text.
- *  - A verified host gets a text the day before a mic we KNOW runs tomorrow.
- *    Weekly mics: only if not confirmed in the last 28 days (about once a month).
- *    Bi-weekly, monthly, pop-up and custom mics: before every show.
- *  - Never twice for the same mic, number and date. Never after STOP.
+ * WEEKLY, PER HOST — not daily, per mic. One host with eleven mics gets one
+ * text listing them, on Sunday at noon New York time, rather than eleven texts
+ * spread over the week.
+ *
+ * Who gets a text:
+ *  - a host in mic_host_people with a phone number, who ticked the consent box
+ *    (text_consent_at) and has not opted out (opted_out_at), and
+ *  - who has at least one active mic we KNOW runs in the coming week.
+ *
+ * `micKnownToRunOn` is the strict predicate on purpose: a bi-weekly mic with no
+ * anchor date, or a pop-up with no listed dates, is left out of the list rather
+ * than claimed. Better a short list than a wrong one.
+ *
+ * Never twice for the same host in the same week: the unique index
+ * mic_confirmation_texts_weekly_once (host_id, week_of) where kind='weekly' is
+ * the backstop, and this script checks it before sending too.
  */
 import { micKnownToRunOn } from '../src/utils/micOccurrences';
+import type { MicFrequency } from '../src/types/openMic';
 
-const WEEKLY_QUIET_DAYS = 28;
 const args = process.argv.slice(2);
 const SEND = args.includes('--send');
-const dateArg = args.includes('--date') ? args[args.indexOf('--date') + 1] : null;
+const weekArg = args.includes('--week') ? args[args.indexOf('--week') + 1] : null;
+
+/**
+ * Appended to every text. Not in the copy that was specified, and deliberate:
+ * a recurring automated text needs a visible way out, and the plan doc lists
+ * that as a rule we have to follow rather than a nicety. One sentence.
+ */
+const STOP_FOOTER = ' Reply STOP to stop.';
+
+/**
+ * Keep a text to about two SMS segments. A host with 35 mics would otherwise
+ * get a nine-part text that costs nine times as much and reads like a wall, so
+ * the list is cut and the rest becomes "+N more".
+ */
+const BODY_BUDGET = 300;
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -32,22 +56,23 @@ if (!SUPABASE_URL || !KEY) {
 }
 
 type Mic = {
-  open_mic: string;
+  unique_identifier: string;
+  open_mic: string | null;
   venue_name: string | null;
   day: string | null;
   start_time: string | null;
   frequency: string | null;
   frequency_custom_text: string | null;
   active: boolean | null;
-  last_confirmed_at: string | null;
 };
-type Contact = {
+type Link = { mic_id: string; host_id: string; open_mics_historical: Mic | null };
+type Host = {
   id: string;
-  mic_id: string;
+  name: string | null;
+  instagram: string | null;
   phone: string;
-  verified_at: string | null;
+  text_consent_at: string | null;
   opted_out_at: string | null;
-  open_mics_historical: Mic | null;
 };
 
 async function rest(path: string, init: RequestInit = {}) {
@@ -61,17 +86,45 @@ async function rest(path: string, init: RequestInit = {}) {
 
 const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-/** "Tomorrow" in New York, as a local date. */
-function tomorrowInNewYork(): Date {
-  const today = dateArg
-    ? dateArg
-    : new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+/** The Sunday that starts this week, in New York. */
+function sundayInNewYork(): Date {
+  if (weekArg) {
+    const [y, m, d] = weekArg.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
   const [y, m, d] = today.split('-').map(Number);
-  // dateArg IS tomorrow when given. Otherwise add a day to today.
-  return dateArg ? new Date(y, m - 1, d) : new Date(y, m - 1, d + 1);
+  const local = new Date(y, m - 1, d);
+  return new Date(y, m - 1, d - local.getDay());
 }
 
 const maskPhone = (phone: string) => `***${phone.slice(-4)}`;
+
+/** Sunday to Saturday, as seven local dates. */
+function weekDays(sunday: Date): Date[] {
+  return Array.from({ length: 7 }, (_, i) => new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + i));
+}
+
+/** "7 Grisly Pear Mic (Mon)" — the name already starts with the time. */
+function micLabel(mic: Mic, date: Date): string {
+  const name = mic.open_mic || mic.venue_name || 'your mic';
+  return `${name} (${date.toLocaleDateString('en-US', { weekday: 'short' })})`;
+}
+
+function buildBody(labels: string[]): string {
+  const tail = `. Reply YES if all on, or tell us what's off.${STOP_FOOTER}`;
+  const head = 'Comediq: your mics this week: ';
+  const kept: string[] = [];
+  for (const label of labels) {
+    const candidate = [...kept, label].join(', ');
+    const more = labels.length - kept.length - 1;
+    const suffix = more > 0 ? ` +${more} more` : '';
+    if ((head + candidate + suffix + tail).length > BODY_BUDGET && kept.length > 0) break;
+    kept.push(label);
+  }
+  const dropped = labels.length - kept.length;
+  return `${head}${kept.join(', ')}${dropped > 0 ? ` +${dropped} more` : ''}${tail}`;
+}
 
 async function sendSms(to: string, body: string): Promise<string> {
   const sid = process.env.TWILIO_ACCOUNT_SID;
@@ -97,74 +150,95 @@ async function main() {
     process.exit(1);
   }
 
-  const tomorrow = tomorrowInNewYork();
-  const tomorrowIso = isoOf(tomorrow);
-  const todayIso = isoOf(new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate() - 1));
-  const weekday = tomorrow.toLocaleDateString('en-US', { weekday: 'long' });
-  console.log(`${SEND ? 'SENDING' : 'DRY RUN'}: texts about ${weekday} ${tomorrowIso}`);
+  const sunday = sundayInNewYork();
+  const weekOf = isoOf(sunday);
+  const days = weekDays(sunday);
+  console.log(`${SEND ? 'SENDING' : 'DRY RUN'}: weekly texts for the week of ${weekOf} (Sun ${weekOf} to Sat ${isoOf(days[6])})`);
 
-  const contacts = (await (await rest(
-    'mic_host_contacts?select=id,mic_id,phone,verified_at,opted_out_at,open_mics_historical(open_mic,venue_name,day,start_time,frequency,frequency_custom_text,active,last_confirmed_at)&opted_out_at=is.null',
-  )).json()) as Contact[];
+  const hosts = (await (await rest(
+    'mic_host_people?select=id,name,instagram,phone,text_consent_at,opted_out_at&phone=not.is.null&opted_out_at=is.null&text_consent_at=not.is.null',
+  )).json()) as Host[];
 
-  const verifyRows = (await (await rest('mic_confirmation_texts?kind=eq.verify&select=mic_id,phone')).json()) as { mic_id: string; phone: string }[];
-  const confirmRows = (await (await rest(`mic_confirmation_texts?kind=eq.confirm&occurrence_date=eq.${tomorrowIso}&select=mic_id,phone`)).json()) as { mic_id: string; phone: string }[];
-  const verifySent = new Set(verifyRows.map((r) => `${r.mic_id}|${r.phone}`));
-  const confirmSent = new Set(confirmRows.map((r) => `${r.mic_id}|${r.phone}`));
+  const links = (await (await rest(
+    'mic_host_links?select=mic_id,host_id,open_mics_historical(unique_identifier,open_mic,venue_name,day,start_time,frequency,frequency_custom_text,active)',
+  )).json()) as Link[];
+
+  const alreadySent = new Set(
+    ((await (await rest(`mic_confirmation_texts?kind=eq.weekly&week_of=eq.${weekOf}&select=host_id`)).json()) as {
+      host_id: string;
+    }[]).map((row) => row.host_id),
+  );
+
+  const micsByHost = new Map<string, Mic[]>();
+  for (const link of links) {
+    const mic = link.open_mics_historical;
+    if (!mic || mic.active === false) continue;
+    if (!micsByHost.has(link.host_id)) micsByHost.set(link.host_id, []);
+    micsByHost.get(link.host_id)!.push(mic);
+  }
+
+  // The size of the whole directory, for the one line at the end that says what
+  // is actually blocking. PostgREST returns it as "0-0/146" in content-range.
+  const countResponse = await rest('mic_host_people?select=id&limit=1', { headers: { Prefer: 'count=exact' } });
+  const total = countResponse.headers.get('content-range')?.split('/')[1] ?? '?';
 
   let sent = 0;
   let skipped = 0;
   let failed = 0;
 
-  const deliver = async (c: Contact, kind: 'verify' | 'confirm', occurrence: string, body: string) => {
+  for (const host of hosts) {
+    if (alreadySent.has(host.id)) { skipped += 1; continue; }
+
+    const labels: string[] = [];
+    for (const mic of micsByHost.get(host.id) ?? []) {
+      const mapped = {
+        day: mic.day,
+        frequency: (mic.frequency ?? null) as MicFrequency | null,
+        frequencyCustomText: mic.frequency_custom_text,
+      };
+      const day = days.find((date) => micKnownToRunOn(mapped, date));
+      if (day) labels.push(micLabel(mic, day));
+    }
+    if (labels.length === 0) { skipped += 1; continue; }
+
+    const body = buildBody(labels);
+    const who = host.name ?? (host.instagram ? `@${host.instagram}` : maskPhone(host.phone));
+
     if (!SEND) {
-      console.log(`  would text ${maskPhone(c.phone)} (${kind}): ${body}`);
+      console.log(`  would text ${who} ${maskPhone(host.phone)} (${labels.length} mics): ${body}`);
       sent += 1;
-      return;
-    }
-    try {
-      const providerId = await sendSms(c.phone, body);
-      await rest('mic_confirmation_texts', {
-        method: 'POST',
-        headers: { Prefer: 'return=minimal' },
-        body: JSON.stringify({ mic_id: c.mic_id, phone: c.phone, kind, occurrence_date: occurrence, body, status: 'sent', provider_id: providerId }),
-      });
-      console.log(`  texted ${maskPhone(c.phone)} (${kind})`);
-      sent += 1;
-    } catch (error) {
-      console.error(`  FAILED ${maskPhone(c.phone)} (${kind}): ${(error as Error).message}`);
-      failed += 1;
-    }
-  };
-
-  for (const c of contacts) {
-    const mic = c.open_mics_historical;
-    if (c.opted_out_at || !mic || mic.active === false) { skipped += 1; continue; }
-    const key = `${c.mic_id}|${c.phone}`;
-
-    if (!c.verified_at) {
-      if (verifySent.has(key)) { skipped += 1; continue; }
-      await deliver(c, 'verify', todayIso,
-        `Comediq: reply YES to get a text the day before ${mic.open_mic} asking if it is still on. Reply STOP anytime to stop.`);
       continue;
     }
 
-    const mapped = { day: mic.day, frequency: mic.frequency as never, frequencyCustomText: mic.frequency_custom_text };
-    if (!micKnownToRunOn(mapped, tomorrow)) { skipped += 1; continue; }
-    if (confirmSent.has(key)) { skipped += 1; continue; }
-
-    const frequency = mic.frequency || 'weekly';
-    if (frequency === 'weekly' && mic.last_confirmed_at) {
-      const ageDays = (Date.now() - new Date(mic.last_confirmed_at).getTime()) / 86400000;
-      if (ageDays < WEEKLY_QUIET_DAYS) { skipped += 1; continue; }
+    try {
+      const providerId = await sendSms(host.phone, body);
+      await rest('mic_confirmation_texts', {
+        method: 'POST',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({
+          host_id: host.id,
+          phone: host.phone,
+          kind: 'weekly',
+          week_of: weekOf,
+          body,
+          status: 'sent',
+          provider_id: providerId,
+        }),
+      });
+      console.log(`  texted ${who} ${maskPhone(host.phone)} (${labels.length} mics)`);
+      sent += 1;
+    } catch (error) {
+      console.error(`  FAILED ${who} ${maskPhone(host.phone)}: ${(error as Error).message}`);
+      failed += 1;
     }
-
-    const when = [weekday, mic.start_time].filter(Boolean).join(', ');
-    await deliver(c, 'confirm', tomorrowIso,
-      `Comediq: is ${mic.open_mic}${mic.venue_name ? ` at ${mic.venue_name}` : ''} still on tomorrow (${when})? Reply YES to confirm or NO if it is off. Reply STOP to stop texts.`);
   }
 
   console.log(`Done. ${SEND ? 'sent' : 'would send'}: ${sent}, skipped: ${skipped}, failed: ${failed}`);
+  console.log(
+    `${hosts.length} of ${total} hosts in the directory can be texted today ` +
+      '(a phone number, the consent box ticked, not opted out). ' +
+      'Everyone else needs to fill in comediq.com/host/confirm/<their token> first — see /admin/host-data.',
+  );
   if (failed > 0) process.exit(1);
 }
 

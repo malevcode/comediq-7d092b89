@@ -4021,3 +4021,193 @@ an amount beside the word, it is a data cleanup, not a copy rule.
 - `micDescription` run over `Paid`, `paid`, `Free`, `Free (1 drink minimum)`, `$5` and `Paid ($5)`: each
   reads as the table above.
 - The live cost column queried read-only for every value containing "paid" — one distinct value, `Paid`.
+
+## Summarize: we know who hosts every mic, and how to reach 146 of them (2026-12-07)
+
+### The gap, in numbers
+
+Before tonight there was no host contact information anywhere in the project.
+Not sparse — absent. What there was instead: two free-text columns in the mic
+sheet that people had typed names and Instagram handles into over several years.
+
+| Before | |
+| --- | --- |
+| Active NYC mics | 341 |
+| Mics with no host name typed anywhere | 95 |
+| Mics with no Instagram handle anywhere | 33 |
+| Phone numbers stored | **0** |
+| Email addresses stored | **0** |
+| `mic_host_contacts`, `mic_confirmation_texts` from the old plan | never created |
+
+### Why the old plan never ran
+
+`supabase/migrations/20261021130000_host_confirmation_texts.sql` has been sitting
+in the repo since October describing two tables, two functions and a daily job.
+None of it exists in the database, and it **cannot be applied**: it declares
+`mic_id uuid references open_mics_historical(unique_identifier)`, and that
+column is `text`. The migration fails on the first statement. The plan doc
+confidently described machinery that was never there — including a
+`host_phone` column on `open_mics_historical`, which also does not exist.
+
+Everything new uses `text` mic ids. The old file is left alone, because
+migrations here are add-only.
+
+### After the backfill
+
+A view, `mic_host_parse_v1`, reads hosts out of the free text; a function,
+`backfill_mic_host_people()`, inserts what it finds and never updates, so a
+corrected name is never overwritten by the text it came from.
+
+| After | |
+| --- | --- |
+| Hosts in the directory | **146** |
+| Mic-to-host links | **316** |
+| Active NYC mics with a host | **308** of 341 |
+| Mics with no host at all | **33** |
+| Hosts with a name | 57 |
+| Emails recovered from free text | 4 |
+| Phone numbers | still 0 — that is what the DMs are for |
+
+Four emails is not many, but they were already sitting in
+`sign_up_instructions` and nobody had ever pulled them out, so they were free.
+
+The parse earns its keep on the edges:
+
+- **Emails are blanked before handles are hunted.** Otherwise
+  `comedymics@gmail.com` becomes the handle `gmail.com`, and that mic looks
+  contactable when it is not.
+- **`instagram.com/name` counts as a handle.** "Comedia Times Square" stores
+  only the URL; an `@` search misses it. That mic now links to @grislypear.
+- The two corrections cancel out, which is why "33 mics with no handle" is true
+  both before and after — but it is **not the same 33**. Comedia Times Square
+  left the list and ComedyMicsGmail The Stand joined it.
+- **Co-hosts are kept.** "@fallonboles and @vassileiakazee" is two hosts, which
+  is why 146 hosts cover 308 mics with 316 links rather than 308.
+
+### A handle is not always a person
+
+This is the one thing to know before DMing anybody. Grouping by handle is right
+for outreach — the handle is what we can DM — but it merges people:
+**@westsidecomedyclub has eight different host names typed across its ten
+mics**, and @rodneysopenmics has three mics run by three different people. The
+admin report prints the variants next to the host and labels it "likely a room
+account", so nobody opens a DM with "Hey Rory" to a club's front desk.
+
+### The 17 hosts to DM first
+
+They cover **175 of the 308 linked mics** between them — 57% of the listing from
+17 conversations.
+
+| Host | Instagram | Mics |
+| --- | --- | --- |
+| (no name) | @laughingbuddhacomedy | 35 |
+| Dee Major | @micdupnyc | 28 |
+| (no name) | @grislypear | 18 |
+| Jonesy | @thefearcitycomedyclub | 12 |
+| (no name) | @comedybydrew | 11 |
+| (no name) | @bkmade_openmics | 10 |
+| QED Staff | @qedastoria | 10 |
+| 8 different names | @westsidecomedyclub | 10 |
+| Jad/Brooks/Kyle | @bushwickcomedyclub | 6 |
+| Sonja Savanovic | @sonja_savanovic | 6 |
+| (no name) | @the_secret_mics | 6 |
+| Tiny Host | @thetinycupboard | 6 |
+| Jake Lemonade | @greenpointcomedyclub | 4 |
+| Audrey Mora | @industryroom | 4 |
+| (no name) | @comedymobnyc | 3 |
+| (no name) | @flophouseopenmic | 3 |
+| Corey Cooley | @rodneysopenmics | 3 |
+
+### /admin/host-data
+
+The stats row, then every host sorted by how many mics they run, then the 33
+mics with nobody to ask. "Copy DM" writes the message with that host's own mic
+names and their own secret link. CSV export covers both tables.
+
+### /host/confirm/:token
+
+No sign-in. The token in the URL is the whole key, and the page never learns the
+row id. Laid out as an inverse pyramid — the name is the biggest field on the
+page, because 89 of the 146 hosts have no name at all — down to the small
+consent tick. The host can also answer yes/no per mic.
+
+**A "no" is logged and nothing else.** It writes a `host_said_no` row and never
+touches `open_mics_historical`. A host tapping the wrong row must not empty the
+listing; Adam reviews them.
+
+### Weekly, not daily
+
+The old design texted the host of each mic the day before it ran. Now one text
+per host on Sunday at noon New York, listing every mic of theirs that runs that
+week. Per-mic was the wrong unit: phone numbers belong to people, and
+@laughingbuddhacomedy would have had 35 contact rows holding the same number and
+been texted most days of the week.
+
+The list uses the **strict** occurrence predicate (`micKnownToRunOn`), so a
+bi-weekly mic with no anchor date is left out rather than claimed. The map uses
+the lenient twin, because hiding a mic is the worse mistake there and claiming
+one is the worse mistake here.
+
+**The 35-mic text** would be nine SMS segments. The body is capped at about two
+and the rest becomes "+12 more".
+
+**"Reply STOP to stop." was added to the agreed copy**, as a named constant. A
+recurring automated text needs a visible way out; that is a rule, not a nicety.
+
+### Cost, measured rather than guessed
+
+The fixed part of the message is 95 characters, leaving 65 for the mic list
+inside one segment. Running every host's real list through that: **128 of 146
+fit in one segment, 18 need two** — 1.12 average, 164 segments a week.
+
+At 140 hosts that is about **$13.60 a month**, and the fixed fees (number,
+campaign) are a third of it, so doubling the host count barely moves the total.
+Full arithmetic is in the plan doc. The two per-message rates still need
+checking against Twilio's own page before anyone commits — they are an estimate,
+not a quote.
+
+### Still off
+
+**LIVE is still off and no text has ever been sent.** Today zero hosts have a
+phone number, so a live run would send nothing anyway. The reply webhook is not
+built, so a YES would go nowhere. Both are in the plan doc's "Not built yet".
+
+### Checked
+
+- **Everything was proved on the live engine in a transaction that rolled back**,
+  per the add-only rule: 10 checks over token scoping, phone normalisation to
+  E.164, consent and opt-out, a host claiming someone else's handle, and that a
+  "no" logs exactly one row and leaves `active` alone. Verified afterwards that
+  no test rows survived.
+- **The three tables return `[]` to the publishable key.** Checked with curl, not
+  assumed: no phone, email or token leaks to anon.
+- **The parse view did not**, and now does not. It was readable with the anon key.
+  Everything in it is already public in `mics.json`, but it turns host emails
+  buried in free text into a clean `email` column one request away, so a second
+  migration revokes it from `anon` and `authenticated`. The backfill function is
+  security definer and kept working — re-run after the revoke, returned `(0,0)`.
+- **The host form works end-to-end as anon.** `host_confirm_load` with a real
+  token returns Corey Cooley and his three Rodney's mics; with a junk token it
+  returns nothing.
+- `backfill_mic_host_people()` is idempotent: the second run added 0 and 0.
+- **21 checks in `scripts/test-host-weekly-texts.ts`** against a fake database —
+  the Sunday-to-Saturday window, the bi-weekly off week, the unreadable
+  schedule, the already-texted skip, the inactive mic, co-hosts texted
+  separately, the 35-mic truncation, and that a dry run never writes a log row
+  and never reaches Twilio.
+- `tsc -b` and `vite build` both clean. `mic_hosts`, the claims table, still has
+  its 50 rows and was not touched.
+
+**One thing not checked:** `npx eslint` cannot run on TypeScript files in this
+repo at all — it dies loading `@typescript-eslint/no-unused-expressions`
+("Cannot read properties of undefined"). That is pre-existing and reproduces on
+untouched files; it was left alone.
+
+**One change still to make by hand:** the GitHub workflow
+`.github/workflows/host_confirmation_texts.yaml` still says daily
+(`cron: "0 16 * * *"`) and needs to become `"0 17 * * 0"`. The push was refused
+— GitHub does not let an OAuth app without the `workflow` scope touch
+`.github/workflows/` — so the two-line diff is written out in the plan doc
+instead. It is harmless until go-live (a scheduled run is a dry run unless
+`HOST_TEXTS_LIVE` is true, and there are no phone numbers to text yet), but it
+has to be fixed before the first real send or hosts get a text a day.
