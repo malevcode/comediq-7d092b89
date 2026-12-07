@@ -3981,3 +3981,43 @@ button goes.
 - Added a Sign up button to the mic page. Checked in a browser: it shows on Crash Landing Comedy
   and lands on its signup sheet.
 - No database change. Signup timing was already right (opens about 6 days before each mic).
+
+## Summarize: a bare "Paid" cost reads as a sentence (2026-12-06)
+
+### The last fix left a second half
+
+PR #356 fixed "It costs Free." in `micDescription` (`src/lib/seoShared.js`) and wrote down what it did
+not fix: 37 listings whose cost column says only **"Paid"**, which rendered as **"It costs Paid."** The
+note said changing the copy would mean guessing at a price. It does not have to — the listing says the
+room charges and nothing more, and so can the sentence.
+
+### What changed
+
+A cost of exactly `Paid` (any casing) now reads **"It's a paid mic"**:
+
+| Cost column | Before | Now |
+| --- | --- | --- |
+| `Paid` | It costs Paid. | **It's a paid mic.** |
+| `Free` | It's free. | It's free. |
+| `Free (1 drink minimum)` | It's free (1 drink minimum). | It's free (1 drink minimum). |
+| `$5` | It costs $5. | It costs $5. |
+
+No price is invented. The combined sentence still joins properly: "It's a paid mic and each comic gets 5
+minutes."
+
+The change is in the shared `costClause` helper, so the **FAQ answer moves with it**: "How much does the
+mic cost?" now answers "It's a paid mic." on those 37 listings instead of "It costs Paid." That is the
+same copy on both surfaces, which is the point of the helper.
+
+### Scope, deliberately narrow
+
+Only the bare word matches (`/^paid$/i`). A cost like `Paid ($5)` would still read "It costs Paid ($5)",
+which is awkward — but no listing is written that way. Checked against the live `open_mics_display`
+table: every row whose cost mentions "paid" is the single word `Paid`, 37 of them. If a host ever enters
+an amount beside the word, it is a data cleanup, not a copy rule.
+
+### Checked
+
+- `micDescription` run over `Paid`, `paid`, `Free`, `Free (1 drink minimum)`, `$5` and `Paid ($5)`: each
+  reads as the table above.
+- The live cost column queried read-only for every value containing "paid" — one distinct value, `Paid`.
