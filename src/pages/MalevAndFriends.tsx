@@ -3,15 +3,18 @@ import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import SEO from '@/components/SEO';
-import { MalevTicket } from '@/components/tickets/MalevTicket';
+import { CANONICAL_ORIGIN } from '@/components/CanonicalTag';
+import { ShowTicket } from '@/components/tickets/ShowTicket';
+import { TicketActions } from '@/components/tickets/TicketActions';
+import { ticketDataFrom } from '@/components/tickets/ticketData';
 import { useAuth } from '@/contexts/AuthContext';
 import { fetchUserProfile } from '@/api/profiles';
 import { v3colors, V3_DISPLAY_STYLE } from '@/theme/v3';
 import {
-  buildShowIcs,
-  fetchNextMalevShow,
+  cancelReservation,
+  fetchMalevShowNumber,
+  fetchNextMalevShowV2,
   fetchShowById,
-  fetchShowNumber,
   formatShowDate,
   formatShowTime,
   joinShowWaitlist,
@@ -118,12 +121,12 @@ export default function MalevAndFriends() {
 
   const { data: show, isLoading } = useQuery({
     queryKey: ['malevShow', requestedShowId ?? 'next'],
-    queryFn: () => (requestedShowId ? fetchShowById(requestedShowId) : fetchNextMalevShow()),
+    queryFn: () => (requestedShowId ? fetchShowById(requestedShowId) : fetchNextMalevShowV2()),
   });
 
   const { data: showNumber } = useQuery({
     queryKey: ['malevShowNumber', show?.id],
-    queryFn: () => fetchShowNumber(show!.id),
+    queryFn: () => fetchMalevShowNumber(show!.id),
     enabled: Boolean(show?.id),
   });
 
@@ -179,18 +182,22 @@ export default function MalevAndFriends() {
   // hook order between renders.
   const needsCanonicalRedirect = location.pathname !== CANONICAL_PATH;
 
-  const downloadIcs = () => {
-    if (!show) return;
-    const blob = new Blob([buildShowIcs(show)], { type: 'text/calendar;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'malev-and-friends.ics';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
+  // The permanent link. The code is used rather than the printed number
+  // because the code opens the ticket without signing in; a bare number only
+  // works for its owner, since numbers are guessable and the ticket has a name
+  // on it.
+  const ticketLink = reservation?.ticket_code
+    ? `${CANONICAL_ORIGIN}/t/${reservation.ticket_code}`
+    : `${CANONICAL_ORIGIN}${CANONICAL_PATH}`;
+
+  // "Can't make it?" on the ticket you have just been given.
+  const cancel = useMutation({
+    mutationFn: () => cancelReservation(reservation!.ticket_code!),
+    onSuccess: (result) => {
+      if (result === 'unknown') return;
+      setReservation((current) => (current ? { ...current, cancelled_at: new Date().toISOString() } : current));
+    },
+  });
 
   const fieldBase = 'w-full rounded-2xl bg-white outline-none transition-shadow focus:shadow-[0_0_0_3px_rgba(143,194,245,0.6)]';
   const fieldBorder = { border: `1px solid ${v3colors.borderField}`, color: v3colors.ink };
@@ -214,31 +221,52 @@ export default function MalevAndFriends() {
             You're in.
           </h1>
 
-          <MalevTicket reservation={reservation} show={show ?? null} showNumber={showNumber} />
+          <div data-testid="show-ticket">
+            <ShowTicket
+              data={ticketDataFrom(reservation, show ?? null, showNumber)}
+              pageBackground={v3colors.ink}
+            />
+          </div>
 
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+          {show ? (
+            <TicketActions
+              data={ticketDataFrom(reservation, show, showNumber)}
+              show={show}
+              ticketUrl={ticketLink}
+              onCancel={reservation.ticket_code ? () => cancel.mutate() : undefined}
+              cancelling={cancel.isPending}
+              cancelled={Boolean(reservation.cancelled_at)}
+            />
+          ) : null}
+
+          {reservation.cancelled_at ? (
+            <p className="mt-5 text-base font-semibold" style={{ color: '#FFB4AB' }} data-testid="ticket-cancelled">
+              Cancelled. Your spot is free for somebody else.
+            </p>
+          ) : null}
+
+          <div className="mt-6 flex flex-col gap-2">
+            <p className="m-0 text-sm" style={{ color: 'rgba(244,237,225,0.7)' }} data-testid="ticket-link">
+              Keep this link to open your ticket any time: {ticketLink}
+            </p>
             {!user && reservation.ticket_code ? (
               <Link
                 to={`/auth/sign-in?next=${encodeURIComponent(`/t/${reservation.ticket_code}`)}`}
-                className="flex h-14 flex-1 items-center justify-center rounded-full text-lg font-bold"
-                style={{ background: v3colors.sky, color: v3colors.ink }}
+                className="text-sm font-semibold underline underline-offset-2"
+                style={{ color: v3colors.sky }}
               >
-                Save to my profile
+                Sign in to keep it under My tickets
               </Link>
-            ) : null}
-            <button
-              type="button"
-              onClick={downloadIcs}
-              className="flex h-14 flex-1 items-center justify-center rounded-full text-lg font-bold"
-              style={{ border: `2px solid ${v3colors.sky}`, color: v3colors.sky }}
-            >
-              Add to calendar
-            </button>
+            ) : (
+              <Link
+                to="/profile"
+                className="text-sm font-semibold underline underline-offset-2"
+                style={{ color: v3colors.sky }}
+              >
+                See it under My tickets
+              </Link>
+            )}
           </div>
-
-          <p className="mt-6 text-sm" style={{ color: 'rgba(244,237,225,0.7)' }}>
-            Screenshot this, or scan the code to keep it on your profile.
-          </p>
         </div>
       </div>
     );

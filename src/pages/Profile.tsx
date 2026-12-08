@@ -396,7 +396,7 @@ const Profile = () => {
 
             {/* Tickets you hold, from /MalevAndFriends. */}
             <TabsContent value="shows">
-              <h2 className="text-xl font-bold text-white">Your Shows</h2>
+              <h2 className="text-xl font-bold text-white">My tickets</h2>
               <ShowHistoryList />
             </TabsContent>
           </Tabs>
