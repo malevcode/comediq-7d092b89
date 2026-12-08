@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import SEO from '@/components/SEO';
 import { useAuth } from '@/contexts/AuthContext';
 import { v3colors, V3_DISPLAY_STYLE } from '@/theme/v3';
 import {
+  checkInReservation,
   fetchAllReservations,
+  fetchNextMalevShowV2,
   formatShowDate,
   formatStoryDue,
   setStoryPosted,
@@ -45,6 +47,23 @@ export default function AdminReservations() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['adminReservations'] }),
   });
 
+  // The door needs the NEXT night, not every night ever, so that is what the
+  // page opens on. Any other show is still one dropdown away.
+  const { data: nextShow } = useQuery({
+    queryKey: ['malevShow', 'next'],
+    queryFn: fetchNextMalevShowV2,
+    enabled: isAdmin,
+  });
+
+  useEffect(() => {
+    if (nextShow?.id) setShowFilter((current) => (current === 'all' ? nextShow.id : current));
+  }, [nextShow?.id]);
+
+  const checkIn = useMutation({
+    mutationFn: ({ id, inDoor }: { id: string; inDoor: boolean }) => checkInReservation(id, inDoor),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['adminReservations'] }),
+  });
+
   // One entry per show that actually has reservations, newest date first.
   const shows = useMemo(() => {
     const seen = new Map<string, string>();
@@ -69,7 +88,13 @@ export default function AdminReservations() {
     [rows, showFilter, sourceFilter],
   );
 
-  const heads = useMemo(() => visible.reduce((total, row) => total + (row.show_id ? row.party_size : 0), 0), [visible]);
+  // A cancelled reservation does not count towards the heads at the door. That
+  // is what "cancelling frees the spot" means in practice: there is no counter
+  // to decrement anywhere, every count filters on cancelled_at instead.
+  const heads = useMemo(
+    () => visible.reduce((total, row) => total + (row.show_id && !row.cancelled_at ? row.party_size : 0), 0),
+    [visible],
+  );
 
   if (!isAdmin) {
     return <div className="p-8 font-dmsans">Not authorized. You are not an admin.</div>;
@@ -147,7 +172,7 @@ export default function AdminReservations() {
           <table className="w-full border-collapse text-left text-base">
             <thead>
               <tr style={{ borderBottom: `1px solid ${v3colors.border}` }}>
-                {['Show', 'Name', 'IG handle', 'Party', 'Source', 'Story due', 'Story posted'].map((head) => (
+                {['Show', 'Name', 'Ticket no.', 'Status', 'Door', 'IG handle', 'Party', 'Source', 'Story due', 'Story posted'].map((head) => (
                   <th key={head} className="whitespace-nowrap px-4 py-3 text-sm font-semibold" style={{ color: v3colors.muted }}>
                     {head}
                   </th>
@@ -157,7 +182,7 @@ export default function AdminReservations() {
             <tbody>
               {visible.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-6" style={{ color: v3colors.muted }}>
+                  <td colSpan={10} className="px-4 py-6" style={{ color: v3colors.muted }}>
                     {isLoading ? 'Loading…' : 'Nothing here yet.'}
                   </td>
                 </tr>
@@ -174,6 +199,44 @@ export default function AdminReservations() {
                       <span className="block text-sm" style={{ color: v3colors.muted }}>
                         {row.email}
                       </span>
+                    </td>
+                    <td className="px-4 py-3 font-semibold" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                      {row.ticket_serial
+                        ? String(row.ticket_serial).padStart(4, '0')
+                        : <span style={{ color: v3colors.muted }}>—</span>}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className="font-semibold"
+                        style={{
+                          color: row.cancelled_at
+                            ? '#B3261E'
+                            : row.checked_in_at
+                              ? v3colors.royal
+                              : v3colors.muted,
+                        }}
+                      >
+                        {row.cancelled_at ? 'Cancelled' : row.checked_in_at ? 'Checked in' : 'Reserved'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      {row.show_id && !row.cancelled_at ? (
+                        <button
+                          type="button"
+                          onClick={() => checkIn.mutate({ id: row.id, inDoor: !row.checked_in_at })}
+                          disabled={checkIn.isPending}
+                          className="rounded-full px-4 py-1.5 text-sm font-bold"
+                          style={
+                            row.checked_in_at
+                              ? { border: `2px solid ${v3colors.borderField}`, color: v3colors.muted }
+                              : { background: v3colors.royal, color: v3colors.white }
+                          }
+                        >
+                          {row.checked_in_at ? 'Undo' : 'Check in'}
+                        </button>
+                      ) : (
+                        <span style={{ color: v3colors.muted }}>—</span>
+                      )}
                     </td>
                     <td className="px-4 py-3">{row.instagram_handle ? `@${row.instagram_handle}` : '—'}</td>
                     <td className="px-4 py-3">{row.show_id ? row.party_size : '—'}</td>

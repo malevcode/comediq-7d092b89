@@ -4211,3 +4211,206 @@ untouched files; it was left alone.
 instead. It is harmless until go-live (a scheduled run is a dry run unless
 `HOST_TEXTS_LIVE` is true, and there are no phone numbers to text yet), but it
 has to be fixed before the first real send or hosts get a text a day.
+
+## Summarize: the Malev & Friends ticket (2026-12-08)
+
+### What you get now
+
+Reserve a spot at comediq.com/MalevAndFriends and you get the ticket from
+`docs/design/malev-friends-ticket/Ticket.dc.html`, filled in with your name,
+the real date and times, the show number and a ticket number. Three buttons
+under it: **Add to calendar**, **Save ticket**, **Share to your story**. A link
+that reopens it any time, and it shows up under **My tickets** on your profile.
+
+Screenshots of the real thing are committed next to the design:
+`shot-phone-390.png` and `shot-desktop-1280.png`.
+
+### Most of this already existed
+
+Worth saying plainly, because the ask read like a greenfield build. The 2026-12-04
+session already shipped the reserve flow, a ticket on screen, `/t/<code>`, the
+profile list, per-show ticket numbers and an .ics. This session **replaced the
+look, fixed what was wrong underneath and added what was missing**, rather than
+starting again. `MalevTicket.tsx`, the old design with the QR, is untouched and
+still in the repo.
+
+### The ticket itself
+
+`<ShowTicket />`, new, beside the old one.
+
+The board is 1080x440. The landscape version **is** that board, drawn at its
+natural size and scaled by a single CSS transform to fit whatever container it
+is in. So it is faithful at every width, and the PNG export is the same
+component at scale 1 with nothing to drift. Under 640px it switches to a
+**stacked** layout, which is a different arrangement rather than a shrunken one:
+body on top, a dashed tear line with a notch bitten out of each side, stub
+underneath.
+
+Everything from the board is there: royal body, deep stub, the rotated
+dark-map grid, the sky spotlight, Archivo 800 at 112% stretch, the tilted cream
+"Show #N" sticker with "Every Saturday" under it, and the real Q logo in a cream
+circle with a sky glow on the stub.
+
+**Two deliberate changes to the board.** The design has no guest name on it, and
+a ticket needs one, so the name sits on the stub under "Malev & Friends", which
+is where a real ticket carries it. It went there rather than in the body
+because measuring the body first showed the name would have pushed it to about
+459px inside a 440px frame and been clipped. The stub had 90px of room spare.
+
+**The QR is gone from the visible ticket**, because the new design has the logo
+in that spot instead. Claiming by QR still works: `claim_ticket` is untouched,
+and `/t/<code>` is now a better route to the same thing.
+
+### Nothing is hardcoded
+
+Every value is read from the `audience_shows` row: date, doors, show time,
+venue, address. Which matters more than it sounds, because **2026-12-12 starts
+at 21:30 and every other Saturday starts at 21:00**. A hardcoded 9pm would be
+wrong on the very next show.
+
+**The next show now skips cancelled dates.** The old query had no filter on
+`is_active` or `status`, so a skipped Saturday would have been advertised as the
+next night. 2026-10-24 and 2026-10-31 are both stored as skipped. It also picked
+up the recurring parent row, which shares a date with the first instance. Both
+are fixed in `next_malev_show()`.
+
+### The show number
+
+Two add-only columns, `audience_shows.show_number_base` and
+`show_number_base_date`, and `malev_show_number()` counts whole weeks from the
+base. Set the base **once on the recurring parent row** and every instance
+inherits it; setting it on one instance overrides the parent for that night.
+
+A cancelled night still uses up its number, so the fifteenth Saturday is show
+#15 whether or not #14 happened.
+
+**Until you set the base it falls back to the old `show_number()`**, which is
+why the screenshots say "Show #15": that is the old count of rows, not the real
+number. Set `show_number_base` and `show_number_base_date` on
+`15a72b89-3ea6-4ad3-ab4e-922782c35f14` and it corrects itself everywhere.
+
+### The three buttons
+
+- **Add to calendar** downloads an .ics with a `VALARM` set to `TRIGGER:-PT2H`,
+  the venue address in `LOCATION` and the ticket link in the description. A
+  separate "Or add it to Google Calendar" link does the same in Google, with the
+  times converted to UTC using the real New York offset worked out from the date
+  rather than assumed, because this show runs all year.
+- **Save ticket** writes a 1080x440 PNG.
+- **Share to your story** writes a **1080x1920** PNG with "I'm going." above the
+  ticket and comediq.com/MalevAndFriends under it. On a phone it opens the share
+  sheet so it can go straight into a story; elsewhere it downloads.
+
+Both PNGs are drawn from the same component, rendered off-screen at natural
+size. `html-to-image` is the only new dependency and is free. Nothing leaves the
+browser: there is no image service, the canvas is drawn locally.
+
+### /t/<key> and a number that means something
+
+`ticket_no` was sequential **per show**, so ticket 7 exists for every night and
+is not a usable link. A new add-only `ticket_serial` column is sequential
+site-wide, and that is what gets printed.
+
+**A ticket number is not a secret.** Numbers run 1, 2, 3 and the ticket has a
+guest's name on it, so `/t/7` from a stranger would let anyone walk the list and
+read every name. So:
+
+- `/t/<code>`, the 8 character code, opens the ticket for **anybody holding it**,
+  with no sign-in. That is the link printed on the ticket and sent in email.
+- `/t/<number>` resolves **only for the account the ticket belongs to**.
+
+That is a deliberate departure from "a permanent ticket link /t/<ticket_no>".
+The number is what is printed, the link works permanently, and nobody can
+enumerate the guest list.
+
+`/t/` also no longer demands a sign-in before showing anything, which it used
+to. Signing in is offered underneath, to keep it under My tickets.
+
+### Cancelling
+
+"Can't make it?" on the ticket, and a one tap `?cancel=1` link in the reminder
+email. It sets `cancelled_at` and **never deletes the row**, so at the door a
+cancellation and a no-show still look different. Nothing numeric is decremented:
+`rsvp_count` was never maintained by the reserve flow in the first place, so
+every count filters on `cancelled_at` instead, including the heads total on the
+admin page.
+
+### The door
+
+`/admin/reservations` **opens on the next show** rather than every night ever,
+and has three new columns: ticket number, status (reserved, cancelled, checked
+in) and a **Check in** button with an Undo. Check-in is admins only and the
+function checks again server side.
+
+### Reminders: built, not sending
+
+Two emails per guest: the morning of, and two hours before, both with the ticket
+link, the address, a map link and the one tap cancel. The function works out
+what is due itself and runs **hourly**, so a 21:30 night and a 21:00 night both
+get their two hour reminder without separate schedules. It only looks at
+reminders that have not gone out, and marks one sent **only after** the provider
+accepts it, so an outage retries instead of silently skipping somebody.
+
+**Nothing will send until two things are done, and neither is code.**
+
+1. `RESEND_API_KEY` has to be set. Comediq already has an email sender, Resend,
+   used by `motd-notify`, so there is no new service and nothing new to pay for.
+   But **no email has ever actually been sent from this project**: every
+   `mic_of_the_day_entries.notified_at` is null, so the key has almost certainly
+   never been set.
+2. The hourly job has to be scheduled. `pg_cron` is already installed, so this
+   needs no GitHub workflow. The `cron.schedule` snippet is in
+   `docs/design/malev-friends-ticket/REMINDERS.md`. It is not in a migration
+   because it contains a service role key and migrations are in git.
+
+**Cost: nothing.** About 258 emails a month at 30 guests a show, against
+Resend's free 3,000. No SMS, which would cost per message and need carrier
+registration; every reservation already has an email address and almost none has
+a phone number.
+
+Until the key is set, calling the function reports what it **would** have sent
+with the addresses masked, so the schedule can be proved before any mail goes
+out.
+
+### Checked
+
+Run in a real browser at **390px** and at 1280px, against the live database:
+
+- Reserve, ticket appears filled in, stub sits **under** the body on a phone and
+  **beside** it on desktop, no sideways scroll at 390px.
+- The .ics really contains `BEGIN:VALARM`, `TRIGGER:-PT2H`, `America/New_York`
+  and `Brooklyn Art Haus`.
+- The Google Calendar link carries a real `dates=` range.
+- **Save ticket** produces a PNG over 20KB, so it is a drawn ticket and not a
+  blank canvas.
+- **The story PNG is measured from its own header: exactly 1080 by 1920.**
+- Reopen `/t/<code>`: same name, same ticket number.
+- Cancel, and it stays cancelled when reopened.
+
+Three test reservations are left in the database, named `E2E TEST ...` with
+`e2e@example.com`, per the add-only rule. **All of them are cancelled**, so none
+holds a seat.
+
+The database work was proved separately on the live engine inside a transaction
+that rolled back: the show number from a base, a cancelled night keeping its
+number, an instance override, the ticket key lookup by code and by number, a
+number refused while signed out, cancel being idempotent, the row surviving, the
+show untouched, and check-in refused for a non-admin. The reminder logic was
+proved the same way: both kinds due, marking one leaving the other, and
+cancelling removing both.
+
+`tsc -b` and `vite build` clean.
+
+### Two things that were already broken here
+
+Neither was caused by this work and neither was touched.
+
+- **`npx playwright test` cannot start.** `playwright.config.ts` imports
+  `lovable-agent-playwright-config`, which is not installed and is a 0.0.0
+  placeholder on npm. It fails the same way on the pre-existing leaderboard
+  spec. A `playwright.local.config.ts` was added beside it so the tests above
+  could actually run. It also pins an installed headless shell, because the
+  revision Playwright wants will not download here.
+- **`npx eslint` cannot lint TypeScript**, dying on
+  `@typescript-eslint/no-unused-expressions`. Pre-existing, reproduces on
+  untouched files.

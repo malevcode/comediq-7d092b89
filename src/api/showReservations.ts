@@ -52,6 +52,10 @@ export interface ShowReservation {
   ticket_code?: string | null;
   ticket_no?: number | null;
   claimed_at?: string | null;
+  /** 2026-12-07: the number printed on the ticket, unique site-wide. */
+  ticket_serial?: number | null;
+  cancelled_at?: string | null;
+  checked_in_at?: string | null;
 }
 
 /** A show plus the one ticket a person holds for it. */
@@ -276,4 +280,201 @@ export function buildShowIcs(show: MalevShow): string {
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n');
+}
+
+/* ------------------------- the ticket, v2 ------------------------- */
+/*
+ * Added 2026-12-07 for the ticket redesign. Everything above is left alone:
+ * reserve_show_ticket_v2 and claim_ticket still do the reserving and claiming.
+ */
+
+/** One ticket and its show, as show_ticket_for_key returns them. */
+export interface TicketView {
+  id: string;
+  name: string;
+  party_size: number;
+  ticket_code: string | null;
+  ticket_no: number | null;
+  ticket_serial: number | null;
+  source: string | null;
+  laughpass: boolean | null;
+  cancelled_at: string | null;
+  checked_in_at: string | null;
+  user_id: string | null;
+  show_id: string;
+  show_title: string;
+  show_date: string;
+  show_time: string | null;
+  doors_time: string | null;
+  venue_name: string | null;
+  venue_address: string | null;
+  show_number: number | null;
+}
+
+/**
+ * The next night that is actually happening, skipping cancelled dates.
+ *
+ * Replaces fetchNextMalevShow for the ticket page. That one had no filter on
+ * is_active or status, so a skipped Saturday (2026-10-24 and 2026-10-31 are
+ * both stored as is_active false, status cancelled) would have been advertised
+ * as the next show. It also picked up the recurring parent row, which shares
+ * its date with the first instance.
+ */
+export async function fetchNextMalevShowV2(): Promise<MalevShow | null> {
+  const { data, error } = await (supabase as any).rpc('next_malev_show');
+  if (error) throw new Error(error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  return (row as MalevShow | null) ?? null;
+}
+
+/** "Show #14", counted in Saturdays from the base Adam sets in the admin. */
+export async function fetchMalevShowNumber(showId: string): Promise<number | null> {
+  const { data, error } = await (supabase as any).rpc('malev_show_number', { p_show_id: showId });
+  if (error) return null;
+  return typeof data === 'number' ? data : null;
+}
+
+/**
+ * Open a ticket from /t/<key>, where key is the QR code or the ticket number.
+ *
+ * A code works for anybody holding it. A number only works for the person it
+ * belongs to, because numbers are guessable and the ticket carries a name.
+ */
+export async function fetchTicketByKey(key: string): Promise<TicketView | null> {
+  const { data, error } = await (supabase as any).rpc('show_ticket_for_key', { p_key: key });
+  if (error) throw new Error(error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  return (row as TicketView | null) ?? null;
+}
+
+/** "Can't make it?" Frees the spot without deleting the row. */
+export async function cancelReservation(code: string): Promise<'cancelled' | 'already' | 'unknown'> {
+  const { data, error } = await (supabase as any).rpc('cancel_show_reservation', { p_code: code });
+  if (error) throw new Error(error.message);
+  return (data as 'cancelled' | 'already' | 'unknown') ?? 'unknown';
+}
+
+/** The door marks somebody in. Admins only; the function checks again. */
+export async function checkInReservation(id: string, inDoor = true): Promise<string | null> {
+  const { data, error } = await (supabase as any).rpc('check_in_show_reservation', { p_id: id, p_in: inDoor });
+  if (error) throw new Error(error.message);
+  return (data as string | null) ?? null;
+}
+
+/* --------------------------- calendar --------------------------- */
+
+/** The show's start and end as plain local parts, so no time zone maths leaks in. */
+function showClock(show: { show_date: string; show_time?: string | null }) {
+  const date = show.show_date.slice(0, 10);
+  const match = (show.show_time ?? '20:00').trim().match(/^(\d{1,2}):(\d{2})/);
+  const hour = match ? Number(match[1]) : 20;
+  const minute = match ? match[2] : '00';
+  return {
+    date: date.replace(/-/g, ''),
+    start: `${String(hour).padStart(2, '0')}${minute}00`,
+    end: `${String((hour + 2) % 24).padStart(2, '0')}${minute}00`,
+  };
+}
+
+/**
+ * A one event .ics with a 2 hour alert.
+ *
+ * buildShowIcs above is kept as it was. This one adds the VALARM and the
+ * ticket link, and is what the ticket screen downloads.
+ */
+export function buildTicketIcs(
+  show: MalevShow,
+  options: { ticketUrl?: string; address?: string | null } = {},
+): string {
+  const { date, start, end } = showClock(show);
+  const where = [show.venue_name, options.address ?? show.venue_address].filter(Boolean).join(', ');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0];
+
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Comediq//Malev and Friends//EN',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    `UID:malev-${show.id}@comediq.com`,
+    `DTSTAMP:${stamp}Z`,
+    `DTSTART;TZID=America/New_York:${date}T${start}`,
+    `DTEND;TZID=America/New_York:${date}T${end}`,
+    `SUMMARY:${show.title}`,
+    `LOCATION:${where}`,
+    `DESCRIPTION:Your spot is reserved.${options.ticketUrl ? ` Your ticket: ${options.ticketUrl}` : ''}`,
+    'BEGIN:VALARM',
+    'TRIGGER:-PT2H',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:Malev & Friends in 2 hours',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+}
+
+/**
+ * An "add to Google Calendar" link.
+ *
+ * Google takes the times as UTC. New York is UTC-5 in winter and UTC-4 on
+ * daylight time, worked out from the date itself rather than assumed, because
+ * this show runs all year.
+ */
+export function googleCalendarUrl(
+  show: MalevShow,
+  options: { ticketUrl?: string; address?: string | null } = {},
+): string {
+  const [year, month, day] = show.show_date.slice(0, 10).split('-').map(Number);
+  const match = (show.show_time ?? '20:00').trim().match(/^(\d{1,2}):(\d{2})/);
+  const hour = match ? Number(match[1]) : 20;
+  const minute = match ? Number(match[2]) : 0;
+
+  // Is this date inside US daylight time? Ask the runtime rather than guess.
+  const offsetHours = (() => {
+    const probe = new Date(Date.UTC(year, month - 1, day, 12));
+    const tz = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      timeZoneName: 'short',
+    }).format(probe);
+    return tz.includes('EDT') ? 4 : 5;
+  })();
+
+  const startUtc = new Date(Date.UTC(year, month - 1, day, hour + offsetHours, minute));
+  const endUtc = new Date(startUtc.getTime() + 2 * 60 * 60 * 1000);
+  const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: show.title,
+    dates: `${stamp(startUtc)}/${stamp(endUtc)}`,
+    location: [show.venue_name, options.address ?? show.venue_address].filter(Boolean).join(', '),
+    details: `Your spot is reserved.${options.ticketUrl ? ` Your ticket: ${options.ticketUrl}` : ''}`,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+/** "Sat Dec 12", the way the ticket writes it. */
+export function shortShowDate(showDate: string): string {
+  const [year, month, day] = showDate.slice(0, 10).split('-').map(Number);
+  if (!year || !month || !day) return showDate;
+  return new Date(year, month - 1, day)
+    .toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+    .replace(',', '');
+}
+
+/** Doors is half an hour before the show unless the row says otherwise. */
+export function doorsTimeLabel(show: { doors_time?: string | null; show_time?: string | null }): string {
+  if (show.doors_time) return formatShowTime(show.doors_time) ?? '';
+  const match = (show.show_time ?? '').trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return '';
+  const minutes = Number(match[1]) * 60 + Number(match[2]) - 30;
+  const wrapped = (minutes + 24 * 60) % (24 * 60);
+  const hh = String(Math.floor(wrapped / 60)).padStart(2, '0');
+  const mm = String(wrapped % 60).padStart(2, '0');
+  return formatShowTime(`${hh}:${mm}`) ?? '';
+}
+
+/** A map link that opens the right app on a phone and Google Maps elsewhere. */
+export function mapsUrl(address: string): string {
+  return `https://maps.google.com/?q=${encodeURIComponent(address)}`;
 }

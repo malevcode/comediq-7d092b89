@@ -52,7 +52,13 @@ export function ShowHistoryList() {
             <div className="text-sm text-white/70">
               {ticket.audience_shows ? formatShowDate(ticket.audience_shows.show_date) : '—'}
               {ticket.audience_shows?.venue_name ? ` · ${ticket.audience_shows.venue_name}` : ''}
+              {ticket.ticket_serial ? ` · no. ${String(ticket.ticket_serial).padStart(4, '0')}` : ''}
             </div>
+            {ticket.cancelled_at ? (
+              <div className="text-sm font-semibold" style={{ color: '#FFB4AB' }}>
+                Cancelled
+              </div>
+            ) : null}
           </div>
           {ticket.ticket_code ? (
             <Link
