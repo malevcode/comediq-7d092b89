@@ -82,6 +82,7 @@ import MicSlotSignup from "./pages/MicSlotSignup";
 import GrowthOpportunities from "./pages/GrowthOpportunities";
 import { Navigate } from "react-router-dom";
 import AdvertiseWithUs from "./pages/AdvertiseWithUs";
+import Brands from "./pages/Brands";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Support from "./pages/Support";
 import Terms from "./pages/Terms";
@@ -421,6 +422,7 @@ function AppShell() {
             <Route path="/job-board" element={<Navigate to="/growth" replace />} />
             <Route path="/job-board/create" element={<Navigate to="/growth" replace />} />
             <Route path="/advertise" element={<AdvertiseWithUs />} />
+            <Route path="/brands" element={<Brands />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />

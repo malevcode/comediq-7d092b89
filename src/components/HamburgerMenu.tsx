@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { Home, MicVocal, Eye, User, Book, Menu, Plus, Trophy, Instagram, LogOut } from "lucide-react";
+import { Home, MicVocal, Eye, User, Book, Menu, Plus, Trophy, Instagram, LogOut, Megaphone } from "lucide-react";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { MIC_OF_THE_MONTH_LABEL, micOfTheMonthCta } from "@/config/micOfTheMonth";
@@ -23,6 +23,7 @@ const HamburgerMenu = () => {
     { path: "/open-mics", icon: MicVocal, label: "Perform", subtitle: "Open mics" },
     { path: "/laugh", icon: Eye, label: "Laugh", subtitle: "Shows" },
     { path: "/leaderboard", icon: Trophy, label: MIC_OF_THE_MONTH_LABEL, subtitle: micOfTheMonthCta() },
+    { path: "/#for-brands", icon: Megaphone, label: "For Brands", subtitle: "Comediq Media" },
     ...(user ? [{ path: "/profile", icon: User, label: "Profile", subtitle: "Points and prizes" }] : []),
     ...(isAdmin ? [{ path: "/admintest", icon: Book, label: "Admin", subtitle: undefined }] : []),
   ];

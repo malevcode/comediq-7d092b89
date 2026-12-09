@@ -11,6 +11,7 @@ import { isExternalVotingLink, votingHref, MIC_OF_THE_MONTH_WINNER } from "@/con
 import { micPath } from "@/lib/seoShared";
 import { micRunsOnDate } from "@/utils/micOccurrences";
 import type { OpenMic } from "@/types/openMic";
+import { ForBrandsTeaser, BRANDS_ANCHOR } from "./ForBrands";
 import "./landing.css";
 
 const OpenMicsMap = lazy(() => import("@/components/map/OpenMicsMapRefactored"));
@@ -88,6 +89,7 @@ const Nav = () => {
       <Link key="motm" to={vote} className={voteClass}>Mic of the Month</Link>
     ),
     <a key="hosts" href="#for-hosts" className={voteClass}>For hosts</a>,
+    <a key="brands" href={`#${BRANDS_ANCHOR}`} className={voteClass}>For brands</a>,
   ];
 
   return (
@@ -433,6 +435,7 @@ const Footer = () => (
       <nav className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label="Footer">
         <Link to="/open-mics" className="hover:text-[var(--lp-accent)]">All open mics</Link>
         <Link to="/shows" className="hover:text-[var(--lp-accent)]">Shows</Link>
+        <a href={`#${BRANDS_ANCHOR}`} className="hover:text-[var(--lp-accent)]">For brands</a>
         <Link to="/privacy" className="hover:text-[var(--lp-accent)]">Privacy &amp; Terms</Link>
         <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--lp-accent)]">@comediq.us</a>
       </nav>
@@ -451,6 +454,7 @@ const Landing = () => (
       <TwoDoors />
       <Proof />
       <Hosts />
+      <ForBrandsTeaser />
       <Waitlist />
     </main>
     <Footer />
