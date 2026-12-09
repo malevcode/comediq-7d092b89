@@ -4414,3 +4414,14 @@ Neither was caused by this work and neither was touched.
 - **`npx eslint` cannot lint TypeScript**, dying on
   `@typescript-eslint/no-unused-expressions`. Pre-existing, reproduces on
   untouched files.
+
+## Summarize: For Brands section and /brands page (2026-12-09)
+
+**What it is, simply:** a sign on the homepage that says "brands, we make videos with comedians," and a full page at `/brands` that explains it.
+
+- `src/components/landing/ForBrands.tsx` holds all the words once. `ForBrandsTeaser` is the short homepage version (anchor `#for-brands`, sits above the app waitlist). `ForBrandsDetails` is the full `/brands` page body: pitch, "What you get" bullets, "How it works" in 3 steps.
+- `src/pages/Brands.tsx` is the `/brands` page. Route lives in `src/App.tsx`. Title and description live in `src/lib/seoShared.js` like every other public page.
+- Links named "For brands" sit in the landing nav, landing footer, the mobile menu and SiteFooter. The menu and SiteFooter link to `/#for-brands`.
+- `ScrollToTop` used to always jump to the top on a new page. Now if the address has a `#something`, it scrolls to that section instead. That is what makes `/#for-brands` work from any page.
+- Rule: no pricing and no video counts in this copy.
+- Known issue (not from this change): `npm run lint` crashes on main because the lockfile's typescript-eslint is too old for eslint 9.39.
