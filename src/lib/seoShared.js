@@ -36,6 +36,7 @@ export const PUBLIC_PAGE_META = [
   ["/add-mic", "Submit a Comedy Open Mic & Venue Details | Comediq", "Add a comedy open mic to Comediq. Submit venue details, schedules, stage time, costs and sign-up instructions so local comedians can find your room."],
   ["/add-show", "Submit a Stand-Up Comedy Show | Comediq", "List your stand-up comedy show on Comediq. Add event dates, venue details and ticket links to help local comedy fans discover your next show."],
   ["/advertise", "Advertise to Comedians & Comedy Fans | Comediq", "Promote your comedy venue, event or brand to comedians and comedy fans. Explore Comediq banner advertising and sponsor placements for your campaign."],
+  ["/brands", "Comediq Media | Comedians for brand content", "Working stand up comedians make street interviews, sketches and short form video for brands, matched to the customers you sell to."],
   ["/privacy", "Comediq Privacy Policy & Terms of Service", "Read Comediq's privacy policy and terms of service. Learn how comedian data is collected, used and protected, including SMS notification disclosures."],
   ["/blog", "Stand-Up Comedy Blog & Open Mic Guides | Comediq", "Read Comediq's stand-up comedy blog for open mic guides, performance tips and stories for comedians in NYC, Hudson Valley, Los Angeles and Austin."],
   ["/terms", "Comediq Terms of Service", "Read the terms for using Comediq: accounts, community mic listings, user content, Full Pass membership, set recordings and account deletion."],
