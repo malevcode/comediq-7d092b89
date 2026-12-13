@@ -2196,6 +2196,34 @@
         "slots_enabled": false,
         "cover_image_url": "https://comediq.us/images/sinners-anonymous-flier.jpg"
       }
+    },
+    {
+      "note": "New weekly mic at Brooklyn Improv, hosted by Don Charles (@dnchrls_). Adam, 2026-12-12, sent a screenshot of a DM from Don Charles sharing his own Instagram story (dnchrls_): 'NEW MIC @brooklynimprov. SUNDAYS 400PM-515PM (signups open 330PM). 3MIN / BUCKET / 1 ITEM. BOOKING WATCHES. Starts Sun 12/13. I'm hosting it.' Adam then wrote only 'New mic to add', so this is read as that mic (ASSUMPTION; if he meant a different mic, this one is still correct from the story). Starts tomorrow, Sunday 2026-12-13, so no 'Starts' label was added: a Sunday mic first shows on Sunday anyway. Name is time-first. End 5:15 PM is stated on the story. Cost '1 item minimum' is the story's '1 ITEM'; set length '3' is its '3MIN'; sign-up is a bucket, with sign-ups opening at 3:30 PM. 'Booking watches' is copied as written in other_rules (the story does not explain it). Venue, address, neighborhood, type and coordinates are copied from the other Brooklyn Improv rows (The Mic, Save the Last Mic). Searched active and inactive rows: no other mic by Don Charles or @dnchrls_ and no other Sunday 4 PM Brooklyn Improv mic exists. Status trial.",
+      "row": {
+        "open_mic": "4 Brooklyn Improv Mic",
+        "day": "Sunday",
+        "start_time": "4:00 PM",
+        "latest_end_time": "5:15 PM",
+        "venue_name": "Brooklyn Improv",
+        "location": "64 N 9th St, Brooklyn, NY 11249",
+        "borough": "Brooklyn",
+        "neighborhood": "Williamsburg",
+        "venue_type": "Comedy Club",
+        "cost": "1 item minimum",
+        "stage_time": "3",
+        "sign_up_instructions": "Bucket. Sign-ups open at 3:30 PM.",
+        "other_rules": "Booking watches.",
+        "hosts_organizers": "Don Charles",
+        "changes_updates": "@dnchrls_",
+        "city": "New York",
+        "status": "trial",
+        "frequency": "weekly",
+        "signup_method": "in_person",
+        "signup_enabled": false,
+        "slots_enabled": false,
+        "latitude": 40.720893820152,
+        "longitude": -73.959871369395
+      }
     }
   ]
 }
