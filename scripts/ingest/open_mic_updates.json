@@ -2198,7 +2198,7 @@
       }
     },
     {
-      "note": "New weekly mic at Brooklyn Improv, hosted by Don Charles (@dnchrls_). Adam, 2026-12-12, sent a screenshot of a DM from Don Charles sharing his own Instagram story (dnchrls_): 'NEW MIC @brooklynimprov. SUNDAYS 400PM-515PM (signups open 330PM). 3MIN / BUCKET / 1 ITEM. BOOKING WATCHES. Starts Sun 12/13. I'm hosting it.' Adam then wrote only 'New mic to add', so this is read as that mic (ASSUMPTION; if he meant a different mic, this one is still correct from the story). Starts tomorrow, Sunday 2026-12-13, so no 'Starts' label was added: a Sunday mic first shows on Sunday anyway. Name is time-first. End 5:15 PM is stated on the story. Cost '1 item minimum' is the story's '1 ITEM'; set length '3' is its '3MIN'; sign-up is a bucket, with sign-ups opening at 3:30 PM. 'Booking watches' is copied as written in other_rules (the story does not explain it). Venue, address, neighborhood, type and coordinates are copied from the other Brooklyn Improv rows (The Mic, Save the Last Mic). Searched active and inactive rows: no other mic by Don Charles or @dnchrls_ and no other Sunday 4 PM Brooklyn Improv mic exists. Status trial.",
+      "note": "New weekly mic at Brooklyn Improv, hosted by Don Charles (@dnchrls_). Adam, 2026-12-12, sent a screenshot of a DM from Don Charles sharing his own Instagram story (dnchrls_): 'NEW MIC @brooklynimprov. SUNDAYS 400PM-515PM (signups open 330PM). 3MIN / BUCKET / 1 ITEM. BOOKING WATCHES. Starts Sun 12/13. I'm hosting it.' Adam then wrote only 'New mic to add', so this is read as that mic (ASSUMPTION; if he meant a different mic, this one is still correct from the story). Starts tomorrow, Sunday 2026-12-13, so no 'Starts' label was added: a Sunday mic first shows on Sunday anyway. Name is time-first. End 5:15 PM is stated on the story. Cost '1 item minimum' is the story's '1 ITEM'; set length '3' is its '3MIN'; sign-up is a bucket, with sign-ups opening at 3:30 PM. 'Booking watches' is copied as written in other_rules (the story does not explain it). Venue, address, neighborhood, type and coordinates are copied from the other Brooklyn Improv rows (The Mic, Save the Last Mic). Searched active and inactive rows: no other mic by Don Charles or @dnchrls_ and no other Sunday 4 PM Brooklyn Improv mic exists. Status trial. | UPDATED 2026-12-13 from a second story by dnchrls_ (the host's own post, 'hosting tomo 4pm @brooklynimprov'): 'Sunday 12/13, 4:00-5:15pm, Signups at 3:30pm, 3min sets, all bucket pulls, 1 item to attend/participate can be anything including a bottle of water (Booking watches mic)'. It confirms every earlier detail (day, 4:00 to 5:15, 3:30 sign-ups, 3 minutes, bucket) and adds three things, now written in: the item can be anything (a bottle of water counts), every spot is a bucket pull, and the booking line reads 'Booking watches mic', so other_rules says 'Booking watches the mic.'",
       "row": {
         "open_mic": "4 Brooklyn Improv Mic",
         "day": "Sunday",
@@ -2209,10 +2209,10 @@
         "borough": "Brooklyn",
         "neighborhood": "Williamsburg",
         "venue_type": "Comedy Club",
-        "cost": "1 item minimum",
+        "cost": "1 item minimum (can be anything, even a bottle of water)",
         "stage_time": "3",
-        "sign_up_instructions": "Bucket. Sign-ups open at 3:30 PM.",
-        "other_rules": "Booking watches.",
+        "sign_up_instructions": "Sign-ups at 3:30 PM. Bucket pulls for every spot.",
+        "other_rules": "3 minute sets. 1 item to attend or participate, and it can be anything, including a bottle of water. Booking watches the mic.",
         "hosts_organizers": "Don Charles",
         "changes_updates": "@dnchrls_",
         "city": "New York",
