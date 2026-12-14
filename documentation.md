@@ -4518,3 +4518,22 @@ be different.
 ## Summarize
 
 - Added `comediq.com/media`, a full-screen view of comediqmedia.com.
+
+## Session: hosts can see their own host records (Grisly Pear / Karan)
+
+Karan Mehra (Grisly Pear) wrote in November that he claimed his mics but "can't edit" and his host
+dashboard was empty. Findings, checked against the live database on 2026-12-14:
+
+- He is a verified host of all 21 Grisly Pear mics. The "3 of 21" message was from before the
+  Nov 26 fix that approves claims on the spot, so his earlier claims were still pending.
+- Editing works for him: `host_update_mics` ran for his account in a pretend edit that was rolled back.
+- The empty dashboard was a real bug. `mic_hosts` had row level security forced on with **no
+  policies**, so the website could not read any host record, so every host looked like a
+  non-host (no Manage tab, empty dashboard). The docs already listed this as "found, not fixed".
+- **Fix (add-only):** the policy `mic_hosts_select_own` lets a signed-in person read only the
+  rows where `user_id` is their own. Tested before and after on the live database in rolled-back
+  blocks: Karan reads his 24 rows and none of anyone else's, and a direct insert is still blocked.
+  Writes stay closed: the claim functions are still the only way in.
+  File: `supabase/migrations/20261214120000_mic_hosts_select_own.sql` (already applied live).
+- Still not applied live: `20261210120000_hosted_mic_cannot_be_claimed.sql` (the `hosted_mic_ids()`
+  function does not exist in the live database).
