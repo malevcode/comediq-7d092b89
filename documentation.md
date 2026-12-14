@@ -4537,3 +4537,35 @@ dashboard was empty. Findings, checked against the live database on 2026-12-14:
   File: `supabase/migrations/20261214120000_mic_hosts_select_own.sql` (already applied live).
 - Still not applied live: `20261210120000_hosted_mic_cannot_be_claimed.sql` (the `hosted_mic_ids()`
   function does not exist in the live database).
+
+## 2026-12-14: The Skip button (anyone can say "this mic is skipping this week")
+
+**What it is:** a new button on every mic card, next to the check and the flag. Mic cancellations used to reach us as Instagram stories and screenshots. Now any signed-in comic can tap Skip.
+
+**How it works:**
+
+1. Tap Skip, confirm in the little popup. The database function `skip_mic_night` adds a skipped date for that mic's next night (today counts). The button turns light red.
+2. Everyone else sees the mic as skipping too, because the site, the map and the `/cancelled` page all read the same table, `mic_skips`.
+3. It ends one of two ways. **The week passes:** a skip is a dated row and nothing reads a past date, so it just goes away. **Someone hits the check:** the check button runs `reconfirm_mic_night`, which removes skips that a comic tapped.
+4. Skips set by a host or an admin are never removed by the check. A new column, `mic_skips.source`, tells them apart (`user_report` or the default `host`).
+
+**Safety:** you must be signed in. One account can add at most 10 skips a day. The tap goes through a database function, so the table itself stays closed to everyone else.
+
+**Limits to know about:**
+
+- It guesses "next night" from the mic's weekday. For a mic that runs every other week, a skip can land on a week it was not running anyway.
+- One person can mark a mic skipping, and one check from anyone undoes it. That is on purpose.
+- Only the website has the button. The mobile app already hides skipped nights but has no Skip button yet.
+- The older discovery cards (`ConfirmReportButtons`) did not get the button, only the main mic cards.
+
+**Also today:** Digiii (Mon 7:30 PM at Crystal Lake) was skipped for 12/14 and 12/28 by hand from its Instagram story.
+
+**Files:** `supabase/migrations/20261214230000_community_mic_skip.sql` (already applied live), `src/hooks/useMicSkipNight.ts`, `src/components/mic/MicActionBar.tsx`, `src/hooks/useMicSkips.ts`.
+
+**Tested:** in a rolled-back block: first tap skips, second tap says already skipped, the check removes the user skip, a host skip survives, signed out is refused. Typecheck clean.
+
+## Summarize
+
+- Added the Skip button and two database functions. Anyone signed in can mark a mic skipping this week; the check or the end of the week undoes it.
+- Skipped Digiii for 12/14 and 12/28 from a host story.
+- Moved the weekly SESH review to Mondays 11:58 AM, read the Grisly Pear calendars (four fixes found, waiting on a yes), and changed all Flop House Register links to flophousecomedy.com/openmics.

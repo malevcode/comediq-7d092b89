@@ -1,9 +1,10 @@
 import { slugify } from "@/lib/seoShared";
-import { ThumbsUp, ThumbsDown, MapPin, Send, ExternalLink, Check, Flag, Instagram, CalendarPlus } from "lucide-react";
+import { ThumbsUp, ThumbsDown, MapPin, Send, ExternalLink, Check, Flag, Instagram, CalendarPlus, CalendarX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMicRatings, type SharedMicRatingData } from "@/hooks/useMicRatings";
 import { useMicConfirmReport } from "@/hooks/useMicConfirmReport";
+import { useMicSkipNight } from "@/hooks/useMicSkipNight";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -104,6 +105,7 @@ export default function MicActionBar({
   const navigate = useNavigate();
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
   const [reportDialogOpen, setReportDialogOpen] = useState(false);
+  const [skipDialogOpen, setSkipDialogOpen] = useState(false);
 
   const { userRating, ratingCounts, rateMic, removeRating, isRating } = useMicRatings(micUniqueIdentifier, sharedRatings);
   const {
@@ -114,6 +116,8 @@ export default function MicActionBar({
     isConfirming,
     isReporting,
   } = useMicConfirmReport(micUniqueIdentifier, lastConfirmedAt);
+  const { skippedThisWeek, userSkippedThisWeek, skipNight, reconfirmNight, isSkipping, isReconfirming } =
+    useMicSkipNight(micUniqueIdentifier);
 
   const isUpvoted = userRating === "like";
   const isDownvoted = userRating === "dislike";
@@ -182,7 +186,9 @@ export default function MicActionBar({
 
   const openConfirmDialog = () => {
     if (!requireAuth("confirm mics")) return;
-    if (confirmedThisMonth) return;
+    // The check is also how a comic says a skipped mic is back on, so a mic
+    // that is already confirmed this month can still be reconfirmed.
+    if (confirmedThisMonth && !userSkippedThisWeek) return;
     setConfirmDialogOpen(true);
   };
 
@@ -192,8 +198,40 @@ export default function MicActionBar({
     setReportDialogOpen(true);
   };
 
+  const openSkipDialog = () => {
+    if (!requireAuth("skip a mic")) return;
+    if (skippedThisWeek) return;
+    setSkipDialogOpen(true);
+  };
+
+  const handleSkipMic = async () => {
+    try {
+      await skipNight();
+      toast({
+        title: "Marked as skipping",
+        description: `Thanks. ${micName} shows as skipping this week until someone confirms it is on.`,
+      });
+      setSkipDialogOpen(false);
+    } catch (error: any) {
+      console.error("Could not skip mic:", error);
+      toast({
+        title: "Error",
+        description: error?.message || "Could not mark this mic as skipping.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleConfirmMic = async () => {
     try {
+      if (userSkippedThisWeek) {
+        await reconfirmNight();
+        toast({ title: "Back on", description: `${micName} is no longer marked as skipping.` });
+        // Count the monthly confirm too, unless it was already counted.
+        if (!confirmedThisMonth) await confirmMic();
+        setConfirmDialogOpen(false);
+        return;
+      }
       const result = await confirmMic();
       if (result.status === "already_confirmed") {
         toast({
@@ -340,11 +378,27 @@ export default function MicActionBar({
           variant="ghost"
           size="sm"
           onClick={openConfirmDialog}
-          disabled={confirmedThisMonth || isConfirming}
-          className={cn(quietIconClass, "disabled:opacity-70", confirmedThisMonth && "text-green-300")}
-          aria-label={confirmedThisMonth ? "Confirmed this month" : "Confirm mic is active"}
+          disabled={(confirmedThisMonth && !userSkippedThisWeek) || isConfirming || isReconfirming}
+          className={cn(quietIconClass, "disabled:opacity-70", confirmedThisMonth && !userSkippedThisWeek && "text-green-300")}
+          aria-label={
+            userSkippedThisWeek
+              ? "Confirm mic is on this week"
+              : confirmedThisMonth
+                ? "Confirmed this month"
+                : "Confirm mic is active"
+          }
         >
           <Check className="w-4 h-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={openSkipDialog}
+          disabled={skippedThisWeek || isSkipping}
+          className={cn(quietIconClass, "disabled:opacity-100", skippedThisWeek && "bg-red-300/30 text-red-200 hover:bg-red-300/30")}
+          aria-label={skippedThisWeek ? "Marked as skipping this week" : "Tell people this mic is skipping this week"}
+        >
+          <CalendarX className="w-4 h-4" />
         </Button>
         <Button
           variant="ghost"
@@ -381,6 +435,25 @@ export default function MicActionBar({
           </Button>
           <Button onClick={handleConfirmMic} disabled={isConfirming}>
             Yes, confirm
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+    <Dialog open={skipDialogOpen} onOpenChange={setSkipDialogOpen}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Skipping this week?</DialogTitle>
+          <DialogDescription>
+            Tell everyone {micName} is not running its next night. It turns red for everyone until the week
+            ends or someone hits the check to say it is on.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setSkipDialogOpen(false)}>
+            Cancel
+          </Button>
+          <Button variant="destructive" onClick={handleSkipMic} disabled={isSkipping}>
+            Yes, it is skipping
           </Button>
         </DialogFooter>
       </DialogContent>
