@@ -21,6 +21,8 @@ export interface MicSkip {
   mic_id: string;
   skip_date: string;
   reason: string | null;
+  /** 'user_report' = a comic tapped Skip; anything else was set by a host or admin. */
+  source?: string | null;
 }
 
 /** Postgres / PostgREST codes meaning "that migration is not applied here". */
@@ -35,7 +37,7 @@ export async function fetchUpcomingMicSkips(): Promise<MicSkip[]> {
   const today = new Date().toISOString().slice(0, 10);
   const { data, error } = await (supabase as any)
     .from("mic_skips")
-    .select("id, mic_id, skip_date, reason")
+    .select("id, mic_id, skip_date, reason, source")
     .gte("skip_date", today);
 
   if (error) {
