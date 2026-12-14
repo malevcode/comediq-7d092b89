@@ -4481,3 +4481,21 @@ will set it false the next time the applier runs.
 - Screenshots at zoom 12, 14, 16, mobile width: `docs/design/map-styles/screenshots/`.
   `site-openmics-map-mobile.png` is the running site at 390px wide, signed out,
   showing Game Day with the venue bubbles over it.
+
+## 2026-12-14: The Cancelled page (comediq.com/cancelled)
+
+**What it is:** a notice board. It tells you which mics are skipping, cancelled or changed, so you do not walk to a dark room.
+
+**How it works:**
+
+1. When anyone turns a mic off or changes its day, time, venue, address or price, the database writes a note in `mic_edit_history` (the `log_mic_public_changes` trigger).
+2. Skipped nights are already stored in `mic_skips`.
+3. The page asks the database one question, `mic_changes()`, and lists the answers: skipping today, skipped in the next 14 days, cancelled in the last 30 days, changed in the last 30 days.
+4. If you are signed in, your saved mics come first.
+
+**Limit:** cancellations and changes from before this day were not recorded. Only the Gnihton cancellation was added by hand.
+
+## Summarize
+
+- Built `/cancelled` with a footer link (`src/pages/MicChanges.tsx`, migration `20261214190000_mic_changes.sql`).
+- The migration is already applied to Supabase. It only adds things.
