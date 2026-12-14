@@ -4,6 +4,8 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { format, parseISO } from 'date-fns';
 import { useTheme } from 'next-themes';
+import { useMapTheme } from '@/hooks/useMapTheme';
+import { gameMapStyle } from '@/utils/gameMapStyle';
 import { AudienceShow } from '@/api/audienceShows';
 import { getMapboxToken } from './MapInitializer';
 import { getShowTypeColor, SHOW_TYPE_COLORS } from './MapUtils';
@@ -28,6 +30,12 @@ type VenueFeatureProperties = {
 const NYC_CENTER: [number, number] = [-73.9352, 40.7308];
 const LIGHT_MAP_STYLE = 'mapbox://styles/mapbox/streets-v12';
 const DARK_MAP_STYLE = 'mapbox://styles/mapbox/dark-v11';
+/** Game Day / Game Night, as on the main map. False for the old looks above. */
+const USE_GAME_MAP = true;
+const GAME_MAP_STYLES = {
+  day: gameMapStyle('day') as unknown as mapboxgl.Style,
+  night: gameMapStyle('night') as unknown as mapboxgl.Style,
+};
 const EMPTY_FEATURE_COLLECTION: FeatureCollection<Point, VenueFeatureProperties> = {
   type: 'FeatureCollection',
   features: [],
@@ -70,12 +78,15 @@ const AudienceShowsMap: React.FC<AudienceShowsMapProps> = ({ shows }) => {
   const { resolvedTheme } = useTheme();
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
-  const mapStyleRef = useRef<string>(LIGHT_MAP_STYLE);
+  const mapStyleRef = useRef<string | mapboxgl.Style>(LIGHT_MAP_STYLE);
 
   const [mapReady, setMapReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [bottomSheet, setBottomSheet] = useState<{ venueName: string; shows: AudienceShow[] } | null>(null);
-  const mapStyle = resolvedTheme === 'dark' ? DARK_MAP_STYLE : LIGHT_MAP_STYLE;
+  const { theme: gameTheme } = useMapTheme();
+  const mapStyle: string | mapboxgl.Style = USE_GAME_MAP
+    ? GAME_MAP_STYLES[gameTheme]
+    : resolvedTheme === 'dark' ? DARK_MAP_STYLE : LIGHT_MAP_STYLE;
 
   const venueGroups = useMemo<VenueGroup[]>(() => {
     const map = new Map<string, VenueGroup>();

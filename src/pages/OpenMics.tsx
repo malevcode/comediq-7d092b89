@@ -88,6 +88,10 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
   // visitor who prefers the map is not sent back to the list every time.
   // First visit, or unreadable storage, means list.
   const [viewMode, setViewMode] = useState<'list' | 'map'>(() => readSavedViewMode());
+  const [mapOpened, setMapOpened] = useState(viewMode === 'map');
+  useEffect(() => {
+    if (viewMode === 'map') setMapOpened(true);
+  }, [viewMode]);
   // Desktop (>= 1024px) gets the split view; phone and tablet keep the
   // full-bleed map. See docs/design/storytime-redesign/WEB_AND_HOST_PLAN.md.
   const isDesktop = useIsDesktop();
@@ -947,8 +951,11 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
         )}
       </div>
           </>
-        ) : (
-          <>
+        ) : null}
+        {/* Mapbox bills per map load, so the map is created the first time the
+            Map view opens and then kept alive, hidden while the list shows. */}
+        {mapOpened && (
+          <div style={{ display: viewMode === 'map' ? undefined : 'none' }}>
             {/* Desktop map: list on the left, map on the right, per
                 docs/design/storytime-redesign-v3/WebMap.dc.html. The phone
                 keeps the full-bleed map with the bottom sheet below. */}
@@ -1086,7 +1093,7 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
                 ))}
               </DiscoverySheet>
             </Tabs>
-          </>
+          </div>
         )}
       </div>
       {selectedMic && (
