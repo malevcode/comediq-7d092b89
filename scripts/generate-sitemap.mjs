@@ -32,6 +32,7 @@ const routes = [
   { path: "/growth", source: "src/pages/GrowthOpportunities.tsx" },
   { path: "/add-mic", source: "src/pages/AddMic.tsx" },
   { path: "/add-show", source: "src/pages/AddShow.tsx" },
+  { path: "/media", source: "src/pages/Media.tsx" },
   { path: "/advertise", source: "src/pages/AdvertiseWithUs.tsx" },
   { path: "/privacy", source: "src/pages/PrivacyPolicy.tsx" },
   { path: "/terms", source: "src/pages/Terms.tsx" },
