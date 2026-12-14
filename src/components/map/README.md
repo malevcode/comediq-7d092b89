@@ -16,6 +16,8 @@ those coordinates directly.
 ## Tokens
 
 - `VITE_MAPBOX_TOKEN` is public and used for browser Mapbox rendering.
+- Restrict that public token by URL in the Mapbox console to comediq.com, www.comediq.com and the Lovable preview domains (*.lovable.app, *.lovableproject.com).
+- Free tiers: 25,000 mobile MAU and 50,000 web map loads a month. Check console.mapbox.com/account/statistics monthly.
 - Coordinate jobs do not use Mapbox tokens; they use ArcGIS geocoding.
 
 ## Coordinate Jobs

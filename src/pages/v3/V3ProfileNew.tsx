@@ -8,6 +8,8 @@ import { VenueBubble } from '@/components/v3/V3Primitives';
 import { ShowHistoryList } from '@/components/tickets/ShowHistoryList';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAccountType } from '@/hooks/useAccountType';
+import { useMapTheme } from '@/hooks/useMapTheme';
+import { MAP_THEME_SETTINGS } from '@/utils/gameMapStyle';
 import { fetchUserProfile } from '@/api/profiles';
 import {
   buildHeatMap,
@@ -82,6 +84,7 @@ function Tile({ to, label, glyph }: { to: string; label: string; glyph: React.Re
 export default function V3ProfileNew() {
   const { user, subscriptionPlan } = useAuth();
   const { isAudience, isProducer, isComedian } = useAccountType();
+  const { setting: mapThemeSetting, setSetting: setMapThemeSetting } = useMapTheme();
 
   const { data: profile } = useQuery({
     queryKey: ['userProfile', user?.id],
@@ -387,6 +390,37 @@ export default function V3ProfileNew() {
             </div>
           </Card>
         ) : null}
+
+        {/* Map look. Auto follows the role: Night for comedians, Day for
+            everyone else. Saved to profiles.map_theme. */}
+        <Card>
+          <CardLabel>Map look</CardLabel>
+          <p className="m-0 mb-3 text-[15px]" style={{ color: '#AEB9D6' }}>
+            Auto: Night for comedians, Day for everyone else.
+          </p>
+          <div className="flex gap-2" role="group" aria-label="Map look">
+            {MAP_THEME_SETTINGS.map(({ value, label }) => {
+              const on = mapThemeSetting === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={on}
+                  aria-label={value === 'auto' ? 'Map look: Auto, by role' : `Map look: ${label}`}
+                  onClick={() => void setMapThemeSetting(value)}
+                  className="h-11 flex-1 rounded-full text-sm font-bold"
+                  style={
+                    on
+                      ? { background: v3colors.sky, color: v3colors.ink }
+                      : { background: 'rgba(255,255,255,0.10)', color: v3colors.cream }
+                  }
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </Card>
 
         {/* Nothing from the old tabbed profile is lost. */}
         <div className="mt-2">

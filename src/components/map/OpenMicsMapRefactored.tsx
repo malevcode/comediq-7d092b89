@@ -5,6 +5,8 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Info } from 'lucide-react';
 import { useTheme } from 'next-themes';
+import { useMapTheme } from '@/hooks/useMapTheme';
+import { gameMapStyle } from '@/utils/gameMapStyle';
 import { OpenMic } from '@/types/openMic';
 import { LocationService } from './LocationService';
 import { MapControls } from './MapControls';
@@ -154,6 +156,19 @@ const EMPTY_FEATURE_COLLECTION: FeatureCollection<Point, MicFeatureProperties> =
 };
 const LIGHT_MAP_STYLE = 'mapbox://styles/mapbox/streets-v12';
 const DARK_MAP_STYLE = 'mapbox://styles/mapbox/dark-v11';
+
+/**
+ * The game-style looks, Game Day and Game Night (src/utils/gameMapStyle.ts),
+ * built in code over the Mapbox Streets v8 tiles: no Studio style, no extra
+ * API calls. Comedians get Night, everyone else Day, and Profile can override
+ * it. This replaces following the system's light or dark setting on the map.
+ * Set to false for the previous streets-v12 / dark-v11 looks, kept above.
+ */
+const USE_GAME_MAP = true;
+const GAME_MAP_STYLES = {
+  day: gameMapStyle('day') as unknown as mapboxgl.Style,
+  night: gameMapStyle('night') as unknown as mapboxgl.Style,
+};
 
 function parseCoordinate(value: unknown): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
@@ -367,7 +382,7 @@ const OpenMicsMapRefactored = ({
   const mapShellRef = useRef<HTMLDivElement | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
-  const mapStyleRef = useRef<string>(LIGHT_MAP_STYLE);
+  const mapStyleRef = useRef<string | mapboxgl.Style>(LIGHT_MAP_STYLE);
   const popupRef = useRef<mapboxgl.Popup | null>(null);
   const userLocationMarkerRef = useRef<mapboxgl.Marker | null>(null);
   const hasRequestedLocationRef = useRef(false);
@@ -382,7 +397,10 @@ const OpenMicsMapRefactored = ({
   const [locationLoading, setLocationLoading] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [legendOpen, setLegendOpen] = useState(false);
-  const mapStyle = resolvedTheme === 'dark' ? DARK_MAP_STYLE : LIGHT_MAP_STYLE;
+  const { theme: gameTheme } = useMapTheme();
+  const mapStyle: string | mapboxgl.Style = USE_GAME_MAP
+    ? GAME_MAP_STYLES[gameTheme]
+    : resolvedTheme === 'dark' ? DARK_MAP_STYLE : LIGHT_MAP_STYLE;
   const bubbleMarkersRef = useRef<mapboxgl.Marker[]>([]);
   // A minute-ticking clock, so "Happening now" stops saying that when the mic
   // actually ends rather than when the visitor happens to reload.
