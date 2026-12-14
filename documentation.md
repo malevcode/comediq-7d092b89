@@ -4470,4 +4470,14 @@ will set it false the next time the applier runs.
   www.comediq.com and the Lovable preview domains (see `MapInitializer.ts`).
 - **Mapbox free tiers:** 25,000 mobile MAU and 50,000 web map loads a month.
   Check console.mapbox.com/account/statistics monthly.
+- Markers sized to the marker spec: 36px circles, 42px for a Comediq-run room
+  (the real logo when the venue has one), shows as rounded squares, all the
+  same size on screen at every zoom. Featured is the sky ring, not a bigger
+  bubble. 36px is under a 44px tap target, so the hit area is held at 44px
+  separately (`HITBOX_PX` in `src/components/map/venueBubbleImages.ts`).
+- The public token's URL restriction and the free tiers are also written down
+  in `MAPBOX_SETUP.md`, next to the setup steps, so whoever sets the token up
+  next sees them.
 - Screenshots at zoom 12, 14, 16, mobile width: `docs/design/map-styles/screenshots/`.
+  `site-openmics-map-mobile.png` is the running site at 390px wide, signed out,
+  showing Game Day with the venue bubbles over it.

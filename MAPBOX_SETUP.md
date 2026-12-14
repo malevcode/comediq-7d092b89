@@ -11,6 +11,32 @@ VITE_MAPBOX_TOKEN=pk.eyJ1IjoieW91cnVzZXJuYW1lIiwiYSI6ImNpejY4NXVycTA2emYycXBndHR
 
 3. **Get your token** from [https://account.mapbox.com/access-tokens/](https://account.mapbox.com/access-tokens/)
 
+## Restrict the token to our domains
+
+The public token is visible in the browser, so the URL restriction on the
+token is what keeps someone else from spending our quota. Set it in the Mapbox
+console at account.mapbox.com/access-tokens, on the token itself, under **URL
+restrictions**:
+
+```
+https://comediq.com/*
+https://*.comediq.com/*
+<the Lovable preview domain for this project>
+```
+
+Keep that list in step with wherever the site is actually served. The same note
+lives next to the code in `src/components/map/MapInitializer.ts`.
+
+## Watch the bill
+
+Free tiers are **25,000 mobile monthly active users** and **50,000 web map
+loads a month**. Check console.mapbox.com/account/statistics monthly.
+
+A map load is counted when a map is created, not per minute it is open, so the
+site creates the map the first time the Map view is opened and then keeps it
+mounted. Changing the Game Day / Game Night look calls `setStyle` on the
+existing map, which is a repaint, not another load.
+
 ## How to Get Your Mapbox Token
 
 1. Go to [https://account.mapbox.com/access-tokens/](https://account.mapbox.com/access-tokens/)

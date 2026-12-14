@@ -14,9 +14,22 @@ import type { Venue } from '@/utils/venues';
  * Comediq blue. Everything is blue, white or cream.
  */
 
-/** Screen diameters, in CSS pixels. Both are comfortably over a 44px tap target. */
-export const BUBBLE_PX = 44;
+/**
+ * Screen diameters, in CSS pixels, per the marker spec: 36px circles, 42px for
+ * a Comediq-run room. The same size on screen at every zoom.
+ *
+ * Note: 36px is under a 44px tap target, so the layer's hit area is widened to
+ * HITBOX_PX rather than left at the art's size.
+ *
+ * FEATURED_PX is kept for the older path and is no longer what sizes a
+ * featured bubble: featured is the sky ring, drawn at the venue's own radius.
+ */
+export const BUBBLE_PX = 36;
+export const COMEDIQ_PX = 42;
 export const FEATURED_PX = 56;
+
+/** What a bubble answers clicks and taps over, whatever the art measures. */
+export const HITBOX_PX = 44;
 
 const RING = 2;
 const FEATURED_RING = 3;
@@ -54,7 +67,9 @@ export function bubbleSpecFor(venue: Venue, featured: boolean): BubbleSpec {
   const logoUrl = venue.iconUrl || venue.bannerUrl || null;
   const useQ = !logoUrl && venue.tier === 'comediq';
   const square = Boolean(venue.isShow);
-  const size = featured ? FEATURED_PX : BUBBLE_PX;
+  // Two sizes only: a Comediq-run room is the bigger circle, everything else
+  // the smaller one. Featured is the ring, not a bigger bubble.
+  const size = venue.tier === 'comediq' ? COMEDIQ_PX : BUBBLE_PX;
 
   // The id has to change whenever the drawing would, or the map reuses a
   // stale image.
