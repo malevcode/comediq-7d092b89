@@ -4449,3 +4449,25 @@ Nobody had signed up for 12/17, so there was nobody to tell.
 One loose end left deliberately: `slots_enabled` is still `true` in the database.
 It does nothing while the mic is inactive with sign-ups off, and the ingest file
 will set it false the next time the applier runs.
+
+## Summarize: Game Day and Game Night maps (2026-12-14)
+
+- The main map (`OpenMicsMapRefactored`, so /perform, /v3/map and the desktop
+  split) and /shows/map now draw two game-style looks from
+  `src/utils/gameMapStyle.ts`, built in code over Mapbox Streets v8 tiles: no
+  Studio style, no new paid service, no extra API calls. Designs and mockup are
+  in `docs/design/map-styles/`. The old streets-v12 / dark-v11 looks stay behind
+  `USE_GAME_MAP`.
+- Comedians get Game Night; audience, producers and signed-out visitors get Game
+  Day. Profile has a "Map look: Auto / Day / Night" card, saved to the add-only
+  column `profiles.map_theme` (default 'auto'). This replaces following the
+  system's light or dark setting on the map only.
+- Dev only: `?mapTheme=day|night` and `?mapRole=comedian` pick a look without
+  signing in.
+- Cost guard: on /perform the map is created the first time Map is shown and
+  kept alive (hidden) when switching back to List.
+- Restrict the public Mapbox token by URL in the Mapbox console to comediq.com,
+  www.comediq.com and the Lovable preview domains (see `MapInitializer.ts`).
+- **Mapbox free tiers:** 25,000 mobile MAU and 50,000 web map loads a month.
+  Check console.mapbox.com/account/statistics monthly.
+- Screenshots at zoom 12, 14, 16, mobile width: `docs/design/map-styles/screenshots/`.

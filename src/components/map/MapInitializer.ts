@@ -1,6 +1,12 @@
 /**
  * MapInitializer only handles Mapbox token retrieval.
  * Browser map rendering uses a public Mapbox token; address geocoding stays in backend/offline jobs.
+ *
+ * Cost guard: the public token must be URL-restricted in the Mapbox console
+ * (console.mapbox.com/account/access-tokens) to comediq.com, www.comediq.com
+ * and the Lovable preview domains (*.lovable.app, *.lovableproject.com), so a copied token cannot be
+ * used to rack up map loads elsewhere. Free tiers: 50,000 web map loads and
+ * 25,000 mobile MAU a month; check console.mapbox.com/account/statistics monthly.
  */
 
 import { supabase } from '@/integrations/supabase/client';
