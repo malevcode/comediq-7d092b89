@@ -4499,3 +4499,22 @@ will set it false the next time the applier runs.
 
 - Built `/cancelled` with a footer link (`src/pages/MicChanges.tsx`, migration `20261214190000_mic_changes.sql`).
 - The migration is already applied to Supabase. It only adds things.
+
+## 2026-12-14: The Media page (comediq.com/media)
+
+**What it is:** the Comediq Media website, shown inside comediq.com.
+
+**How it works:** think of a window. `comediq.com/media` is a window that looks
+straight at `comediqmedia.com`. There is only one real page, so the two can never
+be different.
+
+- **To change the page:** edit the `street-stories-studio` project and click
+  Publish in Lovable. Both addresses update. Do not edit it in this project.
+- The window is `src/pages/Media.tsx`. `src/App.tsx` shows it with no Comediq
+  menu or popups on top.
+- **Limit:** Google reads the words from comediqmedia.com, not from
+  comediq.com/media. If comediqmedia.com is down, /media is blank.
+
+## Summarize
+
+- Added `comediq.com/media`, a full-screen view of comediqmedia.com.

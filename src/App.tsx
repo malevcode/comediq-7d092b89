@@ -100,6 +100,7 @@ import CanonicalTag from "@/components/CanonicalTag";
 import SetBuildPrivacy from "./pages/SetBuildPrivacy";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
+import Media from "./pages/Media";
 
 
 const queryClient = new QueryClient({
@@ -465,7 +466,11 @@ function AppShell() {
   );
 }
 
-const App = () => (
+// /media skips the whole app shell so no banner, popup or nav covers the
+// embedded Comediq Media page. Link to it with a plain <a href>, not <Link>.
+const isMediaPage = () => window.location.pathname.replace(/\/+$/, "") === "/media";
+
+const App = () => isMediaPage() ? <Media /> : (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <PointsSyncWrapper>
