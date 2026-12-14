@@ -1765,7 +1765,7 @@
       }
     },
     {
-      "note": "New SESH Comedy one-time pop-up, Sat Nov 28 7:00 PM. Adam, 2026-11-23, from the SESH sign-up page (55 Chrystie St). 12 spots, 5 minute sets, $5, one hour. Venue, neighborhood, type and rules are the same as the other SESH pop-ups, with the new 6 hour release policy. No per-mic link on the page, so signup_url is the sign-up page. After 2026-11-28 the row is inert but still exists.",
+      "note": "Adam, 2026-12-14, screenshots of the SESH sign-up page (https://seshcomedy.com/mics.php, 'Thu 5:30 / 11 open, Fri 5:30 / 10 open, Sat 7:00 / 12 open'). The weekly review routine ran 2026-12-14 and added nothing, so these were entered by hand. Sat Dec 19 7:00 PM, 12 of 12 open. Same database row as the earlier Saturday 7:00 pop-up: date moves to 2026-12-19. End time 8:00 PM assumed (every SESH mic is one hour; the screenshot only showed the 7:00 start). After 2026-12-19 the row is inert but still exists. | Earlier note: New SESH Comedy one-time pop-up, Sat Nov 28 7:00 PM. Adam, 2026-11-23, from the SESH sign-up page (55 Chrystie St). 12 spots, 5 minute sets, $5, one hour. Venue, neighborhood, type and rules are the same as the other SESH pop-ups, with the new 6 hour release policy. No per-mic link on the page, so signup_url is the sign-up page. After 2026-11-28 the row is inert but still exists.",
       "row": {
         "open_mic": "7 SESH Open Mic",
         "day": "Saturday",
@@ -1783,7 +1783,7 @@
         "city": "New York",
         "status": "trial",
         "frequency": "one_off",
-        "frequency_custom_text": "dates 2026-11-28",
+        "frequency_custom_text": "dates 2026-12-19",
         "signup_method": "online",
         "signup_url": "https://seshcomedy.com/mics.php",
         "signup_enabled": false,
@@ -1791,7 +1791,7 @@
       }
     },
     {
-      "note": "New one-time pop-up mic. Adam, 2026-11-17: 'we need to add these as 1 time pop up mics on comediq', from the SESH Comedy open mic sign-up page https://seshcomedy.com/mics.php (SESH Comedy, 55 Chrystie St, NYC) read by Adam on 2026-11-17 at 3:50 PM. One-time pop-up mics are stored with frequency one_off and the exact date in frequency_custom_text ('dates YYYY-MM-DD', per documentation.md), so each shows only on that date and never on later weeks of the same weekday. This is Thursday 2026-11-19 5:30 PM-6:30 PM, sign-up anchor #m23 on that page (each mic has its own anchor; Adam's link was the last one, #m28). Venue, hours, cost, 5 minute sets and rules are from the page. NOT on the page, so left out or inferred: the zip code (not invented), the neighborhood (Lower East Side, my inference from the address), the venue type (Other), any host handle. No coordinates, so it has no map pin until the geocoder runs. Status trial. After 2026-11-19 the row is inert (nothing shows it) but still exists.",
+      "note": "Adam, 2026-12-14, screenshots of the SESH sign-up page (https://seshcomedy.com/mics.php, 'Thu 5:30 / 11 open, Fri 5:30 / 10 open, Sat 7:00 / 12 open'). The weekly review routine ran 2026-12-14 and added nothing, so these were entered by hand. Thu Dec 17 5:30-6:30 PM, 11 of 12 open. Same database row as the earlier Thursday 5:30 pop-up (new_mics matches name+day+time): date moves to 2026-12-17, text refreshed to the current policy. After 2026-12-17 the row is inert but still exists. | Earlier note: New one-time pop-up mic. Adam, 2026-11-17: 'we need to add these as 1 time pop up mics on comediq', from the SESH Comedy open mic sign-up page https://seshcomedy.com/mics.php (SESH Comedy, 55 Chrystie St, NYC) read by Adam on 2026-11-17 at 3:50 PM. One-time pop-up mics are stored with frequency one_off and the exact date in frequency_custom_text ('dates YYYY-MM-DD', per documentation.md), so each shows only on that date and never on later weeks of the same weekday. This is Thursday 2026-11-19 5:30 PM-6:30 PM, sign-up anchor #m23 on that page (each mic has its own anchor; Adam's link was the last one, #m28). Venue, hours, cost, 5 minute sets and rules are from the page. NOT on the page, so left out or inferred: the zip code (not invented), the neighborhood (Lower East Side, my inference from the address), the venue type (Other), any host handle. No coordinates, so it has no map pin until the geocoder runs. Status trial. After 2026-11-19 the row is inert (nothing shows it) but still exists.",
       "row": {
         "open_mic": "5:30 SESH Open Mic",
         "day": "Thursday",
@@ -1804,14 +1804,14 @@
         "venue_type": "Other",
         "cost": "$5",
         "stage_time": "5 minutes",
-        "sign_up_instructions": "Sign up online, $5 holds your spot (the waitlist is free): https://seshcomedy.com/mics.php#m23. Canceled and refunded if fewer than 8 sign up an hour before.",
-        "other_rules": "Each mic needs 8 sign-ups: if it has fewer than 8 one hour before start, it is canceled and everyone is refunded. $5 holds your spot (paid when you sign up); the waitlist is free and you have 30 minutes to pay if a spot opens. Release your spot before the mic starts for a full refund. Stay for the whole mic. No-shows sit out 14 days. 12 spots, 5 minute sets, one hour long.",
+        "sign_up_instructions": "Sign up online, $5 holds your spot (the waitlist is free): https://seshcomedy.com/mics.php. Release at least 6 hours before for a full refund. Canceled and refunded if fewer than 8 sign up an hour before.",
+        "other_rules": "Each mic needs 8 sign-ups: if it has fewer than 8 one hour before start, it is canceled and everyone is refunded. $5 holds your spot (paid when you sign up); the waitlist is free and you have 30 minutes to pay if a spot opens. Release your spot at least 6 hours before the mic for a full refund. Cancel within 6 hours and you are still refunded but sit out 2 weeks. Stay for the whole mic. No-shows get no refund and sit out 2 weeks. 12 spots, 5 minute sets, one hour long.",
         "city": "New York",
         "status": "trial",
         "frequency": "one_off",
-        "frequency_custom_text": "dates 2026-11-19",
+        "frequency_custom_text": "dates 2026-12-17",
         "signup_method": "online",
-        "signup_url": "https://seshcomedy.com/mics.php#m23",
+        "signup_url": "https://seshcomedy.com/mics.php",
         "signup_enabled": false,
         "slots_enabled": false
       }
@@ -2224,6 +2224,32 @@
         "slots_enabled": false,
         "latitude": 40.720893820152,
         "longitude": -73.959871369395
+      }
+    },
+    {
+      "note": "Adam, 2026-12-14, screenshots of the SESH sign-up page (https://seshcomedy.com/mics.php, 'Thu 5:30 / 11 open, Fri 5:30 / 10 open, Sat 7:00 / 12 open'). The weekly review routine ran 2026-12-14 and added nothing, so these were entered by hand. New row: Fri Dec 18 5:30-6:30 PM, 10 of 12 open (no earlier Friday 5:30 pop-up existed). Copied from the other SESH pop-ups. After 2026-12-18 the row is inert but still exists.",
+      "row": {
+        "open_mic": "5:30 SESH Open Mic",
+        "day": "Friday",
+        "start_time": "5:30 PM",
+        "latest_end_time": "6:30 PM",
+        "venue_name": "SESH Comedy",
+        "location": "55 Chrystie St, New York, NY",
+        "borough": "Manhattan",
+        "neighborhood": "Lower East Side",
+        "venue_type": "Other",
+        "cost": "$5",
+        "stage_time": "5 minutes",
+        "sign_up_instructions": "Sign up online, $5 holds your spot (the waitlist is free): https://seshcomedy.com/mics.php. Release at least 6 hours before for a full refund. Canceled and refunded if fewer than 8 sign up an hour before.",
+        "other_rules": "Each mic needs 8 sign-ups: if it has fewer than 8 one hour before start, it is canceled and everyone is refunded. $5 holds your spot (paid when you sign up); the waitlist is free and you have 30 minutes to pay if a spot opens. Release your spot at least 6 hours before the mic for a full refund. Cancel within 6 hours and you are still refunded but sit out 2 weeks. Stay for the whole mic. No-shows get no refund and sit out 2 weeks. 12 spots, 5 minute sets, one hour long.",
+        "city": "New York",
+        "status": "trial",
+        "frequency": "one_off",
+        "frequency_custom_text": "dates 2026-12-18",
+        "signup_method": "online",
+        "signup_url": "https://seshcomedy.com/mics.php",
+        "signup_enabled": false,
+        "slots_enabled": false
       }
     }
   ]
