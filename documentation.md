@@ -4414,3 +4414,38 @@ Neither was caused by this work and neither was touched.
 - **`npx eslint` cannot lint TypeScript**, dying on
   `@typescript-eslint/no-unused-expressions`. Pre-existing, reproduces on
   untouched files.
+
+## Session: the Gnihton Thursday mic is closed for good (2026-12-14)
+
+The venue cancelled it permanently. A new 1-minute mic elsewhere will be its own
+listing, not this row.
+
+**The database was already done** before this session: `open_mics_historical`
+(`21c4c8b9-8cc2-42d6-8a60-2534c75dfdaf`) was already `active = false`,
+`signup_enabled = false`, and every `mic_signup_events` row for it, including
+Thu 2026-12-17, was already `is_active = false`. Nothing needed writing there.
+
+Two things were not done, and both would have bitten later:
+
+- **`public/mics.json` still listed it**, under its old name "6 Gnihton Gdrink".
+  That file is the static fallback the site falls back to, so the mic was still
+  reachable there. Regenerated with `node scripts/export-mics.mjs`, which
+  filters on `active = true`; it is gone from `mics.json` and `venues.json`.
+- **`scripts/ingest/open_mic_updates.json` would have switched sign-ups back
+  on.** The applier re-asserts the whole file on every push to main, and this
+  mic's entry set `signup_enabled: true` and `slots_enabled: true`. The entry is
+  kept, not deleted, and now sets `active`, `signup_enabled` and `slots_enabled`
+  to false, so the file agrees with the database instead of fighting it.
+
+**Mic of the Day needed no change.** `mic_of_the_day_standing` still has this mic
+on day_of_week 4, and that row was left alone, because `motd_resolve` guards the
+standing pick with `motd_mic_is_out`, which already excludes any mic that is not
+`active`. Checked: Thursdays 12/17, 12/24, 12/31 and 1/7 all resolve to
+`mic_id: null, state: "open"`. The separate `motd_weekly_defaults` table (read by
+`resolve_motd_for`) never pointed at this mic.
+
+Nobody had signed up for 12/17, so there was nobody to tell.
+
+One loose end left deliberately: `slots_enabled` is still `true` in the database.
+It does nothing while the mic is inactive with sign-ups off, and the ingest file
+will set it false the next time the applier runs.
