@@ -2315,6 +2315,32 @@
         "latitude": 40.72983735275,
         "longitude": -74.000792323612
       }
+    },
+    {
+      "note": "New Comic Strip Live Tuesday mic. Adam, 2026-12-15, pasted the reply to his email to dfcomicstriplive@gmail.com (thread 'Comic Strip Live mics on Comediq'): 'The Tues mic runs to 7:30. Yes, it starts at 6 PM. The correct email is dfcomicstriplive@gmail.com. The amount of time varies depending on how many people show up. From 5-10 minutes.' So: Tuesday 6:00 to 7:30 PM, set length 5-10 minutes by turnout, sign-up by email at that address. NOT in the reply, so carried from Adam's own email (what DF told him in 2024) and not reconfirmed: cost $14 cash with a drink. NOT known, so left blank: the host's name or handle and the room's own name for the mic (the name is a placeholder in the time-first shape: start time, venue, 'Mic'). Venue, address and map pin copied from the venue's other Comic Strip Live mic. Status trial. Not yet decided: whether the same email also replaces gladyscomedy@yahoo.com on the Thursday Gladys Simon mic, and the 'every other Saturday at 5 PM' mic DF mentioned (no price, end time, name or which Saturdays given).",
+      "row": {
+        "open_mic": "6 Comic Strip Live Mic",
+        "day": "Tuesday",
+        "start_time": "6:00 PM",
+        "latest_end_time": "7:30 PM",
+        "venue_name": "Comic Strip Live",
+        "location": "1568 2nd Ave, New York, NY 10028, United States",
+        "borough": "Manhattan",
+        "neighborhood": "UES",
+        "venue_type": "Comedy club",
+        "cost": "$14 cash, includes a drink",
+        "stage_time": "5-10 minutes",
+        "sign_up_instructions": "Sign up by email: dfcomicstriplive@gmail.com",
+        "other_rules": "Time on stage depends on how many people show up: 5 to 10 minutes.",
+        "city": "New York",
+        "status": "trial",
+        "frequency": "weekly",
+        "signup_method": "other",
+        "signup_enabled": false,
+        "slots_enabled": false,
+        "latitude": 40.774826798949,
+        "longitude": -73.95361553596
+      }
     }
   ]
 }

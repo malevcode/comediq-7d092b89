@@ -4584,3 +4584,17 @@ Left alone, to ask Karan: Midtown Sunday 4:00 PM, PaulZach Tuesday 5:45 and 7:00
 ## Summarize
 
 - Calendars were compared by hand and four differences applied. No automatic calendar sync exists.
+
+## 2026-12-15: Comic Strip Live Tuesday mic added (from the venue's reply)
+
+Adam emailed Comic Strip Live's booker (dfcomicstriplive@gmail.com) to check the venue's mics. The reply said: the Tuesday mic starts at 6 PM and runs to 7:30, time on stage is 5 to 10 minutes depending on turnout, and the correct email is dfcomicstriplive@gmail.com.
+
+- **Added:** "6 Comic Strip Live Mic", Tuesday 6:00 to 7:30 PM, 5-10 minutes, sign up by email at that address. Status trial.
+- **Carried from 2024, not reconfirmed:** cost $14 cash with a drink.
+- **Placeholders:** the name (the room never gave one) and no host listed.
+- **Waiting on Adam:** does the same email replace `gladyscomedy@yahoo.com` on the Thursday Gladys Simon mic? And the "every other Saturday at 5 PM" mic needs a price, end time, name and which Saturdays before it can be added.
+- **Not answered by the reply:** Wednesday, Thursday and Friday questions.
+
+## Summarize
+
+- Added the Comic Strip Live Tuesday mic from the venue's reply. Two follow-ups are open (Thursday email, the every-other-Saturday mic).
