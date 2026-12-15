@@ -155,12 +155,13 @@
     },
     {
       "unique_identifier": "046b9a55-cc32-4fbc-8393-5eff7c70fef8",
-      "note": "Grisly Pear Midtown: rename venue, add the weekly cancellations calendar and the 1 item minimum",
+      "note": "Adam, 2026-12-15: read the Grisly Pear public Google calendars (bit.ly/pearvillage, bit.ly/pearmidtown; the club's own live source of truth) against Comediq for 12/14 to 12/21. Midtown Tuesday 10:30 PM runs to 12:00 AM on the calendar (was 12:15 AM). | Earlier note: Grisly Pear Midtown: rename venue, add the weekly cancellations calendar and the 1 item minimum",
       "set": {
         "venue_name": "Grisly Pear Midtown",
         "signup_url": "https://bit.ly/pearmidtown",
         "sign_up_instructions": "Check https://bit.ly/pearmidtown for cancellations. $5 cash + 1 item. Show up, go up.",
-        "cost": "$5 cash + 1 item"
+        "cost": "$5 cash + 1 item",
+        "latest_end_time": "12:00 AM"
       }
     },
     {
@@ -275,12 +276,13 @@
     },
     {
       "unique_identifier": "9d19c23c-4ee7-4b8c-9113-35c122dee271",
-      "note": "Grisly Pear Midtown: rename venue, add the weekly cancellations calendar and the 1 item minimum",
+      "note": "Adam, 2026-12-15: read the Grisly Pear public Google calendars (bit.ly/pearvillage, bit.ly/pearmidtown; the club's own live source of truth) against Comediq for 12/14 to 12/21. Midtown Saturday 4:00 PM runs 4:00 to 6:00 PM on the calendar (was 5:30 PM). | Earlier note: Grisly Pear Midtown: rename venue, add the weekly cancellations calendar and the 1 item minimum",
       "set": {
         "venue_name": "Grisly Pear Midtown",
         "signup_url": "https://bit.ly/pearmidtown",
         "sign_up_instructions": "Check https://bit.ly/pearmidtown for cancellations. $5 cash + 1 item. Show up, go up.",
-        "cost": "$5 cash + 1 item"
+        "cost": "$5 cash + 1 item",
+        "latest_end_time": "6:00 PM"
       }
     },
     {
@@ -305,12 +307,13 @@
     },
     {
       "unique_identifier": "c320a2ba-cb08-4807-bba0-268bbc6b5e4a",
-      "note": "Grisly Pear Midtown: rename venue, add the weekly cancellations calendar and the 1 item minimum",
+      "note": "Adam, 2026-12-15: read the Grisly Pear public Google calendars (bit.ly/pearvillage, bit.ly/pearmidtown; the club's own live source of truth) against Comediq for 12/14 to 12/21. Midtown Tuesday 9:00 PM runs 9:00 to 10:30 PM on the calendar (was 10:45 PM). | Earlier note: Grisly Pear Midtown: rename venue, add the weekly cancellations calendar and the 1 item minimum",
       "set": {
         "venue_name": "Grisly Pear Midtown",
         "signup_url": "https://bit.ly/pearmidtown",
         "sign_up_instructions": "Check https://bit.ly/pearmidtown for cancellations. $5 cash + 1 item. Show up, go up.",
-        "cost": "$5 cash + 1 item"
+        "cost": "$5 cash + 1 item",
+        "latest_end_time": "10:30 PM"
       }
     },
     {
@@ -1328,12 +1331,12 @@
       }
     },
     {
-      "note": "New Spanish-only mic at Grisly Pear Midtown, Sundays at 2:00",
+      "note": "Adam, 2026-12-15: read the Grisly Pear public Google calendars (bit.ly/pearvillage, bit.ly/pearmidtown; the club's own live source of truth) against Comediq for 12/14 to 12/21. The calendar's Spanish-language mic (Sundays, titled 'GP Midtown Spanish-Language Open Mic') runs 2:00 to 4:00 PM (was 3:30 PM). Name left as is. | Earlier note: New Spanish-only mic at Grisly Pear Midtown, Sundays at 2:00",
       "row": {
         "open_mic": "Comedia Times Square (Spanish-Only Mic)",
         "day": "Sunday",
         "start_time": "2:00 PM",
-        "latest_end_time": "3:30 PM",
+        "latest_end_time": "4:00 PM",
         "venue_name": "Grisly Pear Midtown",
         "location": "243 W 54th St, New York, NY 10019, USA",
         "borough": "Manhattan",
@@ -2251,6 +2254,66 @@
         "signup_url": "https://seshcomedy.com/mics.php",
         "signup_enabled": false,
         "slots_enabled": false
+      }
+    },
+    {
+      "note": "Adam, 2026-12-15: read the Grisly Pear public Google calendars (bit.ly/pearvillage, bit.ly/pearmidtown; the club's own live source of truth) against Comediq for 12/14 to 12/21. New on the Village calendar (created 2026-12-12): a weekly Saturday 4:00 to 5:30 PM mic, not on Comediq. Fields copied from the Village Saturday 2:00 PM mic (same room, cost, rules, host handle and map pin). Named like its Village siblings. Status trial until the club confirms.",
+      "row": {
+        "open_mic": "GP Village Open Mic",
+        "day": "Saturday",
+        "start_time": "4:00 PM",
+        "latest_end_time": "5:30 PM",
+        "venue_name": "Grisly Pear Village",
+        "location": "107 MacDougal St, New York, NY",
+        "borough": "Manhattan",
+        "neighborhood": "Greenwich Village",
+        "venue_type": "Bar",
+        "cost": "$5 cash + 1 item",
+        "stage_time": "5 minutes",
+        "sign_up_instructions": "Check https://bit.ly/pearvillage for cancellations. $5 cash + 1 item. Show up, go up.",
+        "signup_url": "https://bit.ly/pearvillage",
+        "other_rules": "Cash only, sign up in person, show up sign up",
+        "hosts_organizers": "@grislypear",
+        "changes_updates": "@grislypear",
+        "city": "New York",
+        "status": "trial",
+        "frequency": "weekly",
+        "signup_method": "in_person",
+        "signup_enabled": false,
+        "slots_enabled": false,
+        "slot_duration_minutes": 5,
+        "latitude": 40.72983735275,
+        "longitude": -74.000792323612
+      }
+    },
+    {
+      "note": "Adam, 2026-12-15: read the Grisly Pear public Google calendars (bit.ly/pearvillage, bit.ly/pearmidtown; the club's own live source of truth) against Comediq for 12/14 to 12/21. New on the Village calendar (created 2026-12-12): a weekly Sunday 4:00 to 5:30 PM mic, not on Comediq. Fields copied from the Village Sunday 2:00 PM mic (same room, cost, rules, host handle and map pin). Named like its Village siblings. Status trial until the club confirms.",
+      "row": {
+        "open_mic": "GP Village Open Mic",
+        "day": "Sunday",
+        "start_time": "4:00 PM",
+        "latest_end_time": "5:30 PM",
+        "venue_name": "Grisly Pear Village",
+        "location": "107 MacDougal St, New York, NY",
+        "borough": "Manhattan",
+        "neighborhood": "Greenwich Village",
+        "venue_type": "Bar",
+        "cost": "$5 cash + 1 item",
+        "stage_time": "5 minutes",
+        "sign_up_instructions": "Check https://bit.ly/pearvillage for cancellations. $5 cash + 1 item. Show up, go up.",
+        "signup_url": "https://bit.ly/pearvillage",
+        "other_rules": "Cash only, sign up in person, show up sign up",
+        "hosts_organizers": "@grislypear",
+        "changes_updates": "@grislypear",
+        "city": "New York",
+        "status": "trial",
+        "frequency": "weekly",
+        "signup_method": "in_person",
+        "signup_enabled": false,
+        "slots_enabled": false,
+        "slot_duration_minutes": 5,
+        "latitude": 40.72983735275,
+        "longitude": -74.000792323612
       }
     }
   ]
