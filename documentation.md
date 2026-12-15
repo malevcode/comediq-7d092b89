@@ -4598,3 +4598,27 @@ Adam emailed Comic Strip Live's booker (dfcomicstriplive@gmail.com) to check the
 ## Summarize
 
 - Added the Comic Strip Live Tuesday mic from the venue's reply. Two follow-ups are open (Thursday email, the every-other-Saturday mic).
+
+## 2026-12-15: Not Booked Mic is now Golden Pen Mic
+
+Comic Strip Live's Friday 6:00 PM mic was "Not Booked Mic". Vinnie Pedi now runs it as Golden Pen Mic. Adam said to fix and merge it on 2026-12-15, so it is applied through the batch file on merge. The migration file was not run.
+
+**What changes:** the name, and the mic's own account (the handle on the card) becomes `@golden_pen_mic`. `@vinnie_pedi` stays as the person running it, so the page shows both ("Hosted by @vinnie_pedi, @golden_pen_mic").
+
+**Sign-ups move too (Adam confirmed):** the sign-up text now says sign-up is posted every Thursday by `@golden_pen_mic` (it said `@wedidnotgetbookedmic`). Same wording otherwise.
+
+**What does not change:**
+- The web address. A mic's address comes from a stored `slug`, not from its name, and the database only fills the slug when it is empty. So `/mic/not-booked-mic` keeps working and no redirect is needed.
+- Day, time, price, drink and set length.
+
+**One trap, avoided:** the batch file that the website applies on every merge already had an entry for this mic setting `changes_updates` to `@vinnie_pedi`. Leaving it would have quietly put the old handle back the next time any batch merged. That entry is rewritten in place to the new values.
+
+**How to apply:** merging the pull request applies it, because the batch workflow writes to the database on merge. The new file `supabase/migrations/20261215120000_golden_pen_mic_rename.sql` is the same change as one scoped, repeatable update, for anyone who prefers to apply it by hand. It was not run.
+
+**Not changed, worth knowing:** `public/mics.json` is rebuilt by the workflow after the apply, so it was left alone (it is one 1 MB line). The old "Active in August" note on this mic is stale. The mic page's header pill says "Free" even though the cost is $7; that is a display quirk older than this change.
+
+**Tests:** `node --test scripts/ingest/golden_pen_mic.test.mjs` (6 tests; 3 fail before the change, all pass after). Checked in a local copy of the site: `/mic/not-booked-mic` shows Golden Pen Mic with both handles, and the Comic Strip Live venue page lists it.
+
+## Summarize
+
+- Golden Pen Mic rename merged 2026-12-15 (rebased onto main after the Comic Strip Live Tuesday PR). Applied through the batch file; the migration file was not run.
