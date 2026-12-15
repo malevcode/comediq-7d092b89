@@ -4569,3 +4569,18 @@ dashboard was empty. Findings, checked against the live database on 2026-12-14:
 - Added the Skip button and two database functions. Anyone signed in can mark a mic skipping this week; the check or the end of the week undoes it.
 - Skipped Digiii for 12/14 and 12/28 from a host story.
 - Moved the weekly SESH review to Mondays 11:58 AM, read the Grisly Pear calendars (four fixes found, waiting on a yes), and changed all Flop House Register links to flophousecomedy.com/openmics.
+
+## 2026-12-15: Grisly Pear calendars checked against Comediq
+
+Read both public Google calendars (the club's source of truth) for 12/14 to 12/21 and compared them with the database. Fixed what the calendar clearly says:
+
+- Midtown Tuesday 9:00 PM now ends 10:30 PM, and Tuesday 10:30 PM ends 12:00 AM (were 15 minutes too long).
+- Midtown Saturday 4:00 PM now ends 6:00 PM (was 5:30).
+- The Spanish mic (Sundays 2:00 PM) now ends 4:00 PM (was 3:30).
+- Added two new weekly Village mics, Saturday 4:00 PM and Sunday 4:00 PM (5:30 PM end), created on the calendar on 12/12. Status trial.
+
+Left alone, to ask Karan: Midtown Sunday 4:00 PM, PaulZach Tuesday 5:45 and 7:00 PM, and Midtown Monday 12/14 are on Comediq but not on the calendar for those dates. Only one week was read, so holiday weeks are unchecked. This is a one-time check, not a sync: nothing reads the calendars automatically yet.
+
+## Summarize
+
+- Calendars were compared by hand and four differences applied. No automatic calendar sync exists.
