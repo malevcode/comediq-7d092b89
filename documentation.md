@@ -4601,7 +4601,7 @@ Adam emailed Comic Strip Live's booker (dfcomicstriplive@gmail.com) to check the
 
 ## 2026-12-15: Not Booked Mic is now Golden Pen Mic
 
-Comic Strip Live's Friday 6:00 PM mic was "Not Booked Mic". Vinnie Pedi now runs it as Golden Pen Mic. This is prepared in a pull request and **not applied yet**.
+Comic Strip Live's Friday 6:00 PM mic was "Not Booked Mic". Vinnie Pedi now runs it as Golden Pen Mic. Adam said to fix and merge it on 2026-12-15, so it is applied through the batch file on merge. The migration file was not run.
 
 **What changes:** the name, and the mic's own account (the handle on the card) becomes `@golden_pen_mic`. `@vinnie_pedi` stays as the person running it, so the page shows both ("Hosted by @vinnie_pedi, @golden_pen_mic").
 
@@ -4621,4 +4621,4 @@ Comic Strip Live's Friday 6:00 PM mic was "Not Booked Mic". Vinnie Pedi now runs
 
 ## Summarize
 
-- Prepared the Golden Pen Mic rename (batch entry, one hard-coded name, migration file, tests). Nothing applied to production.
+- Golden Pen Mic rename merged 2026-12-15 (rebased onto main after the Comic Strip Live Tuesday PR). Applied through the batch file; the migration file was not run.
