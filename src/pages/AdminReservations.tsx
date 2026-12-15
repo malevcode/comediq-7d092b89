@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import SEO from '@/components/SEO';
 import { useAuth } from '@/contexts/AuthContext';
+import { SELECT_CLASS_COMPACT, selectStyle } from '@/theme/selectStyle';
 import { v3colors, V3_DISPLAY_STYLE } from '@/theme/v3';
 import {
   checkInReservation,
@@ -100,10 +101,10 @@ export default function AdminReservations() {
     return <div className="p-8 font-dmsans">Not authorized. You are not an admin.</div>;
   }
 
-  const selectStyle = {
+  // The shared dropdown look, so the arrow sits inside the box here too.
+  const selectBase = {
     border: `1px solid ${v3colors.borderField}`,
     color: v3colors.ink,
-    height: 44,
     background: v3colors.white,
   };
 
@@ -132,8 +133,8 @@ export default function AdminReservations() {
               id="filter-show"
               value={showFilter}
               onChange={(event) => setShowFilter(event.target.value)}
-              className="rounded-xl px-3 text-base"
-              style={selectStyle}
+              className={SELECT_CLASS_COMPACT}
+              style={selectStyle(selectBase)}
             >
               <option value="all">Every show</option>
               {shows.map(([id, label]) => (
@@ -153,8 +154,8 @@ export default function AdminReservations() {
               id="filter-source"
               value={sourceFilter}
               onChange={(event) => setSourceFilter(event.target.value as 'all' | ReservationSource)}
-              className="rounded-xl px-3 text-base"
-              style={selectStyle}
+              className={SELECT_CLASS_COMPACT}
+              style={selectStyle(selectBase)}
             >
               {SOURCES.map((option) => (
                 <option key={option.value} value={option.value}>

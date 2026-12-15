@@ -6,6 +6,7 @@ import { List, Map as MapIcon, Search } from "lucide-react";
 import SEO from "@/components/SEO";
 import HistoricalVenueMap from "@/components/venue/HistoricalVenueMap";
 import VenueDealForm from "@/components/venue/VenueDealForm";
+import { VenueRevival } from "@/components/venue/VenueRevival";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   approvedDealsQueryKey,
@@ -16,12 +17,21 @@ import {
   venueHistoryQueryKey,
   type VenueHistoryRow,
 } from "@/api/venueHistory";
+import {
+  fetchRevivalComments,
+  groupRevival,
+  revivalCommentsQueryKey,
+  type RevivalComment,
+  type RevivalSummary,
+} from "@/api/venueRevival";
+import { SELECT_CLASS, selectStyle } from "@/theme/selectStyle";
 import { v3colors, V3_DISPLAY_STYLE } from "@/theme/v3";
 import {
   EMPTY_VENUE_FILTERS,
   filterVenues,
   formatDoorPrice,
   formatMonthYear,
+  inactiveLabel,
   isApproximateDate,
   judgeMinimum,
   judgeSplit,
@@ -120,6 +130,9 @@ function VenueCard({
   canSeeDeals,
   isOpen,
   onToggleForm,
+  comments,
+  summary,
+  highlight,
 }: {
   row: VenueHistoryRow;
   openToNew: ReturnType<typeof openToNewVerdict>;
@@ -127,6 +140,9 @@ function VenueCard({
   canSeeDeals: boolean;
   isOpen: boolean;
   onToggleForm: () => void;
+  comments: RevivalComment[];
+  summary: RevivalSummary | undefined;
+  highlight: boolean;
 }) {
   const where = [row.neighborhood, row.borough].filter(Boolean).join(", ");
   const lastMic = lastMicLabel(row);
@@ -135,11 +151,15 @@ function VenueCard({
   const door = deal ? formatDoorPrice(deal) : null;
   const listed = listedForLabel(row);
   const approximate = isApproximateDate(row.first_listed_at);
+  const wentQuiet = inactiveLabel(row);
 
   return (
     <article
       className="rounded-2xl bg-white p-4"
-      style={{ border: `1px solid ${v3colors.border}` }}
+      style={{
+        border: `1px solid ${highlight ? v3colors.royal : v3colors.border}`,
+        boxShadow: highlight ? `0 0 0 2px ${v3colors.surfaceBlue}` : undefined,
+      }}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
@@ -172,6 +192,7 @@ function VenueCard({
             {openToNew.estimated ? " (estimated)" : ""}
           </Chip>
         )}
+        {summary?.isLead && <Chip tone="solid">Someone is trying to revive this</Chip>}
       </div>
 
       {lastMic && (
@@ -180,6 +201,20 @@ function VenueCard({
           {row.last_mic_ended_reason ? `. ${row.last_mic_ended_reason}` : ""}
         </p>
       )}
+
+      {wentQuiet && (
+        <p className="mt-1 text-sm" style={{ color: v3colors.bodyInk }}>
+          <span className="font-semibold">Went inactive:</span> {wentQuiet}
+          {row.last_mic_inactive_note ? ` · ${row.last_mic_inactive_note}` : ""}
+        </p>
+      )}
+
+      <VenueRevival
+        venueSlug={row.slug}
+        venueName={row.name}
+        comments={comments}
+        summary={summary}
+      />
 
       {canSeeDeals && (
         <div className="mt-3">
@@ -224,6 +259,9 @@ export default function HistoricalMics() {
   const [filters, setFilters] = useState<VenueFilters>(EMPTY_VENUE_FILTERS);
   const [sort, setSort] = useState<VenueSort>("most-mics");
   const [formSlug, setFormSlug] = useState<string | null>(null);
+  // Which venue is picked on the map. Not kept in the URL, so a refresh never
+  // comes back still zoomed into one room.
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
 
   const { data: rows = [], isLoading } = useQuery({
     queryKey: venueHistoryQueryKey,
@@ -236,6 +274,18 @@ export default function HistoricalMics() {
     queryFn: fetchOpenToNew,
     staleTime: 5 * 60 * 1000,
   });
+
+  // One read for every card. Public, so this runs signed out too.
+  const { data: revivalComments = [] } = useQuery({
+    queryKey: revivalCommentsQueryKey,
+    queryFn: fetchRevivalComments,
+    staleTime: 60 * 1000,
+  });
+
+  const { byVenue: commentsByVenue, summary: revivalSummary } = useMemo(
+    () => groupRevival(revivalComments),
+    [revivalComments],
+  );
 
   // Deal terms are for signed-in users only.
   const { data: deals = [] } = useQuery({
@@ -264,6 +314,11 @@ export default function HistoricalMics() {
 
   const listOnly = visible.filter((row) => row.latitude === null).length;
 
+  const selectedVenue = useMemo(
+    () => (selectedSlug ? visible.find((row) => row.slug === selectedSlug) ?? null : null),
+    [selectedSlug, visible],
+  );
+
   const toggleView = () =>
     setViewMode((mode) => {
       const next = mode === "list" ? "map" : "list";
@@ -271,8 +326,12 @@ export default function HistoricalMics() {
       return next;
     });
 
-  const set = <K extends keyof VenueFilters>(key: K, value: VenueFilters[K]) =>
+  // Changing a filter lets go of the picked venue, so the map and the list both
+  // go back to showing the whole filtered set.
+  const set = <K extends keyof VenueFilters>(key: K, value: VenueFilters[K]) => {
+    setSelectedSlug(null);
     setFilters((current) => ({ ...current, [key]: value }));
+  };
 
   const fieldStyle = {
     background: v3colors.white,
@@ -292,6 +351,10 @@ export default function HistoricalMics() {
         <p className="mt-2 max-w-2xl text-base" style={{ color: v3colors.muted }}>
           Every venue we have ever tracked that has run an open mic or a show. {rows.length} venues
           in total.
+        </p>
+        <p className="mt-1 max-w-2xl text-base" style={{ color: v3colors.bodyInk }}>
+          The mic graveyard: venues that have run comedy before and could be open to doing it
+          again.
         </p>
         <p className="mt-1 max-w-2xl text-sm" style={{ color: v3colors.mutedSoft }}>
           Listing dates before March 2026 come from our original sheet and are approximate.
@@ -321,8 +384,8 @@ export default function HistoricalMics() {
               value={filters.borough}
               onChange={(event) => set("borough", event.target.value)}
               aria-label="Borough"
-              className="h-11 rounded-xl px-3 text-sm outline-none"
-              style={fieldStyle}
+              className={`${SELECT_CLASS} w-[150px]`}
+              style={selectStyle(fieldStyle)}
             >
               <option value="">All boroughs</option>
               {boroughs.map((borough) => (
@@ -336,8 +399,8 @@ export default function HistoricalMics() {
               value={filters.running}
               onChange={(event) => set("running", event.target.value as VenueFilters["running"])}
               aria-label="Running now or not"
-              className="h-11 rounded-xl px-3 text-sm outline-none"
-              style={fieldStyle}
+              className={`${SELECT_CLASS} w-[200px]`}
+              style={selectStyle(fieldStyle)}
             >
               <option value="all">Running now and past</option>
               <option value="running">Running now</option>
@@ -346,10 +409,13 @@ export default function HistoricalMics() {
 
             <select
               value={sort}
-              onChange={(event) => setSort(event.target.value as VenueSort)}
+              onChange={(event) => {
+                setSelectedSlug(null);
+                setSort(event.target.value as VenueSort);
+              }}
               aria-label="Sort"
-              className="h-11 rounded-xl px-3 text-sm outline-none"
-              style={fieldStyle}
+              className={`${SELECT_CLASS} w-[180px]`}
+              style={selectStyle(fieldStyle)}
             >
               <option value="most-mics">Most mics run</option>
               <option value="longest-listed">Longest listed</option>
@@ -428,24 +494,50 @@ export default function HistoricalMics() {
 
         {viewMode === "map" ? (
           <>
-          <div
-            className="mt-5 overflow-hidden rounded-2xl"
-            style={{ border: `1px solid ${v3colors.border}`, height: 560 }}
-          >
-            <HistoricalVenueMap
-              venues={visible}
-              onSelect={(slug) => {
-                setViewMode("list");
-                saveViewMode("list");
-                setFilters({ ...EMPTY_VENUE_FILTERS, search: rows.find((r) => r.slug === slug)?.name ?? "" });
-              }}
-            />
+          {/* The graveyard's headstone. Centred and capped on desktop so the
+              arch stays a sensible half circle; full width on a phone. */}
+          <div className="mx-auto mt-5 w-full" style={{ maxWidth: 640 }}>
+            <div style={{ height: 620 }}>
+              <HistoricalVenueMap
+                venues={visible}
+                shape="tombstone"
+                selectedSlug={selectedSlug}
+                onSelect={setSelectedSlug}
+                onDeselect={() => setSelectedSlug(null)}
+              />
+            </div>
           </div>
+
+          {selectedVenue && (
+            <div
+              className="mx-auto mt-3 flex w-full flex-wrap items-center gap-3 rounded-2xl bg-white px-4 py-3"
+              style={{ maxWidth: 640, border: `1px solid ${v3colors.border}` }}
+            >
+              <span className="text-base font-semibold" style={{ color: v3colors.ink }}>
+                {selectedVenue.name}
+              </span>
+              <span className="text-sm" style={{ color: v3colors.muted }}>
+                {selectedVenue.currently_running ? "Running now" : "No current mic"}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedSlug(null)}
+                className="ml-auto text-sm font-semibold underline underline-offset-2"
+                style={{ color: v3colors.royal }}
+              >
+                Show all venues
+              </button>
+            </div>
+          )}
 
           {/* What the colours mean. Counts included because they say plainly
               how much of the map is unconfirmed rather than leaving someone to
               guess from the picture. */}
-          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+          <ul
+            data-testid="venue-map-key"
+            className="mx-auto mt-3 flex w-full flex-wrap gap-x-4 gap-y-2"
+            style={{ maxWidth: 640 }}
+          >
             {ACTIVITY_ORDER.map((key) => {
               const style = ACTIVITY_STYLE[key];
               const count = visible.filter(
@@ -491,6 +583,9 @@ export default function HistoricalMics() {
                 canSeeDeals={Boolean(user)}
                 isOpen={formSlug === row.slug}
                 onToggleForm={() => setFormSlug(formSlug === row.slug ? null : row.slug)}
+                comments={commentsByVenue[row.slug] ?? []}
+                summary={revivalSummary[row.slug]}
+                highlight={row.slug === selectedSlug}
               />
             ))}
           </div>

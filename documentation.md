@@ -4632,3 +4632,118 @@ Zofia's Hideout Monday 7:00 PM mic ("SpeakEasy LaughHard"): the host and the han
 ## Summarize
 
 - Replaced the host and account handle on SpeakEasy LaughHard with `@SpeakEasyLaughHard`.
+
+## Summarize: the mic graveyard, revival comments, and a tombstone map (2026-12-15)
+
+### What a 5th grader needs to know
+
+**How a mic becomes inactive.** When we message a host and they never write back,
+or a venue cancels for good, the mic stops being "active". It is never deleted.
+Two new boxes on the mic record remember what happened: `inactive_at` (the day
+it went quiet) and `inactive_reason` (a short word like `no_response` or
+`cancelled_by_venue`). There is also `inactive_note` for one plain sentence,
+like "Venue said it wasn't bringing in money." A helper called
+`mark_mic_no_response` does all of this in one go and only an admin can run it.
+
+**How the graveyard page finds it.** The Historical mics page does not keep a
+list of dead mics. It asks the database a question and the answer builds the
+page. The question is a view called `venue_history_v3`, which is the old
+`venue_history_v2` plus the three new boxes. Because the page already decides
+"is this venue running?" by looking at whether any of its mics are active, a
+mic that goes inactive falls into the graveyard on its own. Nobody types
+anything into a list.
+
+**How comments and revival status work.** Signed-in people can post an update on
+any venue: a status from a short menu ("Trying to revive it", "Checked in with
+the owner or management", "They seem interested in comedy again", "They are not
+interested", "General update") and an optional note of up to 500 letters. The
+card shows the newest one as a "Revival status" line plus how many updates there
+are, and a "Comments" button opens the rest. If anyone says "Trying to revive
+it", the card gets a badge so other comics can join them. You can hide your own
+comment and report somebody else's; nothing is ever really deleted, it is just
+marked hidden. One person can post ten updates an hour, no more.
+
+**What the select style is.** All the dropdowns share one look, in
+`src/theme/selectStyle.ts`. The browser's own little arrow used to sit on the
+edge of the box and sometimes outside it. Now we turn that arrow off and draw
+our own, 12 pixels in from the right edge, and we leave 40 pixels of empty
+space on the right so long words like "Running now and past" can never slide
+underneath it.
+
+**Why the map is shaped like a tombstone.** The page is the mic graveyard, so
+the map is a headstone: straight sides, a flat bottom, and a half circle on
+top, with a thick white edge. The curve on top is exactly half as wide as the
+map, measured in the browser, because a percentage would make an egg shape
+instead of a circle. The zoom buttons sit at the bottom, so the curve never
+covers them.
+
+**What happens when you pick a venue.** Click a dot and the map flies to it and
+the matching card lights up. Let go of it, by clicking the map, clicking the
+same dot again, pressing Escape, hitting "Show all venues", or changing a
+filter, and the map zooms back out to show **every** venue in the current
+filter. It does not go back to where the camera used to be, it shows everything.
+The choice is not saved in the web address, so reloading never puts you back
+inside one venue.
+
+**What each marker colour means now.** Dark blue is a Comediq featured mic,
+light blue is an active mic, white is an inactive one in the graveyard.
+
+### What changed in the marker colours
+
+The old key said something different, so this is a real change:
+
+| Colour | Used to mean | Now means |
+| --- | --- | --- |
+| Dark blue | Active | **Comediq featured mics** |
+| Light blue | Not confirmed in 30 days | **Active mics** |
+| White | No mic here now | **Inactive mics, the graveyard** |
+
+The "Not confirmed in 30 days" bucket is gone from the key, because the key
+now has exactly three rows. A running room that has not been confirmed lately
+simply reads as active.
+
+### Gnihton, the first graveyard entry
+
+The venue and its mic both already existed and there were no duplicates, so
+nothing was created. One scoped update set `inactive_at`, `inactive_reason` to
+`cancelled_by_venue`, and the note. The card reads: "Went inactive: Cancelled by
+the venue, Dec 2026 · Venue said it wasn't bringing in money."
+
+Two honest notes. Gnihton has **no map position**, so it cannot appear as a
+white dot; it is in the list and the search only. And it reads **"Open to a new
+mic: Unlikely"**, not Likely, because the existing rule marks a room unlikely
+when its mics averaged under two months, and this mic has no listing start date
+so its run measures as zero days.
+
+### A bug this found
+
+`venue_history_v3` was first created with `security_invoker = true`, which v1
+and v2 do not use. That made its subqueries read the mic table **as the
+visitor**, and a visitor cannot see inactive mics, so every graveyard field came
+back empty through the website while reading fine in the SQL editor. The view
+now matches v1 and v2. Nothing sensitive is exposed: the three fields are the
+date and reason the card prints in public anyway.
+
+### Checked
+
+In a real browser at 390px and 1280px: the three dropdown arrows sit fully
+inside their boxes with the text clearing them (measured, not eyeballed), the
+page does not scroll sideways, the graveyard line is on the page, "Not running"
+narrows the list, and a signed-out visitor gets a "Sign in" link instead of the
+comment form. The tombstone arch measures exactly half the container width with
+a flat bottom and a 9px white border on both sizes, and the key has exactly
+three circle swatches in the three colours with real counts.
+
+In the database: an already-inactive mic was marked `no_response` (chosen on
+purpose so the test could not hide a live mic) and appeared in the graveyard
+view with its reason; one comment of each of the five statuses was added to
+Gnihton and the card showed the revival line, the count and the "Someone is
+trying to revive this" badge; a note over 500 letters was refused; the eleventh
+comment in an hour was refused. The five test comments were then **hidden by
+flagging them, not deleted**.
+
+**Not checked:** the map tiles themselves. Mapbox needs a token from an edge
+function that does not answer in this sandbox, so the shape, the key and the
+controls were checked but no tiles or markers were drawn. Clicking a real
+marker, and the fly-to and zoom-back-out, are covered by code and by the DOM
+tests only.

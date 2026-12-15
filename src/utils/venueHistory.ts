@@ -59,6 +59,29 @@ export function listedForLabel(row: VenueHistoryRow, now: Date = new Date()): st
 }
 
 /** "Rusty Thursdays, Thursday 7:00 PM, ended Unknown". */
+/**
+ * "No response, December 2026" for a card in the graveyard.
+ *
+ * Only the machine reasons we set get friendly words; anything else is shown
+ * as written, so a reason added later still reads sensibly without a code
+ * change. Returns null when the venue never went quiet on our watch.
+ */
+const INACTIVE_REASON_WORDS: Record<string, string> = {
+  no_response: "No response",
+  cancelled_by_venue: "Cancelled by the venue",
+  venue_closed: "Venue closed",
+  host_stopped: "Host stopped running it",
+};
+
+export function inactiveLabel(row: VenueHistoryRow): string | null {
+  if (!row.last_mic_inactive_at) return null;
+  const reason = row.last_mic_inactive_reason
+    ? INACTIVE_REASON_WORDS[row.last_mic_inactive_reason] ?? row.last_mic_inactive_reason
+    : null;
+  const when = formatMonthYear(row.last_mic_inactive_at);
+  return [reason, when].filter(Boolean).join(", ") || null;
+}
+
 export function lastMicLabel(row: VenueHistoryRow): string | null {
   if (!row.last_mic_name) return null;
   const when = [row.last_mic_day, row.last_mic_time].filter(Boolean).join(" ");
@@ -219,18 +242,8 @@ export function venueActivity(
 ): VenueActivity {
   if (!row.currently_running) return "inactive";
   if (row.has_comediq_run) return "comediq";
-
-  // Where the v2 view is missing, this field is undefined and every running
-  // venue reads as active rather than being wrongly marked unverified.
-  const lastVerified =
-    row.active_last_verified_at === undefined ? undefined : row.active_last_verified_at;
-  if (lastVerified !== undefined) {
-    const fresh =
-      lastVerified !== null &&
-      (now.getTime() - new Date(lastVerified).getTime()) / MS_PER_DAY <= VERIFIED_WITHIN_DAYS;
-    if (!fresh) return "unverified";
-  }
-
+  // Three buckets only, so the key under the map can say exactly three things.
+  // "Not confirmed in 30 days" used to live here and now reads as active.
   return "active";
 }
 
@@ -240,23 +253,35 @@ export function venueActivity(
  * Darkest reads as most alive and white as gone, so the ramp carries the
  * meaning on its own. `fg` keeps the two-letter initials legible on each.
  */
+/**
+ * Three colours, and they changed on 2026-12-15.
+ *
+ * Before: dark navy meant "Active", royal meant "Run by Comediq", light blue
+ * meant "Not confirmed in 30 days" and white meant "No mic here now". The key
+ * now reads the way the page talks about itself:
+ *
+ *   dark blue   Comediq featured mics
+ *   light blue  active mics
+ *   white       inactive, the graveyard
+ *
+ * So dark blue moved from "active" to "comediq", and light blue moved from
+ * "not confirmed" to "active". The "not confirmed in 30 days" bucket is gone
+ * from the key; venueActivity no longer returns it, and a running room that
+ * has not been confirmed lately simply reads as active.
+ */
 export const ACTIVITY_STYLE: Record<
   VenueActivity,
   { bg: string; fg: string; label: string }
 > = {
-  active: { bg: "#0F2A5C", fg: "#FFFFFF", label: "Active" },
-  comediq: { bg: "#1E4894", fg: "#FFFFFF", label: "Run by Comediq" },
-  unverified: { bg: "#8FC2F5", fg: "#08142B", label: "Not confirmed in 30 days" },
-  inactive: { bg: "#FFFFFF", fg: "#08142B", label: "No mic here now" },
+  comediq: { bg: "#0F2A5C", fg: "#FFFFFF", label: "Comediq featured mics" },
+  active: { bg: "#8FC2F5", fg: "#08142B", label: "Active mics" },
+  inactive: { bg: "#FFFFFF", fg: "#08142B", label: "Inactive mics, the graveyard" },
+  // Kept so old data and the type still resolve; nothing returns it now.
+  unverified: { bg: "#8FC2F5", fg: "#08142B", label: "Active mics" },
 };
 
-/** The legend's order: most alive first. */
-export const ACTIVITY_ORDER: VenueActivity[] = [
-  "active",
-  "comediq",
-  "unverified",
-  "inactive",
-];
+/** The legend, exactly three rows: most alive first. */
+export const ACTIVITY_ORDER: VenueActivity[] = ["comediq", "active", "inactive"];
 
 /* -------------------------------------------------------------------------- */
 /* Sorting and filtering                                                      */
