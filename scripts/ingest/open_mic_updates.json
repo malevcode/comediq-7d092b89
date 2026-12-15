@@ -973,10 +973,11 @@
     },
     {
       "unique_identifier": "3cbcd790-258f-4a30-bc05-c932a0520d3f",
-      "note": "Friday 6 PM mic at Comic Strip Live (currently 'Not Booked Mic'). Adam, 2026-11-24, after a text from Vinnie Pedi saying this slot is now his Golden Pen mic: list @vinnie_pedi as hosts_organizers and changes_updates (the Instagram handle shown on the card). Only these two fields changed. The name, cost, sign-up text and the August 'active' line are untouched and still describe the previous host (@maybejamespatrick / @wedidnotgetbookedmic); Adam has not yet said to change them.",
+      "note": "RENAMED 2026-12-15 (Adam's request): 'Not Booked Mic' is now 'Golden Pen Mic'. The mic's own account (changes_updates, the handle shown on the card) is now @golden_pen_mic; @vinnie_pedi stays as the person running it (hosts_organizers). The sign-up text, which still says sign-up is posted every Thursday by @wedidnotgetbookedmic, is NOT changed: it is a separate field, and Adam has to confirm whether sign-ups move to @golden_pen_mic. Day, time, price, drink and set length are untouched. The slug stays not-booked-mic (a stored column, not derived from the name), so /mic/not-booked-mic keeps working. | Earlier note: Friday 6 PM mic at Comic Strip Live (currently 'Not Booked Mic'). Adam, 2026-11-24, after a text from Vinnie Pedi saying this slot is now his Golden Pen mic: list @vinnie_pedi as hosts_organizers and changes_updates (the Instagram handle shown on the card). Only these two fields changed. The name, cost, sign-up text and the August 'active' line are untouched and still describe the previous host (@maybejamespatrick / @wedidnotgetbookedmic); Adam has not yet said to change them.",
       "set": {
+        "open_mic": "Golden Pen Mic",
         "hosts_organizers": "@vinnie_pedi",
-        "changes_updates": "@vinnie_pedi"
+        "changes_updates": "@golden_pen_mic"
       }
     },
     {

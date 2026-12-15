@@ -39,7 +39,7 @@ export const MANUAL_TOP_MICS: WeeklyTopMic[] = [
   {
     id: 'manual-not-booked',
     mic_unique_identifier: '3cbcd790-258f-4a30-bc05-c932a0520d3f',
-    mic_name: 'Not Booked Mic',
+    mic_name: 'Golden Pen Mic',
     venue_name: 'Comic Strip Live',
     borough: 'Manhattan',
     neighborhood: 'UES',
