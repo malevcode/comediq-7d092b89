@@ -16,30 +16,32 @@ test("the batch has exactly one entry for this mic, so the applier cannot undo t
   assert.equal(edit.length, 1);
 });
 
-test("the batch entry sets the new name and both handles", () => {
+test("the batch entry sets the new name, both handles and the sign-up account", () => {
   const { set } = edit[0];
   assert.equal(set.open_mic, "Golden Pen Mic");
   assert.equal(set.hosts_organizers, "@vinnie_pedi"); // who runs it
   assert.equal(set.changes_updates, "@golden_pen_mic"); // the mic's own account
+  // Adam confirmed sign-ups move to the mic's account; only the handle changes
+  assert.equal(set.sign_up_instructions, "Sign up is on a slotted posted every Thursday by @golden_pen_mic");
+  assert.doesNotMatch(set.sign_up_instructions, /wedidnotgetbookedmic/);
 });
 
 test("the batch entry leaves everything else alone", () => {
   const touched = Object.keys(edit[0].set).sort();
-  assert.deepEqual(touched, ["changes_updates", "hosts_organizers", "open_mic"]);
-  // sign-up text still points at @wedidnotgetbookedmic until Adam says otherwise
-  for (const k of ["sign_up_instructions", "signup_url", "slug", "day", "start_time", "cost", "stage_time"]) {
+  assert.deepEqual(touched, ["changes_updates", "hosts_organizers", "open_mic", "sign_up_instructions"]);
+  for (const k of ["signup_url", "slug", "day", "start_time", "cost", "stage_time"]) {
     assert.equal(k in edit[0].set, false, `${k} must not be changed`);
   }
 });
 
-test("the migration is one scoped, idempotent update and does not touch slug or sign-up text", () => {
+test("the migration is one scoped, idempotent update and does not touch slug, time or price", () => {
   const sql = read("../../supabase/migrations/20261215120000_golden_pen_mic_rename.sql");
   const code = sql.split("\n").filter((l) => !l.trim().startsWith("--")).join("\n");
   assert.match(code, /where unique_identifier = '3cbcd790-258f-4a30-bc05-c932a0520d3f'/);
-  assert.match(code, /is distinct from \('Golden Pen Mic', '@vinnie_pedi', '@golden_pen_mic'\)/);
+  assert.match(code, /is distinct from \('Golden Pen Mic', '@vinnie_pedi', '@golden_pen_mic',\s+'Sign up is on a slotted posted every Thursday by @golden_pen_mic'\)/);
   assert.equal((code.match(/\bupdate\b/gi) || []).length, 1);
   assert.doesNotMatch(code, /\b(delete|drop|truncate)\b/i);
-  assert.doesNotMatch(code, /\bslug\b|sign_up_instructions|start_time|stage_time|cost/);
+  assert.doesNotMatch(code, /\bslug\b|start_time|stage_time|cost/);
 });
 
 test("the old name is gone from the code", () => {

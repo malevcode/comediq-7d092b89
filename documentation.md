@@ -4605,9 +4605,10 @@ Comic Strip Live's Friday 6:00 PM mic was "Not Booked Mic". Vinnie Pedi now runs
 
 **What changes:** the name, and the mic's own account (the handle on the card) becomes `@golden_pen_mic`. `@vinnie_pedi` stays as the person running it, so the page shows both ("Hosted by @vinnie_pedi, @golden_pen_mic").
 
+**Sign-ups move too (Adam confirmed):** the sign-up text now says sign-up is posted every Thursday by `@golden_pen_mic` (it said `@wedidnotgetbookedmic`). Same wording otherwise.
+
 **What does not change:**
 - The web address. A mic's address comes from a stored `slug`, not from its name, and the database only fills the slug when it is empty. So `/mic/not-booked-mic` keeps working and no redirect is needed.
-- The sign-up text. It still says sign-up is posted every Thursday by `@wedidnotgetbookedmic`. That is a separate field. **Adam has to say whether sign-ups move to `@golden_pen_mic`.**
 - Day, time, price, drink and set length.
 
 **One trap, avoided:** the batch file that the website applies on every merge already had an entry for this mic setting `changes_updates` to `@vinnie_pedi`. Leaving it would have quietly put the old handle back the next time any batch merged. That entry is rewritten in place to the new values.
