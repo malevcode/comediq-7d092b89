@@ -1221,6 +1221,14 @@
       "set": {
         "open_mic": "*Show Dependent* Fear City Mic"
       }
+    },
+    {
+      "unique_identifier": "d2282926-5029-4f74-af2c-c9ef6328e0fc",
+      "note": "SpeakEasy LaughHard (Monday 7 PM at Zofia's Hideout). Adam, 2026-12-15, after a DM with the host (Jamie Freeland, Instagram freely_jamie): the mic's account @SpeakEasyLaughHard replaces the host's personal handle in both hosts_organizers and changes_updates (the handle shown on the card). Both fields held @freely_jamie. Adam wrote '@jamie_freeland' in his message; the data and the DM both show @freely_jamie, so that is what was replaced. Nothing else changed.",
+      "set": {
+        "hosts_organizers": "@SpeakEasyLaughHard",
+        "changes_updates": "@SpeakEasyLaughHard"
+      }
     }
   ],
   "removals": [
