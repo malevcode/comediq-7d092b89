@@ -4624,3 +4624,11 @@ Comic Strip Live's Friday 6:00 PM mic was "Not Booked Mic". Vinnie Pedi now runs
 
 - Golden Pen Mic rename merged 2026-12-15 (rebased onto main after the Comic Strip Live Tuesday PR). Applied through the batch file; the migration file was not run.
 - Gladys Simon Thursday mic: sign-up email moved to dfcomicstriplive@gmail.com (Adam confirmed).
+
+## 2026-12-15: SpeakEasy LaughHard now credits its own account
+
+Zofia's Hideout Monday 7:00 PM mic ("SpeakEasy LaughHard"): the host and the handle shown on the card were both `@freely_jamie`, the host's personal account. Both now read `@SpeakEasyLaughHard`, the mic's own account, so comics reach the mic and not a private personal profile (the DM also showed that account is private). Adam's message said `@jamie_freeland`; the data and the DM both say `@freely_jamie`, so that is what was replaced. The older inactive "Chewsdays Innit" row also lists Jamie Freeland as a host; it was left alone.
+
+## Summarize
+
+- Replaced the host and account handle on SpeakEasy LaughHard with `@SpeakEasyLaughHard`.
