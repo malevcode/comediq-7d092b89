@@ -4592,7 +4592,8 @@ Adam emailed Comic Strip Live's booker (dfcomicstriplive@gmail.com) to check the
 - **Added:** "6 Comic Strip Live Mic", Tuesday 6:00 to 7:30 PM, 5-10 minutes, sign up by email at that address. Status trial.
 - **Carried from 2024, not reconfirmed:** cost $14 cash with a drink.
 - **Placeholders:** the name (the room never gave one) and no host listed.
-- **Waiting on Adam:** does the same email replace `gladyscomedy@yahoo.com` on the Thursday Gladys Simon mic? And the "every other Saturday at 5 PM" mic needs a price, end time, name and which Saturdays before it can be added.
+- **Thursday email, answered:** Adam confirmed the same email replaces `gladyscomedy@yahoo.com` on the Thursday Gladys Simon mic, so its sign-up text now reads "Sign up by email: dfcomicstriplive@gmail.com". Nothing else on that mic changed.
+- **Still waiting on Adam:** the "every other Saturday at 5 PM" mic needs a price, end time, name and which Saturdays before it can be added.
 - **Not answered by the reply:** Wednesday, Thursday and Friday questions.
 
 ## Summarize
@@ -4622,3 +4623,4 @@ Comic Strip Live's Friday 6:00 PM mic was "Not Booked Mic". Vinnie Pedi now runs
 ## Summarize
 
 - Golden Pen Mic rename merged 2026-12-15 (rebased onto main after the Comic Strip Live Tuesday PR). Applied through the batch file; the migration file was not run.
+- Gladys Simon Thursday mic: sign-up email moved to dfcomicstriplive@gmail.com (Adam confirmed).

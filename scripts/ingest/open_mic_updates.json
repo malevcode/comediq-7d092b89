@@ -957,9 +957,10 @@
     },
     {
       "unique_identifier": "a0fcf3c5-a41e-4efa-9e43-e5abdc6c8a16",
-      "note": "Gladys Simon Comic Strip (Thursday 6:00-7:45 PM, Comic Strip Live, 1568 2nd Ave). Adam, 2026-11-16: make sure it is active. It is NOT in today's public/mics.json, so it is inactive or pending in the database. It was in the exports up to 2026-07-30 (git 93cfa9b to cc53082) and left the export between then and 2026-08-10 with no batch entry, so nothing in this repo deactivated it. Only active is set, true, so the existing record, including cost $14, signup via gladyscomedy@yahoo.com and host Gladys Simon @gladyscomedy, is left as the database has it. That data is last seen in July with lastVerified 'Unverified', so it needs a fresh check with the host. If the row is status pending it will stay hidden even after this; the export check afterwards shows which. If the uid no longer exists the apply run reports 'matched 0 rows' instead of passing silently.",
+      "note": "Gladys Simon Comic Strip (Thursday 6:00-7:45 PM, Comic Strip Live, 1568 2nd Ave). Adam, 2026-11-16: make sure it is active. It is NOT in today's public/mics.json, so it is inactive or pending in the database. It was in the exports up to 2026-07-30 (git 93cfa9b to cc53082) and left the export between then and 2026-08-10 with no batch entry, so nothing in this repo deactivated it. Only active is set, true, so the existing record, including cost $14, signup via gladyscomedy@yahoo.com and host Gladys Simon @gladyscomedy, is left as the database has it. That data is last seen in July with lastVerified 'Unverified', so it needs a fresh check with the host. If the row is status pending it will stay hidden even after this; the export check afterwards shows which. If the uid no longer exists the apply run reports 'matched 0 rows' instead of passing silently. | SIGN-UP EMAIL 2026-12-15: Comic Strip Live's booker replied that the correct email is dfcomicstriplive@gmail.com, and Adam confirmed it replaces gladyscomedy@yahoo.com on this mic too. Sign-up text set to the same wording as the venue's Tuesday mic. Name, host Gladys Simon, handle @gladyscomedy, cost $14 and time are untouched.",
       "set": {
-        "active": true
+        "active": true,
+        "sign_up_instructions": "Sign up by email: dfcomicstriplive@gmail.com"
       }
     },
     {
