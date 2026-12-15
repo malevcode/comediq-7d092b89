@@ -37,6 +37,10 @@ export interface VenueHistoryRow {
   comediq_signup?: boolean;
   /** When a RUNNING mic was last confirmed. Null means never. */
   active_last_verified_at?: string | null;
+  /** When this venue's mics last went quiet, and why. From venue_history_v3. */
+  last_mic_inactive_at?: string | null;
+  last_mic_inactive_reason?: string | null;
+  last_mic_inactive_note?: string | null;
 }
 
 export interface VenueDeal {
@@ -81,10 +85,10 @@ export const pendingDealsQueryKey = ["venue-deals", "pending"];
 export const openToNewQueryKey = ["venue-open-to-new"];
 
 export async function fetchVenueHistory(): Promise<VenueHistoryRow[]> {
-  // v2 is v1 plus the two fields the map colours by. Where that migration has
-  // not run, v1 still answers and the map falls back to colouring by whether a
-  // mic is running at all.
-  for (const view of ["venue_history_v2", "venue_history_v1"]) {
+  // v3 is v2 plus when and why the venue went quiet, v2 is v1 plus the two
+  // fields the map colours by. Where a migration has not run, the older view
+  // still answers and the page simply shows less.
+  for (const view of ["venue_history_v3", "venue_history_v2", "venue_history_v1"]) {
     const { data, error } = await db
       .from(view)
       .select("*")
