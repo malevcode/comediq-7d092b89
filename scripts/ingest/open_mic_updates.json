@@ -1229,6 +1229,20 @@
         "hosts_organizers": "@SpeakEasyLaughHard",
         "changes_updates": "@SpeakEasyLaughHard"
       }
+    },
+    {
+      "unique_identifier": "3d6cf963-6bc2-41cc-8d1d-6455c4c7f807",
+      "note": "Rodney's Friday mic (was 'Rodney's Mic w/ Ryan Harroff', Fri 5:30 PM). Adam, 2026-12-16, screenshot of the Dec 1 Instagram post by @pikodegallo13 and @rodneysopenmics: 'Host: Niko De Gallo. Show up, Go up. 1 Drink Min = 5 mins. Every Friday 5pm. Sign Up 4:45pm.' So the Friday slot is now hosted by Niko De Gallo at 5:00 PM, sign-up at 4:45, one drink minimum, 5 minute sets. ASSUMPTION, flagged to Adam: Niko took over Ryan Harroff's Friday slot (same venue and day, 30 minutes apart, and a mic does not run twice back to back), so this row was edited in place rather than adding a second Friday mic. End time 6:30 PM (90 minutes, the post gives none). The handle on the card is Niko's own @pikodegallo13 (the post credits him and @rodneysopenmics); the sibling Rodney's mics use @rodneysopenmics, so switch it if Adam prefers. Other rules text was empty and is left empty.",
+      "set": {
+        "open_mic": "Rodney's Mic w/ Niko De Gallo",
+        "start_time": "5:00 PM",
+        "latest_end_time": "6:30 PM",
+        "cost": "1 drink min",
+        "stage_time": "5 minutes",
+        "hosts_organizers": "Niko De Gallo",
+        "changes_updates": "@pikodegallo13",
+        "sign_up_instructions": "Show up, go up. Sign up at 4:45 PM"
+      }
     }
   ],
   "removals": [
@@ -1287,6 +1301,10 @@
     {
       "unique_identifier": "51495931-553e-44b2-846d-a643502ee193",
       "note": "Sick Hat: the *Final: 9/16 & 10/7* run is over and the host has not said it returns. Kept as history, dropped from the list."
+    },
+    {
+      "unique_identifier": "0cf4485e-b91b-4f62-80a7-ffdc99356fcb",
+      "note": "Rodney's Mic w/ Ellen Maloney (Wednesday 6:00 PM, Rodney's). Adam, 2026-12-16, screenshot of an Instagram DM from the host (@ellenmaloneyy): 'Hey Wednesday nights, At Rodneys 6 PM with Ellen Maloney is currently canceled till further notice.' Deactivated (active false), not deleted, the same way the Antidepressant Mic hiatus was handled. TO BRING IT BACK: rewrite this entry in place as an edit with set {\"active\": true} (and move it from removals to edits) once Ellen says it is back. No other Wednesday 6 PM mic is live at Rodney's now (The Spins Mic is already inactive and was not revived)."
     }
   ],
   "new_mics": [
