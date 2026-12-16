@@ -244,7 +244,7 @@ export function AudienceShowDetailModal({ show, isOpen, onClose }: AudienceShowD
           {hasExternalUrl && (
             <Button onClick={handleExternalTickets} variant="outline" className="w-full" size="lg">
               <ExternalLink className="w-4 h-4 mr-2" />
-              {show.external_ticket_url ? 'View on Eventbrite' : 'Get Tickets'}
+              {show.external_ticket_url?.includes('eventbrite.') ? 'View on Eventbrite' : 'Get Tickets'}
             </Button>
           )}
 

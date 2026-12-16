@@ -4747,3 +4747,23 @@ function that does not answer in this sandbox, so the shape, the key and the
 controls were checked but no tiles or markers were drawn. Clicking a real
 marker, and the fly-to and zoom-back-out, are covered by code and by the DOM
 tests only.
+
+## Session: Malev & Friends tickets go through Comediq, not Eventbrite
+
+StoryTime now sends people to Comediq for Malev & Friends tickets (free ticket +1 with the code
+`STORYTIME`). The /laugh page still showed "RSVP (Free)" and a "Tix" button that opened Eventbrite.
+
+What changed (live data, three rows of `audience_shows`, matched by id only):
+- `allows_rsvp` set to false, so the RSVP (Free) button is gone.
+- `external_ticket_url` changed from
+  `https://www.eventbrite.com/e/malevfriends-comedy-show-tickets-1976414851023` (written here so it can be
+  put back) to `https://comediq.com/MalevAndFriends`, the Comediq booking page that takes the code.
+- Rows: the weekly series `15a72b89-3ea6-4ad3-ab4e-922782c35f14`, Dec 19 `d74c8c37-...`, Dec 26 `2dad0330-...`.
+
+Code: the show popup said "View on Eventbrite" for ANY outside link. It now only says that when the link
+really is Eventbrite, otherwise "Get Tickets" (`AudienceShowDetailModal.tsx`).
+
+### Summary of this session
+- RSVP (Free) removed and Tix now goes to comediq.com/MalevAndFriends for Malev & Friends.
+- Show dates made later from the series copy the series row, so they get the new link too (not checked
+  in code).
