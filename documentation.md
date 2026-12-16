@@ -4767,3 +4767,21 @@ really is Eventbrite, otherwise "Get Tickets" (`AudienceShowDetailModal.tsx`).
 - RSVP (Free) removed and Tix now goes to comediq.com/MalevAndFriends for Malev & Friends.
 - Show dates made later from the series copy the series row, so they get the new link too (not checked
   in code).
+
+## 2026-12-16: The Girl Show moved to The PIT (Fishbowl)
+
+The host (@the_girlshow) told Adam in a DM that the show moved from the Whiskey Cellar to The PIT, in the Fishbowl room. It is still monthly, but the dates are irregular: **1/8, 2/19 and 3/12, all at 6:30 PM.**
+
+**What changed (all in `scripts/ingest/audience_shows_seed.json`, applied when the PR merges):**
+- The show's template now says The PIT (Fishbowl), 123 E 24th St, 6:30 PM, with a new description. New dated rows are created from it for Jan 8, Feb 19 and Mar 12.
+- The three old Whiskey Cellar dates still in the future (Jan 3, Feb 7, Mar 7) are cancelled the documented way: removed from `instance_dates` and listed in `cancellations`, which flips each one to cancelled and inactive. Nothing is deleted.
+
+**Things to know:**
+- **Weekday mismatch:** the summary said "Thu", but Jan 8, Feb 19 and Mar 12, 2027 are all **Fridays**. The dates came straight from the DM, so the dates were used. The weekday is not stored anywhere for these rows.
+- **Price:** the old "Free (donations accepted) + 1 drink minimum" belonged to the Whiskey Cellar, so it was cleared. The new rows show no price until Adam hears what The PIT charges.
+- **Address:** 123 E 24th St is from memory of where The PIT is, not from the DM. The map pin is added by the geocoding job.
+- **Not updated:** the old template row in the database still says Whiskey Cellar. The seed tool only adds rows, and the Laugh tab only shows dated shows, so it never appears. The earlier shows (Oct 4, Nov 1, Dec 6) keep their Whiskey Cellar details, which is correct for when they happened.
+
+## Summarize
+
+- Moved The Girl Show to The PIT (Fishbowl) with the three new dates and cancelled the three old ones.
