@@ -4785,3 +4785,19 @@ The host (@the_girlshow) told Adam in a DM that the show moved from the Whiskey 
 ## Summarize
 
 - Moved The Girl Show to The PIT (Fishbowl) with the three new dates and cancelled the three old ones.
+
+## 2026-12-16: Rodney's Friday host change and Ellen Maloney's Wednesday mic on hold
+
+Two Instagram screenshots from Adam:
+
+- **Friday:** a Dec 1 post by @pikodegallo13 and @rodneysopenmics: "Host: Niko De Gallo. Show up, Go up. 1 Drink Min = 5 mins. Every Friday 5pm. Sign Up 4:45pm." The Friday Rodney's mic was "Rodney's Mic w/ Ryan Harroff" at 5:30 PM ($2 and a drink). It is now **"Rodney's Mic w/ Niko De Gallo", 5:00 to 6:30 PM, 1 drink minimum, 5 minute sets, sign up 4:45 PM**.
+  - **Assumption:** Niko took over Ryan's slot. Same venue and day, 30 minutes apart, so the row was edited in place. If both really run, Ryan's mic needs to come back as its own row.
+  - The end time (6:30) is 90 minutes because the post gives none. The handle on the card is Niko's own `@pikodegallo13`; the sibling Rodney's mics use `@rodneysopenmics`.
+- **Wednesday:** a DM from Ellen Maloney (@ellenmaloneyy): the Wednesday 6 PM mic at Rodney's is "currently canceled till further notice". **Deactivated** (not deleted), like the Antidepressant Mic hiatus. To bring it back, rewrite its entry as an edit with `active: true`.
+- **Checked, no change:** Monday 9:45 PM with Corey Cooley matches the schedule post.
+
+Also confirmed live today: The Girl Show's three new dates at The PIT (Jan 8, Feb 19, Mar 12) and the three cancelled Whiskey Cellar dates.
+
+## Summarize
+
+- Updated Rodney's Friday mic (new host, 5 PM) and put Ellen Maloney's Wednesday mic on hold.
