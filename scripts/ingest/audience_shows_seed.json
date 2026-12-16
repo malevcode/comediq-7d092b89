@@ -127,17 +127,17 @@
                 "verified": true,
                 "is_active": true,
                 "show_date": "2026-10-04",
-                "show_time": "19:00",
+                "show_time": "18:30",
                 "show_type": "Stand-up",
-                "venue_name": "Whiskey Cellar (Backroom)",
+                "venue_name": "The PIT (Fishbowl)",
                 "allows_rsvp": false,
-                "description": "All-female comedy lineup in the Whiskey Cellar backroom in the East Village. Free sweet treats and trivia with kitchenware prizes. Free to attend, donations accepted, 1 drink minimum.",
+                "description": "All-female comedy lineup in the Fishbowl room at The PIT in Flatiron. Monthly, on irregular dates.",
                 "is_featured": false,
                 "price_cents": null,
                 "is_recurring": true,
-                "ticket_price": "Free (donations accepted) + 1 drink minimum",
-                "venue_address": "77 E 7th St, New York, NY 10003",
-                "recurrence_day": "sunday",
+                "ticket_price": null,
+                "venue_address": "123 E 24th St, New York, NY 10010",
+                "recurrence_day": null,
                 "age_restriction": null,
                 "instagram_handle": "@the_girlshow",
                 "recurrence_pattern": "monthly"
@@ -146,9 +146,9 @@
                 "2026-10-04",
                 "2026-11-01",
                 "2026-12-06",
-                "2027-01-03",
-                "2027-02-07",
-                "2027-03-07"
+                "2027-01-08",
+                "2027-02-19",
+                "2027-03-12"
             ]
         },
         {
@@ -207,6 +207,21 @@
             "title": "Malev & Friends Comedy Show",
             "show_date": "2026-10-31",
             "reason": "Adam, 2026-10-15: the show is cancelled on this date."
+        },
+        {
+            "title": "The Girl Show",
+            "show_date": "2027-01-03",
+            "reason": "Adam, 2026-12-16: the host (@the_girlshow) said the show moved from the Whiskey Cellar to The PIT (Fishbowl) and the dates changed; this Whiskey Cellar date is not happening."
+        },
+        {
+            "title": "The Girl Show",
+            "show_date": "2027-02-07",
+            "reason": "Adam, 2026-12-16: the host (@the_girlshow) said the show moved from the Whiskey Cellar to The PIT (Fishbowl) and the dates changed; this Whiskey Cellar date is not happening."
+        },
+        {
+            "title": "The Girl Show",
+            "show_date": "2027-03-07",
+            "reason": "Adam, 2026-12-16: the host (@the_girlshow) said the show moved from the Whiskey Cellar to The PIT (Fishbowl) and the dates changed; this Whiskey Cellar date is not happening."
         }
     ]
 }
