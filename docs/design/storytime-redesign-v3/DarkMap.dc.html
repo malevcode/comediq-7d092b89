@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Map dark mode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
+<style>
+body{margin:0}
+.lf{font-family:Archivo,'DM Sans',sans-serif;font-stretch:112%;font-weight:800;letter-spacing:-.03em;line-height:1}
+.pin{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;box-shadow:0 6px 16px rgba(4,6,30,.55)}
+.glow{text-shadow:0 0 6px rgba(143,194,245,.9),0 0 16px rgba(61,111,209,.9)}
+.round{display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(18,30,92,.92);border:1.5px solid rgba(143,194,245,.45);box-shadow:0 6px 18px rgba(4,6,30,.5)}
+</style>
+</helmet>
+<div style="width: 1362px; height: 996px; box-sizing: border-box; padding: 48px; background: #070A24; font-family: 'DM Sans', system-ui, sans-serif; color: #F4EDE1; display: flex; gap: 48px">
+  <sc-for list="{{phones}}" as="p" hint-placeholder-count="3">
+    <div style="display: flex; flex-direction: column; gap: 16px; flex: 0 0 390px">
+      <div style="height: 40px; display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700">
+        <span style="width: 32px; height: 32px; border-radius: 50%; background: #8FC2F5; color: #08142B; font-size: 15px; display: flex; align-items: center; justify-content: center">{{p.n}}</span>
+        {{p.label}}
+      </div>
+      <div style="position: relative; width: 390px; height: 844px; border-radius: 36px; overflow: hidden; background: #100C45; box-shadow: 0 20px 50px rgba(0,0,0,.5)">
+        <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; inset: 0" aria-hidden="true">
+          <defs>
+            <pattern id="dkgrid" width="120" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(-29)">
+              <rect width="120" height="46" fill="#3A4CC2"></rect>
+              <rect x="6" y="5" width="108" height="36" rx="2" fill="#26319E"></rect>
+              <rect x="12" y="10" width="30" height="12" fill="#2C38AC"></rect>
+              <rect x="66" y="24" width="38" height="12" fill="#212B8E"></rect>
+            </pattern>
+            <pattern id="dkgridfar" width="34" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-29)">
+              <rect width="34" height="14" fill="#34449F"></rect>
+              <rect x="1.5" y="1.5" width="31" height="11" fill="#2A3592"></rect>
+            </pattern>
+          </defs>
+          <sc-if value="{{p.far}}" hint-placeholder-val="{{ false }}">
+            <rect width="390" height="844" fill="#100C45"></rect>
+            <path d="M0 0 L128 0 L96 200 L62 400 L34 580 L12 700 L0 740 Z" fill="url(#dkgridfar)"></path>
+            <path d="M374 0 L390 0 L390 560 L368 470 L370 300 Z" fill="url(#dkgridfar)"></path>
+            <path d="M236 844 L262 808 L318 782 L360 760 L390 742 L390 844 Z" fill="url(#dkgridfar)"></path>
+            <path d="M196 0 L352 0 L350 160 L344 300 L336 420 L324 540 L322 620 L336 690 L324 734 L272 768 L204 798 L152 826 L112 838 L84 812 L68 760 L62 690 L72 600 L90 500 L114 390 L140 270 L166 140 Z" fill="url(#dkgridfar)" stroke="#4C5ED6" stroke-width="1.2"></path>
+            <path d="M232 0 L290 0 L286 46 L228 46 Z" fill="#2F6FC9"></path>
+            <path d="M196 640 L232 632 L236 662 L200 668 Z" fill="#2F6FC9"></path>
+          </sc-if>
+          <sc-if value="{{p.near}}" hint-placeholder-val="{{ true }}">
+            <rect width="390" height="844" fill="url(#dkgrid)"></rect>
+            <path d="M30 120 L120 76 L150 132 L62 178 Z" fill="#2F6FC9"></path>
+            <path d="M250 560 L330 520 L352 560 L272 600 Z" fill="#2F6FC9"></path>
+            <g fill="#8FC2F5" font-size="13" font-weight="700" class="glow">
+              <text x="60" y="250" transform="rotate(24 60 250)">East Houston Street</text>
+              <text x="160" y="720" transform="rotate(24 160 720)">Delancey Street</text>
+            </g>
+          </sc-if>
+        </svg>
+
+        <sc-for list="{{p.pins}}" as="pin" hint-placeholder-count="20">
+          <span class="pin" style="{{pin.style}}"><span style="{{pin.textStyle}}">{{pin.text}}</span></span>
+        </sc-for>
+
+        <!-- City header: neon pill with the Comediq Q and the city in the Comediq font -->
+        <div style="position: absolute; left: 50%; top: 104px; transform: translateX(-50%); z-index: 3000; display: flex; align-items: center; gap: 10px; padding: 10px 22px 10px 16px; border-radius: 999px; background: #0E1650; border: 3px solid #8FC2F5; box-shadow: 0 0 0 4px rgba(61,111,209,.35), 0 0 26px rgba(143,194,245,.75), inset 0 0 14px rgba(143,194,245,.35)">
+          <img src="/_blob/d460cb464411c942b95645fb36a6711b" alt="" style="width: 22px; height: 32px; object-fit: contain; filter: drop-shadow(0 0 6px rgba(143,194,245,.9))">
+          <span class="lf glow" style="font-size: 30px; color: #DCEBFF; white-space: nowrap">New York</span>
+        </div>
+        <div class="round" style="position: absolute; left: 18px; top: 52px; width: 50px; height: 50px; z-index: 3000">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4EDE1" stroke-width="2.4" stroke-linecap="round" aria-label="Close" role="img"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+        </div>
+        <div class="round" style="position: absolute; right: 18px; top: 52px; width: 50px; height: 50px; z-index: 3000">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#F4EDE1" aria-label="More" role="img"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>
+        </div>
+
+        <div style="position: absolute; left: 16px; bottom: 262px; z-index: 3000; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px; border-radius: 999px; background: rgba(18,30,92,.92); border: 1.5px solid rgba(143,194,245,.45); font-size: 16px; font-weight: 600">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8FC2F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>
+          Tonight
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#8FC2F5" aria-hidden="true"><path d="M4 8h16l-8 10z"></path></svg>
+        </div>
+        <div class="round" style="position: absolute; right: 16px; bottom: 260px; width: 50px; height: 50px; z-index: 3000">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4EDE1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Locate me" role="img"><path d="M20 4 4 11l7 2 2 7 7-16Z"></path></svg>
+        </div>
+
+        <!-- Preview: one card (tap a show) or Happening now / Next cards (tap a venue) -->
+        <div style="position: absolute; left: 0; right: 0; bottom: 22px; z-index: 3000; display: flex; gap: 10px; padding: 0 14px; overflow: hidden">
+          <sc-for list="{{p.cards}}" as="c" hint-placeholder-count="1">
+            <article style="{{c.wrap}}">
+              <div style="display: flex; gap: 14px; align-items: center">
+                <span style="{{c.poster}}"><span class="lf" style="{{c.posterText}}">{{c.posterLabel}}</span></span>
+                <div style="min-width: 0">
+                  <div class="lf" style="font-size: 18px; line-height: 1.15">{{c.title}}</div>
+                  <div style="font-size: 14px; color: #B7C3E6; margin-top: 6px; display: flex; align-items: center; gap: 6px"><span style="{{c.dot}}"></span>{{c.when}}</div>
+                </div>
+              </div>
+              <p style="margin: 12px 0 0; font-size: 13px; line-height: 1.45; color: #AEB9D6">{{c.desc}}</p>
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 12px">
+                <span style="display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; border: 1.5px solid rgba(143,194,245,.4); font-size: 13px; font-weight: 600">
+                  <span style="width: 24px; height: 24px; border-radius: 50%; background: #fff url(/_blob/0af21921b1ecac175914d1188f779cc3) center / 64% no-repeat"></span>{{c.by}}
+                </span>
+                <span style="padding: 9px 16px; border-radius: 999px; background: #8FC2F5; color: #08142B; font-size: 14px; font-weight: 700">{{c.btn}}</span>
+              </div>
+            </article>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1362,"height":996}}'>
+const POSTERS = [
+  ['#F4EDE1', '#1E4894', 'Malev &amp; Friends'], ['#0F2A5C', '#8FC2F5', 'Bringer Show'], ['#8FC2F5', '#0F2A5C', 'Late Set'],
+  ['#FFFFFF', '#173A7A', 'Roast Night'], ['#3D6FD1', '#FFFFFF', 'Joke Lab'], ['#08142B', '#F4EDE1', 'Basement Bangers'],
+  ['#F4EDE1', '#08142B', 'Crowd Work'], ['#1E4894', '#F4EDE1', 'Sunday Funday'], ['#DCEBFF', '#1E4894', 'Pun Club'],
+  ['#173A7A', '#DCEBFF', 'Stand-Up Tuesdays']
+].map((p) => [p[0], p[1], p[2].replace('&amp;', '&')]);
+const Q = '/_blob/0af21921b1ecac175914d1188f779cc3';
+
+function poster(x, y, size, k, selected) {
+  const p = POSTERS[k % POSTERS.length];
+  let style = 'left: ' + Math.round(x - size / 2) + 'px; top: ' + Math.round(y - size / 2) + 'px; width: ' + size + 'px; height: ' + size + 'px; border-radius: ' + Math.round(size * 0.2) + 'px; background: ' + p[0] + '; z-index: ' + (size * 10) + '; padding: 5px;';
+  if (selected) style += ' outline: 3px solid #8FC2F5; outline-offset: 2px; box-shadow: 0 0 22px rgba(143,194,245,.85);';
+  return { style, text: p[2], textStyle: 'font-family: Archivo, sans-serif; font-stretch: 112%; font-weight: 800; letter-spacing: -.03em; line-height: 1; color: ' + p[1] + '; font-size: ' + Math.max(8, Math.round(size * 0.17)) + 'px' };
+}
+function mic(x, y, size, q, selected) {
+  let style = 'left: ' + Math.round(x - size / 2) + 'px; top: ' + Math.round(y - size / 2) + 'px; width: ' + size + 'px; height: ' + size + 'px; border-radius: 50%; border: 2.5px solid #fff; z-index: ' + (size * 10) + ';';
+  style += q ? ' background: #fff url(' + Q + ') center / 62% no-repeat;' : ' background: #1E4894;';
+  if (selected) style += ' outline: 3px solid #8FC2F5; outline-offset: 3px; box-shadow: 0 0 22px rgba(143,194,245,.85);';
+  return { style, text: q ? '' : 'BL', textStyle: 'color: #fff; font-weight: 800; font-size: ' + Math.round(size * 0.34) + 'px' };
+}
+function dot(x, y) {
+  return { style: 'left: ' + Math.round(x - 8) + 'px; top: ' + Math.round(y - 8) + 'px; width: 16px; height: 16px; border-radius: 5px; background: #4B8DF0; border: 1.5px solid #8FC2F5; box-shadow: 0 0 8px rgba(75,141,240,.8); z-index: 5;', text: '', textStyle: '' };
+}
+
+const CARD = 'flex: 0 0 362px; box-sizing: border-box; padding: 16px; border-radius: 26px; background: rgba(42,54,140,.94); border: 1px solid rgba(143,194,245,.25); box-shadow: 0 16px 40px rgba(4,6,30,.6);';
+const NOW = 'width: 8px; height: 8px; border-radius: 50%; background: #8FC2F5; box-shadow: 0 0 0 4px rgba(143,194,245,.25)';
+const NEXT = 'width: 8px; height: 8px; border-radius: 50%; border: 2px solid #8FC2F5; box-sizing: border-box';
+function card(k, title, when, desc, btn, dotStyle, width) {
+  const p = POSTERS[k % POSTERS.length];
+  return {
+    wrap: CARD + (width ? ' flex-basis: ' + width + 'px;' : ''),
+    poster: 'flex: 0 0 76px; width: 76px; height: 76px; border-radius: 14px; background: ' + p[0] + '; display: flex; align-items: center; justify-content: center; padding: 6px; box-sizing: border-box; text-align: center',
+    posterText: 'font-size: 14px; color: ' + p[1],
+    posterLabel: p[2],
+    title, when, desc, btn, dot: dotStyle, by: 'By Comediq'
+  };
+}
+
+class Component extends DCLogic {
+  renderVals() {
+    // Zoomed out: posters for shows, round icons for mics, small glowing dots for later tonight
+    let seed = 11;
+    const rand = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    const ISLAND = [[196,0],[352,0],[350,160],[344,300],[336,420],[324,540],[322,620],[336,690],[324,734],[272,768],[204,798],[152,826],[112,838],[84,812],[68,760],[62,690],[72,600],[90,500],[114,390],[140,270],[166,140]];
+    const inside = (x, y) => {
+      let hit = false;
+      for (let i = 0, j = ISLAND.length - 1; i < ISLAND.length; j = i++) {
+        const [xi, yi] = ISLAND[i], [xj, yj] = ISLAND[j];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+      }
+      return hit;
+    };
+    const spot = (pad) => {
+      for (let t = 0; t < 400; t++) {
+        const x = 70 + rand() * 280, y = 190 + rand() * 560;
+        if (inside(x - pad, y) && inside(x + pad, y) && inside(x, y - pad) && inside(x, y + pad)) return [x, y];
+      }
+      return [200, 400];
+    };
+    const far = [];
+    for (let i = 0; i < 26; i++) { const [x, y] = spot(6); far.push(dot(x, y)); }
+    for (let i = 0; i < 6; i++) { const [x, y] = spot(14); far.push(mic(x, y, 30, i % 2 === 0, false)); }
+    for (let i = 0; i < 13; i++) { const [x, y] = spot(22); far.push(poster(x, y, 50, i, i === 4)); }
+    far.push(dot(300, 860 - 60), dot(372, 330), dot(30, 260));
+
+    const near = (selected) => [
+      poster(206, 370, 64, 5, false),
+      poster(250, 500, 64, 3, false),
+      poster(340, 488, 64, 8, false),
+      mic(110, 340, 44, false, false),
+      poster(150, 690, 70, 0, !selected),
+      mic(278, 640, 56, true, selected),
+      dot(80, 560), dot(330, 300), dot(60, 450), dot(352, 620)
+    ];
+
+    return {
+      phones: [
+        { n: 1, label: 'Zoomed out, dark mode', far: true, near: false, pins: far,
+          cards: [card(0, 'Malev & Friends Comedy Show', 'Tonight 9:00 PM · Brooklyn Art Haus', 'Weekly Saturday show in Williamsburg with comics from Netflix, Kill Tony and NY Comedy Festival.', 'Get tickets', NEXT)] },
+        { n: 2, label: 'Zoomed in, tap a show', far: false, near: true, pins: near(false),
+          cards: [card(0, 'Malev & Friends Comedy Show', 'Tonight 9:00 PM · Brooklyn Art Haus', 'Weekly Saturday show in Williamsburg with comics from Netflix, Kill Tony and NY Comedy Festival.', 'Get tickets', NEXT)] },
+        { n: 3, label: 'Tap a venue: now, then next', far: false, near: true, pins: near(true),
+          cards: [
+            card(1, "Rodney's Bringer Show", 'Happening now · until 7:00 PM', 'Bring one guest, get a spot. $5, free with Comediq.', 'Join now', NOW, 316),
+            card(2, "Rodney's Minute Mic", 'Next · 9:30 PM', 'Fast and loose late mic. $5, free with Comediq.', 'Sign up', NEXT, 316)
+          ] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

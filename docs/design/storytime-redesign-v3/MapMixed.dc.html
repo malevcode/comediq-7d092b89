@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Map light and dark, synced, with nav bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
+<style>
+body{margin:0}
+.lf{font-family:Archivo,'DM Sans',sans-serif;font-stretch:112%;font-weight:800;letter-spacing:-.03em;line-height:1}
+.pin{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.nav span{width:62px;height:50px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+</style>
+</helmet>
+<div style="width: 1800px; height: 996px; box-sizing: border-box; padding: 48px; background: #0E1A36; font-family: 'DM Sans', system-ui, sans-serif; color: #F4EDE1; display: flex; gap: 48px">
+  <sc-for list="{{phones}}" as="p" hint-placeholder-count="4">
+    <div style="display: flex; flex-direction: column; gap: 16px; flex: 0 0 390px">
+      <div style="height: 40px; display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700">
+        <span style="width: 32px; height: 32px; border-radius: 50%; background: #8FC2F5; color: #08142B; font-size: 15px; display: flex; align-items: center; justify-content: center">{{p.n}}</span>
+        {{p.label}}
+      </div>
+      <div style="{{p.t.phone}}">
+        <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; inset: 0" aria-hidden="true">
+          <defs>
+            <pattern id="mxLight" width="120" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(-29)">
+              <rect width="120" height="46" fill="#FFFFFF"></rect><rect x="7" y="5" width="106" height="36" rx="2" fill="#EFEDE6"></rect><rect x="12" y="9" width="26" height="12" fill="#E6E3DA"></rect>
+            </pattern>
+            <pattern id="mxLightFar" width="40" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-29)">
+              <rect width="40" height="16" fill="#FFFFFF"></rect><rect x="2" y="2" width="36" height="12" fill="#EFEDE6"></rect>
+            </pattern>
+            <pattern id="mxDark" width="120" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(-29)">
+              <rect width="120" height="46" fill="#3A4CC2"></rect><rect x="6" y="5" width="108" height="36" rx="2" fill="#26319E"></rect><rect x="12" y="10" width="30" height="12" fill="#2C38AC"></rect>
+            </pattern>
+            <pattern id="mxDarkFar" width="34" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-29)">
+              <rect width="34" height="14" fill="#34449F"></rect><rect x="1.5" y="1.5" width="31" height="11" fill="#2A3592"></rect>
+            </pattern>
+          </defs>
+          <rect width="390" height="844" fill="{{p.t.water}}"></rect>
+          <sc-if value="{{p.far}}" hint-placeholder-val="{{ false }}">
+            <path d="M0 0 L128 0 L96 200 L62 400 L34 580 L12 700 L0 740 Z" fill="{{p.t.landFar}}"></path>
+            <path d="M374 0 L390 0 L390 560 L368 470 L370 300 Z" fill="{{p.t.landFar}}"></path>
+            <path d="M236 844 L262 808 L318 782 L360 760 L390 742 L390 844 Z" fill="{{p.t.landFar}}"></path>
+            <path d="M196 0 L352 0 L350 160 L344 300 L336 420 L324 540 L322 620 L336 690 L324 734 L272 768 L204 798 L152 826 L112 838 L84 812 L68 760 L62 690 L72 600 L90 500 L114 390 L140 270 L166 140 Z" fill="{{p.t.islandFar}}"></path>
+            <path d="M232 0 L290 0 L286 46 L228 46 Z" fill="{{p.t.park}}"></path>
+          </sc-if>
+          <sc-if value="{{p.near}}" hint-placeholder-val="{{ true }}">
+            <rect width="390" height="844" fill="{{p.t.landNear}}"></rect>
+            <path d="M30 150 L120 106 L150 162 L62 208 Z" fill="{{p.t.park}}"></path>
+            <path d="M250 520 L330 480 L352 520 L272 560 Z" fill="{{p.t.park}}"></path>
+          </sc-if>
+        </svg>
+
+        <sc-for list="{{p.pins}}" as="pin" hint-placeholder-count="20">
+          <span class="pin" style="{{pin.style}}"><span style="{{pin.textStyle}}">{{pin.text}}</span></span>
+        </sc-for>
+
+        <!-- City header -->
+        <div style="{{p.t.header}}">
+          <span style="{{p.t.headerQ}}"></span>
+          <span class="lf" style="{{p.t.headerText}}">New York</span>
+        </div>
+
+        <div style="{{p.chip}}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>
+          Tonight
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 8h16l-8 10z"></path></svg>
+        </div>
+        <div style="{{p.locate}}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Locate me" role="img"><path d="M20 4 4 11l7 2 2 7 7-16Z"></path></svg>
+        </div>
+
+        <sc-if value="{{p.hasCards}}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; left: 0; right: 0; bottom: 100px; z-index: 3000; padding-left: 14px">
+            <div style="{{p.t.venuePill}}">
+              <span style="font-size: 14px; font-weight: 700">Rodney's <span style="font-weight: 500; opacity: .7; margin-left: 6px">6:10 PM · 1 now, 1 next</span></span>
+              <span style="{{p.t.closeDot}}">×</span>
+            </div>
+            <div style="display: flex; gap: 10px; overflow: hidden">
+              <sc-for list="{{p.cards}}" as="c" hint-placeholder-count="2">
+                <article style="{{p.t.card}}">
+                  <div style="display: flex; gap: 12px; align-items: center">
+                    <span style="flex: 0 0 52px; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #fff; box-sizing: border-box; background: #fff url(/_blob/0af21921b1ecac175914d1188f779cc3) center / 62% no-repeat; box-shadow: 0 3px 9px rgba(8,20,43,.25)"></span>
+                    <div style="min-width: 0">
+                      <div style="{{p.t.when}}"><span style="{{c.dot}}"></span>{{c.when}}</div>
+                      <div class="lf" style="font-size: 17px; margin-top: 4px">{{c.title}}</div>
+                      <div style="{{p.t.meta}}">{{c.meta}}</div>
+                    </div>
+                  </div>
+                  <div style="{{p.t.btn}}">{{c.btn}}</div>
+                </article>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- Bottom nav bar -->
+        <div style="position: absolute; left: 14px; right: 14px; bottom: 22px; display: flex; justify-content: space-between; align-items: center; z-index: 3100">
+          <div class="nav" style="{{p.t.nav}}">
+            <span style="{{p.t.navOff}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Home" role="img"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20h5v-6h4v6h5V9.5"></path></svg></span>
+            <span style="{{p.t.navOn}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Map" role="img"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Z"></path><path d="M9 4v13.5M15 6.5V20"></path></svg></span>
+            <span style="{{p.t.navOff}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Sets" role="img"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"></path></svg></span>
+            <span style="{{p.t.navOff}}"><span style="width: 30px; height: 30px; border-radius: 50%; background: #8FC2F5; color: #08142B; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">AM</span></span>
+          </div>
+          <span style="{{p.t.search}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-label="Search" role="img"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></span>
+        </div>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1800,"height":996}}'>
+// Same markers in both modes: shows are big rounded squares, mics are 2-letter circles,
+// Comediq-run mics are the Q circle. Only the map colors and the chrome change with the theme.
+const SHOWS = [['#F4EDE1', '#1E4894', 'Malev & Friends'], ['#0F2A5C', '#8FC2F5', 'Late Set'], ['#8FC2F5', '#0F2A5C', 'Roast Night'], ['#FFFFFF', '#173A7A', 'Joke Lab'], ['#08142B', '#F4EDE1', 'Basement Bangers'], ['#3D6FD1', '#FFFFFF', 'Crowd Work']];
+const MICS = [['#1E4894', 'BL'], ['#173A7A', 'CS'], ['#2B56A6', 'PR'], ['#0F2A5C', 'LS'], ['#3D6FD1', 'SF'], ['#1E4894', 'GH']];
+const Q = '/_blob/0af21921b1ecac175914d1188f779cc3';
+
+function show(x, y, size, k, ring) {
+  const s = SHOWS[k % SHOWS.length];
+  let style = 'left: ' + Math.round(x - size / 2) + 'px; top: ' + Math.round(y - size / 2) + 'px; width: ' + size + 'px; height: ' + size + 'px; border-radius: ' + Math.round(size * 0.22) + 'px; background: ' + s[0] + '; border: 2px solid rgba(255,255,255,.9); padding: 4px; z-index: ' + (size * 10) + '; box-shadow: 0 6px 16px rgba(8,20,43,.35);';
+  if (ring) style += ' outline: 3px solid #8FC2F5; outline-offset: 2px;';
+  return { style, text: size >= 40 ? s[2] : '', textStyle: 'font-family: Archivo, sans-serif; font-stretch: 112%; font-weight: 800; letter-spacing: -.03em; line-height: 1; color: ' + s[1] + '; font-size: ' + Math.max(8, Math.round(size * 0.17)) + 'px' };
+}
+function mic(x, y, size, k, opts) {
+  opts = opts || {};
+  let style = 'left: ' + Math.round(x - size / 2) + 'px; top: ' + Math.round(y - size / 2) + 'px; width: ' + size + 'px; height: ' + size + 'px; border-radius: 50%; border: 2.5px solid #fff; z-index: ' + (size * 10) + '; box-shadow: 0 4px 12px rgba(8,20,43,.35);';
+  let text = '', textStyle = '';
+  if (opts.q) style += ' background: #fff url(' + Q + ') center / 62% no-repeat;';
+  else {
+    const m = MICS[k % MICS.length];
+    style += ' background: ' + m[0] + ';';
+    text = size >= 26 ? m[1] : '';
+    textStyle = 'color: #fff; font-weight: 800; letter-spacing: -.02em; font-size: ' + Math.round(size * 0.36) + 'px';
+  }
+  if (opts.muted) style += ' opacity: .6;';
+  if (opts.ring) style += ' outline: 3px solid #8FC2F5; outline-offset: 3px;';
+  return { style, text, textStyle };
+}
+
+const LIGHT = {
+  phone: 'position: relative; width: 390px; height: 844px; border-radius: 36px; overflow: hidden; background: #EEF1F4; box-shadow: 0 20px 50px rgba(0,0,0,.35)',
+  water: '#BFD9F2', landFar: '#EEF0EA', islandFar: 'url(#mxLightFar)', landNear: 'url(#mxLight)', park: '#CDE8B5',
+  header: 'position: absolute; left: 50%; top: 56px; transform: translateX(-50%); z-index: 3000; display: flex; align-items: center; gap: 10px; padding: 9px 20px 9px 10px; border-radius: 999px; background: #fff; box-shadow: 0 8px 24px rgba(18,26,51,.18)',
+  headerQ: 'width: 34px; height: 34px; border-radius: 50%; background: #1E4894 url(/_blob/d460cb464411c942b95645fb36a6711b) center / 46% no-repeat',
+  headerText: 'font-size: 26px; color: #1E4894; white-space: nowrap',
+  round: 'background: #fff; color: #1E4894; box-shadow: 0 8px 24px rgba(18,26,51,.16);',
+  chipText: '#08142B',
+  venuePill: 'margin-right: 14px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; border-radius: 999px; background: rgba(255,255,255,.96); padding: 6px 6px 6px 16px; color: #08142B; box-shadow: 0 8px 22px rgba(8,20,43,.18)',
+  closeDot: 'width: 30px; height: 30px; border-radius: 50%; background: #EEF2FA; color: #1E4894; display: flex; align-items: center; justify-content: center; font-size: 18px',
+  card: 'flex: 0 0 300px; box-sizing: border-box; padding: 14px; border-radius: 24px; background: #fff; color: #08142B; box-shadow: 0 14px 34px rgba(8,20,43,.25)',
+  when: 'font-size: 12px; font-weight: 600; color: #1E4894; display: flex; align-items: center; gap: 6px',
+  meta: 'font-size: 13px; color: #5F6675; margin-top: 3px',
+  btn: 'margin-top: 12px; height: 40px; border-radius: 999px; background: #1E4894; color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center',
+  nav: 'display: flex; gap: 4px; padding: 6px; border-radius: 999px; background: rgba(255,255,255,.96); box-shadow: 0 10px 30px rgba(18,26,51,.16)',
+  navOn: 'background: #1E4894; color: #fff', navOff: 'color: #6B7280',
+  search: 'width: 62px; height: 62px; border-radius: 50%; background: rgba(255,255,255,.96); color: #08142B; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(18,26,51,.16)',
+  dotNow: 'width: 8px; height: 8px; border-radius: 50%; background: #3D6FD1; box-shadow: 0 0 0 4px rgba(61,111,209,.2)',
+  dotNext: 'width: 8px; height: 8px; border-radius: 50%; border: 2px solid #1E4894; box-sizing: border-box'
+};
+const DARK = {
+  phone: 'position: relative; width: 390px; height: 844px; border-radius: 36px; overflow: hidden; background: #100C45; box-shadow: 0 20px 50px rgba(0,0,0,.5)',
+  water: '#100C45', landFar: 'url(#mxDarkFar)', islandFar: 'url(#mxDarkFar)', landNear: 'url(#mxDark)', park: '#2F6FC9',
+  header: 'position: absolute; left: 50%; top: 56px; transform: translateX(-50%); z-index: 3000; display: flex; align-items: center; gap: 10px; padding: 8px 20px 8px 10px; border-radius: 999px; background: #0E1650; border: 3px solid #8FC2F5; box-shadow: 0 0 0 4px rgba(61,111,209,.35), 0 0 26px rgba(143,194,245,.75), inset 0 0 14px rgba(143,194,245,.35)',
+  headerQ: 'width: 34px; height: 34px; border-radius: 50%; background: #1E4894 url(/_blob/d460cb464411c942b95645fb36a6711b) center / 46% no-repeat; box-shadow: 0 0 10px rgba(143,194,245,.8)',
+  headerText: 'font-size: 26px; color: #DCEBFF; white-space: nowrap; text-shadow: 0 0 6px rgba(143,194,245,.9), 0 0 16px rgba(61,111,209,.9)',
+  round: 'background: rgba(18,30,92,.94); color: #F4EDE1; border: 1.5px solid rgba(143,194,245,.45); box-shadow: 0 6px 18px rgba(4,6,30,.5);',
+  chipText: '#F4EDE1',
+  venuePill: 'margin-right: 14px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; border-radius: 999px; background: rgba(18,30,92,.96); border: 1px solid rgba(143,194,245,.35); padding: 6px 6px 6px 16px; color: #F4EDE1',
+  closeDot: 'width: 30px; height: 30px; border-radius: 50%; background: #1E4894; color: #F4EDE1; display: flex; align-items: center; justify-content: center; font-size: 18px',
+  card: 'flex: 0 0 300px; box-sizing: border-box; padding: 14px; border-radius: 24px; background: rgba(42,54,140,.96); border: 1px solid rgba(143,194,245,.25); color: #F4EDE1; box-shadow: 0 14px 34px rgba(4,6,30,.6)',
+  when: 'font-size: 12px; font-weight: 600; color: #8FC2F5; display: flex; align-items: center; gap: 6px',
+  meta: 'font-size: 13px; color: #AEB9D6; margin-top: 3px',
+  btn: 'margin-top: 12px; height: 40px; border-radius: 999px; background: #8FC2F5; color: #08142B; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center',
+  nav: 'display: flex; gap: 4px; padding: 6px; border-radius: 999px; background: rgba(18,30,92,.96); border: 1px solid rgba(143,194,245,.3); box-shadow: 0 10px 30px rgba(4,6,30,.5)',
+  navOn: 'background: #8FC2F5; color: #08142B', navOff: 'color: #8A97B8',
+  search: 'width: 62px; height: 62px; border-radius: 50%; background: rgba(18,30,92,.96); border: 1px solid rgba(143,194,245,.3); color: #F4EDE1; display: flex; align-items: center; justify-content: center',
+  dotNow: 'width: 8px; height: 8px; border-radius: 50%; background: #8FC2F5; box-shadow: 0 0 0 4px rgba(143,194,245,.25)',
+  dotNext: 'width: 8px; height: 8px; border-radius: 50%; border: 2px solid #8FC2F5; box-sizing: border-box'
+};
+
+class Component extends DCLogic {
+  renderVals() {
+    let seed = 5;
+    const rand = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    const ISLAND = [[196,0],[352,0],[350,160],[344,300],[336,420],[324,540],[322,620],[336,690],[324,734],[272,768],[204,798],[152,826],[112,838],[84,812],[68,760],[62,690],[72,600],[90,500],[114,390],[140,270],[166,140]];
+    const inside = (x, y) => {
+      let hit = false;
+      for (let i = 0, j = ISLAND.length - 1; i < ISLAND.length; j = i++) {
+        const [xi, yi] = ISLAND[i], [xj, yj] = ISLAND[j];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+      }
+      return hit;
+    };
+    const spot = (pad) => {
+      for (let t = 0; t < 400; t++) {
+        const x = 70 + rand() * 280, y = 140 + rand() * 560;
+        if (inside(x - pad, y) && inside(x + pad, y) && inside(x, y - pad) && inside(x, y + pad)) return [x, y];
+      }
+      return [200, 400];
+    };
+    const far = [];
+    for (let i = 0; i < 30; i++) { const [x, y] = spot(12); far.push(mic(x, y, 24, i, { muted: rand() < 0.15 })); }
+    for (let i = 0; i < 12; i++) { const [x, y] = spot(18); far.push(show(x, y, 36, i)); }
+    for (let i = 0; i < 4; i++) { const [x, y] = spot(14); far.push(mic(x, y, 30, 0, { q: true })); }
+
+    const near = (selected) => [
+      show(206, 250, 62, 4),
+      show(312, 380, 62, 2),
+      mic(110, 300, 42, 0),
+      mic(250, 330, 34, 3, { muted: true }),
+      mic(80, 470, 42, 1),
+      show(170, 420, 70, 0, false),
+      mic(290, 470, 54, 0, { q: true, ring: selected }),
+      mic(340, 250, 34, 4)
+    ];
+
+    const round = (t, extra) => 'position: absolute; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 3000; ' + t.round + extra;
+    const chip = (t, bottom) => 'position: absolute; left: 16px; bottom: ' + bottom + 'px; z-index: 3000; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px; border-radius: 999px; font-size: 16px; font-weight: 600; ' + t.round + ' color: ' + t.chipText + ';';
+    const cards = (t) => [
+      { when: 'Happening now · until 7:00 PM', title: "Rodney's Bringer Show", meta: 'Bringer · By Comediq', btn: 'Join now', dot: t.dotNow },
+      { when: 'Next · 9:30 PM', title: "Rodney's Minute Mic", meta: '$5, free with Comediq', btn: 'Sign up', dot: t.dotNext }
+    ];
+    const phone = (n, label, t, far_, withCards) => ({
+      n, label, t, far: far_, near: !far_, pins: far_ ? far : near(withCards), hasCards: withCards, cards: cards(t),
+      chip: chip(t, withCards ? 330 : 100), locate: round(t, ' right: 16px; bottom: ' + (withCards ? 328 : 98) + 'px;')
+    });
+
+    return {
+      phones: [
+        phone(1, 'Light: zoomed out', LIGHT, true, false),
+        phone(2, 'Light: tap a venue', LIGHT, false, true),
+        phone(3, 'Dark: zoomed out', DARK, true, false),
+        phone(4, 'Dark: tap a venue', DARK, false, true)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

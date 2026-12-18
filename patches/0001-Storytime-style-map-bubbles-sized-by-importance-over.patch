@@ -1,0 +1,392 @@
+From 816cf7e1c7a8586d93cdb0618f13c168a2783d74 Mon Sep 17 00:00:00 2001
+From: Adam Malev <adammalev@gmail.com>
+Date: Tue, 17 Nov 2026 22:59:02 +0000
+Subject: [PATCH] Storytime-style map bubbles: sized by importance, overlap by
+ zoom, stacked multi-mic venues with swipeable preview; add web + host Manage
+ plan
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01WxDxEANQPkYjwzchQqi76X
+---
+ .../storytime-redesign/WEB_AND_HOST_PLAN.md   |  53 ++++
+ documentation.md                              |  10 +
+ src/components/map/OpenMicsMapRefactored.tsx  | 250 ++++++++++++++++++
+ 3 files changed, 313 insertions(+)
+ create mode 100644 docs/design/storytime-redesign/WEB_AND_HOST_PLAN.md
+
+diff --git a/docs/design/storytime-redesign/WEB_AND_HOST_PLAN.md b/docs/design/storytime-redesign/WEB_AND_HOST_PLAN.md
+new file mode 100644
+index 0000000..dcfe35a
+--- /dev/null
++++ b/docs/design/storytime-redesign/WEB_AND_HOST_PLAN.md
+@@ -0,0 +1,53 @@
++# Storytime redesign: web layouts + host Manage tab (plan)
++
++Rules that apply everywhere: blue and white only (no green, swap any green "Publish"/"Active" to Comediq blue),
++DM Sans body, logo font for the wordmark and venue names, sentence case, no all-caps pill badges,
++forms use the inverse pyramid (widest, biggest fields first, each row narrower and smaller).
++
++## How phone screens become web screens
++- Width breakpoints: phone < 768, tablet 768 to 1023, desktop >= 1024.
++- Floating bottom pill nav (Home, Map, Sets, Profile) becomes a top bar on desktop: logo left, the same 4 tabs center, search + avatar right.
++- Bottom sheets (Register, My mic tracker) become a right-side drawer 440px wide on desktop. Map or page stays visible behind it.
++- Horizontal carousels become grids on desktop (3 to 4 cards per row) with a "See all" link per row.
++- Single cards (forms, tracker) sit in a centered column, max 560px.
++
++## Screen by screen
++| Screen | Phone (done in design) | Web plan |
++|---|---|---|
++| Home | Stacked carousels | Same rows as 4-column grids. Mic of the Day pinned as a wide hero card at the top. |
++| Map | Full-bleed map, bubbles, preview card above nav | Split view: list on the left (420px, scrolls, same order as map), map on the right. Hover a list row highlights its bubble; tapping a bubble scrolls the list to it. Venue preview card opens over the map, top right. |
++| Venue with several mics | Swipe carousel of mic cards (Storytime "Reel collab / Story collab" style) | Same cards side by side in the preview, arrows to page through when more than 2. |
++| Mic detail | One column | Two columns: photo, title, description on the left; Open mic card (signup, details, Register button) sticky on the right; mini map under it. |
++| Register sheet | Bottom sheet, 3 dashed steps | Right drawer, same steps. |
++| My mic tracker | Bottom sheet | Right drawer, stays open while you browse; Check In button only shows on phone (needs GPS), web shows "Check in from your phone". |
++| Sets | List | Table-like list with columns: date, venue, length, recording, set list. Click opens review in a right drawer. |
++| Set review | Full screen | Recording player on top, set list and notes side by side. |
++| Profile | One column | Left: avatar, stats card, refer buttons. Right: past mics grid. |
++| Add a listing (chooser, one-page mic/show form) | One page, paired fields | Centered 560px card, inverse pyramid layout, same fields. Preview shows the real detail page at desktop size. |
++| My listings + Manage dates | Lists | Becomes the host Manage tab below. |
++
++## Host Manage tab (new, based on Storytime's brand Manage screens)
++Shown only to logged-in users who host at least one claimed mic or show. Dark navy theme like Storytime's, in Comediq blues.
++
++1. **Manage home**
++   - Header: Comediq wordmark, host name under it, settings gear.
++   - "Your profile" card: host avatar, name, role (Host), chevron to edit host profile.
++   - "Your listings": one large photo card per mic or show with status (Live, Pending, Paused), title, quick stats row (views, saves, check-ins, sign-ups), and "N dates skipped" chip.
++2. **Listing page (view mode)**
++   - Top: back, Live / Pending toggle (Pending shows the version waiting for approval), edit icon.
++   - Photo, title, status, tag chips (Free, Bringer, Variety, By Comediq), description.
++   - Locations card with mini map and Active state.
++   - Upcoming dates with on/off switches (the Manage dates screen, folded in here). Turning one off cancels it and hides it from Comediq that day.
++   - Analytics card: views, map taps, saves/likes, check-ins, sign-ups, recorded sets. Only show the ones we already track; add the rest later.
++3. **Edit mode**
++   - Header switches to "Edit mode" with Cancel and Save.
++   - Every field gets an outlined edit box in place (title, photo with pencil, description, tags with remove buttons, add tag).
++   - Save opens a confirm dialog.
++   - Proposed rule (Adam to confirm): description, photo, tags and skipped dates go live right away. Venue, day, time, price and signup method go to Pending for a quick approve, and the live listing keeps running until approved. Same wording as Storytime: "Your listing keeps running with the current details until the changes are approved."
++4. **Web**: Manage home becomes a 2 to 3 column card grid; the listing page becomes two columns (photo + details left, dates + analytics right); edit mode keeps Cancel and Save pinned in the top bar.
++
++## Order to build
++1. Map bubbles + multi-mic preview (done in OpenMicsMapRefactored.tsx behind USE_BUBBLE_MARKERS).
++2. Host Manage home + listing page (view mode, dates on/off).
++3. Edit mode + Pending approval queue in admin.
++4. Web layouts per the table above, one screen at a time.
+diff --git a/documentation.md b/documentation.md
+index b57335a..cd7c8bc 100644
+--- a/documentation.md
++++ b/documentation.md
+@@ -2565,3 +2565,13 @@ could not do anything for anyone.
+ `mic_edit_history`, and `claim_mic_host` now uses the same rule. Code: `src/api/hostTools.ts`,
+ `src/components/host/HostBulkEdit.tsx`, `ClaimMicForm.tsx` (venue siblings), `HostMicEditForm.tsx` (saves through the function).
+ Tested in a test database with text and uuid ids and on the live one in a rolled-back run.
++
++
++## Map: Storytime-style bubbles (2026-11-17)
++- File: `src/components/map/OpenMicsMapRefactored.tsx`. Switch: `USE_BUBBLE_MARKERS` (true). Set it to false to bring back the old Comediq pin layers, which are still in the file, just hidden.
++- Every venue is a round bubble: the mic's cover photo, the Comediq logo for Comediq-run mics, or the venue's initials on a Comediq blue.
++- Sizes: Comediq-run 54px, running today 44px, other days 34px. Unverified mics are faded. Bigger bubbles sit on top.
++- Zoom: bubbles shrink to 45% when zoomed far out (so Manhattan looks dense, like Storytime) and grow to full size from zoom 14 in. No clustering into number dots.
++- A venue with several mics shows one bubble per mic, stacked side by side (up to 3, then a "+N" count).
++- Tapping a bubble opens a preview: venue name plus one swipeable card per mic there (time, cost, set length, "View mic"). "View mic" does what tapping a pin did before.
++- Plan for web layouts and the host Manage tab: `docs/design/storytime-redesign/WEB_AND_HOST_PLAN.md`.
+diff --git a/src/components/map/OpenMicsMapRefactored.tsx b/src/components/map/OpenMicsMapRefactored.tsx
+index 929d596..53d0602 100644
+--- a/src/components/map/OpenMicsMapRefactored.tsx
++++ b/src/components/map/OpenMicsMapRefactored.tsx
+@@ -37,6 +37,58 @@ const LOGO_DOT_IMAGE_URL = '/map-pins/comediq_logo_pin.png';
+ const LOGO_PIN_PIXEL_RATIO = 1.5;
+ const LOGO_DOT_PIXEL_RATIO = 1.5;
+ const PIN_ZOOM_THRESHOLD = 12.5;
++
++// Storytime-style bubbles. Every venue is a round bubble (cover photo, or initials on a
++// Comediq blue). Bubbles overlap freely when zoomed out and spread apart when zoomed in.
++// A venue with several mics shows one bubble per mic, stacked. Set to false to bring back
++// the old Comediq pin layers (they are still in the file, just hidden).
++const USE_BUBBLE_MARKERS = true;
++const BUBBLE_SIZE_COMEDIQ = 54;
++const BUBBLE_SIZE_TODAY = 44;
++const BUBBLE_SIZE_OTHER = 34;
++const BUBBLE_STACK_MAX = 3;
++const BUBBLE_COLORS: Array<[string, string]> = [
++  ['#1E4894', '#FFFFFF'],
++  ['#173A7A', '#FFFFFF'],
++  ['#2B56A6', '#FFFFFF'],
++  ['#0F2A5C', '#FFFFFF'],
++  ['#3D6FD1', '#FFFFFF'],
++  ['#8FC2F5', '#0F2A5C'],
++  ['#FFFFFF', '#1E4894'],
++];
++const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
++
++type VenueGroup = { key: string; latitude: number; longitude: number; venueName: string; mics: OpenMic[]; size: number };
++
++function venueInitials(name: string): string {
++  const words = (name || '?').replace(/^the\s+/i, '').split(/\s+/).filter(Boolean);
++  return words.slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
++}
++
++function venueColor(name: string): [string, string] {
++  let hash = 0;
++  for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) | 0;
++  return BUBBLE_COLORS[Math.abs(hash) % BUBBLE_COLORS.length];
++}
++
++function runsToday(mic: OpenMic, date = new Date()): boolean {
++  return mic.day?.trim().toLowerCase() === DAY_NAMES[date.getDay()].toLowerCase();
++}
++
++function bubbleSizeFor(mic: OpenMic): number {
++  if (mic.isComediqRun) return BUBBLE_SIZE_COMEDIQ;
++  return runsToday(mic) ? BUBBLE_SIZE_TODAY : BUBBLE_SIZE_OTHER;
++}
++
++/** Smaller when zoomed out (dense overlap), full size from zoom 14 in. */
++function bubbleScaleForZoom(zoom: number): number {
++  return Math.max(0.45, Math.min(1, 0.45 + (zoom - 10) * 0.14));
++}
++
++function whenLabel(mic: OpenMic): string {
++  const time = formatTime(mic.startTime);
++  return runsToday(mic) ? `Tonight ${time}` : `${mic.day} ${time}`;
++}
+ const EMPTY_FEATURE_COLLECTION: FeatureCollection<Point, MicFeatureProperties> = {
+   type: 'FeatureCollection',
+   features: [],
+@@ -261,6 +313,8 @@ const OpenMicsMapRefactored = ({ mics, onMicSelect, variant = 'boxed' }: OpenMic
+   const [isFullscreen, setIsFullscreen] = useState(false);
+   const [legendOpen, setLegendOpen] = useState(false);
+   const mapStyle = resolvedTheme === 'dark' ? DARK_MAP_STYLE : LIGHT_MAP_STYLE;
++  const [selectedVenueKey, setSelectedVenueKey] = useState<string | null>(null);
++  const bubbleMarkersRef = useRef<mapboxgl.Marker[]>([]);
+ 
+   useEffect(() => {
+     onMicSelectRef.current = onMicSelect;
+@@ -279,6 +333,34 @@ const OpenMicsMapRefactored = ({ mics, onMicSelect, variant = 'boxed' }: OpenMic
+ 
+   const representativeMappedMics = useMemo(() => getRepresentativeMappedMics(mappedMics), [mappedMics]);
+ 
++  // One group per venue, holding every mic there, soonest first
++  const venueGroups = useMemo<VenueGroup[]>(() => {
++    const byVenue = new Map<string, MappedMic[]>();
++    mappedMics.forEach((mapped) => {
++      const key = normalizeVenueGroupKey(mapped.mic);
++      const list = byVenue.get(key);
++      if (list) list.push(mapped);
++      else byVenue.set(key, [mapped]);
++    });
++    return Array.from(byVenue.entries()).map(([key, list]) => {
++      const sorted = [...list].sort((a, b) => getMinutesUntilNextMic(a.mic) - getMinutesUntilNextMic(b.mic));
++      const micsAtVenue = sorted.map((m) => m.mic);
++      return {
++        key,
++        latitude: sorted[0].latitude,
++        longitude: sorted[0].longitude,
++        venueName: sorted[0].mic.venueName || sorted[0].mic.openMic,
++        mics: micsAtVenue,
++        size: Math.max(...micsAtVenue.map(bubbleSizeFor)),
++      };
++    });
++  }, [mappedMics]);
++
++  const selectedGroup = useMemo(
++    () => venueGroups.find((group) => group.key === selectedVenueKey) ?? null,
++    [venueGroups, selectedVenueKey],
++  );
++
+   const micGeoJson = useMemo<FeatureCollection<Point, MicFeatureProperties>>(
+     () => ({
+       type: 'FeatureCollection',
+@@ -497,6 +579,12 @@ const OpenMicsMapRefactored = ({ mics, onMicSelect, variant = 'boxed' }: OpenMic
+           });
+         }
+ 
++        if (USE_BUBBLE_MARKERS) {
++          ['open-mic-dots', 'open-mic-pins'].forEach((layerId) => {
++            if (map.getLayer(layerId)) map.setLayoutProperty(layerId, 'visibility', 'none');
++          });
++        }
++
+         setMapReady(true);
+       };
+ 
+@@ -533,6 +621,97 @@ const OpenMicsMapRefactored = ({ mics, onMicSelect, variant = 'boxed' }: OpenMic
+     source?.setData(micGeoJson);
+   }, [micGeoJson, mapReady]);
+ 
++  // Bubble markers (Storytime style)
++  useEffect(() => {
++    const map = mapRef.current;
++    if (!USE_BUBBLE_MARKERS || !mapReady || !map) return;
++
++    const container = map.getContainer();
++    const applyScale = () => container.style.setProperty('--cq-bubble-scale', String(bubbleScaleForZoom(map.getZoom())));
++    applyScale();
++    map.on('zoom', applyScale);
++
++    const handleMapClick = (event: mapboxgl.MapMouseEvent) => {
++      const target = event.originalEvent?.target as HTMLElement | null;
++      if (target?.closest?.('.cq-bubble-btn')) return;
++      setSelectedVenueKey(null);
++    };
++    map.on('click', handleMapClick);
++
++    // Smaller bubbles first so the big ones sit on top
++    const ordered = [...venueGroups].sort((a, b) => a.size - b.size);
++    bubbleMarkersRef.current = ordered.map((group, index) => {
++      const shown = group.mics.slice(0, BUBBLE_STACK_MAX);
++      const offset = Math.round(group.size * 0.42);
++      const wrap = document.createElement('div');
++      wrap.style.zIndex = String(group.size * 1000 + index);
++
++      const inner = document.createElement('div');
++      inner.className = 'cq-bubble-wrap';
++
++      const button = document.createElement('button');
++      button.type = 'button';
++      button.className = 'cq-bubble-btn';
++      button.style.width = `${group.size + offset * (shown.length - 1)}px`;
++      button.style.height = `${group.size}px`;
++      button.setAttribute(
++        'aria-label',
++        `${group.venueName}, ${group.mics.length} ${group.mics.length === 1 ? 'mic' : 'mics'}`,
++      );
++
++      shown.forEach((mic, i) => {
++        const size = group.size;
++        const bubble = document.createElement('span');
++        bubble.className = 'cq-bubble' + (isVerifiedMicStatus(mic) ? '' : ' cq-bubble--muted');
++        bubble.style.width = `${size}px`;
++        bubble.style.height = `${size}px`;
++        bubble.style.left = `${i * offset}px`;
++        bubble.style.zIndex = String(BUBBLE_STACK_MAX - i);
++        if (mic.isComediqRun) {
++          bubble.style.background = '#FFFFFF';
++          bubble.style.backgroundImage = `url(${LOGO_PIN_IMAGE_URL})`;
++          bubble.style.backgroundSize = '62%';
++          bubble.style.backgroundRepeat = 'no-repeat';
++        } else if (mic.coverImageUrl) {
++          bubble.style.backgroundImage = `url("${mic.coverImageUrl.replace(/"/g, '%22')}")`;
++        } else {
++          const [bg, fg] = venueColor(group.venueName);
++          bubble.style.background = bg;
++          bubble.style.color = fg;
++          bubble.style.fontSize = `${Math.round(size * 0.34)}px`;
++          bubble.textContent = venueInitials(group.venueName);
++        }
++        button.appendChild(bubble);
++      });
++
++      if (group.mics.length > BUBBLE_STACK_MAX) {
++        const count = document.createElement('span');
++        count.className = 'cq-bubble-count';
++        count.textContent = `+${group.mics.length - BUBBLE_STACK_MAX}`;
++        button.appendChild(count);
++      }
++
++      button.addEventListener('click', (event) => {
++        event.stopPropagation();
++        setSelectedVenueKey(group.key);
++        map.easeTo({ center: [group.longitude, group.latitude], zoom: Math.max(map.getZoom(), 14), duration: 500 });
++      });
++
++      inner.appendChild(button);
++      wrap.appendChild(inner);
++      return new mapboxgl.Marker({ element: wrap, anchor: 'center' })
++        .setLngLat([group.longitude, group.latitude])
++        .addTo(map);
++    });
++
++    return () => {
++      map.off('zoom', applyScale);
++      map.off('click', handleMapClick);
++      bubbleMarkersRef.current.forEach((marker) => marker.remove());
++      bubbleMarkersRef.current = [];
++    };
++  }, [mapReady, venueGroups]);
++
+   useEffect(() => {
+     if (!mapReady || !mapRef.current) return;
+ 
+@@ -672,6 +851,77 @@ const OpenMicsMapRefactored = ({ mics, onMicSelect, variant = 'boxed' }: OpenMic
+           </div>
+         )}
+ 
++        {USE_BUBBLE_MARKERS && (
++          <style>{`
++            .cq-bubble-wrap{transform:scale(var(--cq-bubble-scale,1));transform-origin:center;transition:transform .15s ease-out}
++            .cq-bubble-btn{position:relative;display:block;background:none;border:0;padding:0;cursor:pointer}
++            .cq-bubble{position:absolute;top:0;border-radius:9999px;border:2.5px solid #fff;box-shadow:0 4px 12px rgba(8,20,43,.28);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:-.02em;overflow:hidden;box-sizing:border-box}
++            .cq-bubble--muted{opacity:.6}
++            .cq-bubble-count{position:absolute;right:-6px;top:-6px;z-index:10;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#fff;color:#1E4894;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(8,20,43,.25)}
++            .cq-bubble-btn:focus-visible{outline:3px solid #8FC2F5;outline-offset:3px;border-radius:9999px}
++          `}</style>
++        )}
++
++        {/* Storytime-style preview: one swipeable card per mic at the tapped venue */}
++        {selectedGroup && (
++          <div
++            className="absolute inset-x-0 z-20 px-3"
++            style={variant === 'full' ? { top: 84 } : { bottom: 12 }}
++            role="dialog"
++            aria-label={`Mics at ${selectedGroup.venueName}`}
++          >
++            <div className="mx-auto max-w-md">
++              <div className="mb-2 flex items-center justify-between gap-2 rounded-full bg-white/95 py-1.5 pl-4 pr-1.5 text-[#08142B] shadow-lg">
++                <span className="truncate text-sm font-bold">
++                  {selectedGroup.venueName}
++                  <span className="ml-2 font-medium text-[#5F6675]">
++                    {selectedGroup.mics.length} {selectedGroup.mics.length === 1 ? 'mic' : 'mics'}
++                  </span>
++                </span>
++                <button
++                  type="button"
++                  aria-label="Close"
++                  onClick={() => setSelectedVenueKey(null)}
++                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EEF2FA] text-lg leading-none text-[#1E4894]"
++                >
++                  ×
++                </button>
++              </div>
++              <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
++                {selectedGroup.mics.map((mic) => (
++                  <article
++                    key={mic.uniqueIdentifier}
++                    className={`${selectedGroup.mics.length > 1 ? 'w-[82%]' : 'w-full'} shrink-0 snap-center overflow-hidden rounded-[24px] bg-white text-[#08142B] shadow-xl`}
++                  >
++                    {mic.coverImageUrl && (
++                      <div className="h-24 w-full bg-cover bg-center" style={{ backgroundImage: `url("${mic.coverImageUrl}")` }} />
++                    )}
++                    <div className="p-4">
++                      <div className="text-xs font-semibold text-[#1E4894]">
++                        {whenLabel(mic)}
++                        {mic.isComediqRun ? ' · By Comediq' : ''}
++                      </div>
++                      <h3 className="mt-1 text-lg font-bold leading-tight">{mic.openMic}</h3>
++                      <div className="mt-1 text-sm text-[#5F6675]">
++                        {[formatCost(mic.cost), mic.stageTime ? `${formatStageTime(mic.stageTime)} sets` : '']
++                          .filter(Boolean)
++                          .join(' · ')}
++                      </div>
++                      <button
++                        type="button"
++                        onClick={() => onMicSelectRef.current(mic)}
++                        className="mt-3 h-11 w-full rounded-full bg-[#1E4894] text-sm font-bold text-white"
++                      >
++                        View mic
++                      </button>
++                    </div>
++                  </article>
++                ))}
++              </div>
++            </div>
++          </div>
++        )}
++
+         {mapReady && (
+           <MapControls
+             onRecenter={recenterOnUserLocation}
+-- 
+2.34.1
+
