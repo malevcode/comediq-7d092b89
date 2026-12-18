@@ -9,14 +9,11 @@ import {
 } from '@/api/showReservations';
 
 /**
- * The database still counts these nights from the first row it has, so
- * 2026-12-19 comes back as show 16 when it is really show 105. Fixing that
- * properly means setting show_number_base = 105 and show_number_base_date =
- * 2026-12-19 on the recurring parent row in audience_shows, which this change
- * was not allowed to touch. Until then the ticket adds the difference here.
- * Set this to 0 once the base is set, or the number will be counted twice.
+ * The show number comes straight from malev_show_number. Since 2026-12-18 the
+ * recurring parent row carries show_number_base = 105 and
+ * show_number_base_date = 2026-12-19, so no offset is added here any more.
  */
-export const MALEV_SHOW_NUMBER_OFFSET = 89;
+export const MALEV_SHOW_NUMBER_OFFSET = 0;
 
 /**
  * Everything the ticket prints, in one place.
