@@ -15,6 +15,8 @@ export function neighborhoodMeta(name: string, mics: any[]): PageMeta;
 export type ListingFilter = { kind: "day" | "borough"; value: string; slug: string } | null;
 export function slugify(text: string | null | undefined): string;
 export function micSlug(mic: any): string;
+export const OLD_MIC_SLUGS: Record<string, string>;
+export function currentMicSlug(slug: string): string;
 export function venueSlugOf(mic: any): string;
 export function micPath(mic: any): string;
 export function venuePath(mic: any): string;

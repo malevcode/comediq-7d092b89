@@ -1,5 +1,5 @@
 import { useParams, Link, useNavigate, useSearchParams, Navigate } from "react-router-dom";
-import { micSlug, micPath, venuePath, eventSchema, breadcrumbSchema, graph, slugify as seoSlugify, formatVerified, micMeta, micDescription, micFaqs, faqSchema } from "@/lib/seoShared";
+import { micSlug, currentMicSlug, micPath, venuePath, eventSchema, breadcrumbSchema, graph, slugify as seoSlugify, formatVerified, micMeta, micDescription, micFaqs, faqSchema } from "@/lib/seoShared";
 import { useOpenMics } from "@/hooks/useOpenMics";
 import { useMicRatings } from "@/hooks/useMicRatings";
 import { generateVenueSlug, parseVenueSlug, slugify } from "@/utils/slugify";
@@ -35,7 +35,7 @@ const MicDetailPage = () => {
   // Prefer unique_identifier when provided (disambiguates mics that share venue+neighborhood)
   const mic = mics?.find(m => {
     if (idParam) return m.uniqueIdentifier === idParam;
-    if (slug) return micSlug(m) === slug;
+    if (slug) return micSlug(m) === slug || micSlug(m) === currentMicSlug(slug);
     return `${slugify(m.venueName)}-${slugify(m.neighborhood)}` === venueSlug;
   }) ?? (slug ? mics?.find(m => seoSlugify(m.openMic) === slug) : undefined);
 

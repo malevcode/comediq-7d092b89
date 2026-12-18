@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { micSlug } from "../../src/lib/seoShared.js";
+import { micSlug, currentMicSlug } from "../../src/lib/seoShared.js";
 
 const UID = "3cbcd790-258f-4a30-bc05-c932a0520d3f";
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -60,4 +60,10 @@ test("the old address /mic/not-booked-mic redirects permanently to the new one",
   assert.ok(r, "redirect missing");
   assert.equal(r.destination, "/mic/golden-pen-mic");
   assert.equal(r.permanent, true);
+});
+
+test("the mic page treats the old slug as the new one, on hosts that ignore vercel.json", () => {
+  assert.equal(currentMicSlug("not-booked-mic"), "golden-pen-mic");
+  assert.equal(currentMicSlug("golden-pen-mic"), "golden-pen-mic");
+  assert.equal(currentMicSlug("some-other-mic"), "some-other-mic");
 });
