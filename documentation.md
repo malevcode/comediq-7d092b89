@@ -4823,3 +4823,13 @@ Adam sent the Dec 15 Drew Tessier Comedy email flyer ("Greenwich Village Comedy 
 ## Summarize
 
 - Matched the Greenwich Village Comedy Club mics to Drew's flyer: added Monday 2 PM, added a rules line to Monday 3 PM, fixed a typo on three Friday mics.
+
+## 2026-12-18: GVCC Tuesday 5:15 PM mic confirmed
+
+Adam asked to check all Greenwich Village Comedy Club mics. Drew's 12 mics already matched his Dec 15 flyer (PR #391, merged earlier today). The one mic not on the flyer, the Tuesday 5:15 to 6:30 PM "GVCC Mic" hosted by Steve Arons, was last verified in April. Adam confirmed it is still running, so its verified date is now 12/18/26. Nothing else changed.
+
+Still open: the flyer says @DrewTessierNYC while the rows credit @comedybydrew, and Drew's mics are all named "GVCC Open Mic" without the start time first.
+
+## Summarize
+
+- Tuesday 5:15 PM GVCC Mic (Steve Arons) confirmed running by Adam; verified date set to 12/18/26.

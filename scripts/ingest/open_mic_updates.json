@@ -1,6 +1,14 @@
 {
   "edits": [
     {
+      "unique_identifier": "9d726e6c-1987-4b63-bee8-5e2009cd7fc0",
+      "note": "GVCC Mic (Tuesday 5:15 to 6:30 PM, Greenwich Village Comedy Club, host Steve Arons). Adam, 2026-12-18, during the GVCC check: this mic is not on Drew Tessier's flyer (it is a different host) and was last verified 04/28/2026, so I asked if it is still running. Adam: 'Still running'. Only the verified date moves to today; name, time, host, cost and sign-up are untouched.",
+      "set": {
+        "last_verified": "12/18/26",
+        "last_verified_at": "2026-12-18T12:00:00+00:00"
+      }
+    },
+    {
       "unique_identifier": "51495931-553e-44b2-846d-a643502ee193",
       "note": "Sick Hat: ended after its final 10/7 date; host never confirmed a return, so it is no longer listed",
       "set": {
