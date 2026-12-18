@@ -4801,3 +4801,25 @@ Also confirmed live today: The Girl Show's three new dates at The PIT (Jan 8, Fe
 ## Summarize
 
 - Updated Rodney's Friday mic (new host, 5 PM) and put Ellen Maloney's Wednesday mic on hold.
+
+## 2026-12-18: Greenwich Village Comedy Club checked against Drew's flyer
+
+Adam sent the Dec 15 Drew Tessier Comedy email flyer ("Greenwich Village Comedy Club OPEN MICS, $5 cash") and asked that every active GVCC mic match it. A star on the flyer means "1 hour, 10 comics or less, and you must stay the entire time".
+
+| Day | Flyer | Comediq |
+|---|---|---|
+| Sunday | 2pm*, 3pm* | matches |
+| Monday | 2pm*, 3pm* | **2pm was missing (added)**; 3pm had no starred-rule text (added) |
+| Wednesday | 1pm*, 2pm*, 3pm*, 4pm, 5pm | matches (4 and 5 are 90 minutes, no star, as on the flyer) |
+| Friday | 2pm*, 3pm*, 4pm* | matches; a typo "you much stay" fixed to "you must" on all three |
+
+**Left alone:**
+- The Tuesday 5:15 PM "GVCC Mic" (host Steve Arons) is a different host and is not on Drew's flyer.
+- The inactive Friday 1 PM and Sunday 1 PM rows are not on the flyer, which fits.
+- Sign-up emails differ only in capital letters (DrewAndPetermic vs DrewAndPeterMic). Email addresses ignore capitals, so they were not touched.
+- The flyer says "Follow me @DrewTessierNYC", but the rows credit `@comedybydrew`. Unclear whether that is the same person's mic account, so nothing was changed.
+- The new Monday 2 PM mic has status trial and a 5 minute set length copied from its sibling mics (the flyer gives none).
+
+## Summarize
+
+- Matched the Greenwich Village Comedy Club mics to Drew's flyer: added Monday 2 PM, added a rules line to Monday 3 PM, fixed a typo on three Friday mics.
