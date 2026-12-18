@@ -26,6 +26,26 @@ const BOARD_HEIGHT = 440;
 const STUB_WIDTH = 250;
 const STACK_BREAKPOINT = 640;
 
+/** Where people check show info. */
+export const MALEV_INSTAGRAM_URL = 'https://www.instagram.com/malevandfriends';
+
+/** The title block, as a link to the show's Instagram, in a new tab. */
+function TitleLink({ children }: { children: React.ReactNode }) {
+  return (
+    <a
+      href={MALEV_INSTAGRAM_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Malev & Friends on Instagram, opens in a new tab"
+      title="Show info on Instagram"
+      style={{ position: 'relative', display: 'block', color: 'inherit', textDecoration: 'none' }}
+      data-testid="ticket-instagram"
+    >
+      {children}
+    </a>
+  );
+}
+
 export interface ShowTicketData {
   /** The guest's name. Blank on the empty preview. */
   name?: string | null;
@@ -148,7 +168,7 @@ function Body({ data, scale, gridId }: { data: ShowTicketData; scale: number; gr
         <span style={{ fontSize: 16 * scale, fontWeight: 600, color: v3colors.sky }}>Comediq presents</span>
       </div>
 
-      <div style={{ position: 'relative' }}>
+      <TitleLink>
         <div style={{ ...lf(104 * scale), color: v3colors.cream }}>
           Malev &amp;
           <br />
@@ -164,7 +184,7 @@ function Body({ data, scale, gridId }: { data: ShowTicketData; scale: number; gr
         >
           Stand-up comedy · {data.venueName || 'Brooklyn Art Haus'}
         </div>
-      </div>
+      </TitleLink>
 
       <div
         style={{
@@ -300,7 +320,7 @@ export function ShowTicket({
             <span style={{ fontSize: 13, fontWeight: 600, color: v3colors.sky }}>Comediq presents</span>
           </div>
 
-          <div style={{ position: 'relative' }}>
+          <TitleLink>
             <div style={{ ...lf(46), color: v3colors.cream }}>
               Malev &amp;
               <br />
@@ -309,7 +329,7 @@ export function ShowTicket({
             <div style={{ fontSize: 13, fontWeight: 500, marginTop: 10, color: 'rgba(244,237,225,.8)' }}>
               Stand-up comedy · {data.venueName || 'Brooklyn Art Haus'}
             </div>
-          </div>
+          </TitleLink>
 
           <div style={{ position: 'relative', alignSelf: 'flex-start' }}>
             <Sticker showNumber={data.showNumber} scale={0.8} />

@@ -15,6 +15,12 @@ import { useLocation } from "react-router-dom";
 const isMicSignupPath = (pathname: string) =>
   pathname === "/mic-signup" || /^\/mic\/[^/]+\/signup\/?$/.test(pathname);
 
+// The Malev & Friends reserve and ticket pages, kept in step with
+// BottomNavigation: the bar sat over the bottom of the ticket's "Add to
+// calendar" button on a phone.
+const isMalevTicketPath = (pathname: string) =>
+  /^\/(malevandfriends|storytime)\/?$/i.test(pathname) || /^\/t\/[^/]+\/?$/.test(pathname);
+
 const MicOfTheMonthBar = () => {
   const location = useLocation();
 
@@ -22,6 +28,7 @@ const MicOfTheMonthBar = () => {
   // over a signup flow where the bar would compete with the primary action.
   if (location.pathname.startsWith("/auth")) return null;
   if (isMicSignupPath(location.pathname)) return null;
+  if (isMalevTicketPath(location.pathname)) return null;
   if (location.pathname === "/setbuild-privacy") return null;
 
   // BottomNavigation only renders in the native app (see BottomNavigation.tsx),

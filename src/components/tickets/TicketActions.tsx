@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 
 import { ShowTicket, ShowTicketStory, type ShowTicketData } from '@/components/tickets/ShowTicket';
 import {
-  buildTicketIcs,
   googleCalendarUrl,
   type MalevShow,
 } from '@/api/showReservations';
@@ -79,11 +78,6 @@ export function TicketActions({
 
   const slug = `malev-friends-${show.show_date.slice(0, 10)}-${data.ticketNo}`;
 
-  const downloadIcs = () => {
-    const ics = buildTicketIcs(show, { ticketUrl });
-    saveBlob(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), `${slug}.ics`);
-  };
-
   const saveTicket = async () => {
     setError(null);
     setBusy('ticket');
@@ -132,15 +126,18 @@ export function TicketActions({
   return (
     <>
       <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-        <button
-          type="button"
-          onClick={downloadIcs}
+        {/* Opens Google Calendar with the night filled in (title, date, time,
+            place). No .ics download: buildTicketIcs stays in the API, unused here. */}
+        <a
+          href={googleCalendarUrl(show, { ticketUrl })}
+          target="_blank"
+          rel="noopener noreferrer"
           className={button.base}
           style={button.outline}
           data-testid="ticket-calendar"
         >
           Add to calendar
-        </button>
+        </a>
         <button
           type="button"
           onClick={saveTicket}
@@ -164,16 +161,6 @@ export function TicketActions({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-4">
-        <a
-          href={googleCalendarUrl(show, { ticketUrl })}
-          target="_blank"
-          rel="noreferrer noopener"
-          className="text-sm font-semibold underline underline-offset-2"
-          style={{ color: 'rgba(244,237,225,0.75)' }}
-          data-testid="ticket-google-calendar"
-        >
-          Or add it to Google Calendar
-        </a>
         {onCancel && !cancelled ? (
           <button
             type="button"
