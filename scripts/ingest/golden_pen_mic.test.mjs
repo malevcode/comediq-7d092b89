@@ -28,8 +28,8 @@ test("the batch entry sets the new name, both handles and the sign-up account", 
 
 test("the batch entry leaves everything else alone", () => {
   const touched = Object.keys(edit[0].set).sort();
-  assert.deepEqual(touched, ["changes_updates", "hosts_organizers", "open_mic", "sign_up_instructions"]);
-  for (const k of ["signup_url", "slug", "day", "start_time", "cost", "stage_time"]) {
+  assert.deepEqual(touched, ["changes_updates", "hosts_organizers", "open_mic", "sign_up_instructions", "slug"]);
+  for (const k of ["signup_url", "day", "start_time", "cost", "stage_time"]) {
     assert.equal(k in edit[0].set, false, `${k} must not be changed`);
   }
 });
@@ -48,7 +48,16 @@ test("the old name is gone from the code", () => {
   assert.doesNotMatch(read("../../src/hooks/useWeeklyTopMics.ts"), /Not Booked Mic/);
 });
 
-test("the page address stays /mic/not-booked-mic, because the stored slug wins over the name", () => {
-  const mic = { slug: "not-booked-mic", openMic: "Golden Pen Mic", venueName: "Comic Strip Live" };
-  assert.equal(micSlug(mic), "not-booked-mic");
+test("the page address moves to /mic/golden-pen-mic (Adam, 2026-12-18)", () => {
+  assert.equal(edit[0].set.slug, "golden-pen-mic");
+  const mic = { slug: edit[0].set.slug, openMic: "Golden Pen Mic", venueName: "Comic Strip Live" };
+  assert.equal(micSlug(mic), "golden-pen-mic");
+});
+
+test("the old address /mic/not-booked-mic redirects permanently to the new one", () => {
+  const vercel = JSON.parse(read("../../vercel.json"));
+  const r = (vercel.redirects || []).find((x) => x.source === "/mic/not-booked-mic");
+  assert.ok(r, "redirect missing");
+  assert.equal(r.destination, "/mic/golden-pen-mic");
+  assert.equal(r.permanent, true);
 });

@@ -4833,3 +4833,16 @@ Still open: the flyer says @DrewTessierNYC while the rows credit @comedybydrew, 
 ## Summarize
 
 - Tuesday 5:15 PM GVCC Mic (Steve Arons) confirmed running by Adam; verified date set to 12/18/26.
+
+## 2026-12-18: Golden Pen Mic gets its own page address
+
+The Golden Pen rename (Dec 15) kept the old address `/mic/not-booked-mic` on purpose. Adam asked to change it.
+
+- **New address:** `/mic/golden-pen-mic`. The stored `slug` on the mic's row (uid 3cbcd790) changes through the batch file. The name was checked free first; the database refuses two mics with the same slug.
+- **Old links keep working:** `vercel.json` now has a `redirects` list, and `/mic/not-booked-mic` goes permanently to the new address. This is the first page redirect on the site. To move another mic's address later, change its slug the same way and add one line to that list.
+- **Sitemap:** `public/sitemap.xml` is rebuilt on deploy, so it was not edited by hand.
+- **Tests:** `node --test scripts/ingest/golden_pen_mic.test.mjs` (7 tests) now checks the new slug and the redirect.
+
+## Summarize
+
+- Golden Pen Mic moved to /mic/golden-pen-mic; the old /mic/not-booked-mic address redirects there.

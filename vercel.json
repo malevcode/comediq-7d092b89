@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/mic/not-booked-mic", "destination": "/mic/golden-pen-mic", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
