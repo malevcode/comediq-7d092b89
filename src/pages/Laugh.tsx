@@ -120,7 +120,7 @@ export default function Laugh() {
                   variant="outline"
                   size="sm"
                   aria-label="Add a show"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center border-green-300 bg-green-50 px-0 py-1 text-green-700 hover:bg-green-100"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center border-[#9DBDE8] bg-white px-0 py-1 text-[#1E4894] hover:bg-[#EEF2FA]"
                 >
                   <Plus className="h-4 w-4" />
                 </Button>

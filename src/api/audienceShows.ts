@@ -254,6 +254,43 @@ export async function cancelRsvp(rsvpId: string): Promise<void> {
 }
 
 /**
+ * Cancel an RSVP without deleting it: status goes to 'cancelled'.
+ *
+ * Added 2026-12-18 beside cancelRsvp, which deletes. The live table has no
+ * DELETE grant or policy (see 20261218120000_show_rsvps_policies_v2.sql), so a
+ * delete would quietly remove nothing. fetchUserRsvpForShow already reads only
+ * confirmed rows, so a cancelled one drops out of the button straight away.
+ */
+export async function cancelRsvpV2(rsvpId: string): Promise<void> {
+  const { data, error } = await supabase
+    .from('show_rsvps')
+    .update({ status: 'cancelled', updated_at: new Date().toISOString() })
+    .eq('id', rsvpId)
+    .select('id');
+
+  if (error) throw error;
+  if (!data || data.length === 0) {
+    throw new Error('We could not find that RSVP on your account.');
+  }
+}
+
+/**
+ * Turn a failed RSVP save into one plain sentence for the error box.
+ * The raw message is kept at the end in brackets so a bug report has it.
+ */
+export function rsvpErrorReason(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String((error as { message?: string })?.message ?? error ?? '');
+  const text = raw.toLowerCase();
+  if (text.includes('must be logged in') || text.includes('jwt')) return 'Please sign in, then try again.';
+  if (text.includes('duplicate key') || text.includes('unique constraint')) return "You're already on the list for this show.";
+  if (text.includes('row-level security') || text.includes('permission denied')) {
+    return `This show is not taking RSVPs right now. (${raw})`;
+  }
+  if (text.includes('failed to fetch') || text.includes('network')) return 'You look offline. Check your connection and try again.';
+  return raw ? `Something went wrong on our side. (${raw})` : 'Something went wrong on our side.';
+}
+
+/**
  * Get user's RSVP for a specific show
  */
 export async function fetchUserRsvpForShow(showId: string): Promise<ShowRsvp | null> {
