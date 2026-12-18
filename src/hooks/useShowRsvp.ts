@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { rsvpForShow, cancelRsvp, fetchUserRsvpForShow, fetchUserRsvps } from '@/api/audienceShows';
+import { rsvpForShow, cancelRsvp, cancelRsvpV2, fetchUserRsvpForShow, fetchUserRsvps } from '@/api/audienceShows';
 import { toast } from 'sonner';
 
 export function useUserRsvpForShow(showId: string | null) {
@@ -54,4 +54,29 @@ export function useRsvpMutation() {
   });
 
   return { rsvpMutation, cancelMutation };
+}
+
+/**
+ * The RSVP dialog's version (2026-12-18). No toasts: the dialog shows its own
+ * error box and confirmation, the way /storytime does. Cancelling sets the
+ * status instead of deleting. useRsvpMutation above is left as it was.
+ */
+export function useRsvpMutationV2() {
+  const queryClient = useQueryClient();
+  const refresh = (showId?: string) => {
+    queryClient.invalidateQueries({ queryKey: showId ? ['userRsvp', showId] : ['userRsvp'] });
+    queryClient.invalidateQueries({ queryKey: ['userRsvps'] });
+    queryClient.invalidateQueries({ queryKey: ['audienceShows'] });
+  };
+
+  const rsvpMutation = useMutation({
+    mutationFn: ({ showId, partySize }: { showId: string; partySize: number }) => rsvpForShow(showId, partySize),
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: ({ rsvpId }: { rsvpId: string; showId: string }) => cancelRsvpV2(rsvpId),
+    onSuccess: (_, variables) => refresh(variables.showId),
+  });
+
+  return { rsvpMutation, cancelMutation, refresh };
 }
