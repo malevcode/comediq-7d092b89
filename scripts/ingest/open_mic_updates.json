@@ -1243,6 +1243,34 @@
         "changes_updates": "@pikodegallo13",
         "sign_up_instructions": "Show up, go up. Sign up at 4:45 PM"
       }
+    },
+    {
+      "unique_identifier": "09248056-6ec1-4f95-a952-ff17e74f83c7",
+      "note": "Adam, 2026-12-18, checked the Dec 15 Drew Tessier Comedy email flyer ('Greenwich Village Comedy Club OPEN MICS, $5 cash', DrewAndPeterMic@gmail.com; '* Indicates this mic is 1 hr, 10 comics or less, and you must stay the entire time') against every active Greenwich Village Comedy Club row. Monday 3:00 PM is starred on the flyer (1 hour, 10 comics or less, stay the entire time) but its other_rules was empty. Added the same line the other starred mics carry. Nothing else changed.",
+      "set": {
+        "other_rules": "This mic is 1hr, 10 comics or less, and you must stay the entire time"
+      }
+    },
+    {
+      "unique_identifier": "da8674f8-5b2e-4eff-bbe4-4f12b29171e2",
+      "note": "Adam, 2026-12-18, checked the Dec 15 Drew Tessier Comedy email flyer ('Greenwich Village Comedy Club OPEN MICS, $5 cash', DrewAndPeterMic@gmail.com; '* Indicates this mic is 1 hr, 10 comics or less, and you must stay the entire time') against every active Greenwich Village Comedy Club row. Friday 2:00 PM matches the flyer (starred, 1 hour). Only fix: the rules text said 'you much stay the entire time'; now 'you must'.",
+      "set": {
+        "other_rules": "This mic is 1hr, 10 comics or less, and you must stay the entire time"
+      }
+    },
+    {
+      "unique_identifier": "e3c7576b-ffde-4764-85af-d9ada0eacec7",
+      "note": "Adam, 2026-12-18, checked the Dec 15 Drew Tessier Comedy email flyer ('Greenwich Village Comedy Club OPEN MICS, $5 cash', DrewAndPeterMic@gmail.com; '* Indicates this mic is 1 hr, 10 comics or less, and you must stay the entire time') against every active Greenwich Village Comedy Club row. Friday 3:00 PM matches the flyer (starred, 1 hour). Only fix: the rules text said 'you much stay the entire time'; now 'you must'.",
+      "set": {
+        "other_rules": "This mic is 1hr, 10 comics or less, and you must stay the entire time"
+      }
+    },
+    {
+      "unique_identifier": "667ec49b-7f2c-4326-aa42-7ab804f2da69",
+      "note": "Adam, 2026-12-18, checked the Dec 15 Drew Tessier Comedy email flyer ('Greenwich Village Comedy Club OPEN MICS, $5 cash', DrewAndPeterMic@gmail.com; '* Indicates this mic is 1 hr, 10 comics or less, and you must stay the entire time') against every active Greenwich Village Comedy Club row. Friday 4:00 PM matches the flyer (starred, 1 hour). Only fix: the rules text said 'you much stay the entire time'; now 'you must'.",
+      "set": {
+        "other_rules": "This mic is 1hr, 10 comics or less, and you must stay the entire time"
+      }
     }
   ],
   "removals": [
@@ -2369,6 +2397,35 @@
         "slots_enabled": false,
         "latitude": 40.774826798949,
         "longitude": -73.95361553596
+      }
+    },
+    {
+      "note": "Adam, 2026-12-18, checked the Dec 15 Drew Tessier Comedy email flyer ('Greenwich Village Comedy Club OPEN MICS, $5 cash', DrewAndPeterMic@gmail.com; '* Indicates this mic is 1 hr, 10 comics or less, and you must stay the entire time') against every active Greenwich Village Comedy Club row. The flyer lists Monday 2pm* and 3pm*, but only the 3 PM mic was on Comediq. Added Monday 2:00 to 3:00 PM, copied from the Sunday 2:00 PM mic (same room, $5 cash, 5 minute sets, 1 hour starred rule, @comedybydrew, DrewAndPeterMic@gmail.com). The flyer gives no set length; 5 minutes follows the sibling mics. Status trial until the host confirms.",
+      "row": {
+        "open_mic": "GVCC Open Mic",
+        "day": "Monday",
+        "start_time": "2:00 PM",
+        "latest_end_time": "3:00 PM",
+        "venue_name": "Greenwich Village Comedy Club",
+        "location": "99 MacDougal Street New York, NY 10012",
+        "borough": "Manhattan",
+        "neighborhood": "Greenwich Village",
+        "venue_type": "Comedy Club",
+        "cost": "$5 cash",
+        "stage_time": "5",
+        "hosts_organizers": "@comedybydrew",
+        "changes_updates": "@comedybydrew",
+        "sign_up_instructions": "Email DrewAndPeterMic@gmail.com",
+        "other_rules": "This mic is 1hr, 10 comics or less, and you must stay the entire time",
+        "city": "New York",
+        "status": "trial",
+        "frequency": "weekly",
+        "signup_method": "in_person",
+        "signup_enabled": false,
+        "slots_enabled": false,
+        "slot_duration_minutes": 5,
+        "latitude": 40.729629104365,
+        "longitude": -74.001043361612
       }
     }
   ]
