@@ -388,6 +388,7 @@ function AppShell() {
                 casing land on this same route; the page then redirects to the
                 one spelling. */}
             <Route path="/MalevAndFriends" element={<MalevAndFriends />} />
+            <Route path="/storytime" element={<MalevAndFriends />} />
             <Route path="/admin/reservations" element={<AdminReservations />} />
             {/* What the QR on a ticket opens. */}
             <Route path="/t/:code" element={<TicketClaim />} />

@@ -1,0 +1,31 @@
+/*
+ * The reserve form on /MalevAndFriends and /storytime.
+ *
+ * src/index.css styles every `form input` site-wide with !important, and its
+ * `.dark` version (the app is forced dark) paints fields white text on a 10%
+ * white fill. On this light page that made typed text invisible, so people
+ * could not see what they had entered. These rules win on specificity
+ * (two classes against one class plus a :where) and only reach this form.
+ *
+ * Blue and white only.
+ */
+
+.mf-form .mf-field {
+  background-color: #ffffff !important;
+  color: #173a7a !important;
+  border: 2px solid #9dbde8 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  outline: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.mf-form .mf-field:focus {
+  border-color: #1e4894 !important;
+  box-shadow: 0 0 0 4px rgba(143, 194, 245, 0.55) !important;
+}
+
+.mf-form .mf-field::placeholder {
+  color: #7e97c9 !important;
+  opacity: 1;
+}

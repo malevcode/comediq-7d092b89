@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
@@ -13,18 +13,22 @@ import { v3colors, V3_DISPLAY_STYLE } from '@/theme/v3';
 import {
   cancelReservation,
   fetchMalevShowNumber,
-  fetchNextMalevShowV2,
   fetchShowById,
+  fetchUpcomingMalevShows,
   formatShowDate,
   formatShowTime,
   joinShowWaitlist,
   reserveShowTicket,
+  shortShowDate,
   type MalevShow,
   type ShowReservation,
 } from '@/api/showReservations';
+import './MalevAndFriends.css';
 
 /**
- * Reserve a free spot at Malev & Friends.
+ * Reserve a free spot at Malev & Friends. Served at /MalevAndFriends and at
+ * /storytime (2026-12-18), which is the same page with the STORYTIME code
+ * filled in for people arriving from a story.
  *
  * This replaces the Eventbrite link for this show. Nothing was removed: the old
  * `external_ticket_url` is still on every audience_shows row and
@@ -33,14 +37,66 @@ import {
  * There is deliberately NO location check, no check-in window and no sign-in
  * gate. A StoryTime viewer reserves from wherever they are watching.
  *
- * Layout is an inverse pyramid: name and email are the biggest fields, then
- * Instagram, then party size and the promo code.
+ * The show runs every Saturday, so the form opens with a row of upcoming
+ * Saturdays. The default is this week's Saturday (Sunday to Saturday, New
+ * York time) when it is on sale, otherwise the soonest night that is.
+ *
+ * Layout is an inverse pyramid: the date row and name are full width and
+ * biggest, and every row after gets narrower and smaller, ending on the
+ * button. Blue and white only.
  */
 
-/** The canonical path. Any other casing redirects here. */
-const CANONICAL_PATH = '/MalevAndFriends';
+const MALEV_PATH = '/MalevAndFriends';
+const STORYTIME_PATH = '/storytime';
 
 const PARTY_SIZES = [1, 2, 3, 4];
+
+/** How many Saturdays the picker shows. */
+const WEEKS_SHOWN = 6;
+
+/** Today in New York as YYYY-MM-DD. */
+function todayInNewYork(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+}
+
+/** YYYY-MM-DD plus some days, done on the calendar date so no time zone leaks in. */
+function addDays(isoDate: string, days: number): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d + days));
+  return date.toISOString().slice(0, 10);
+}
+
+/** The Saturday that ends the current Sunday-to-Saturday week. */
+function thisWeeksSaturday(today = todayInNewYork()): string {
+  const [y, m, d] = today.split('-').map(Number);
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return addDays(today, 6 - weekday);
+}
+
+interface DateOption {
+  date: string;
+  show: MalevShow | null;
+}
+
+/**
+ * The next few Saturdays, each paired with its show row if one is on sale.
+ * A night on another day of the week still appears if a row exists for it.
+ */
+function buildDateOptions(shows: MalevShow[]): DateOption[] {
+  const byDate = new Map<string, MalevShow>();
+  for (const show of shows) {
+    const date = show.show_date.slice(0, 10);
+    if (!byDate.has(date)) byDate.set(date, show);
+  }
+
+  const first = thisWeeksSaturday();
+  const dates = new Set<string>();
+  for (let week = 0; week < WEEKS_SHOWN; week += 1) dates.add(addDays(first, week * 7));
+  const last = addDays(first, (WEEKS_SHOWN - 1) * 7);
+  for (const date of byDate.keys()) if (date <= last) dates.add(date);
+
+  return [...dates].sort().map((date) => ({ date, show: byDate.get(date) ?? null }));
+}
 
 function QLogo({ size = 44 }: { size?: number }) {
   return (
@@ -55,48 +111,37 @@ function QLogo({ size = 44 }: { size?: number }) {
   );
 }
 
-/** One show's date, time, venue and address. */
-function ShowDetails({ show, tone = 'light' }: { show: MalevShow; tone?: 'light' | 'onDeep' }) {
+/** One show's date, time, venue and address, on the blue band. */
+function ShowDetails({ show }: { show: MalevShow }) {
   const time = formatShowTime(show.show_time);
   const doors = formatShowTime(show.doors_time);
-  const muted = tone === 'onDeep' ? 'rgba(255,255,255,0.78)' : v3colors.muted;
-  const strong = tone === 'onDeep' ? v3colors.white : v3colors.ink;
+  const muted = 'rgba(255,255,255,0.78)';
+
+  const rows: Array<[string, ReactNode]> = [
+    ['Date', formatShowDate(show.show_date)],
+    [
+      'Time',
+      <>
+        {time ?? 'Time to be announced'}
+        {doors ? <span className="font-normal" style={{ color: muted }}> · doors {doors}</span> : null}
+      </>,
+    ],
+    ['Venue', show.venue_name],
+    ['Address', show.venue_address ?? 'Address to be announced'],
+  ];
 
   return (
     <dl className="m-0 grid gap-3 sm:grid-cols-2">
-      <div>
-        <dt className="text-sm" style={{ color: muted }}>
-          Date
-        </dt>
-        <dd className="m-0 text-lg font-semibold" style={{ color: strong }}>
-          {formatShowDate(show.show_date)}
-        </dd>
-      </div>
-      <div>
-        <dt className="text-sm" style={{ color: muted }}>
-          Time
-        </dt>
-        <dd className="m-0 text-lg font-semibold" style={{ color: strong }}>
-          {time ?? 'Time to be announced'}
-          {doors ? <span className="font-normal" style={{ color: muted }}> · doors {doors}</span> : null}
-        </dd>
-      </div>
-      <div>
-        <dt className="text-sm" style={{ color: muted }}>
-          Venue
-        </dt>
-        <dd className="m-0 text-lg font-semibold" style={{ color: strong }}>
-          {show.venue_name}
-        </dd>
-      </div>
-      <div>
-        <dt className="text-sm" style={{ color: muted }}>
-          Address
-        </dt>
-        <dd className="m-0 text-lg font-semibold" style={{ color: strong }}>
-          {show.venue_address ?? 'Address to be announced'}
-        </dd>
-      </div>
+      {rows.map(([label, value]) => (
+        <div key={label}>
+          <dt className="text-sm" style={{ color: muted }}>
+            {label}
+          </dt>
+          <dd className="m-0 text-lg font-semibold" style={{ color: v3colors.white }}>
+            {value}
+          </dd>
+        </div>
+      ))}
     </dl>
   );
 }
@@ -105,24 +150,56 @@ export default function MalevAndFriends() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const { user, subscriptionPlan } = useAuth();
+
+  // React Router matches paths case-insensitively, so /StoryTime and
+  // /malevandfriends land here too. Each is sent to its one spelling below.
+  const isStorytime = location.pathname.toLowerCase().replace(/\/+$/, '') === STORYTIME_PATH;
+  const canonicalPath = isStorytime ? STORYTIME_PATH : MALEV_PATH;
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [instagram, setInstagram] = useState('');
   const [partySize, setPartySize] = useState(1);
-  const [promoCode, setPromoCode] = useState('');
+  const [promoCode, setPromoCode] = useState(isStorytime ? 'STORYTIME' : '');
   const [waitlistEmail, setWaitlistEmail] = useState('');
   const [useLaughpass, setUseLaughpass] = useState(false);
+  const [pickedShowId, setPickedShowId] = useState<string | null>(null);
   const [reservation, setReservation] = useState<ShowReservation | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // ?show=<id> comes from a tap on the Laugh tab or from the app. Without it,
-  // the page falls back to the next upcoming night.
+  // ?show=<id> comes from a tap on the Laugh tab or from the app.
   const requestedShowId = searchParams.get('show');
 
-  const { data: show, isLoading } = useQuery({
-    queryKey: ['malevShow', requestedShowId ?? 'next'],
-    queryFn: () => (requestedShowId ? fetchShowById(requestedShowId) : fetchNextMalevShowV2()),
+  const { data: upcoming = [], isLoading: loadingUpcoming, error: upcomingError } = useQuery({
+    queryKey: ['malevUpcomingShows'],
+    queryFn: () => fetchUpcomingMalevShows(),
   });
+
+  // A linked show that is not in the upcoming list (an odd date, say) is
+  // still fetched on its own so the link keeps working.
+  const requestedInList = upcoming.some((show) => show.id === requestedShowId);
+  const { data: requestedShow, isLoading: loadingRequested } = useQuery({
+    queryKey: ['malevShow', requestedShowId],
+    queryFn: () => fetchShowById(requestedShowId!),
+    enabled: Boolean(requestedShowId) && !loadingUpcoming && !requestedInList,
+  });
+
+  const allShows = useMemo(() => {
+    const list = [...upcoming];
+    if (requestedShow && !list.some((show) => show.id === requestedShow.id)) list.push(requestedShow);
+    return list.sort((a, b) => a.show_date.localeCompare(b.show_date));
+  }, [upcoming, requestedShow]);
+
+  const dateOptions = useMemo(() => buildDateOptions(allShows), [allShows]);
+
+  // Picked by hand, else the link's show, else this week's Saturday, else the soonest on sale.
+  const defaultShow =
+    allShows.find((show) => show.id === requestedShowId) ??
+    allShows.find((show) => show.show_date.slice(0, 10) === thisWeeksSaturday()) ??
+    allShows[0] ??
+    null;
+  const show = allShows.find((s) => s.id === pickedShowId) ?? defaultShow;
+  const isLoading = loadingUpcoming || (Boolean(requestedShowId) && !requestedInList && loadingRequested);
 
   const { data: showNumber } = useQuery({
     queryKey: ['malevShowNumber', show?.id],
@@ -138,20 +215,27 @@ export default function MalevAndFriends() {
 
   const reserve = useMutation({
     mutationFn: () => {
-      if (!show) throw new Error('There is no show on sale right now.');
+      if (!show) throw new Error('Pick a date first. There is no show on sale for the one selected.');
       return reserveShowTicket({
         showId: show.id,
-        name,
-        email,
-        instagramHandle: instagram,
+        name: name.trim(),
+        email: email.trim(),
+        instagramHandle: instagram.trim(),
         partySize,
-        promoCode,
+        promoCode: promoCode.trim(),
         useLaughpass,
       });
     },
+    onMutate: () => setError(null),
     onSuccess: (row) => {
+      // The RPC returns the saved row. No row back means nothing was saved,
+      // so say so rather than showing an empty ticket.
+      if (!row || !row.id) {
+        setError('We could not confirm your reservation was saved. Please try again.');
+        return;
+      }
       setReservation(row);
-      setError(null);
+      window.scrollTo({ top: 0 });
     },
     onError: (err: unknown) => {
       setError(err instanceof Error ? err.message : 'That reservation did not go through.');
@@ -159,8 +243,8 @@ export default function MalevAndFriends() {
   });
 
   const waitlist = useMutation({
-    mutationFn: () => joinShowWaitlist(waitlistEmail),
-    onSuccess: () => setError(null),
+    mutationFn: () => joinShowWaitlist(waitlistEmail.trim()),
+    onMutate: () => setError(null),
     onError: (err: unknown) => {
       setError(err instanceof Error ? err.message : 'That email did not go through.');
     },
@@ -176,11 +260,9 @@ export default function MalevAndFriends() {
 
   const isMember = Boolean(user) && subscriptionPlan !== 'free';
 
-  // React Router matches paths case-insensitively, so /malevandfriends lands
-  // here too. Send it to the one spelling so links and SEO agree. This sits
-  // after every hook on purpose: an early return above them would change the
-  // hook order between renders.
-  const needsCanonicalRedirect = location.pathname !== CANONICAL_PATH;
+  // This sits after every hook on purpose: an early return above them would
+  // change the hook order between renders.
+  const needsCanonicalRedirect = location.pathname !== canonicalPath;
 
   // The permanent link. The code is used rather than the printed number
   // because the code opens the ticket without signing in; a bare number only
@@ -188,7 +270,7 @@ export default function MalevAndFriends() {
   // on it.
   const ticketLink = reservation?.ticket_code
     ? `${CANONICAL_ORIGIN}/t/${reservation.ticket_code}`
-    : `${CANONICAL_ORIGIN}${CANONICAL_PATH}`;
+    : `${CANONICAL_ORIGIN}${canonicalPath}`;
 
   // "Can't make it?" on the ticket you have just been given.
   const cancel = useMutation({
@@ -199,39 +281,61 @@ export default function MalevAndFriends() {
     },
   });
 
-  const fieldBase = 'w-full rounded-2xl bg-white outline-none transition-shadow focus:shadow-[0_0_0_3px_rgba(143,194,245,0.6)]';
-  const fieldBorder = { border: `1px solid ${v3colors.borderField}`, color: v3colors.ink };
-
   if (needsCanonicalRedirect) {
-    return <Navigate to={CANONICAL_PATH} replace />;
+    return <Navigate to={`${canonicalPath}${location.search}`} replace />;
   }
+
+  const label = (size: 'lg' | 'md' | 'sm') =>
+    `mb-1.5 block font-semibold ${size === 'lg' ? 'text-lg' : size === 'md' ? 'text-base' : 'text-sm'}`;
 
   /* ------------------------------ ticket ------------------------------ */
 
   if (reservation) {
+    const reservedShow = show;
     return (
-      <div className="min-h-screen font-dmsans" style={{ background: v3colors.ink }}>
+      <div className="min-h-screen font-dmsans" style={{ background: v3colors.deep }}>
         <SEO
           title="You're in | Malev & Friends"
           description="Your free spot at Malev & Friends is reserved."
           noindex
         />
-        <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-          <h1 className="mb-6" style={{ ...V3_DISPLAY_STYLE, fontSize: 40, color: v3colors.cream }}>
-            You're in.
-          </h1>
+        <div className="mx-auto max-w-4xl px-4 pb-36 pt-10 sm:px-6 sm:pt-14">
+          <div
+            className="mb-6 flex items-start gap-4 rounded-3xl p-5 sm:p-6"
+            style={{ background: v3colors.white }}
+            role="status"
+            data-testid="reserve-success"
+          >
+            <span
+              aria-hidden
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-2xl font-bold"
+              style={{ background: v3colors.royal, color: v3colors.white }}
+            >
+              ✓
+            </span>
+            <div>
+              <h1 className="m-0" style={{ ...V3_DISPLAY_STYLE, fontSize: 34, color: v3colors.deep }}>
+                You're in.
+              </h1>
+              <p className="m-0 mt-1 text-lg" style={{ color: v3colors.royal }}>
+                Your spot
+                {reservedShow ? ` for ${formatShowDate(reservedShow.show_date)}` : ''} is saved
+                {reservation.party_size > 1 ? ` for ${reservation.party_size} people` : ''}. Show this ticket at the door.
+              </p>
+            </div>
+          </div>
 
           <div data-testid="show-ticket">
             <ShowTicket
-              data={ticketDataFrom(reservation, show ?? null, showNumber)}
-              pageBackground={v3colors.ink}
+              data={ticketDataFrom(reservation, reservedShow ?? null, showNumber)}
+              pageBackground={v3colors.deep}
             />
           </div>
 
-          {show ? (
+          {reservedShow ? (
             <TicketActions
-              data={ticketDataFrom(reservation, show, showNumber)}
-              show={show}
+              data={ticketDataFrom(reservation, reservedShow, showNumber)}
+              show={reservedShow}
               ticketUrl={ticketLink}
               onCancel={reservation.ticket_code ? () => cancel.mutate() : undefined}
               cancelling={cancel.isPending}
@@ -240,13 +344,13 @@ export default function MalevAndFriends() {
           ) : null}
 
           {reservation.cancelled_at ? (
-            <p className="mt-5 text-base font-semibold" style={{ color: '#FFB4AB' }} data-testid="ticket-cancelled">
+            <p className="mt-5 text-base font-semibold" style={{ color: v3colors.white }} data-testid="ticket-cancelled">
               Cancelled. Your spot is free for somebody else.
             </p>
           ) : null}
 
           <div className="mt-6 flex flex-col gap-2">
-            <p className="m-0 text-sm" style={{ color: 'rgba(244,237,225,0.7)' }} data-testid="ticket-link">
+            <p className="m-0 text-sm" style={{ color: 'rgba(255,255,255,0.8)' }} data-testid="ticket-link">
               Keep this link to open your ticket any time: {ticketLink}
             </p>
             {!user && reservation.ticket_code ? (
@@ -274,111 +378,159 @@ export default function MalevAndFriends() {
 
   /* ------------------------------- page ------------------------------- */
 
+  const nothingOnSale = !isLoading && allShows.length === 0;
+
   return (
-    <div className="min-h-screen font-dmsans" style={{ background: v3colors.cream }}>
+    <div className="min-h-screen font-dmsans" style={{ background: v3colors.white }}>
       <SEO
-        title="Malev & Friends | Reserve a free spot"
-        description="Reserve a free spot at Malev & Friends, a stand-up comedy show in Brooklyn. No ticket fee."
+        title={isStorytime ? 'StoryTime | Malev & Friends' : 'Malev & Friends | Reserve a free spot'}
+        description="Reserve a free spot at Malev & Friends, a stand-up comedy show in Brooklyn every Saturday. No ticket fee."
+        noindex={isStorytime}
       />
 
-      <div className="mx-auto max-w-2xl px-6 py-14">
-        <QLogo />
-
-        <h1 className="mb-3 mt-7" style={{ ...V3_DISPLAY_STYLE, fontSize: 52, color: v3colors.ink }}>
-          Malev &amp; Friends
-        </h1>
-        <p className="m-0 text-lg" style={{ color: v3colors.bodyInk }}>
-          A stand-up show in Brooklyn. Reserving is free and takes one minute.
-        </p>
-
-        {/* Show details at the top, per the brief. */}
-        <div
-          className="mt-7 rounded-3xl p-6"
-          style={{ background: v3colors.deep, color: v3colors.white }}
-        >
-          {isLoading ? (
-            <p className="m-0 text-lg" style={{ color: 'rgba(255,255,255,0.78)' }}>
-              Loading the next date…
+      {/* The blue band: who, where and the night picked below. */}
+      <div style={{ background: v3colors.deep }}>
+        <div className="mx-auto max-w-2xl px-6 pb-8 pt-12">
+          <QLogo />
+          {isStorytime ? (
+            <p className="m-0 mt-6 text-sm font-bold uppercase tracking-widest" style={{ color: v3colors.sky }}>
+              Saw us on StoryTime
             </p>
-          ) : show ? (
-            <>
-              <ShowDetails show={show} tone="onDeep" />
-              {/* What the host wrote. The Laugh card never shows a description,
-                  and Malev cards no longer open the modal that did, so this is
-                  where an edited description actually reaches a guest. */}
-              {show.description ? (
-                <p className="mb-0 mt-4 text-[15px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.82)' }}>
-                  {show.description}
-                </p>
-              ) : null}
-            </>
-          ) : (
-            <div>
-              <h2 className="m-0 mb-2" style={{ ...V3_DISPLAY_STYLE, fontSize: 26, color: v3colors.white }}>
-                Next show date coming soon
-              </h2>
-              <p className="m-0 text-base" style={{ color: 'rgba(255,255,255,0.78)' }}>
-                Leave your email and we will tell you the moment it is booked.
-              </p>
+          ) : null}
+          <h1
+            className={`mb-3 ${isStorytime ? 'mt-2' : 'mt-7'}`}
+            style={{ ...V3_DISPLAY_STYLE, fontSize: 52, lineHeight: 1, color: v3colors.white }}
+          >
+            Malev &amp; Friends
+          </h1>
+          <p className="m-0 text-lg" style={{ color: 'rgba(255,255,255,0.85)' }}>
+            Stand-up in Brooklyn, every Saturday. Reserving is free and takes one minute.
+          </p>
 
-              {waitlist.isSuccess ? (
-                <p className="mt-4 m-0 text-lg font-semibold" style={{ color: v3colors.sky }}>
-                  Got it. We will be in touch.
+          <div className="mt-7 rounded-3xl p-6" style={{ background: v3colors.royal }}>
+            {isLoading ? (
+              <p className="m-0 text-lg" style={{ color: 'rgba(255,255,255,0.8)' }}>
+                Loading the next dates…
+              </p>
+            ) : show ? (
+              <>
+                <ShowDetails show={show} />
+                {/* What the host wrote. This is where an edited description
+                    actually reaches a guest. */}
+                {show.description ? (
+                  <p className="mb-0 mt-4 text-[15px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.85)' }}>
+                    {show.description}
+                  </p>
+                ) : null}
+              </>
+            ) : (
+              <div>
+                <h2 className="m-0 mb-2" style={{ ...V3_DISPLAY_STYLE, fontSize: 26, color: v3colors.white }}>
+                  Next show date coming soon
+                </h2>
+                <p className="m-0 text-base" style={{ color: 'rgba(255,255,255,0.8)' }}>
+                  Leave your email and we will tell you the moment it is booked.
                 </p>
-              ) : (
-                <form
-                  className="mt-4 flex flex-col gap-3 sm:flex-row"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    waitlist.mutate();
-                  }}
-                >
-                  <label className="sr-only" htmlFor="waitlist-email">
-                    Email
-                  </label>
-                  <input
-                    id="waitlist-email"
-                    type="email"
-                    required
-                    value={waitlistEmail}
-                    onChange={(event) => setWaitlistEmail(event.target.value)}
-                    placeholder="you@example.com"
-                    className={`${fieldBase} h-14 px-5 text-lg sm:flex-1`}
-                    style={fieldBorder}
-                  />
-                  <button
-                    type="submit"
-                    disabled={waitlist.isPending}
-                    className="h-14 rounded-full px-7 text-lg font-bold"
-                    style={{
-                      background: waitlist.isPending ? v3colors.busy : v3colors.sky,
-                      color: v3colors.ink,
+
+                {waitlist.isSuccess ? (
+                  <p className="m-0 mt-4 text-lg font-semibold" style={{ color: v3colors.white }} role="status">
+                    ✓ Got it. We will be in touch.
+                  </p>
+                ) : (
+                  <form
+                    className="mf-form mt-4 flex flex-col gap-3 sm:flex-row"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      waitlist.mutate();
                     }}
                   >
-                    {waitlist.isPending ? 'Saving…' : 'Keep me posted'}
-                  </button>
-                </form>
-              )}
-            </div>
-          )}
+                    <label className="sr-only" htmlFor="waitlist-email">
+                      Email
+                    </label>
+                    <input
+                      id="waitlist-email"
+                      type="email"
+                      required
+                      value={waitlistEmail}
+                      onChange={(event) => setWaitlistEmail(event.target.value)}
+                      placeholder="you@example.com"
+                      className="mf-field h-14 w-full rounded-2xl px-5 text-lg sm:flex-1"
+                    />
+                    <button
+                      type="submit"
+                      disabled={waitlist.isPending}
+                      className="h-14 rounded-full px-7 text-lg font-bold"
+                      style={{ background: v3colors.white, color: v3colors.royal }}
+                    >
+                      {waitlist.isPending ? 'Saving…' : 'Keep me posted'}
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
+          </div>
         </div>
+      </div>
 
-        {/* The reserve form, biggest field first. */}
-        {show ? (
+      <div className="mx-auto max-w-2xl px-6 pb-36 pt-10">
+        {upcomingError ? (
+          <ErrorBox message="We could not load the show dates. Refresh the page to try again." />
+        ) : null}
+
+        {nothingOnSale ? null : (
           <form
-            className="mt-8"
+            className="mf-form"
             onSubmit={(event) => {
               event.preventDefault();
               reserve.mutate();
             }}
           >
-            <h2 className="m-0 mb-5" style={{ ...V3_DISPLAY_STYLE, fontSize: 30, color: v3colors.ink }}>
+            <h2 className="m-0 mb-6 text-center" style={{ ...V3_DISPLAY_STYLE, fontSize: 32, color: v3colors.deep }}>
               Reserve your spot
             </h2>
 
-            <div className="flex flex-col gap-4">
-              <div>
-                <label htmlFor="res-name" className="mb-1.5 block text-base font-semibold" style={{ color: v3colors.ink }}>
+            {/* Row 1, the widest: which Saturday. */}
+            <fieldset className="m-0 mb-6 border-0 p-0">
+              <legend className={label('lg')} style={{ color: v3colors.deep }}>
+                Pick your Saturday
+              </legend>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-6" data-testid="date-picker">
+                {dateOptions.map(({ date, show: option }) => {
+                  const selected = Boolean(option && show && option.id === show.id);
+                  const [, , day] = date.split('-').map(Number);
+                  const parts = shortShowDate(date).split(' ');
+                  return (
+                    <button
+                      key={date}
+                      type="button"
+                      disabled={!option}
+                      aria-pressed={selected}
+                      onClick={() => option && setPickedShowId(option.id)}
+                      className="flex flex-col items-center justify-center rounded-2xl px-1 py-3 transition-colors"
+                      style={{
+                        background: selected ? v3colors.royal : v3colors.white,
+                        color: selected ? v3colors.white : option ? v3colors.deep : v3colors.borderDashed,
+                        border: `2px ${option ? 'solid' : 'dashed'} ${selected ? v3colors.royal : v3colors.borderDashed}`,
+                        cursor: option ? 'pointer' : 'not-allowed',
+                      }}
+                      title={option ? formatShowDate(date) : 'Not on sale yet'}
+                    >
+                      <span className="text-xs font-semibold uppercase tracking-wide">{parts[0]}</span>
+                      <span className="text-2xl font-extrabold leading-tight">{day}</span>
+                      <span className="text-xs font-semibold">{option ? parts[1] : 'Soon'}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="m-0 mt-2 text-sm" style={{ color: v3colors.busy }}>
+                Dashed dates are not on sale yet.
+              </p>
+            </fieldset>
+
+            {/* Then the pyramid narrows, row by row. */}
+            <div className="flex flex-col items-center gap-5">
+              <div className="w-full">
+                <label htmlFor="res-name" className={label('lg')} style={{ color: v3colors.deep }}>
                   Full name
                 </label>
                 <input
@@ -387,13 +539,12 @@ export default function MalevAndFriends() {
                   autoComplete="name"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
-                  className={`${fieldBase} h-16 px-5 text-xl`}
-                  style={fieldBorder}
+                  className="mf-field h-16 w-full rounded-2xl px-5 text-xl"
                 />
               </div>
 
-              <div>
-                <label htmlFor="res-email" className="mb-1.5 block text-base font-semibold" style={{ color: v3colors.ink }}>
+              <div className="w-full sm:w-[90%]">
+                <label htmlFor="res-email" className={label('md')} style={{ color: v3colors.deep }}>
                   Email
                 </label>
                 <input
@@ -403,36 +554,33 @@ export default function MalevAndFriends() {
                   autoComplete="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  className={`${fieldBase} h-16 px-5 text-xl`}
-                  style={fieldBorder}
+                  className="mf-field h-14 w-full rounded-2xl px-5 text-lg"
                 />
               </div>
 
-              <div>
-                <label htmlFor="res-instagram" className="mb-1.5 block text-sm font-semibold" style={{ color: v3colors.ink }}>
-                  Instagram handle
+              <div className="w-full sm:w-[78%]">
+                <label htmlFor="res-instagram" className={label('sm')} style={{ color: v3colors.deep }}>
+                  Instagram handle <span style={{ color: v3colors.busy }}>(optional)</span>
                 </label>
                 <input
                   id="res-instagram"
                   value={instagram}
                   onChange={(event) => setInstagram(event.target.value)}
                   placeholder="@yourhandle"
-                  className={`${fieldBase} px-4 text-lg`}
-                  style={{ ...fieldBorder, height: 52 }}
+                  className="mf-field h-12 w-full rounded-xl px-4 text-base"
                 />
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid w-full gap-3 sm:w-[64%] sm:grid-cols-2">
                 <div>
-                  <label htmlFor="res-party" className="mb-1.5 block text-sm font-semibold" style={{ color: v3colors.ink }}>
+                  <label htmlFor="res-party" className={label('sm')} style={{ color: v3colors.deep }}>
                     Party size
                   </label>
                   <select
                     id="res-party"
                     value={partySize}
                     onChange={(event) => setPartySize(Number(event.target.value))}
-                    className={`${fieldBase} px-4 text-base`}
-                    style={{ ...fieldBorder, height: 46 }}
+                    className="mf-field h-11 w-full rounded-xl px-3 text-sm"
                   >
                     {PARTY_SIZES.map((size) => (
                       <option key={size} value={size}>
@@ -443,92 +591,115 @@ export default function MalevAndFriends() {
                 </div>
 
                 <div>
-                  <label htmlFor="res-promo" className="mb-1.5 block text-sm font-semibold" style={{ color: v3colors.ink }}>
-                    Have a promo code?
+                  <label htmlFor="res-promo" className={label('sm')} style={{ color: v3colors.deep }}>
+                    Promo code
                   </label>
                   <input
                     id="res-promo"
                     value={promoCode}
                     onChange={(event) => setPromoCode(event.target.value)}
                     placeholder="Optional"
-                    className={`${fieldBase} px-4 text-base`}
-                    style={{ ...fieldBorder, height: 46 }}
+                    className="mf-field h-11 w-full rounded-xl px-3 text-sm uppercase"
                   />
                 </div>
               </div>
-            </div>
 
-            {/* LaughPass sits under the code, and says something different to a
-                member, a signed-in non-member and a signed-out visitor. The
-                server checks membership again either way. */}
-            <div
-              className="mt-4 rounded-2xl px-4 py-3"
-              style={{ background: v3colors.surfaceBlue, border: `1px solid ${v3colors.border}` }}
-            >
-              {isMember ? (
-                <label className="flex cursor-pointer items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={useLaughpass}
-                    onChange={(event) => setUseLaughpass(event.target.checked)}
-                    className="h-5 w-5"
-                    style={{ accentColor: v3colors.royal }}
-                  />
-                  <span className="text-base font-semibold" style={{ color: v3colors.ink }}>
-                    Claim with LaughPass
-                  </span>
-                </label>
-              ) : user ? (
-                <div className="text-sm" style={{ color: v3colors.muted }}>
-                  LaughPass members get in on their pass.{' '}
-                  {/* LaughPass is sold on showtn.com, which is a different
-                      site, so this opens in its own tab. */}
-                  <a
-                    href="https://showtn.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold underline"
-                    style={{ color: v3colors.royal }}
-                  >
-                    Get LaughPass
-                  </a>
-                </div>
-              ) : (
-                <div className="text-sm" style={{ color: v3colors.muted }}>
+              {/* LaughPass says something different to a member, a signed-in
+                  non-member and a signed-out visitor. The server checks
+                  membership again either way. */}
+              <div
+                className="w-full rounded-xl px-4 py-2.5 text-center text-sm sm:w-[52%]"
+                style={{ background: v3colors.surfaceBlue, color: v3colors.royal }}
+              >
+                {isMember ? (
+                  <label className="flex cursor-pointer items-center justify-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={useLaughpass}
+                      onChange={(event) => setUseLaughpass(event.target.checked)}
+                      className="h-4 w-4"
+                      style={{ accentColor: v3colors.royal }}
+                    />
+                    <span className="font-semibold">Claim with LaughPass</span>
+                  </label>
+                ) : user ? (
+                  <>
+                    LaughPass members get in on their pass.{' '}
+                    {/* LaughPass is sold on showtn.com, a different site. */}
+                    <a
+                      href="https://showtn.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold underline"
+                    >
+                      Get LaughPass
+                    </a>
+                  </>
+                ) : (
                   <Link
                     to={`/auth/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`}
                     className="font-semibold underline"
-                    style={{ color: v3colors.royal }}
                   >
                     Sign in to use LaughPass
                   </Link>
+                )}
+              </div>
+
+              {/* The error sits right above the button, where the eye already is. */}
+              {error ? (
+                <div className="w-full">
+                  <ErrorBox message={error} />
                 </div>
-              )}
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={reserve.isPending || !show}
+                className="flex h-14 w-full items-center justify-center rounded-full text-lg font-bold sm:w-[44%]"
+                style={{
+                  background: reserve.isPending || !show ? v3colors.busy : v3colors.royal,
+                  color: v3colors.white,
+                }}
+              >
+                {reserve.isPending ? 'Reserving…' : 'Reserve my spot'}
+              </button>
+
+              <p className="m-0 text-center text-xs" style={{ color: v3colors.busy }}>
+                Free. No card needed.
+              </p>
             </div>
-
-            <button
-              type="submit"
-              disabled={reserve.isPending}
-              className="mt-7 flex h-16 w-full items-center justify-center rounded-full text-xl font-bold"
-              style={{
-                background: reserve.isPending ? v3colors.busy : v3colors.royal,
-                color: v3colors.white,
-              }}
-            >
-              {reserve.isPending ? 'Reserving…' : 'Reserve my spot'}
-            </button>
-
-            <p className="mt-3 text-center text-sm" style={{ color: v3colors.muted }}>
-              Free. No card needed.
-            </p>
           </form>
-        ) : null}
+        )}
 
-        {error ? (
-          <p className="mt-5 text-base" style={{ color: '#B3261E' }} role="alert">
-            {error}
-          </p>
-        ) : null}
+        {nothingOnSale && error ? <ErrorBox message={error} /> : null}
+      </div>
+    </div>
+  );
+}
+
+/** A failed save, in blue and white: a white box with a heavy blue edge. */
+function ErrorBox({ message }: { message: string }) {
+  return (
+    <div
+      className="flex items-start gap-3 rounded-2xl p-4"
+      style={{ background: v3colors.white, border: `3px solid ${v3colors.royal}` }}
+      role="alert"
+      data-testid="reserve-error"
+    >
+      <span
+        aria-hidden
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-base font-extrabold"
+        style={{ background: v3colors.royal, color: v3colors.white }}
+      >
+        !
+      </span>
+      <div>
+        <p className="m-0 text-base font-bold" style={{ color: v3colors.deep }}>
+          That did not save.
+        </p>
+        <p className="m-0 mt-0.5 text-sm" style={{ color: v3colors.royal }}>
+          {message}
+        </p>
       </div>
     </div>
   );
