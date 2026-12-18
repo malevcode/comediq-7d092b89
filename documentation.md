@@ -4841,8 +4841,10 @@ The Golden Pen rename (Dec 15) kept the old address `/mic/not-booked-mic` on pur
 - **New address:** `/mic/golden-pen-mic`. The stored `slug` on the mic's row (uid 3cbcd790) changes through the batch file. The name was checked free first; the database refuses two mics with the same slug.
 - **Old links keep working:** `vercel.json` now has a `redirects` list, and `/mic/not-booked-mic` goes permanently to the new address. This is the first page redirect on the site. To move another mic's address later, change its slug the same way and add one line to that list.
 - **Sitemap:** `public/sitemap.xml` is rebuilt on deploy, so it was not edited by hand.
+- **Two hosts, so two redirects.** comediq.com is not served by Vercel: it is Lovable's hosting behind Cloudflare, with its own build, and it ignores `vercel.json`. So the redirect also lives in the app: `OLD_MIC_SLUGS` in `src/lib/seoShared.js` maps the old slug to the new one, and the mic page sends you to the new address on any host. When moving a mic's address, add a line in both places. comediq.com only picks this up once the Lovable build is republished; until then its copy of the data still says not-booked-mic and that address keeps working there.
 - **Tests:** `node --test scripts/ingest/golden_pen_mic.test.mjs` (7 tests) now checks the new slug and the redirect.
 
 ## Summarize
 
 - Golden Pen Mic moved to /mic/golden-pen-mic; the old /mic/not-booked-mic address redirects there.
+- comediq.com runs on Lovable hosting, not Vercel, so the old-address redirect is also in the app (OLD_MIC_SLUGS).

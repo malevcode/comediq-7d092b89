@@ -104,6 +104,9 @@ export function slugify(text) {
 }
 
 export const micSlug = (mic) => mic.slug || slugify(mic.openMic) || slugify(mic.venueName);
+/** Old mic page addresses that moved. Old slug -> current slug. Works on every host, unlike vercel.json. */
+export const OLD_MIC_SLUGS = { "not-booked-mic": "golden-pen-mic" };
+export const currentMicSlug = (slug) => OLD_MIC_SLUGS[slug] || slug;
 export const venueSlugOf = (mic) => mic.venueSlug || slugify(mic.venueName);
 export const micPath = (mic) => `/mic/${micSlug(mic)}`;
 export const venuePath = (mic) => `/venue/${venueSlugOf(mic)}`;
