@@ -327,6 +327,30 @@ export async function fetchNextMalevShowV2(): Promise<MalevShow | null> {
   return (row as MalevShow | null) ?? null;
 }
 
+/**
+ * Every upcoming night that is actually happening, soonest first, for the
+ * date picker on /storytime and /MalevAndFriends.
+ *
+ * Same filters as next_malev_show (no recurring parent, nothing inactive or
+ * cancelled), read straight from audience_shows, which anon can already
+ * select. Added 2026-12-18; nothing above changed.
+ */
+export async function fetchUpcomingMalevShows(limit = 12): Promise<MalevShow[]> {
+  const { data, error } = await (supabase as any)
+    .from('audience_shows')
+    .select('id, title, show_date, show_time, doors_time, venue_name, venue_address, description, is_recurring, is_active, status')
+    .ilike('title', '%malev%friends%')
+    .gte('show_date', todayNY())
+    .order('show_date', { ascending: true })
+    .limit(limit * 2);
+
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as Array<MalevShow & { is_recurring?: boolean; is_active?: boolean; status?: string }>)
+    .filter((row) => isMalevShow(row.title))
+    .filter((row) => !row.is_recurring && row.is_active !== false && row.status !== 'cancelled')
+    .slice(0, limit);
+}
+
 /** "Show #14", counted in Saturdays from the base Adam sets in the admin. */
 export async function fetchMalevShowNumber(showId: string): Promise<number | null> {
   const { data, error } = await (supabase as any).rpc('malev_show_number', { p_show_id: showId });
