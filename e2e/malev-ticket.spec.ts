@@ -77,25 +77,13 @@ test.describe('Malev & Friends ticket', () => {
     await page.screenshot({ path: 'docs/design/malev-friends-ticket/shot-phone-390.png', fullPage: true });
 
     /* ---------------------------- the buttons --------------------------- */
-    // .ics, with a 2 hour alarm in it.
-    const icsDownload = page.waitForEvent('download');
-    await page.getByTestId('ticket-calendar').click();
-    const ics = await icsDownload;
-    expect(ics.suggestedFilename()).toMatch(/\.ics$/);
-    const icsPath = await ics.path();
-    if (icsPath) {
-      const { readFileSync } = await import('node:fs');
-      const text = readFileSync(icsPath, 'utf8');
-      expect(text).toContain('BEGIN:VALARM');
-      expect(text).toContain('TRIGGER:-PT2H');
-      expect(text).toContain('America/New_York');
-      expect(text).toContain('Brooklyn Art Haus');
-    }
-
-    // A Google Calendar link with real times on it.
-    const googleHref = await page.getByTestId('ticket-google-calendar').getAttribute('href');
-    expect(googleHref).toContain('calendar.google.com');
+    // Add to calendar opens Google Calendar with the night filled in. No .ics.
+    const calendar = page.getByTestId('ticket-calendar');
+    expect(await calendar.getAttribute('target')).toBe('_blank');
+    const googleHref = await calendar.getAttribute('href');
+    expect(googleHref).toContain('calendar.google.com/calendar/render?action=TEMPLATE');
     expect(googleHref).toMatch(/dates=\d{8}T\d{6}Z%2F\d{8}T\d{6}Z/);
+    expect(googleHref).toContain('Brooklyn+Art+Haus');
 
     // Save ticket: a PNG really comes out.
     const pngDownload = page.waitForEvent('download', { timeout: 40_000 });

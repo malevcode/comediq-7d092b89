@@ -7,6 +7,13 @@ import { useAnalytics } from "@/components/AnalyticsProvider";
 const isMicSignupPath = (pathname: string) =>
   pathname === '/mic-signup' || /^\/mic\/[^/]+\/signup\/?$/.test(pathname);
 
+// The Malev & Friends reserve and ticket pages. On a phone the floating pill
+// landed right on top of the ticket's "Add to calendar" button, so these
+// focused pages go without it, like mic signup. Case-insensitive because the
+// router is.
+const isMalevTicketPath = (pathname: string) =>
+  /^\/(malevandfriends|storytime)\/?$/i.test(pathname) || /^\/t\/[^/]+\/?$/.test(pathname);
+
 function getInitials(user: { user_metadata?: Record<string, unknown>; email?: string | null } | null) {
   if (!user) return null;
   const username = typeof user.user_metadata?.username === 'string' ? user.user_metadata.username : null;
@@ -79,6 +86,7 @@ const BottomNavigation = () => {
   const hidden =
     location.pathname.startsWith("/auth") ||
     isMicSignupPath(location.pathname) ||
+    isMalevTicketPath(location.pathname) ||
     location.pathname === "/setbuild-privacy";
 
   // Where the lava blob sits: measured from the selected button.
