@@ -6,6 +6,7 @@ import SEO from "@/components/SEO";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyMicClaims, useClaimMics, useHostedMicIds, micHasNoHost } from "@/hooks/useMicClaims";
 import { useOpenMics } from "@/hooks/useOpenMics";
+import { useHostStatus } from "@/hooks/useHostStatus";
 import { v3colors } from "@/theme/v3";
 import type { OpenMic } from "@/types/openMic";
 
@@ -45,6 +46,12 @@ export default function ClaimMics() {
   const { byMicId } = useMyMicClaims();
   const { data: hostedIds } = useHostedMicIds();
   const claim = useClaimMics();
+  const { data: myHostRows } = useHostStatus();
+  // Mics this user already hosts (mic_hosts). Never offer those again.
+  const myHostedIds = useMemo(
+    () => new Set((myHostRows ?? []).map((row: { mic_id: string }) => row.mic_id)),
+    [myHostRows],
+  );
 
   const [query, setQuery] = useState("");
   const [note, setNote] = useState("");
@@ -76,9 +83,10 @@ export default function ClaimMics() {
       mics.filter((mic) => {
         const existing = byMicId.get(mic.uniqueIdentifier);
         if (existing && existing.status !== "rejected") return false;
+        if (myHostedIds.has(mic.uniqueIdentifier)) return false;
         return micHasNoHost(mic, hostedIds);
       }),
-    [mics, byMicId, hostedIds],
+    [mics, byMicId, hostedIds, myHostedIds],
   );
 
   const results = useMemo(() => {
@@ -136,7 +144,7 @@ export default function ClaimMics() {
         >
           <Check className="h-8 w-8" strokeWidth={3} style={{ color: v3colors.ink }} aria-hidden="true" />
         </span>
-        <h1 className="mt-5 text-2xl font-bold" style={{ color: v3colors.ink }}>
+        <h1 className="mt-5 text-2xl font-bold" style={{ color: v3colors.white }}>
           {submitted > 0 ? "Claim sent" : "Mics claimed"}
         </h1>
         <p className="mt-2 text-base" style={{ color: v3colors.muted }}>
@@ -154,7 +162,7 @@ export default function ClaimMics() {
             type="button"
             onClick={() => setSubmitted(null)}
             className="inline-flex h-12 items-center rounded-full px-6 font-bold"
-            style={{ border: `2px solid ${v3colors.royal}`, color: v3colors.royal }}
+            style={{ border: `2px solid ${v3colors.sky}`, color: v3colors.sky }}
           >
             Claim more mics
           </button>
@@ -164,13 +172,13 @@ export default function ClaimMics() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-5 pb-32 pt-10 font-dmsans">
+    <div className="mx-auto max-w-2xl px-5 pb-56 pt-10 font-dmsans">
       <SEO
         title="Claim your mics | Comediq"
         description="Tell us which open mics you host and we will put them in your Manage tab."
       />
 
-      <h1 className="text-3xl font-bold" style={{ color: v3colors.ink }}>
+      <h1 className="text-3xl font-bold" style={{ color: v3colors.white }}>
         Claim your mics
       </h1>
       <p className="mt-2 text-base" style={{ color: v3colors.muted }}>
@@ -275,8 +283,13 @@ export default function ClaimMics() {
 
       {/* One button, pinned, so the count is always in view. */}
       <div
-        className="fixed inset-x-0 bottom-0 px-5 pb-6 pt-4"
-        style={{ background: `linear-gradient(transparent, ${v3colors.cream} 40%)` }}
+        className="fixed inset-x-0 z-50 px-5 pb-3 pt-4"
+        style={{
+          // Sits above the site's bottom nav, which is fixed at the bottom and
+          // used to cover this button on phones.
+          bottom: "calc(5.75rem + env(safe-area-inset-bottom, 0px))",
+          background: "linear-gradient(rgba(7,17,31,0), rgba(7,17,31,.92) 40%)",
+        }}
       >
         <div className="mx-auto max-w-2xl">
           {pickedOffList > 0 && (
