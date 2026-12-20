@@ -4,6 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 
 import SEO from '@/components/SEO';
 import { CANONICAL_ORIGIN } from '@/components/CanonicalTag';
+import { MalevSpotSignup } from '@/components/MalevSpotSignup';
 import { ShowTicket } from '@/components/tickets/ShowTicket';
 import { TicketActions } from '@/components/tickets/TicketActions';
 import { ticketDataFrom } from '@/components/tickets/ticketData';
@@ -476,6 +477,8 @@ export default function MalevAndFriends() {
         {upcomingError ? (
           <ErrorBox message="We could not load the show dates. Refresh the page to try again." />
         ) : null}
+
+        <MalevSpotSignup />
 
         {nothingOnSale ? null : (
           <form

@@ -4848,3 +4848,19 @@ The Golden Pen rename (Dec 15) kept the old address `/mic/not-booked-mic` on pur
 
 - Golden Pen Mic moved to /mic/golden-pen-mic; the old /mic/not-booked-mic address redirects there.
 - comediq.com runs on Lovable hosting, not Vercel, so the old-address redirect is also in the app (OLD_MIC_SLUGS).
+
+## 2026-12-19: 1 minute spot sign-up on /MalevAndFriends
+
+Adam is ending Malev & Friends at Brooklyn Art Haus on 2026-12-19. For the last 20 minutes of that night, any comedian in the room can do a 1 minute spot, so the page now has a sign-up box for it.
+
+- **What a guest sees:** a blue box at the top of /MalevAndFriends titled "Do a 1 minute spot tonight", with name, Instagram and email fields. Instagram or email is enough.
+- **Where it saves:** a new table, `malev_spot_signups`, written only through the `join_malev_spot` function. Same pattern as the free reservations (`show_reservations`). Nobody can read the table from the browser. Adam reads the list in the Supabase dashboard.
+- **When it hides:** the night is set by `MALEV_SPOT_NIGHT` in `src/components/MalevSpotSignup.tsx` (2026-12-19). After that New York date the box disappears on its own.
+- **Add-only:** the migration only creates a table and a function. Nothing existing was changed.
+- **Files:** `supabase/migrations/20261219200000_malev_spot_signups.sql` (the database part), `src/api/malevSpots.ts` (calls the function), `src/components/MalevSpotSignup.tsx` (the box), one line added to `src/pages/MalevAndFriends.tsx`.
+
+**To go live:** run the migration in the Supabase SQL editor first, then merge and click Publish in Lovable.
+
+## Summarize
+
+- Added a 1 minute spot sign-up box to /MalevAndFriends for the 2026-12-19 show (last night). Saves to a new `malev_spot_signups` table through `join_malev_spot`.
