@@ -361,5 +361,25 @@ export async function fetchMyMicRows(userId: string): Promise<Array<Record<strin
     .order("submission_date", { ascending: false });
 
   if (error) throw error;
-  return (data ?? []) as Array<Record<string, unknown>>;
+  const created = (data ?? []) as Array<Record<string, unknown>>;
+
+  // Hosts verified through mic_hosts (e.g. after a claim was approved) manage
+  // mics they did not create. Without this their Manage tab is empty.
+  const { data: hostRows } = await db
+    .from("mic_hosts")
+    .select("mic_id")
+    .eq("user_id", userId)
+    .eq("is_verified", true);
+  const seen = new Set(created.map((row) => String(row.unique_identifier)));
+  const hostedIds = ((hostRows ?? []) as Array<{ mic_id: string }>)
+    .map((row) => row.mic_id)
+    .filter((id) => id && !seen.has(id));
+  if (hostedIds.length === 0) return created;
+
+  const { data: hosted, error: hostedError } = await db
+    .from("open_mics_historical")
+    .select("*")
+    .in("unique_identifier", hostedIds);
+  if (hostedError) throw hostedError;
+  return [...created, ...((hosted ?? []) as Array<Record<string, unknown>>)];
 }

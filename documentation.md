@@ -4864,3 +4864,23 @@ Adam is ending Malev & Friends at Brooklyn Art Haus on 2026-12-19. For the last 
 ## Summarize
 
 - Added a 1 minute spot sign-up box to /MalevAndFriends for the 2026-12-19 show (last night). Saves to a new `malev_spot_signups` table through `join_malev_spot`.
+
+## 2026-12-20: Hosts see their mics in Manage, and the claim page fixes
+
+**What was wrong (from Karan at Grisly Pear):**
+1. Karan is the verified host of 24 mics, and each mic page said "You manage this mic". But `/manage` was empty.
+2. On `/claim-mics` the big button at the bottom was hidden under the site's bottom nav on phones.
+3. The "Claim sent" and "Claim your mics" headings were dark text on a dark page.
+4. The claim page offered him mics he already hosts.
+
+**Why it happened, like you're 10:** there are two ways to "own" a mic. You either *made* it (the `creator_id` on the mic), or an admin *approved* you as its host (a row in `mic_hosts`). Manage only looked at the first way. Karan got his mics the second way, so Manage saw nothing.
+
+**The fix:**
+- `fetchMyMicRows` in `src/api/listings.ts` now also pulls mics where the user has a verified `mic_hosts` row, so they show up in Manage.
+- `src/pages/ClaimMics.tsx` hides mics you already host, makes the headings white, and lifts the pinned button above the bottom nav.
+
+**Heads up:** inside Manage, the banner, icon, tags and description editor uses a creator-only database function, so a host who didn't create the mic may get an error there. Editing from the mic page itself works.
+
+## Summarize
+- Manage now lists mics you host through `mic_hosts`, not just ones you created.
+- Claim page: readable headings, button no longer covered on phones, no re-offering mics you already host.
