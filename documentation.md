@@ -4884,3 +4884,7 @@ Adam is ending Malev & Friends at Brooklyn Art Haus on 2026-12-19. For the last 
 ## Summarize
 - Manage now lists mics you host through `mic_hosts`, not just ones you created.
 - Claim page: readable headings, button no longer covered on phones, no re-offering mics you already host.
+
+## Summarize Section: 2026-12-21 (Xmas Eve tickets on /MalevAndFriends)
+- comediq.com/MalevAndFriends now shows a white card at the top for the paid Xmas Eve Kosher Chinese Comedy Show (Thu Dec 24, 8:30 PM, St. Marks Comedy Club, $15 online, $20 at the door) with a "Get tickets · $15" button to a Stripe Payment Link.
+- The card hides itself the day after the show. To feature the next paid show, change the `SPECIAL_SHOW` fields at the top of `src/pages/MalevAndFriends.tsx`. No database change.

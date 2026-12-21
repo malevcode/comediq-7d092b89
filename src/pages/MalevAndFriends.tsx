@@ -50,6 +50,21 @@ import './MalevAndFriends.css';
 const MALEV_PATH = '/MalevAndFriends';
 const STORYTIME_PATH = '/storytime';
 
+/**
+ * A paid one-off show shown as a card above the free Saturday reservations.
+ * Tickets are a Stripe Payment Link, so nothing is stored here. The card hides
+ * itself the day after `date` (New York time). To add the next one, change
+ * these fields.
+ */
+const SPECIAL_SHOW = {
+  date: '2026-12-24',
+  title: 'Xmas Eve Kosher Chinese Comedy Show',
+  when: 'Thursday, Dec 24 · 8:30 PM',
+  where: 'St. Marks Comedy Club, 12 St Marks Pl',
+  price: '$15 online, $20 at the door',
+  ticketUrl: 'https://buy.stripe.com/28E5kCcdY77beKl9LWgbm06',
+};
+
 const PARTY_SIZES = [1, 2, 3, 4];
 
 /** How many Saturdays the picker shows. */
@@ -407,6 +422,29 @@ export default function MalevAndFriends() {
           <p className="m-0 text-lg" style={{ color: 'rgba(255,255,255,0.85)' }}>
             Stand-up in Brooklyn, every Saturday. Reserving is free and takes one minute.
           </p>
+
+          {todayInNewYork() <= SPECIAL_SHOW.date ? (
+            <div className="mt-7 rounded-3xl p-6" style={{ background: v3colors.white }} data-testid="special-show">
+              <p className="m-0 text-sm font-bold" style={{ color: v3colors.royal }}>
+                {SPECIAL_SHOW.when}
+              </p>
+              <h2 className="m-0 mt-2" style={{ ...V3_DISPLAY_STYLE, fontSize: 28, lineHeight: 1.1, color: v3colors.deep }}>
+                {SPECIAL_SHOW.title}
+              </h2>
+              <p className="m-0 mt-2 text-base" style={{ color: v3colors.deep }}>
+                {SPECIAL_SHOW.where}. {SPECIAL_SHOW.price}.
+              </p>
+              <a
+                href={SPECIAL_SHOW.ticketUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex h-12 items-center rounded-full px-6 text-base font-bold no-underline"
+                style={{ background: v3colors.royal, color: v3colors.white }}
+              >
+                Get tickets · $15
+              </a>
+            </div>
+          ) : null}
 
           <div className="mt-7 rounded-3xl p-6" style={{ background: v3colors.royal }}>
             {isLoading ? (
