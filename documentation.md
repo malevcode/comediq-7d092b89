@@ -5072,11 +5072,11 @@ handles on NYC mics, and added Eastville's Monday 6 PM mic.
 - `comediq.com/adminconfirm`: where Adam and helpers send the DMs. It used to live at `/confirm`.
 
 **What a host sees.** Three pages, each made to fit one phone screen with no scrolling.
-1. **Is your mic on?** One screen per mic, with its dates for the next six weeks. Everything starts as On. Tap a night to
-   turn it off and say why. More than one mic? You go mic by mic, or tap "All 12 of my mics are on". "This mic is over
-   for good" asks what happened.
-2. **How do we reach you?** Name, email, phone, the right Instagram, other Instagrams, a co-host, and anything wrong on the
-   listing. All optional.
+1. **Is this mic on?** One question, the dates in one line, and two big answers: "Yes, it's on every night" or "No, I'm
+   skipping some nights". The dates to tap only show after "No". "Cancelled for good" asks what happened. A host with
+   several mics is first asked about all of them at once, then can go one by one.
+2. **How do we reach you?** Name, email, phone and the mic's Instagram. "Add a co-host or fix my listing" opens three more
+   boxes. All optional.
 3. **Run your lineup free.** What signup on Comediq looks like, and a button to claim the mic.
 
 **How it saves.** Every tap on page 1 saves right away, mic by mic. Stop at mic 5 of 12 and the link opens at mic 6 next
@@ -5101,3 +5101,8 @@ bottom of every page. It is empty for now, so the line is hidden.
 
 Swapped the check and flag icons for the words Confirm and Report in the card's
 top corners, and added who last confirmed a mic to the details drop down.
+
+### Session: the confirm page, simpler
+
+The first version opened with a grid of "On" boxes, and it was not clear what to do. Now it asks the question first and
+only shows the dates to a host who says they are skipping.
