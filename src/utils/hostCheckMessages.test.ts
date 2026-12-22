@@ -36,7 +36,21 @@ test("only a person's name is used as a first name", () => {
   assert.equal(firstNameOf("Obi O'Brien"), "Obi");
   for (const bad of ["QED Staff", "Punching Bag", "Tiny Host", "The Pit Midtown", "Jad/Brooks/Kyle", "SESH Comedy", "+", null]) assert.equal(firstNameOf(bad), null);
 });
-test("a helper never claims to be from Comediq, and never sends a private link", () => {
+test("a helper never claims to be from Comediq, and no private link goes out", () => {
   assert.match(firstMessage(host([mic()]), sender, monday), /^Hey! I'm Sam, I'm helping Comediq/);
   assert.doesNotMatch(followUpMessage(host([mic()])), /host\/confirm/);
+});
+test("the first message asks for a number only when we have none", () => {
+  assert.match(firstMessage(host([mic()]), sender, monday), /number and email/);
+  assert.doesNotMatch(firstMessage({ ...host([mic()]), has_phone: true }, sender, monday), /number/);
+});
+test("the follow-up asks one thing: contact first, then signup", () => {
+  assert.doesNotMatch(followUpMessage(host([mic()])), /signup/);
+  assert.match(followUpMessage({ ...host([mic()]), has_phone: true }), /signup/);
+});
+test("nights already marked off are said, not asked", () => {
+  const known = mic({ off: ["2026-12-24"] });
+  assert.deepEqual(dates(known), ["2026-12-31"]);
+  assert.match(firstMessage(host([known]), sender, monday), /already have you off Thu, Dec 24\. Besides that, is Test Mic \(Thursday 6 PM\) on for Thu, Dec 31\?/);
+  assert.match(firstMessage(host([mic({ off: ["2026-12-24", "2026-12-31"] })]), sender, monday), /marked off Thu, Dec 24 and Thu, Dec 31\. Back on/);
 });
