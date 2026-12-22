@@ -1187,10 +1187,20 @@ Every mic card has two buttons with real words on them. **Report** (black, white
 outline) sits top left. **Confirm** (white, black outline) sits top right. They
 used to be a tiny flag and a tiny check that nobody noticed.
 
-- The code is `src/components/mic/ConfirmReportWords.tsx`. The rules did not
-  change: one confirm per mic per month earns a point, two reports in a month
-  take a mic off the active list.
-- Not signed in? You sign in, then land back on the page you were on.
+- The code is `src/components/mic/ConfirmReportWords.tsx`.
+- **Anybody can confirm**, no account needed. **Reporting needs an account**: you
+  sign in, then land back on the page you were on.
+- **Points.** Signed in, every confirm earns 1 point and every report earns 1
+  point, once per mic per month for each. It no longer matters who got there first.
+- **Report asks what is wrong**: "It's not running", "Wrong info" or "Something
+  else", with a box to say it. Only "It's not running" counts toward the two
+  reports that take a mic off the list. The words land in Admin, Mic Reports,
+  under "What people reported".
+- **Limits**, so points and listings can not be gamed: 30 confirms and 20 reports
+  a day per account, 15 confirms a day per visitor with no account.
+- A comic's confirm never overrides a host who told us the mic is over.
+- Database: `20261222214000_report_message_guest_confirm.sql` (tables
+  `mic_reports` and `mic_confirm_taps`). The old functions are still there, unused.
 - Tap a card's time row to open the details. **Last confirmed** shows the date
   and who said so (`MicConfirmedBy.tsx`): one line for the host and one for the
   last comic. The database function is `mic_confirmed_by`. When a helper logs a
@@ -5068,7 +5078,7 @@ handles on NYC mics, and added Eastville's Monday 6 PM mic.
 
 **The addresses.**
 - `comediq.com/confirm/<code>`: a host's private link. No login. This is what we DM.
-- `comediq.com/confirm`: the same idea without a code. Find your mic, tap Confirm (needs a free account).
+- `comediq.com/confirm`: the same idea without a code. Find your mic, tap Confirm. No account needed.
 - `comediq.com/adminconfirm`: where Adam and helpers send the DMs. It used to live at `/confirm`.
 
 **What a host sees.** Three pages, each made to fit one phone screen with no scrolling.
@@ -5106,3 +5116,8 @@ top corners, and added who last confirmed a mic to the details drop down.
 
 The first version opened with a grid of "On" boxes, and it was not clear what to do. Now it asks the question first and
 only shows the dates to a host who says they are skipping.
+
+### Session: say what you're reporting, and a point for everyone
+
+Reports now take a message. Confirming no longer needs an account. Every signed-in
+confirm and report earns 1 Comediq point.

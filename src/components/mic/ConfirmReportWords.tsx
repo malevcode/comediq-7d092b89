@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/contexts/AuthContext";
-import { useMicConfirmReport } from "@/hooks/useMicConfirmReport";
+import { useMicConfirmReport, type ReportKind } from "@/hooks/useMicConfirmReport";
 import { useMicSkipNight } from "@/hooks/useMicSkipNight";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -15,12 +15,13 @@ import { cn } from "@/lib/utils";
  * These were a small flag and a small check in the icon row, and nobody knew
  * they were there. Words now: Confirm is white with a black outline, Report is
  * black with a white one, so they read on a light card and a dark one.
+ *
+ * Anybody can confirm. Reporting needs an account. Signed in, each earns 1 point.
  */
 
 interface Props {
   micUniqueIdentifier: string;
   micName: string;
-  lastConfirmedAt?: string | null;
 }
 
 // The ::before makes the tap area 44px tall without making the button that tall.
@@ -44,27 +45,24 @@ function useSignInFirst() {
   };
 }
 
-export function ConfirmWord({ micUniqueIdentifier, micName, lastConfirmedAt }: Props) {
-  const signedIn = useSignInFirst();
+export function ConfirmWord({ micUniqueIdentifier, micName }: Props) {
+  const { user } = useAuth();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
-  const { confirmedThisMonth, confirmMic, isConfirming } = useMicConfirmReport(micUniqueIdentifier, lastConfirmedAt);
+  const { confirmedByMe, confirmMic, isConfirming } = useMicConfirmReport(micUniqueIdentifier);
   const { userSkippedThisWeek, reconfirmNight, isReconfirming } = useMicSkipNight(micUniqueIdentifier);
   // Confirm is also how a comic says a skipped mic is back on, so it stays live then.
-  const done = confirmedThisMonth && !userSkippedThisWeek;
+  const done = confirmedByMe && !userSkippedThisWeek;
 
   const save = async () => {
     try {
-      if (userSkippedThisWeek) {
-        await reconfirmNight();
-        if (!confirmedThisMonth) await confirmMic();
-        toast({ title: "Back on", description: `${micName} is no longer marked as skipping.` });
-      } else {
-        const result = await confirmMic();
-        toast(result.status === "already_confirmed"
-          ? { title: "Already confirmed", description: "Already confirmed by someone else this month, thanks anyway!" }
-          : { title: "Confirmed", description: `Thanks for keeping ${micName} current. You earned 1 point.` });
-      }
+      if (userSkippedThisWeek) await reconfirmNight();
+      const result = await confirmMic();
+      const earned = result.points > 0 ? " You earned 1 Comediq point." : user ? "" : " Sign in next time to earn a point.";
+      toast(userSkippedThisWeek ? { title: "Back on", description: `${micName} is no longer marked as skipping.${earned}` }
+        : result.status === "already_confirmed" ? { title: "Already confirmed", description: "You already confirmed this one this month, thanks!" }
+        : result.status === "host_said_over" ? { title: "Thanks, we'll double check", description: `The host told us this mic ended, so we're checking.${earned}` }
+        : { title: "Confirmed", description: `Thanks for keeping ${micName} current.${earned}` });
       setOpen(false);
     } catch (error) {
       toast({ title: "Error", description: errorText(error, "Could not confirm this mic."), variant: "destructive" });
@@ -74,8 +72,8 @@ export function ConfirmWord({ micUniqueIdentifier, micName, lastConfirmedAt }: P
   return (
     <>
       <button type="button" className={cn(base, white)} disabled={done || isConfirming || isReconfirming}
-        aria-label={done ? "Confirmed this month" : `Confirm ${micName} is running`}
-        onClick={(event) => { event.stopPropagation(); if (signedIn("confirm mics")) setOpen(true); }}>
+        aria-label={done ? "You confirmed this mic this month" : `Confirm ${micName} is running`}
+        onClick={(event) => { event.stopPropagation(); setOpen(true); }}>
         {done ? "Confirmed" : "Confirm"}
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -84,9 +82,9 @@ export function ConfirmWord({ micUniqueIdentifier, micName, lastConfirmedAt }: P
             <DialogTitle>Confirm this mic?</DialogTitle>
             <DialogDescription>Is {micName} still running?</DialogDescription>
           </DialogHeader>
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button onClick={save} disabled={isConfirming || isReconfirming}>Yes, it's on</Button>
+            <Button className="font-bold !text-[#0A1128]" onClick={save} disabled={isConfirming || isReconfirming}>Yes, it's on</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -94,43 +92,72 @@ export function ConfirmWord({ micUniqueIdentifier, micName, lastConfirmedAt }: P
   );
 }
 
-export function ReportWord({ micUniqueIdentifier, micName, lastConfirmedAt }: Props) {
+const KINDS: Array<{ value: ReportKind; label: string; ask: string }> = [
+  { value: "not_running", label: "It's not running", ask: "How do you know? (optional)" },
+  { value: "wrong_info", label: "Wrong info", ask: "What's wrong, and what should it say?" },
+  { value: "other", label: "Something else", ask: "What's going on?" },
+];
+
+export function ReportWord({ micUniqueIdentifier, micName }: Props) {
   const signedIn = useSignInFirst();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
-  const { alreadyReportedThisMonth, reportMic, isReporting } = useMicConfirmReport(micUniqueIdentifier, lastConfirmedAt);
+  const [kind, setKind] = useState<ReportKind | null>(null);
+  const [message, setMessage] = useState("");
+  const { reportMic, isReporting } = useMicConfirmReport(micUniqueIdentifier);
+  const picked = KINDS.find((row) => row.value === kind);
+  const ready = !!kind && (kind === "not_running" || message.trim().length > 0);
 
-  const save = async () => {
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!kind || !ready) return;
     try {
-      const result = await reportMic();
-      toast(result.status === "already_reported"
-        ? { title: "Already reported", description: "You already reported this mic this month." }
-        : result.status === "deactivated"
-          ? { title: "Mic deactivated", description: `${micName} received ${result.flag_count} reports this month and was removed from active listings.` }
-          : { title: "Report received", description: `Thanks. ${result.flag_count} of ${result.threshold} reports logged this month. Points are awarded when the mic is deactivated.` });
+      const result = await reportMic({ kind, message });
+      toast({
+        title: "Report sent",
+        description: `${result.status === "deactivated" ? `Two people said ${micName} is not running, so it's off the list.` : "Thanks, we'll take a look."}${result.points > 0 ? " You earned 1 Comediq point." : ""}`,
+      });
       setOpen(false);
+      setKind(null);
+      setMessage("");
     } catch (error) {
-      toast({ title: "Error", description: errorText(error, "Could not report this mic."), variant: "destructive" });
+      toast({ title: "Error", description: errorText(error, "Could not send this report."), variant: "destructive" });
     }
   };
 
   return (
     <>
-      <button type="button" className={cn(base, black)} disabled={alreadyReportedThisMonth || isReporting}
-        aria-label={alreadyReportedThisMonth ? "Reported this month" : `Report ${micName} as not running`}
-        onClick={(event) => { event.stopPropagation(); if (signedIn("report mics")) setOpen(true); }}>
-        {alreadyReportedThisMonth ? "Reported" : "Report"}
+      <button type="button" className={cn(base, black)} disabled={isReporting} aria-label={`Report a problem with ${micName}`}
+        onClick={(event) => { event.stopPropagation(); if (signedIn("report a mic")) setOpen(true); }}>
+        Report
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent onClick={(event) => event.stopPropagation()}>
-          <DialogHeader>
-            <DialogTitle>Report this mic?</DialogTitle>
-            <DialogDescription>Is {micName} not running any more? Two reports in a month take it off the active list.</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button variant="destructive" onClick={save} disabled={isReporting}>Yes, it's not running</Button>
-          </DialogFooter>
+          <form onSubmit={save} className="grid gap-4">
+            <DialogHeader>
+              <DialogTitle>What's wrong?</DialogTitle>
+              <DialogDescription>{micName}</DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-2">
+              {KINDS.map(({ value, label }) => (
+                <button key={value} type="button" aria-pressed={kind === value} onClick={() => setKind(value)}
+                  className={cn("min-h-[46px] rounded-lg border-2 px-3.5 text-left text-[15px] font-semibold", kind === value ? "border-black bg-white text-black" : "border-current/40 bg-transparent")}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            {picked && (
+              <label className="grid gap-1.5 text-sm font-semibold">{picked.ask}
+                <textarea rows={3} maxLength={1000} value={message} onChange={(event) => setMessage(event.target.value)}
+                  className="w-full rounded-lg bg-white p-3 text-base font-normal text-black" />
+              </label>
+            )}
+            {kind === "not_running" && <p className="m-0 text-sm opacity-80">When two people say this in a month, the mic comes off the list.</p>}
+            <DialogFooter className="gap-2">
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+              <Button type="submit" className="font-bold !text-[#0A1128]" disabled={!ready || isReporting}>{isReporting ? "Sending…" : "Send report"}</Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </>
