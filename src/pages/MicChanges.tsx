@@ -47,8 +47,20 @@ async function fetchMicChanges(): Promise<Change[]> {
   return (data ?? []) as Change[];
 }
 
+/** Mics tagged "unconfirmed" in open_mics_historical.tags. Remove the tag to take one off. */
+async function fetchUnconfirmed() {
+  const { data, error } = await (supabase as any)
+    .from("open_mics_historical")
+    .select("unique_identifier, open_mic, day, start_time, venue_name, neighborhood, slug")
+    .eq("active", true)
+    .contains("tags", ["unconfirmed"]);
+  if (error) throw error;
+  return data ?? [];
+}
+
 const MicChanges = () => {
   const { data = [], isLoading, isError } = useQuery({ queryKey: ["mic-changes"], queryFn: fetchMicChanges });
+  const { data: unconfirmed = [] } = useQuery({ queryKey: ["mics-unconfirmed"], queryFn: fetchUnconfirmed });
   const { isMicSaved } = useSavedMics();
   const today = nyToday();
 
@@ -113,6 +125,29 @@ const MicChanges = () => {
                 </ul>
               </section>
             ))}
+
+          {unconfirmed.length > 0 && (
+            <section className="mb-8">
+              <h2 className="mb-2 border-b-2 border-[#1a5fb4] pb-1 text-xl font-bold">Unconfirmed</h2>
+              <p className="text-sm text-muted-foreground">Check with the host before you go.</p>
+              <ul className="divide-y">
+                {unconfirmed.map((m: any) => (
+                  <li key={m.unique_identifier} className="py-3">
+                    {m.slug ? (
+                      <Link to={`/mic/${m.slug}`} className="font-bold text-[#1a5fb4] underline">
+                        {m.open_mic}
+                      </Link>
+                    ) : (
+                      <span className="font-bold">{m.open_mic}</span>
+                    )}
+                    <p className="text-sm text-muted-foreground">
+                      {[m.day, m.start_time, m.venue_name, m.neighborhood].filter(Boolean).join(" · ")}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       </div>
     </>
