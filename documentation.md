@@ -5012,3 +5012,23 @@ New mics are counted by `submission_date`, which `stamp_mic_added` now fills in 
 **Also fixed.** `/auth` now honours `?redirect=` as well as `?next=`, so `/host/start` and show RSVPs send people back.
 
 **Tests.** `node --experimental-strip-types --test src/utils/hostCheckMessages.test.ts src/utils/readHostReply.test.ts`
+
+### Session: the full list on /confirm
+
+**Back and Forward** walk through every host in one fixed order, sent or not. The same order is used on the **All** tab.
+Moving off a host you did not send to lets go of it, so somebody else can take it.
+
+**All** shows every host with a coloured square for this month (New York time). The rules are in `src/utils/hostStanding.ts`:
+
+- Mid blue: sent, no answer yet.
+- Light blue: said yes, or the nights they asked to skip are marked off.
+- White: off, over, asked us to stop, or wants a change that is not on the listing yet.
+- Hollow: not messaged this month.
+- Dashed: no contact in 60 days. `/confirm` only began in December 2026, so for older contact we use the last time
+  their listing was checked.
+
+**Changes to make.** When a host gives a new time or place, tick "They want a change". It opens `host_checks.change_open_at` and
+the host turns white. "The listing is fixed" closes it. It does not edit the listing for you.
+
+**A trap in reading replies.** "All on except Christmas Day, and Monday now starts at 7" once marked Mondays off, because
+"off" carried into the next bit. Now "off" carries only onto a bare date. Add a test for every misread reply you find.

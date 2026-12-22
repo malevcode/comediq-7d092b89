@@ -26,6 +26,8 @@ const STOP = /\b(stop (messaging|texting|dming)|(don'?t|do not) (message|dm|cont
 const OVER = /\b(no longer (run|running|doing|happening|a thing|exists?)|(cancell?ed|closed|done|over) (for good|permanently)|permanently (closed|cancell?ed)|shut ?down|mic (is|has) (over|ended|done|dead)|not (doing|running) (it|the mic|this mic|that mic) any ?more|(stopped|quit) (doing|running) (it|the mic))\b/;
 const ALL_GOOD = /\b(no (changes|skips|cancell?ations)|nothing (is )?off|not (skipping|cancell?ing)( any(thing)?)?|none (are )?off)\b/g;
 const OFF = /\b(off|skip(ping|ped)?|dark|cancell?(ed|ing)?|closed|no mics?|not (on|running|doing|having|happening)|(isn'?t|aren'?t|won'?t|ain'?t)|break|hiatus|except|besides|other than|minus)\b/;
+/** A new time or place. The mic is on, and it says nothing about which nights are off. */
+export const CHANGE = /\b(mov(ed|ing)|new (time|venue|day|spot|location|name)|now (at|on|starts?)|starts? at|instead of|chang(ed|ing) (the|to|our))\b/;
 const ON = /\b(yes|yes+s|yep|yeah|yea|yup|on|running|both|normal|usual|good to go|all good|confirmed|correct|happening|still going|sure|absolutely)\b|^\s*y\W*$/;
 
 /** Does this bit of text point at this night? */
@@ -84,10 +86,14 @@ export function readHostReply(raw: string, nights: Night[], now = new Date()): R
   let last: "off" | "on" | null = null;
   for (const piece of pieces) {
     const hit = nights.filter((night) => mentions(piece, night, now)).map((night) => night.key);
+    if (CHANGE.test(piece) && !OFF.test(piece)) { saidOn = true; continue; }
     const state = OFF.test(piece) ? "off" : ON.test(piece.replace(/\bon (?=the |\w+day|dec|jan|\d)/g, " ")) || (/\bon\b/.test(piece) && hit.length > 0) ? "on" : null;
     if (state) last = state;
     if (state === "off" && !hit.length) saidOff = true;
     if (state === "on" && !hit.length) saidOn = true;
+    // "Off the 24th, 25th and the 31st" carries on. "Off the 24th, and Monday
+    // now starts at 7" does not: only a bare date takes the last word with it.
+    if (!state && piece.split(/\s+/).length > 4) continue;
     if (hit.length && last === "off") hit.forEach((key) => off.add(key));
     if (hit.length && last === "on") { hit.forEach((key) => off.delete(key)); saidOn = true; }
   }

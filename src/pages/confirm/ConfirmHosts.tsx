@@ -4,10 +4,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import SEO from '@/components/SEO';
 import { useAuth } from '@/contexts/AuthContext';
-import { claimHost, fetchBoard, saveCheck, saveContact, undoSent, type BoardHost, type CheckReply, type MyCheck } from '@/api/hostChecks';
+import { claimHost, fetchBoard, fetchStates, saveCheck, saveContact, setChangeOpen, undoSent, type HostStates, type BoardHost, type CheckReply, type MyCheck } from '@/api/hostChecks';
+import HostList, { standingLine, Swatch } from '@/pages/confirm/HostList';
 import MonthDashboard from '@/pages/confirm/MonthDashboard';
 import { firstMessage, followUpMessage, micLabel, nightsOf } from '@/utils/hostCheckMessages';
-import { nightKey, readHostReply } from '@/utils/readHostReply';
+import { standingOf } from '@/utils/hostStanding';
+import { CHANGE, nightKey, readHostReply } from '@/utils/readHostReply';
 import { formatOccurrence } from '@/utils/micOccurrences';
 import { v3colors, V3_DISPLAY_STYLE } from '@/theme/v3';
 
@@ -38,6 +40,7 @@ const REPLIES: Array<[CheckReply, string]> = [
 ];
 
 const instagram = (host: BoardHost) => `https://www.instagram.com/${encodeURIComponent(host.ig)}/`;
+const NO_STATES: HostStates = { hosts: {}, no_instagram: [] };
 const DAILY_LIMIT = 50; // host_check_save enforces the same number
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : 'That did not save. Try again.');
 
@@ -73,18 +76,22 @@ function SignedOut() {
 function Sender() {
   const { isAdmin } = useAuth();
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<'send' | 'replies' | 'month'>('send');
+  const [tab, setTab] = useState<'send' | 'replies' | 'all' | 'month'>('send');
   const [name, setName] = useState(savedName);
   const { data: board, error } = useQuery({ queryKey: ['hostCheckBoard'], queryFn: fetchBoard });
+  const { data: states = NO_STATES } = useQuery({ queryKey: ['hostCheckStates'], queryFn: fetchStates });
+  const [at, setAt] = useState<string | null>(null);
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ['hostCheckMonth'] });
+    void queryClient.invalidateQueries({ queryKey: ['hostCheckStates'] });
     return queryClient.invalidateQueries({ queryKey: ['hostCheckBoard'] });
   };
 
   if (error) return <p role="alert" style={{ color: v3colors.cream }}>{messageOf(error)}</p>;
   if (!board) return <p style={{ color: DIM }}>Loading hosts…</p>;
 
-  const total = board.hosts.filter((host) => !host.backup).length;
+  const hosts = inOrder(board.hosts);
+  const total = hosts.length;
   return (
     <>
       <p className="mb-3 mt-0 text-[15px]" style={{ color: DIM }}>
@@ -97,9 +104,10 @@ function Sender() {
       <div className="mb-6 flex gap-2 [&>button]:min-w-0 [&>button]:basis-0 [&>button]:px-2">
         <button type="button" className={button} aria-pressed={tab === 'send'} style={tab === 'send' ? primary : outline} onClick={() => setTab('send')}>Send</button>
         <button type="button" className={button} aria-pressed={tab === 'replies'} style={tab === 'replies' ? primary : outline} onClick={() => setTab('replies')}>
-          Replies{board.mine.length ? ` (${board.mine.length})` : ''}
+          Replies
         </button>
-        <button type="button" className={button} aria-pressed={tab === 'month'} style={tab === 'month' ? primary : outline} onClick={() => setTab('month')}>This month</button>
+        <button type="button" className={button} aria-pressed={tab === 'all'} style={tab === 'all' ? primary : outline} onClick={() => setTab('all')}>All</button>
+        <button type="button" className={button} aria-pressed={tab === 'month'} style={tab === 'month' ? primary : outline} onClick={() => setTab('month')}>Month</button>
       </div>
       {tab === 'send' && (
         <>
@@ -116,11 +124,12 @@ function Sender() {
               try { localStorage.setItem(NAME_KEY, event.target.value); } catch { /* private mode */ }
             }}
           />
-          {name.trim() ? <NextHost hosts={board.hosts} sentToday={board.sent_today} sender={{ name: name.trim(), isAdmin }} onSaved={refresh} />
+          {name.trim() ? <NextHost hosts={hosts} states={states} at={at} setAt={setAt} onReplies={() => setTab('replies')} sentToday={board.sent_today} sender={{ name: name.trim(), isAdmin }} onSaved={refresh} />
             : <p style={{ color: DIM }}>Add your name and we'll write the first message.</p>}
         </>
       )}
       {tab === 'replies' && <Replies hosts={board.hosts} mine={board.mine} onSaved={refresh} />}
+      {tab === 'all' && <HostList hosts={hosts} states={states} isAdmin={isAdmin} onOpen={(id) => { setAt(id); setTab('send'); window.scrollTo(0, 0); }} />}
       {tab === 'month' && <MonthDashboard />}
     </>
   );
@@ -142,48 +151,74 @@ function CopyAndOpen({ host, text, onOpened }: { host: BoardHost; text: string; 
   );
 }
 
-function NextHost({ hosts, sentToday, sender, onSaved }: { hosts: BoardHost[]; sentToday: number; sender: { name: string; isAdmin: boolean }; onSaved: () => Promise<unknown> }) {
-  const [passed, setPassed] = useState<string[]>([]);
+/** One fixed order for Send and All: clubs with four or more mics first, then whoever is on soonest. */
+function inOrder(hosts: BoardHost[]): BoardHost[] {
+  const now = new Date();
+  return hosts
+    .filter((host) => !host.backup)
+    .map((host) => ({
+      host,
+      big: host.mics.length >= 4 ? host.mics.length : 0,
+      soon: Math.min(...host.mics.map((mic) => nightsOf(mic, now)[0]?.getTime() ?? Infinity)),
+    }))
+    .sort((a, b) => b.big - a.big || (a.soon === b.soon ? 0 : a.soon - b.soon) || a.host.ig.localeCompare(b.host.ig))
+    .map((row) => row.host);
+}
+
+function NextHost({ hosts, states, at, setAt, onReplies, sentToday, sender, onSaved }: {
+  hosts: BoardHost[]; states: HostStates; at: string | null; setAt: (id: string | null) => void; onReplies: () => void;
+  sentToday: number; sender: { name: string; isAdmin: boolean }; onSaved: () => Promise<unknown>;
+}) {
   const [held, setHeld] = useState<string | null>(null);
+  const [lost, setLost] = useState<string[]>([]);
   const [draft, setDraft] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [last, setLast] = useState<BoardHost | null>(null);
   const claiming = useRef<string | null>(null);
 
-  // Clubs with four or more mics first, then whoever is on soonest.
-  const queue = useMemo(() => {
-    const now = new Date();
-    const soonest = (host: BoardHost) => Math.min(...host.mics.map((mic) => nightsOf(mic, now)[0]?.getTime() ?? Infinity));
-    return hosts
-      .filter((host) => !host.taken && !host.backup)
-      .map((host) => ({ host, big: host.mics.length >= 4 ? host.mics.length : 0, soon: soonest(host) }))
-      .sort((a, b) => b.big - a.big || (a.soon === b.soon ? 0 : a.soon - b.soon))
-      .map((row) => row.host);
-  }, [hosts]);
-  const waiting = queue.filter((row) => !passed.includes(row.id));
-  const host = waiting[0] ?? null;
-  const hostId = host?.id ?? null;
+  const open = (row: BoardHost) => !row.taken && !lost.includes(row.id);
+  // The next one to send after this spot, going round to the top at the end.
+  const nextOpen = (from: number) => [...hosts.slice(from + 1), ...hosts.slice(0, Math.max(from, 0))].find(open) ?? null;
+  const picked = hosts.findIndex((row) => row.id === at);
+  const host = picked >= 0 ? hosts[picked] : hosts.find(open) ?? null;
+  const index = host ? hosts.indexOf(host) : -1;
+  const canSend = !!host && open(host);
+  const claimId = canSend && sentToday < DAILY_LIMIT ? host.id : null;
 
   useEffect(() => {
-    if (!hostId || claiming.current === hostId) return;
-    claiming.current = hostId;
-    setDraft(null);
-    claimHost(hostId).then(
-      (ok) => (ok ? setHeld(hostId) : setPassed((ids) => [...ids, hostId])),
+    if (!claimId || claiming.current === claimId) return;
+    claiming.current = claimId;
+    claimHost(claimId).then(
+      (ok) => (ok ? setHeld(claimId) : setLost((ids) => [...ids, claimId])),
       (error) => { claiming.current = null; setProblem(messageOf(error)); },
     );
-  }, [hostId]);
+  }, [claimId]);
 
-  const putBack = async () => {
-    if (!last) return;
+  const go = (id: string | null) => {
+    setDraft(null);
+    setProblem(null);
+    setAt(id);
+  };
+  /** Back or forward one, sent or not. Lets go of a host we were holding. */
+  const move = (by: number) => {
+    if (!hosts.length) return;
+    if (held && held === host?.id && canSend) {
+      void saveCheck({ hostId: held, action: 'release' }).catch(() => undefined);
+      setHeld(null);
+    }
+    claiming.current = null;
+    go(hosts[(index + by + hosts.length) % hosts.length].id);
+  };
+  const step = async (action: 'sent' | 'gone') => {
+    if (!host) return;
     setBusy(true);
     setProblem(null);
     try {
-      await undoSent(last.id);
+      await saveCheck({ hostId: host.id, action });
+      setLast(action === 'sent' ? host : null);
       claiming.current = null;
-      setPassed((ids) => ids.filter((id) => id !== last.id));
-      setLast(null);
+      go(nextOpen(index)?.id ?? null);
       await onSaved();
     } catch (error) {
       setProblem(messageOf(error));
@@ -191,71 +226,84 @@ function NextHost({ hosts, sentToday, sender, onSaved }: { hosts: BoardHost[]; s
       setBusy(false);
     }
   };
-  const lastLine = last && (
-    <p role="status" className="mb-5 mt-0 rounded-xl px-4 py-2 text-[15px]" style={{ background: 'rgba(255,255,255,0.08)', color: v3colors.cream }}>
-      @{last.ig} is checked off.{' '}
-      <button type="button" className="min-h-[36px] font-semibold underline" disabled={busy} onClick={putBack}>Didn't send it? Put it back</button>
-    </p>
-  );
-
-  if (sentToday >= DAILY_LIMIT) {
-    return (
-      <div>
-        {lastLine}
-        <h2 className="m-0 mb-2" style={{ ...V3_DISPLAY_STYLE, fontSize: 28, color: v3colors.cream }}>That's {DAILY_LIMIT} today. Stop here.</h2>
-        <p className="m-0" style={{ color: DIM }}>More than that in a day can get your Instagram flagged. The rest will be here tomorrow.</p>
-      </div>
-    );
-  }
-  if (!host) {
-    return (
-      <div>
-        {lastLine}
-        <h2 className="m-0 mb-2" style={{ ...V3_DISPLAY_STYLE, fontSize: 28, color: v3colors.cream }}>Every host is covered.</h2>
-        <p className="m-0" style={{ color: DIM }}>Check My replies for anyone who wrote back.</p>
-        {passed.length > 0 && <button type="button" className={`${button} mt-4`} style={outline} onClick={() => { claiming.current = null; setPassed([]); void onSaved(); }}>Go back to the ones I passed on</button>}
-      </div>
-    );
-  }
-
-  const text = draft ?? firstMessage(host, sender);
-  const step = async (action: 'sent' | 'gone' | 'release') => {
+  const putBack = async () => {
+    if (!last) return;
     setBusy(true);
     setProblem(null);
     try {
-      await saveCheck({ hostId: host.id, action });
-      setLast(action === 'sent' ? host : null);
-      setPassed((ids) => [...ids, host.id]);
-      if (action !== 'release') await onSaved();
+      await undoSent(last.id);
+      claiming.current = null;
+      await onSaved();
+      go(last.id);
+      setLast(null);
     } catch (error) {
       setProblem(messageOf(error));
     } finally {
       setBusy(false);
     }
   };
-  const ready = held === host.id;
+
+  const lastLine = last && (
+    <p role="status" className="mb-5 mt-0 rounded-xl px-4 py-2 text-[15px]" style={{ background: 'rgba(255,255,255,0.08)', color: v3colors.cream }}>
+      @{last.ig} is checked off.{' '}
+      <button type="button" className="min-h-[36px] font-semibold underline" disabled={busy} onClick={putBack}>Didn't send it? Put it back</button>
+    </p>
+  );
+  if (!host) {
+    return (
+      <div>
+        {lastLine}
+        <h2 className="m-0 mb-2" style={{ ...V3_DISPLAY_STYLE, fontSize: 28, color: v3colors.cream }}>Every host is covered.</h2>
+        <p className="m-0" style={{ color: DIM }}>Check Replies for anyone who wrote back, or All to look through the list.</p>
+      </div>
+    );
+  }
+
+  const text = draft ?? firstMessage(host, sender);
+  const ready = held === host.id && !busy;
+  const state = states.hosts[host.id];
   const venues = [...new Set(host.mics.map((mic) => mic.venue).filter(Boolean))].slice(0, 3).join(', ');
+  const later = nextOpen(index);
 
   return (
     <section>
       {lastLine}
+      <div className="mb-4 flex items-center gap-3">
+        <button type="button" className="min-h-[44px] flex-1 rounded-xl text-base font-bold" style={outline} disabled={busy} onClick={() => move(-1)}>Back</button>
+        <span className="shrink-0 text-sm tabular-nums" style={{ color: DIM }}>{index + 1} of {hosts.length}</span>
+        <button type="button" className="min-h-[44px] flex-1 rounded-xl text-base font-bold" style={outline} disabled={busy} onClick={() => move(1)}>Forward</button>
+      </div>
       <h2 className="m-0" style={{ ...V3_DISPLAY_STYLE, fontSize: 30, color: v3colors.cream, overflowWrap: 'anywhere' }}>@{host.ig}</h2>
-      <p className="mb-3 mt-1 text-[15px]" style={{ color: DIM }}>
+      <p className="mb-2 mt-1 text-[15px]" style={{ color: DIM }}>
         {host.mics.length} {host.mics.length === 1 ? 'mic' : 'mics'}{venues ? ` at ${venues}` : ''}
       </p>
-      <textarea aria-label="Message" rows={12} value={text} onChange={(event) => setDraft(event.target.value)} style={field} />
-      <div className="mt-3 flex flex-wrap gap-2.5">
-        {ready && !busy ? <CopyAndOpen host={host} text={text} onOpened={() => void step('sent')} /> : <span className={button} style={outline}>Getting the next one ready…</span>}
-      </div>
-      <div className="mt-2 flex gap-5">
-        <button type="button" className="min-h-[44px] text-[15px] underline" style={{ color: DIM }} disabled={!ready || busy} onClick={() => step('release')}>Pass on this one</button>
-        <button type="button" className="min-h-[44px] text-[15px] underline" style={{ color: DIM }} disabled={!ready || busy} onClick={() => step('gone')}>Account is gone</button>
-      </div>
+      <p className="mb-3 mt-0 flex gap-2.5 text-[15px]" style={{ color: v3colors.cream }}><Swatch standing={standingOf(state)} />{standingLine(state)}</p>
+
+      {!canSend ? (
+        <div className="flex flex-wrap gap-2.5">
+          <p className="m-0 w-full text-[15px]" style={{ color: DIM }}>
+            {state?.sent ? 'Already messaged in the last three weeks, so there is nothing to send.' : 'Someone else is on this one, or the account is gone.'}
+          </p>
+          {state?.mine && <button type="button" className={button} style={primary} onClick={onReplies}>Log their answer</button>}
+          {later && <button type="button" className={button} style={state?.mine ? outline : primary} onClick={() => go(later.id)}>Next one to send</button>}
+        </div>
+      ) : sentToday >= DAILY_LIMIT ? (
+        <p className="m-0 text-[17px]" style={{ color: v3colors.cream }}>
+          That's {DAILY_LIMIT} today, so stop here. More in a day can get your Instagram flagged. The rest will be here tomorrow.
+        </p>
+      ) : (
+        <>
+          <textarea aria-label="Message" rows={12} value={text} onChange={(event) => setDraft(event.target.value)} style={field} />
+          <div className="mt-3 flex flex-wrap gap-2.5">
+            {ready ? <CopyAndOpen host={host} text={text} onOpened={() => void step('sent')} /> : <span className={button} style={outline}>Getting this one ready…</span>}
+          </div>
+          <button type="button" className="mt-2 min-h-[44px] text-[15px] underline" style={{ color: DIM }} disabled={!ready} onClick={() => step('gone')}>Account is gone</button>
+          <p className="mb-0 mt-1 text-sm" style={{ color: DIM }}>
+            Opening Instagram checks this host off and brings up the next one{later ? `, @${later.ig}` : ''}.
+          </p>
+        </>
+      )}
       {problem && <p role="alert" className="mt-2" style={{ color: v3colors.cream }}>{problem}</p>}
-      <p className="mb-0 mt-3 text-sm" style={{ color: DIM }}>
-        Opening Instagram checks this host off and brings up the next one.
-        {waiting.length > 1 ? ` Up next: ${waiting.slice(1, 4).map((row) => `@${row.ig}`).join(', ')}.` : ''}
-      </p>
     </section>
   );
 }
@@ -276,6 +324,7 @@ function ReplyRow({ host, check, onSaved }: { host: BoardHost; check: MyCheck; o
   const [pasted, setPasted] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [change, setChange] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [followUp, setFollowUp] = useState<string | null>(null);
@@ -297,6 +346,7 @@ function ReplyRow({ host, check, onSaved }: { host: BoardHost; check: MyCheck; o
     if (read.phone) setPhone(read.phone);
     if (read.email) setEmail(read.email);
     setNote(words.trim().slice(0, 1000));
+    setChange(CHANGE.test(words.toLowerCase()));
   };
   const read = pasted.trim() ? readHostReply(pasted, nights) : null;
 
@@ -323,6 +373,7 @@ function ReplyRow({ host, check, onSaved }: { host: BoardHost; check: MyCheck; o
           off: asksNights ? off.map((key) => { const cut = key.lastIndexOf('|'); return { mic: key.slice(0, cut), date: key.slice(cut + 1) }; }) : [],
         })
         : {};
+      if (reply && change) await setChangeOpen(host.id, true);
       if (hasContact) await saveContact(host.id, phone, email);
       setPasted('');
       setPhone('');
@@ -381,6 +432,12 @@ function ReplyRow({ host, check, onSaved }: { host: BoardHost; check: MyCheck; o
         <div className="mt-4">
           <label className="mb-1.5 block text-sm" htmlFor={`note-${check.id}`} style={{ color: DIM }}>Anything else they said (new time, new venue)</label>
           <input id={`note-${check.id}`} value={note} maxLength={1000} onChange={(event) => setNote(event.target.value)} style={{ ...field, padding: 11 }} />
+          {(reply === 'on' || reply === 'some') && (
+            <label className="mt-2 flex min-h-[44px] items-center gap-3 text-[15px]" style={{ color: v3colors.cream }}>
+              <input type="checkbox" checked={change} onChange={(event) => setChange(event.target.checked)} style={{ width: 20, height: 20, accentColor: v3colors.royal }} />
+              They want a change that still needs fixing on the listing
+            </label>
+          )}
           {reply !== 'stop' && (!host.has_phone || !host.has_email) && (
             <div className="mt-3 flex flex-wrap gap-2.5">
               {!host.has_phone && <input aria-label="Their phone" inputMode="tel" placeholder="Their phone" value={phone} onChange={(event) => setPhone(event.target.value)} className="flex-1 basis-[150px]" style={{ ...field, width: undefined, padding: 11 }} />}

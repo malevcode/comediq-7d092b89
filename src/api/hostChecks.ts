@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { CheckHost } from '@/utils/hostCheckMessages';
+import type { HostState } from '@/utils/hostStanding';
 
 /** Data for /confirm. Every write goes through a host_check_* function. */
 
@@ -73,3 +74,11 @@ export interface MonthStats {
   new_accounts: number | null;
 }
 export const fetchMonth = (month: string) => call<MonthStats>('host_check_month', { p_month: month });
+
+export interface HostStates {
+  hosts: Record<string, HostState>;
+  no_instagram: Array<{ id: string; name: string; venue: string | null }>;
+}
+export const fetchStates = () => call<HostStates>('host_check_states');
+/** Open: they asked for a change. Closed: it is on the listing now. */
+export const setChangeOpen = (hostId: string, open: boolean) => call<boolean>('host_check_change', { p_host: hostId, p_open: open });
