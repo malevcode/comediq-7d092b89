@@ -4930,3 +4930,12 @@ messaged that host, only for that host's mics, only in the next three weeks.
 
 **One trap.** The bottom nav and the "Vote!" bar hide while you type and pop back when you tap away, which put them over
 the button mid-tap and swallowed the first tap. Both are off on `/confirm`, like on mic signup.
+
+### The "Unconfirmed" list on /cancelled
+
+Some mics might not be running, but we are not sure yet. To put one on the
+Unconfirmed list, add the word `unconfirmed` to its `tags` in
+`open_mics_historical`. Take the word off and it leaves the list. The mic stays
+`active`, so it also stays on the main list.
+
+Mics set to `active = false` show under "Cancelled" on the same page for 30 days.
