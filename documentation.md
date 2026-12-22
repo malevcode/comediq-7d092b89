@@ -5096,3 +5096,8 @@ bottom of every page. It is empty for now, so the line is hidden.
 `20261222205000_mic_confirmed_by.sql`, both applied Dec 22 2026.
 
 **Tested.** Live database, inside a transaction that undid itself. Every page in a phone-size browser with pretend data.
+
+### Session: Confirm and Report in words
+
+Swapped the check and flag icons for the words Confirm and Report in the card's
+top corners, and added who last confirmed a mic to the details drop down.
