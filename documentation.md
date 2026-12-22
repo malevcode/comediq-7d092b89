@@ -4979,3 +4979,36 @@ Unconfirmed list, add the word `unconfirmed` to its `tags` in
 `active`, so it also stays on the main list.
 
 Mics set to `active = false` show under "Cancelled" on the same page, and stay there.
+
+### Session: /confirm gets faster, reads replies, and counts the month
+
+**One tap to send.** "Copy and open Instagram" copies the message, opens the host, checks them off and brings up the next
+one. If you did not send it, "Put it back" undoes it (`host_check_undo`). After 50 in a day the page stops you.
+
+**Where the list comes from.** `host_check_board_v2()` reads `open_mics_historical` live, `active = true` and
+`city = 'New York'`. Not `mics.json` and not a copy. Switch a mic off and it is gone from the next message.
+
+**It says what we already know.** Nights in `mic_skips` are named in the message instead of asked about.
+
+**One ask at a time.**
+1. First DM: is it on, and what is a good number and email.
+2. Second DM: if we still have no way to reach them, ask again. If we do, offer free signup on Comediq.
+
+**Reading a reply, like you're ten.** Paste what the host wrote. `src/utils/readHostReply.ts` cuts it into small pieces and
+looks for words like "off", "yes", "the 24th" and "except Friday". It fills in the answer, the nights, the phone and the
+email. It never saves by itself, because "off the 24th" read wrong would send comics home. No AI, no cost.
+
+**Two kinds of text permission.** `text_consent_at` is the WEEKLY text on the host form. A number given in a DM was promised
+ONE text a month, so it sets `monthly_text_ok_at` instead, and the weekly sender never picks it up. The monthly sender does
+not exist yet. When it is built, read `monthly_text_ok_at is not null and opted_out_at is null`.
+
+**Helpers can save a number but never see one.** The page only learns yes or no (`has_phone`, `has_email`). A number on file
+is never replaced, except by an admin.
+
+**This month.** `host_check_month('2026-12')` counts one month in New York time. An answer counts toward the month its message
+was sent. "New shows" means a title and venue never seen before, because the club scrapers add hundreds of repeat dates.
+New mics are counted by `submission_date`, which `stamp_mic_added` now fills in for every insert.
+
+**Also fixed.** `/auth` now honours `?redirect=` as well as `?next=`, so `/host/start` and show RSVPs send people back.
+
+**Tests.** `node --experimental-strip-types --test src/utils/hostCheckMessages.test.ts src/utils/readHostReply.test.ts`

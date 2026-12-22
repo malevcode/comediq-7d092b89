@@ -173,7 +173,8 @@ const Auth = () => {
   const { signIn, user, refreshProfile } = useAuth();
   const { toast } = useToast();
   const searchParams = new URLSearchParams(location.search);
-  const nextPathParam = searchParams.get('next');
+  // Some pages (host start, show RSVP) send people here with ?redirect= instead.
+  const nextPathParam = searchParams.get('next') ?? searchParams.get('redirect');
   const shouldShowPlans = searchParams.get('plans') === 'true';
   const subscribeIntent = searchParams.get('subscribe') === 'true';
   // The mic list is what people came for, so that is where auth lands them.

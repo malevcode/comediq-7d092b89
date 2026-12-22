@@ -26,6 +26,7 @@ export interface Board {
   sent: number;
   answered: number;
   helpers: number;
+  sent_today: number;
 }
 
 async function call<T>(name: string, args?: Record<string, unknown>): Promise<T> {
@@ -34,7 +35,7 @@ async function call<T>(name: string, args?: Record<string, unknown>): Promise<T>
   return data as T;
 }
 
-export const fetchBoard = () => call<Board>('host_check_board');
+export const fetchBoard = () => call<Board>('host_check_board_v2');
 export const claimHost = (hostId: string) => call<boolean>('host_check_claim', { p_host: hostId });
 
 export const saveCheck = (input: {
@@ -51,3 +52,24 @@ export const saveCheck = (input: {
     p_note: input.note ?? null,
     p_off: input.off ?? [],
   });
+
+export const undoSent = (hostId: string) => call<boolean>('host_check_undo', { p_host: hostId });
+export const saveContact = (hostId: string, phone: string, email: string) =>
+  call<{ phone: boolean; email: boolean }>('host_check_contact', { p_host: hostId, p_phone: phone, p_email: email });
+
+interface NamedRow { name: string; venue: string | null; day?: string | null; note?: string | null; slug?: string | null }
+
+/** One month in numbers. Lists are lists so the page can say which, not only how many. */
+export interface MonthStats {
+  hosts_total: number; mics_total: number;
+  hosts_messaged: number; hosts_answered: number; mics_messaged: number; mics_answered: number;
+  replies: Partial<Record<CheckReply, number>>;
+  mics_confirmed: number; phones: number; emails: number; nights_off: number;
+  new_mics: NamedRow[]; cancelled: NamedRow[]; mics_changed: number;
+  new_shows_ours: NamedRow[]; new_shows_clubs: number;
+  signups: number; signup_mics: number; checkins: number; mics_claimed: number;
+  helpers: Array<{ name: string; me: boolean; sent: number; answered: number }>;
+  /** Admins only. */
+  new_accounts: number | null;
+}
+export const fetchMonth = (month: string) => call<MonthStats>('host_check_month', { p_month: month });

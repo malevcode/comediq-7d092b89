@@ -17,6 +17,8 @@ export interface CheckMic {
   venue: string | null;
   frequency: MicFrequency | null;
   custom: string | null;
+  /** Dates already marked off on Comediq, "YYYY-MM-DD". */
+  off?: string[] | null;
 }
 
 export interface CheckHost {
@@ -24,6 +26,8 @@ export interface CheckHost {
   ig: string;
   name: string | null;
   mics: CheckMic[];
+  has_phone?: boolean;
+  has_email?: boolean;
 }
 
 /** This week and next: today plus 13 days. */
@@ -37,8 +41,12 @@ function minutesOf(time: string | null): number {
   return ((Number(match[1]) % 12) + (match[3].toUpperCase() === "PM" ? 12 : 0)) * 60 + Number(match[2]);
 }
 
+/** The nights we still need an answer about: in the window, not started, not already marked off. */
+export const nightsOf = (mic: CheckMic, now = new Date()): Date[] =>
+  scheduledNights(mic, now).filter((date) => !mic.off?.includes(toIsoDate(date)));
+
 /** The nights this mic should run in the window. Tonight drops off once it has started. */
-export function nightsOf(mic: CheckMic, now = new Date()): Date[] {
+function scheduledNights(mic: CheckMic, now: Date): Date[] {
   const end = windowEnd(now);
   // The label wins over a bare "bi_weekly": "*1st/3rd Sun*" pins the dates down.
   const nth = `${mic.name ?? ""} ${mic.custom ?? ""}`.match(/(1st|2nd)\s*(?:\/|&|and)?\s*(3rd|4th)/i);
@@ -56,11 +64,11 @@ export function nightsOf(mic: CheckMic, now = new Date()): Date[] {
 
 /** Runs some weeks, but nothing on file says which. */
 const datesUnknown = (mic: CheckMic, now: Date) =>
-  nightsOf(mic, now).length === 0 &&
+  scheduledNights(mic, now).length === 0 &&
   ((mic.frequency === "bi_weekly" && !parseBiweeklyAnchor(mic.custom) && !/(1st|2nd).*(3rd|4th)/i.test(`${mic.name} ${mic.custom}`)) ||
     (mic.frequency === "custom" && parseDateList(mic.custom).length === 0));
 
-const isPastPopUp = (mic: CheckMic, now: Date) => mic.frequency === "one_off" && nightsOf(mic, now).length === 0;
+const isPastPopUp = (mic: CheckMic, now: Date) => mic.frequency === "one_off" && scheduledNights(mic, now).length === 0;
 
 export function micLabel(mic: CheckMic): string {
   const name = (mic.name ?? "your mic").replace(/\*[^*]*\*/g, "").replace(/\s+/g, " ").trim();
@@ -81,41 +89,66 @@ export interface Sender {
   isAdmin: boolean;
 }
 
+const dayLabel = (date: Date) => formatOccurrence(date, new Date(0));
+
+/** "Tue, Dec 22", or "6 nights from Tue, Dec 22 to Sun, Dec 27", for the nights we already have marked off, or null. */
+function knownOff(mics: CheckMic[], now: Date): string | null {
+  const dates = [...new Set(mics.flatMap((mic) => scheduledNights(mic, now).map(toIsoDate).filter((iso) => mic.off?.includes(iso))))].sort();
+  if (!dates.length) return null;
+  const label = (iso: string) => dayLabel(new Date(`${iso}T12:00:00`));
+  return dates.length <= 2 ? dates.map(label).join(" and ") : `${dates.length} nights from ${label(dates[0])} to ${label(dates[dates.length - 1])}`;
+}
+
+/** The one thing we ask for besides the dates. Skipped when we already have a number. */
+const askContact = (host: CheckHost) =>
+  host.has_phone ? "" : `\n\nAlso, what's a good number${host.has_email ? "" : " and email"} for you? We'll send one text a month to check instead of a DM.`;
+
 export function firstMessage(host: CheckHost, sender: Sender, now = new Date()): string {
   const first = firstNameOf(host.name);
   const who = sender.isAdmin
     ? `it's ${sender.name} from Comediq.`
     : `I'm ${sender.name}, I'm helping Comediq keep the NYC open mic list right.`;
   const hi = first ? `Hey ${first}, ${who}` : `Hey! ${who[0].toUpperCase()}${who.slice(1)}`;
+  return `${hi} ${question(host, now)}${askContact(host)}`;
+}
+
+function question(host: CheckHost, now: Date): string {
   const month = now.getMonth();
   const holidays = (month === 11 && now.getDate() >= 14) || (month === 0 && now.getDate() <= 3);
-  const check = `Quick ${holidays ? "holiday " : ""}check so nobody shows up to a dark room: `;
-  const until = formatOccurrence(windowEnd(now), new Date(0));
+  const off = knownOff(host.mics, now);
+  const check = `Quick ${holidays ? "holiday " : ""}check so nobody shows up to a dark room: ${off ? `we already have you off ${off}. Besides that, ` : ""}`;
+  const until = dayLabel(windowEnd(now));
 
   if (host.mics.every((mic) => isPastPopUp(mic, now))) {
-    return `${hi} ${check}are you running any open mics between now and ${until}? Send me the days and times and we'll get them listed. If you're dark, just say so.`;
+    return `${check}are you running any open mics between now and ${until}? Send me the days and times and we'll get them listed. If you're dark, just say so.`;
   }
   const live = host.mics.filter((mic) => nightsOf(mic, now).length > 0 || datesUnknown(mic, now));
   if (live.length === 0) {
     const mics = host.mics.filter((mic) => !isPastPopUp(mic, now));
-    return `${hi} Quick check on ${mics.map(micLabel).join(" and ")}: is it still running on its normal schedule? We want to keep your listing right.`;
+    const what = mics.length <= 3 ? mics.map(micLabel).join(" and ") : `your ${mics.length} mics`;
+    return off
+      ? `We have ${what} marked off ${off}. Back on the normal schedule after that?`
+      : `Quick check on ${what}: still running on the normal schedule? We want to keep your listing right.`;
   }
   if (live.length === 1) {
-    const nights = nightsOf(live[0], now).map((date) => formatOccurrence(date, new Date(0)));
+    const nights = nightsOf(live[0], now).map(dayLabel);
     const ask = nights.length ? `on for ${nights.join(" and ")}` : "on this week or next, and if so which date";
-    return `${hi} ${check}is ${micLabel(live[0])} ${ask}? If you're skipping, just tell me which night and we'll hide only that one. Your listing stays up.`;
+    return `${check}is ${micLabel(live[0])} ${ask}? If you're skipping, just tell me which night and we'll hide only that one. Your listing stays up.`;
   }
   if (live.length <= 6) {
-    return `${hi} ${check}are these on as normal through ${until}?\n\n${live.map((mic) => `- ${micLabel(mic)}`).join("\n")}\n\nIf you're skipping any, just tell me which nights and we'll hide only those. Your listings stay up.`;
+    return `${check}are these on as normal through ${until}?\n\n${live.map((mic) => `- ${micLabel(mic)}`).join("\n")}\n\nIf you're skipping any, just tell me which nights and we'll hide only those. Your listings stay up.`;
   }
-  return `${hi} ${check}Comediq lists ${live.length} of your mics. Are they all on as normal through ${until}? If any are off, just send me the days and times and we'll hide only those. Your listings stay up.`;
+  return `${check}${off ? `are your ${live.length} mics` : `Comediq lists ${live.length} of your mics. Are they`} all on as normal through ${until}? If any are off, just send me the days and times and we'll hide only those. Your listings stay up.`;
 }
 
-/** `token` is only ever there for an admin. A helper sends the public claim page. */
-export function followUpMessage(host: CheckHost, token?: string | null): string {
+/**
+ * The second message. One ask at a time: a number if we still have none,
+ * otherwise signup on Comediq.
+ */
+export function followUpMessage(host: CheckHost): string {
+  if (!host.has_phone && !host.has_email) {
+    return "Thank you, that helps a lot. What's a good number and email for you? We'll send one text a month to check on your mic instead of a DM.";
+  }
   const mic = host.mics.length === 1 ? micLabel(host.mics[0]).replace(/ \([^)]*\)$/, "") : "one of your mics";
-  const ask = token
-    ? `could you add your name, number and email here? Takes 20 seconds, and it means we can reach you if something looks off: https://comediq.com/host/confirm/${token}\n\nThere's a box for a once-a-week check-in text. Uncheck it if you don't want those.`
-    : `if you claim your listing here, you can mark a night off or fix details yourself, free: https://comediq.com/claim-mics`;
-  return `Thank you, that helps a lot. One more thing: ${ask}\n\nAlso, would you want to try running signup for ${mic} right on Comediq? Comics grab a spot on their phone and you get the lineup, no paper list. It's free and takes about two minutes: https://comediq.com/host/start`;
+  return `Thank you, that helps a lot. One idea for ${mic}: you can run signup on Comediq for free. Comics grab a spot on their phone, you see the lineup and who showed up, and there's no paper list. It takes about two minutes to set up: https://comediq.com/host/start`;
 }
