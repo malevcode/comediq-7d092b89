@@ -68,7 +68,7 @@ function SignedOut() {
         Help comics stop showing up to dark rooms. We give you a host and a message, you send it from your own Instagram and
         log what they say. You get 1 Comediq point for every host who answers.
       </p>
-      <Link to={`/auth?next=${encodeURIComponent('/confirm')}`} className={button} style={primary}>Sign in to start, free</Link>
+      <Link to={`/auth?next=${encodeURIComponent('/adminconfirm')}`} className={button} style={primary}>Sign in to start, free</Link>
     </>
   );
 }

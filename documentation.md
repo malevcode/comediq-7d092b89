@@ -4916,6 +4916,8 @@ Adam is ending Malev & Friends at Brooklyn Art Haus on 2026-12-19. For the last 
 
 ### Session: /confirm, where anyone can help confirm mics
 
+**Moved Dec 22 2026: this page is now `/adminconfirm`.**
+
 **What it is.** `/confirm` hands you one open mic host at a time with an Instagram DM already written. You send it from
 your own Instagram, tap "I sent it", and later log what the host said. Anyone with a free Comediq account can use it:
 interns, comics, producers.
@@ -5062,37 +5064,35 @@ business contacts in it.
 Added the four contact columns, filled 13 venues from public sources, set host
 handles on NYC mics, and added Eastville's Monday 6 PM mic.
 
-### Session: hosts answer on their own link
+### Session: hosts confirm their own mics at /confirm
 
-**What it is.** Every DM from `/confirm` carries that host's own link, `comediq.com/c/<code>`. No login. They see their next
-two weeks, tap "Yes, all on", or tap a night to turn it off. It saves straight to Comediq and to the Replies tab.
+**The addresses.**
+- `comediq.com/confirm/<code>`: a host's private link. No login. This is what we DM.
+- `comediq.com/confirm`: the same idea without a code. Find your mic, tap Confirm (needs a free account).
+- `comediq.com/adminconfirm`: where Adam and helpers send the DMs. It used to live at `/confirm`.
 
-**How it works, like you're ten.** Each host has a secret 12 letter key. The link is the key. It opens a page with only
-their mics on it, and it can only change their mics.
+**What a host sees.** Three pages, each made to fit one phone screen with no scrolling.
+1. **Is your mic on?** One screen per mic, with its dates for the next six weeks. Everything starts as On. Tap a night to
+   turn it off and say why. More than one mic? You go mic by mic, or tap "All 12 of my mics are on". "This mic is over
+   for good" asks what happened.
+2. **How do we reach you?** Name, email, phone, the right Instagram, other Instagrams, a co-host, and anything wrong on the
+   listing. All optional.
+3. **Run your lineup free.** What signup on Comediq looks like, and a button to claim the mic.
 
-**What one tap does** (`host_link_answer`): confirms their mics, adds the nights they turned off to `mic_skips`, and marks the
-DM answered. The helper who sent it gets the same 1 point as logging it by hand.
+**How it saves.** Every tap on page 1 saves right away, mic by mic. Stop at mic 5 of 12 and the link opens at mic 6 next
+time. The DM only counts as answered on `/adminconfirm` once every mic has an answer.
 
-**Ask less, get more.** The DM asks one question. Phone, email, fixes and free signup come after the answer is saved.
+**What a link can not do.** Links get forwarded, so a link never shows a phone or email, never replaces one we already
+have, never changes an Instagram, and never takes a mic down. New handles, co-hosts and fixes land in the host's note as a
+change to make. A mic that is "over" waits at the top of `/cancelled` until an admin makes it official.
 
-**Two keys, on purpose.** `confirm_token` opens a page that shows a phone and email, so only admins get it. `check_code`
-never shows either, so any helper can send it. A helper only gets the code for a host they are holding or messaged.
+**On the mic card.** Last confirmed now says "by the host" when it was the host, next to the last comic who confirmed.
 
-**It never deletes.** A night already marked off cannot be turned back on from the link, because that would delete a row.
-The host writes it in the note, and it shows up as a change to make.
+**The app line.** Put the public TestFlight link in `APP_TEST_LINK` in `HostAnswer.tsx` and "try the app" shows up at the
+bottom of every page. It is empty for now, so the line is hidden.
 
-**From the listing.** A verified host who confirms on their own listing also answers the DM, if that is their only mic.
+**Files.** `src/pages/confirm/HostAnswer.tsx`, `HostConfirmHome.tsx`, `ConfirmHosts.tsx` (the sender page),
+`src/api/hostLink.ts`. Database: `20261222193000_host_answer_link.sql` (table `host_mic_answers`) and
+`20261222205000_mic_confirmed_by.sql`, both applied Dec 22 2026.
 
-**If the link cannot be fetched**, the DM falls back to asking for a reply.
-
-**Files.** `src/pages/confirm/HostAnswer.tsx`, `src/api/hostLink.ts`, migration `20261222193000_host_answer_link.sql`.
-### Session: Confirm and Report in words
-
-Swapped the check and flag icons for the words Confirm and Report in the card's
-top corners, and added who last confirmed a mic to the details drop down.
-
-### Session: Instagram on the host link
-
-After a host answers on `/c/<code>`, we show the Instagram we have and ask if it
-is right. A different or extra one is saved in their note, so it shows up as a
-change to make on `/confirm`. A person checks it before the listing changes.
+**Tested.** Live database, inside a transaction that undid itself. Every page in a phone-size browser with pretend data.

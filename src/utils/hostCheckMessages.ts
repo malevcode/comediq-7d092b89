@@ -33,7 +33,10 @@ export interface CheckHost {
 /** This week and next: today plus 13 days. */
 const WINDOW_DAYS = 13;
 
-const windowEnd = (now: Date) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + WINDOW_DAYS);
+/** The link asks further out than the DM: about six weeks, so Christmas covers January. */
+export const LINK_DAYS = 40;
+
+const windowEnd = (now: Date, days = WINDOW_DAYS) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
 
 function minutesOf(time: string | null): number {
   const match = time?.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
@@ -42,12 +45,12 @@ function minutesOf(time: string | null): number {
 }
 
 /** The nights we still need an answer about: in the window, not started, not already marked off. */
-export const nightsOf = (mic: CheckMic, now = new Date()): Date[] =>
-  scheduledNights(mic, now).filter((date) => !mic.off?.includes(toIsoDate(date)));
+export const nightsOf = (mic: CheckMic, now = new Date(), days = WINDOW_DAYS): Date[] =>
+  scheduledNights(mic, now, days).filter((date) => !mic.off?.includes(toIsoDate(date)));
 
 /** The nights this mic should run in the window. Tonight drops off once it has started. */
-function scheduledNights(mic: CheckMic, now: Date): Date[] {
-  const end = windowEnd(now);
+export function scheduledNights(mic: CheckMic, now: Date, days = WINDOW_DAYS): Date[] {
+  const end = windowEnd(now, days);
   // The label wins over a bare "bi_weekly": "*1st/3rd Sun*" pins the dates down.
   const nth = `${mic.name ?? ""} ${mic.custom ?? ""}`.match(/(1st|2nd)\s*(?:\/|&|and)?\s*(3rd|4th)/i);
   const frequencies: MicFrequency[] =
@@ -56,7 +59,7 @@ function scheduledNights(mic: CheckMic, now: Date): Date[] {
       : [mic.frequency || "weekly"];
   return frequencies
     .flatMap((frequency) =>
-      getUpcomingOccurrences(mic.day, frequency, 3, now, parseBiweeklyAnchor(mic.custom), parseDateList(mic.custom)))
+      getUpcomingOccurrences(mic.day, frequency, Math.ceil(days / 7) + 1, now, parseBiweeklyAnchor(mic.custom), parseDateList(mic.custom)))
     .filter((date) => date <= end)
     .filter((date) => toIsoDate(date) !== toIsoDate(now) || now.getHours() * 60 + now.getMinutes() < minutesOf(mic.time))
     .sort((a, b) => a.getTime() - b.getTime());
@@ -105,7 +108,7 @@ const askContact = (host: CheckHost) =>
 
 export const knownOffNights = (mics: CheckMic[], now = new Date()) => knownOff(mics, now);
 
-export const hostLinkUrl = (code: string) => `https://comediq.com/c/${code}`;
+export const hostLinkUrl = (code: string) => `https://comediq.com/confirm/${code}`;
 
 /** With a code the host taps their own link. Without one they are asked to reply, as before. */
 export function firstMessage(host: CheckHost, sender: Sender, now = new Date(), code?: string | null): string {

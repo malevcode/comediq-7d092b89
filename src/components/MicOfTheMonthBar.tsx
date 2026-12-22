@@ -30,7 +30,7 @@ const MicOfTheMonthBar = () => {
   if (isMicSignupPath(location.pathname)) return null;
   if (isMalevTicketPath(location.pathname)) return null;
   if (location.pathname === "/setbuild-privacy") return null;
-  if (location.pathname === "/confirm" || location.pathname.startsWith("/c/")) return null; // it ate the first tap on Save
+  if (location.pathname === "/adminconfirm" || location.pathname.startsWith("/confirm")) return null; // it ate the first tap on Save
 
   // BottomNavigation only renders in the native app (see BottomNavigation.tsx),
   // so only there does this bar need to clear the floating glass pill nav +

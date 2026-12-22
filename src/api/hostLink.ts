@@ -1,13 +1,30 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { CheckMic } from '@/utils/hostCheckMessages';
 
-/** Data for /c/:code, where a host answers for their own mics. The code is the only key. */
+/** Data for /confirm/:code, where a host answers for their own mics. The code is the only key. */
+
+export interface LinkMic extends CheckMic {
+  /** Already answered since our last DM. */
+  done?: boolean;
+}
 
 export interface HostLink {
   ig: string | null;
+  has_name: boolean;
   has_phone: boolean;
   has_email: boolean;
-  mics: CheckMic[];
+  mics: LinkMic[];
+}
+
+export interface MicAnswer {
+  mic: string;
+  /** Nights to turn off, "YYYY-MM-DD". */
+  off?: string[];
+  /** How many nights the host was asked about. */
+  shown?: number;
+  why?: string;
+  over?: boolean;
+  reason?: string;
 }
 
 async function call<T>(name: string, args: Record<string, unknown>): Promise<T> {
@@ -18,7 +35,7 @@ async function call<T>(name: string, args: Record<string, unknown>): Promise<T> 
 
 /** Null when the code is not real. */
 export const loadHostLink = (code: string) => call<HostLink | null>('host_link_load', { p_code: code });
-export const answerHostLink = (code: string, shown: number, off: Array<{ mic: string; date: string }>, over = false) =>
-  call<{ reply: string; off: number }>('host_link_answer', { p_code: code, p_shown: shown, p_off: off, p_over: over });
-export const addHostExtra = (code: string, phone: string, email: string, note: string) =>
-  call<void>('host_link_extra', { p_code: code, p_phone: phone, p_email: email, p_note: note });
+export const saveMicAnswers = (code: string, answers: MicAnswer[]) =>
+  call<{ saved: number; left: number }>('host_link_answer', { p_code: code, p_answers: answers });
+export const addHostExtra = (code: string, extra: { name?: string; phone?: string; email?: string; note?: string }) =>
+  call<void>('host_link_extra', { p_code: code, p_name: extra.name ?? '', p_phone: extra.phone ?? '', p_email: extra.email ?? '', p_note: extra.note ?? '' });

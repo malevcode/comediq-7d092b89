@@ -62,7 +62,7 @@ function OverReports() {
             <p className="text-sm opacity-75">{placeLine({ ...mic, city: "New York" })} · @{mic.ig}</p>
             {mic.note && <p className="text-[15px]">{mic.note}</p>}
             {open === mic.id
-              ? <CancelForm mic={{ id: mic.id, note: mic.note }} submitLabel="Cancel this mic" onDone={() => setOpen(null)} />
+              ? <CancelForm mic={{ id: mic.id, reason: mic.reason ?? undefined, note: mic.note }} submitLabel="Cancel this mic" onDone={() => setOpen(null)} />
               : <button type="button" className="min-h-[44px] text-sm font-semibold underline" onClick={() => setOpen(mic.id)}>Make it official</button>}
           </li>
         ))}

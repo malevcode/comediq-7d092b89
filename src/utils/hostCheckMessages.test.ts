@@ -56,12 +56,12 @@ test("nights already marked off are said, not asked", () => {
 });
 test("with a code the DM is one question and one link, and asks for nothing else", () => {
   const one = firstMessage(host([mic()]), sender, monday, "Ab12Cd34Ef56");
-  assert.match(one, /is Test Mic \(Thursday 6 PM\) on for Thu, Dec 24 and Thu, Dec 31\? One tap here, no login: https:\/\/comediq\.com\/c\/Ab12Cd34Ef56/);
+  assert.match(one, /is Test Mic \(Thursday 6 PM\) on for Thu, Dec 24 and Thu, Dec 31\? One tap here, no login: https:\/\/comediq\.com\/confirm\/Ab12Cd34Ef56/);
   assert.match(one, /Or just reply here\.$/);
   assert.doesNotMatch(one, /number|email/);
   assert.match(firstMessage(host([mic(), mic({ id: "b", day: "Friday" })]), sender, monday, "x"), /are your 2 mics on through Sun, Jan 3\?/);
-  assert.match(nudgeMessage("Ab12Cd34Ef56"), /comediq\.com\/c\/Ab12Cd34Ef56$/);
+  assert.match(nudgeMessage("Ab12Cd34Ef56"), /comediq\.com\/confirm\/Ab12Cd34Ef56$/);
 });
 test("a host with only old pop-ups has nothing to tap, so they are asked to reply", () => {
-  assert.doesNotMatch(firstMessage(host([mic({ frequency: "one_off", custom: "dates 2026-11-17" })]), sender, monday, "x"), /comediq\.com\/c/);
+  assert.doesNotMatch(firstMessage(host([mic({ frequency: "one_off", custom: "dates 2026-11-17" })]), sender, monday, "x"), /comediq\.com\/confirm/);
 });
