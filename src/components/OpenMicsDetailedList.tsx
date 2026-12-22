@@ -14,6 +14,8 @@ import { linkManager } from '@/utils/linkManager';
 import { Link } from 'react-router-dom';
 import { micPath, venuePath, formatVerified } from '@/lib/seoShared';
 import MicActionBar from '@/components/mic/MicActionBar';
+import { MicConfirmedBy } from '@/components/mic/MicConfirmedBy';
+import { ConfirmWord, ReportWord } from '@/components/mic/ConfirmReportWords';
 import { useSharedMicRatingData, type SharedMicRatingData } from '@/hooks/useMicRatings';
 import EditMicButton from '@/components/mic/EditMicButton';
 import MicCommentSection from '@/components/mic/MicCommentSection';
@@ -146,14 +148,13 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
       id={mic.id}
       style={cardStyle}
     >
-      {mic.isComediqRun && (
-        <ComediqSticker className="absolute right-1.5 top-1.5 z-10" />
-      )}
       {/* Left: Name, Location, Date */}
       <div className="flex-1 min-w-0 mr-1 text-center">
-        <div className="flex items-center w-full">
-          {/* Left spacer for balance */}
-          <div className="flex-1" />
+        {/* Report in the left corner, Confirm in the right, the name between them. */}
+        <div className="flex items-start w-full gap-1.5">
+          <div className="flex flex-1 justify-start">
+            <ReportWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} lastConfirmedAt={mic.lastConfirmedAt} />
+          </div>
           
           {/* Centered mic name with inline verified check */}
           <a
@@ -164,26 +165,18 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
               e.preventDefault();
               onOpenMic(mic);
             }}
-            className="flex cursor-pointer items-center gap-1 px-0.5 text-base font-semibold text-[#07111f] transition-all duration-200 hover:rounded hover:bg-[#1a5fb4]/10 hover:text-[#1a5fb4] dark:text-white dark:hover:bg-white/10 dark:hover:text-[#8ec5ff]"
+            className="flex min-h-8 min-w-0 cursor-pointer items-center gap-1 px-0.5 text-base font-semibold text-[#07111f] transition-all duration-200 hover:rounded hover:bg-[#1a5fb4]/10 hover:text-[#1a5fb4] dark:text-white dark:hover:bg-white/10 dark:hover:text-[#8ec5ff]"
             title={mic.openMic}
           >
             {mic.openMic}
           </a>
           
-          {/* Right-aligned traffic light + frequency pill */}
-          <div className="flex-1 flex justify-end items-center gap-1">
-            {isComediqPartner && (
-              <span className="inline-flex items-center rounded-full border border-[#1a5fb4]/20 bg-[#1a5fb4]/10 px-1.5 py-0 text-[9px] font-semibold text-[#1a5fb4] whitespace-nowrap dark:border-white/20 dark:bg-[#102a53]/20 dark:text-[#8ec5ff]">
-                Comediq
-              </span>
-            )}
-            {mic.frequency && mic.frequency !== 'weekly' && (
-              <span className="inline-flex items-center rounded-full border border-[#07111f]/10 bg-[#07111f]/10 px-1.5 py-0 text-[10px] font-medium text-[#07111f]/60 whitespace-nowrap dark:border-white/10 dark:bg-[#102a53]/20 dark:text-white/60">
-                {FREQUENCY_LABELS[mic.frequency]}
-              </span>
-            )}
+          {/* How often it runs is on the day line below, so it is not repeated here. */}
+          <div className="flex flex-1 justify-end">
+            <ConfirmWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} lastConfirmedAt={mic.lastConfirmedAt} />
           </div>
         </div>
+        {mic.isComediqRun && <ComediqSticker className="my-1" />}
         {/* Mics taking signups here are featured: the Q and one plain line,
             no badge shape. They also sort first within a start time. */}
         {isComediqSignupMic(mic) && (
@@ -307,6 +300,7 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
               </div>
             )}
 
+            <MicConfirmedBy micId={mic.uniqueIdentifier} lastConfirmedAt={mic.lastConfirmedAt} lastVerifiedAt={mic.lastVerifiedAt} />
             {/* Label on its own line, text as a normal paragraph so spaces around links survive on mobile. */}
             <div
               className="font-normal select-text cursor-text text-xs"

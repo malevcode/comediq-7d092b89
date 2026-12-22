@@ -20,6 +20,11 @@ const outline = { background: 'transparent', color: v3colors.cream, border: '1px
 const button = 'flex min-h-[56px] w-full items-center justify-center rounded-xl px-5 text-center text-lg font-bold disabled:opacity-60';
 const field = { background: v3colors.white, color: v3colors.ink, border: `1px solid ${v3colors.borderField}`, borderRadius: 12, padding: 14, fontSize: 16 };
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : 'That did not save. Try again.');
+/** "@Mic", "mic" or a pasted profile link. Null when it is none of those. */
+const readHandle = (text: string) => {
+  const handle = text.trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?].*$/, '').toLowerCase();
+  return /^[a-z0-9._]{1,30}$/.test(handle) ? handle : null;
+};
 const dayLabel = (date: Date) => formatOccurrence(date, new Date(0));
 
 export default function HostAnswer() {
@@ -138,9 +143,13 @@ function Thanks({ code, data, message }: { code: string; data: HostLink; message
   const [note, setNote] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [igChoice, setIgChoice] = useState<'right' | 'instead' | 'also'>(data.ig ? 'right' : 'instead');
+  const [ig, setIg] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'saved'>('idle');
   const [problem, setProblem] = useState<string | null>(null);
-  const empty = !note.trim() && !phone.trim() && !email.trim();
+  // Goes in with the note, so a person checks it before a listing's Instagram changes.
+  const newIg = igChoice === 'right' ? null : readHandle(ig);
+  const empty = !note.trim() && !phone.trim() && !email.trim() && !ig.trim();
 
   return (
     <>
@@ -150,12 +159,23 @@ function Thanks({ code, data, message }: { code: string; data: HostLink; message
       {state === 'saved' ? <p role="status" className="mb-8 text-[17px]" style={{ color: v3colors.cream }}>Got it, thanks.</p> : (
         <form className="mb-9" onSubmit={async (event) => {
           event.preventDefault();
-          setState('busy');
           setProblem(null);
-          try { await addHostExtra(code, phone, email, note); setState('saved'); } catch (error) { setProblem(messageOf(error)); setState('idle'); }
+          if (igChoice !== 'right' && ig.trim() && !newIg) { setProblem('That Instagram does not look right. Just the handle is fine, like @comediq.'); return; }
+          setState('busy');
+          const igNote = newIg ? `Instagram: ${igChoice === 'also' ? 'also add' : 'use'} @${newIg}${igChoice === 'instead' && data.ig ? ` instead of @${data.ig}` : ''}.` : '';
+          try { await addHostExtra(code, phone, email, [igNote, note.trim()].filter(Boolean).join(' ')); setState('saved'); } catch (error) { setProblem(messageOf(error)); setState('idle'); }
         }}>
           <label htmlFor="host-note" className="mb-1.5 block text-[16px] font-semibold" style={{ color: v3colors.cream }}>Anything wrong on your listing?</label>
-          <textarea id="host-note" rows={3} maxLength={1000} value={note} placeholder="New time, new price, new dates" onChange={(event) => setNote(event.target.value)} className="w-full" style={field} />
+          <textarea id="host-note" rows={3} maxLength={900} value={note} placeholder="New time, new price, new dates" onChange={(event) => setNote(event.target.value)} className="w-full" style={field} />
+          <fieldset className="m-0 mt-5 border-0 p-0">
+            <legend className="mb-1 p-0 text-[16px] font-semibold" style={{ color: v3colors.cream }}>{data.ig ? `Is @${data.ig} the right Instagram?` : "What's your Instagram?"}</legend>
+            {data.ig && ([['right', "Yes, that's right"], ['instead', 'Use a different one'], ['also', 'Add another one']] as const).map(([value, label]) => (
+              <label key={value} className="flex min-h-[44px] cursor-pointer items-center gap-3 text-[16px]" style={{ color: v3colors.cream }}>
+                <input type="radio" name="host-ig" checked={igChoice === value} onChange={() => setIgChoice(value)} className="h-5 w-5" />{label}
+              </label>
+            ))}
+            {igChoice !== 'right' && <input aria-label="Instagram" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="@yourmic" value={ig} onChange={(event) => setIg(event.target.value)} className="mt-1 w-[94%]" style={field} />}
+          </fieldset>
           {(!data.has_phone || !data.has_email) && (
             <>
               <p className="mb-1.5 mt-5 text-[16px] font-semibold" style={{ color: v3colors.cream }}>Rather get a text than a DM?</p>
