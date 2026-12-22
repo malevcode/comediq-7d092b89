@@ -28,6 +28,7 @@ import ListingV2 from "./pages/ListingV2";
 // does not carry these screens for visitors who never open /v3.
 // Malev & Friends reservations (2026-12-03) and the admin list behind them.
 const MalevAndFriends = lazy(() => import("./pages/MalevAndFriends"));
+const MicRoutes = lazy(() => import("./pages/MicRoutes"));
 const AdminReservations = lazy(() => import("./pages/AdminReservations"));
 const TicketClaim = lazy(() => import("./pages/TicketClaim"));
 const V3ManageShow = lazy(() => import("./pages/v3/manage/V3ManageShow"));
@@ -389,6 +390,7 @@ function AppShell() {
                 one spelling. */}
             <Route path="/MalevAndFriends" element={<MalevAndFriends />} />
             <Route path="/storytime" element={<MalevAndFriends />} />
+            <Route path="/routes" element={<MicRoutes />} />
             <Route path="/admin/reservations" element={<AdminReservations />} />
             {/* What the QR on a ticket opens. */}
             <Route path="/t/:code" element={<TicketClaim />} />
