@@ -89,7 +89,7 @@ function Pages({ code, data, reload }: { code: string; data: HostLink; reload: (
           <Link to="/open-mics" className={button} style={outline}>See what comics see</Link>
         </>
       )}
-      {APP_TEST_LINK && <p className="mb-0 mt-3 text-sm">By the way, the Comediq app is ready to test. <a href={APP_TEST_LINK} className="font-bold underline" style={{ color: v3colors.sky }}>Try it and tell us what you think</a>.</p>}
+      {APP_TEST_LINK && <a href={APP_TEST_LINK} className="mt-3 block text-center text-sm font-semibold underline" style={{ color: v3colors.sky }}>Try the new Comediq app</a>}
     </>
   );
 }
