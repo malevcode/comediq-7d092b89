@@ -59,6 +59,7 @@ export default function HostAnswer() {
 function Pages({ code, data, reload }: { code: string; data: HostLink; reload: () => Promise<HostLink> }) {
   const [queue, setQueue] = useState<LinkMic[]>(() => data.mics.filter((mic) => !mic.done));
   const [page, setPage] = useState<'mics' | 'contact' | 'signup' | 'end'>(queue.length ? 'mics' : 'contact');
+  const [each, setEach] = useState(false);
   const total = data.mics.length;
   const go = (next: typeof page) => { setPage(next); window.scrollTo(0, 0); };
 
@@ -76,9 +77,10 @@ function Pages({ code, data, reload }: { code: string; data: HostLink; reload: (
         <span style={{ ...V3_DISPLAY_STYLE, fontSize: 20 }}>Comediq</span>
         {page !== 'end' && <span className="text-sm" style={{ color: DIM }}>Page {page === 'mics' ? 1 : page === 'contact' ? 2 : 3} of 3</span>}
       </div>
-      {page === 'mics' && queue[0] && <MicPage key={queue[0].id} mic={queue[0]} number={total - queue.length + 1} total={total} rest={queue} onSave={save} />}
+      {page === 'mics' && queue.length > 1 && !each && <ManyPage rest={queue} total={total} onSave={save} onEach={() => setEach(true)} />}
+      {page === 'mics' && queue[0] && (each || queue.length === 1) && <MicPage key={queue[0].id} mic={queue[0]} number={total - queue.length + 1} total={total} onSave={save} />}
       {page === 'contact' && <ContactPage code={code} data={data} onNext={() => go('signup')}
-        onChange={async () => { setQueue((await reload()).mics); go('mics'); }} />}
+        onChange={async () => { setQueue((await reload()).mics); setEach(false); go('mics'); }} />}
       {page === 'signup' && <SignupPage mics={data.mics} onEnd={() => go('end')} />}
       {page === 'end' && (
         <>
@@ -96,84 +98,132 @@ function Title({ children }: { children: React.ReactNode }) {
   return <h1 className="m-0 mb-1.5" style={{ ...V3_DISPLAY_STYLE, fontSize: 28, lineHeight: 1.1 }}>{children}</h1>;
 }
 
-/** One mic, one screen. Tap a night to turn it off. */
-function MicPage({ mic, number, total, rest, onSave }: { mic: LinkMic; number: number; total: number; rest: LinkMic[]; onSave: (answers: MicAnswer[]) => Promise<void> }) {
-  const nights = useMemo(() => scheduledNights(mic, new Date(), LINK_DAYS).map((date) => ({ iso: toIsoDate(date), label: shortDate(date) })), [mic]);
-  const locked = nights.filter((night) => mic.off?.includes(night.iso)).map((night) => night.iso);
-  const [off, setOff] = useState<string[]>([]);
-  const [why, setWhy] = useState('');
-  const [over, setOver] = useState(false);
-  const [reason, setReason] = useState('');
+/** "Dec 22 and 29, Jan 5, 12 and 19": the month is said once. */
+function dateLine(dates: Date[]): string {
+  const months = new Map<string, number[]>();
+  dates.forEach((date) => {
+    const month = date.toLocaleDateString('en-US', { month: 'short' });
+    months.set(month, [...(months.get(month) ?? []), date.getDate()]);
+  });
+  return [...months].map(([month, days]) => `${month} ${days.length > 1 ? `${days.slice(0, -1).join(', ')} and ${days[days.length - 1]}` : days[0]}`).join(', ');
+}
+
+const placeOf = (mic: LinkMic) => [mic.day && `${mic.day}s`, mic.time?.replace(':00', ''), mic.venue].filter(Boolean).join(', ');
+
+function useSend(onSave: (answers: MicAnswer[]) => Promise<void>) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-
   const send = async (answers: MicAnswer[]) => {
     setBusy(true);
     setProblem(null);
     try { await onSave(answers); } catch (error) { setProblem(messageOf(error)); setBusy(false); }
   };
-  const answer: MicAnswer = over ? { mic: mic.id, over: true, reason, why } : { mic: mic.id, off, shown: nights.length - locked.length, why };
-  const time = mic.time?.replace(':00', '');
+  return { busy, send, problem: problem && <p role="alert" className="mb-0 mt-2">{problem}</p> };
+}
+
+/** A host with several mics gets the short way out first. */
+function ManyPage({ rest, total, onSave, onEach }: { rest: LinkMic[]; total: number; onSave: (answers: MicAnswer[]) => Promise<void>; onEach: () => void }) {
+  const { busy, send, problem } = useSend(onSave);
+  const until = new Date();
+  until.setDate(until.getDate() + LINK_DAYS);
+  return (
+    <>
+      <Title>Are {rest.length === total ? `all ${total} of your mics` : `your other ${rest.length} mics`} on?</Title>
+      <p className="mb-3 mt-0 text-[16px]" style={{ color: DIM }}>Every date from now through {shortDate(until)}.</p>
+      <ul className="mb-4 mt-0 p-0">
+        {rest.slice(0, 4).map((mic) => (
+          <li key={mic.id} className="list-none py-1.5" style={{ borderBottom: '1px solid rgba(255,255,255,0.18)' }}>
+            <span className="block truncate text-[16px] font-semibold">{mic.name}</span>
+            <span className="block truncate text-sm" style={{ color: DIM }}>{placeOf(mic)}</span>
+          </li>
+        ))}
+        {rest.length > 4 && <li className="list-none pt-2 text-[15px]" style={{ color: DIM }}>and {rest.length - 4} more</li>}
+      </ul>
+      <button type="button" className={button} style={primary} disabled={busy} onClick={() => send(rest.map((mic) => ({ mic: mic.id })))}>{busy ? 'Saving…' : `Yes, all ${rest.length} are on`}</button>
+      <button type="button" className={`${button} mt-2.5`} style={outline} disabled={busy} onClick={onEach}>No, go one by one</button>
+      {problem}
+    </>
+  );
+}
+
+/** One mic: one question, two answers. The dates to pick from only show for a host who is skipping. */
+function MicPage({ mic, number, total, onSave }: { mic: LinkMic; number: number; total: number; onSave: (answers: MicAnswer[]) => Promise<void> }) {
+  const all = useMemo(() => scheduledNights(mic, new Date(), LINK_DAYS), [mic]);
+  const isOff = (date: Date) => !!mic.off?.includes(toIsoDate(date));
+  const nights = all.filter((date) => !isOff(date));
+  const already = all.filter(isOff);
+  const [view, setView] = useState<'ask' | 'skip' | 'over'>('ask');
+  const [off, setOff] = useState<string[]>([]);
+  const [why, setWhy] = useState('');
+  const [reason, setReason] = useState('');
+  const { busy, send, problem } = useSend(onSave);
+  const show = (next: typeof view) => { setView(next); setOff([]); setWhy(''); setReason(''); window.scrollTo(0, 0); };
+  const back = <button type="button" className={quiet} style={{ color: DIM }} onClick={() => show('ask')}>Go back</button>;
 
   return (
     <>
-      <Title>{total === 1 ? 'Is your mic on?' : `Mic ${number} of ${total}: is it on?`}</Title>
-      <div className="mb-3 rounded-xl px-3.5 py-2.5" style={{ background: 'rgba(143,194,245,0.16)' }}>
-        <h2 className="m-0 break-words text-[18px] font-bold leading-snug">{mic.name}</h2>
-        <p className="m-0 text-[15px]" style={{ color: DIM }}>{[mic.day && `${mic.day}s`, time, mic.venue].filter(Boolean).join(', ')}</p>
+      {total > 1 && <p className="mb-1 mt-0 text-[15px]" style={{ color: DIM }}>Mic {number} of {total}</p>}
+      <Title>{view === 'skip' ? 'Which nights are off?' : view === 'over' ? 'What happened?' : nights.length ? 'Is this mic on?' : 'Still running this mic?'}</Title>
+      <div className="mb-4 mt-2">
+        <h2 className="m-0 break-words text-[19px] font-bold leading-snug">{mic.name}</h2>
+        <p className="m-0 text-[16px]" style={{ color: DIM }}>{placeOf(mic)}</p>
+        {view === 'ask' && nights.length > 0 && <p className="mb-0 mt-2 text-[17px]">{dateLine(nights)}</p>}
+        {view === 'ask' && already.length > 0 && <p className="mb-0 mt-1 text-[15px]" style={{ color: DIM }}>Already marked off: {dateLine(already)}</p>}
       </div>
 
-      {over ? (
+      {view === 'ask' && (
         <>
-          <p className="mb-2 mt-0 text-[16px] font-semibold">What happened?</p>
+          <button type="button" className={button} style={primary} disabled={busy} onClick={() => send([{ mic: mic.id, off: [], shown: nights.length }])}>
+            {busy ? 'Saving…' : nights.length > 1 ? "Yes, it's on every night" : nights.length ? "Yes, it's on" : 'Yes, still running'}
+          </button>
+          {nights.length > 0 && <button type="button" className={`${button} mt-2.5`} style={outline} disabled={busy} onClick={() => show('skip')}>No, I'm skipping {nights.length > 1 ? 'some nights' : 'it'}</button>}
+          <button type="button" className={`${quiet} mt-2`} style={{ color: DIM }} disabled={busy} onClick={() => show('over')}>This mic is cancelled for good</button>
+        </>
+      )}
+
+      {view === 'skip' && (
+        <>
+          <div className="mb-3 grid grid-cols-3 gap-2">
+            {nights.map((date) => {
+              const iso = toIsoDate(date);
+              const picked = off.includes(iso);
+              return (
+                <button key={iso} type="button" aria-pressed={picked} onClick={() => setOff((list) => (picked ? list.filter((day) => day !== iso) : [...list, iso]))}
+                  className="flex min-h-[56px] flex-col items-center justify-center rounded-xl text-[16px] font-bold leading-tight"
+                  style={picked ? { background: v3colors.cream, color: v3colors.ink, border: '2px solid transparent' } : outline}>
+                  {shortDate(date)}{picked && <span className="text-[13px] font-semibold">Off</span>}
+                </button>
+              );
+            })}
+          </div>
+          <input aria-label="Why are you skipping?" placeholder="Why? Comics will see this (optional)" maxLength={300} value={why} onChange={(event) => setWhy(event.target.value)} className="mb-3" style={field} />
+          <button type="button" className={button} style={primary} disabled={busy || off.length === 0} onClick={() => send([{ mic: mic.id, off, shown: nights.length, why }])}>
+            {busy ? 'Saving…' : off.length ? `Save, ${off.length} ${off.length === 1 ? 'night' : 'nights'} off` : 'Pick a night'}
+          </button>
+          {back}
+        </>
+      )}
+
+      {view === 'over' && (
+        <>
           <div className="mb-3 grid grid-cols-2 gap-2">
             {OVER_REASONS.map(([value, label]) => (
               <button key={value} type="button" aria-pressed={reason === value} onClick={() => setReason(value)} className="min-h-[48px] rounded-xl px-2 text-[15px] font-semibold" style={reason === value ? { background: v3colors.cream, color: v3colors.ink, border: '2px solid transparent' } : outline}>{label}</button>
             ))}
           </div>
           <input aria-label="Anything else about why it ended" placeholder="Anything else? (optional)" maxLength={300} value={why} onChange={(event) => setWhy(event.target.value)} className="mb-3" style={field} />
-          <button type="button" className={button} style={primary} disabled={busy || !reason} onClick={() => send([answer])}>{busy ? 'Saving…' : "Save, it's over"}</button>
-          <button type="button" className={quiet} onClick={() => { setOver(false); setWhy(''); }}>Never mind, it's running</button>
-        </>
-      ) : (
-        <>
-          <p className="mb-2 mt-0 text-[15px]" style={{ color: DIM }}>{nights.length ? 'Tap any night you\'re skipping.' : 'We don\'t have dates for this one.'}</p>
-          {nights.length > 0 && (
-            <div className="mb-3 grid grid-cols-3 gap-2">
-              {nights.map((night) => {
-                const isLocked = locked.includes(night.iso);
-                const isOff = isLocked || off.includes(night.iso);
-                return (
-                  <button key={night.iso} type="button" role="switch" aria-checked={!isOff} disabled={isLocked}
-                    onClick={() => setOff((list) => (list.includes(night.iso) ? list.filter((iso) => iso !== night.iso) : [...list, night.iso]))}
-                    className="flex min-h-[60px] flex-col items-center justify-center rounded-xl text-[16px] font-bold leading-tight"
-                    style={isOff ? { background: 'transparent', color: DIM, border: '2px dashed rgba(255,255,255,0.45)' } : { background: v3colors.cream, color: v3colors.ink, border: '2px solid transparent' }}>
-                    <span style={isOff ? { textDecoration: 'line-through' } : undefined}>{night.label}</span>
-                    <span className="text-[13px] font-semibold">{isOff ? 'Off' : 'On'}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          {off.length > 0 && <input aria-label="Why are you skipping?" placeholder="Why? Comics will see this" maxLength={300} value={why} onChange={(event) => setWhy(event.target.value)} className="mb-3" style={field} />}
-          <button type="button" className={button} style={primary} disabled={busy} onClick={() => send([answer])}>
-            {busy ? 'Saving…' : off.length ? `Save, ${off.length} ${off.length === 1 ? 'night' : 'nights'} off` : nights.length - locked.length > 1 ? 'Yes, all on' : nights.length ? "Yes, it's on" : 'Yes, still running'}
-          </button>
-          {rest.length > 1 && off.length === 0 && (
-            <button type="button" className={`${button} mt-2`} style={outline} disabled={busy} onClick={() => send(rest.map((other) => ({ mic: other.id })))}>
-              {rest.length === total ? `All ${total} of my mics are on` : `The other ${rest.length} are on too`}
-            </button>
-          )}
-          <button type="button" className={quiet} style={{ color: DIM }} onClick={() => { setOver(true); setOff([]); setWhy(''); }}>This mic is over for good</button>
+          <button type="button" className={button} style={primary} disabled={busy || !reason} onClick={() => send([{ mic: mic.id, over: true, reason, why }])}>{busy ? 'Saving…' : reason ? "Save, it's cancelled" : 'Pick a reason'}</button>
+          {back}
         </>
       )}
-      {problem && <p role="alert" className="mb-0 mt-2">{problem}</p>}
+      {problem}
     </>
   );
 }
 
 function ContactPage({ code, data, onNext, onChange }: { code: string; data: HostLink; onNext: () => void; onChange: () => void }) {
   const [form, setForm] = useState({ name: '', email: '', phone: '', ig: data.ig ? `@${data.ig}` : '', more: '', cohost: '', fix: '' });
+  const [more, setMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const input = (key: keyof typeof form, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
@@ -202,28 +252,24 @@ function ContactPage({ code, data, onNext, onChange }: { code: string; data: Hos
 
   return (
     <form onSubmit={submit}>
+      <p className="mb-3 mt-0 text-[16px]"><strong>Saved, thank you.</strong> <button type="button" className="min-h-[32px] font-semibold underline" style={{ color: v3colors.sky }} onClick={onChange}>Change it</button></p>
       <Title>How do we reach you?</Title>
-      <p className="mb-2.5 mt-0 text-[15px]" style={{ color: DIM }}>
-        <strong style={{ color: v3colors.cream }}>Your mic answers are saved.</strong> Share what you like. <button type="button" className="font-semibold underline" style={{ color: v3colors.sky }} onClick={onChange}>Change my nights</button>
-      </p>
-      <div className="grid gap-2">
+      <p className="mb-3 mt-0 text-[15px]" style={{ color: DIM }}>So next month's check is one text, not a DM. Share what you like.</p>
+      <div className="grid gap-2.5">
+        {!data.has_name && input('name', 'Your name', { autoComplete: 'name' })}
         {!data.has_email && input('email', 'Email', { type: 'email', autoComplete: 'email' })}
-        {(!data.has_name || !data.has_phone) && (
-          <div className="grid grid-cols-2 gap-2">
-            {!data.has_name && input('name', 'Your name', { autoComplete: 'name' })}
-            {!data.has_phone && input('phone', 'Phone', { type: 'tel', autoComplete: 'tel' })}
-          </div>
-        )}
-        {!data.has_phone && <p className="m-0 text-[13px]" style={{ color: DIM }}>One text a month to check your mic. Reply STOP any time.</p>}
-        <div className="grid grid-cols-2 gap-2">
-          {input('ig', data.ig ? 'Right Instagram?' : 'Instagram', { ...handle, placeholder: '@yourmic' })}
-          {input('more', 'Other Instagrams', { ...handle, placeholder: '@venue' })}
-        </div>
-        {input('cohost', 'Co-host', { placeholder: 'Name, phone, email or Instagram' })}
-        {input('fix', data.mics.length === 1 ? 'Anything wrong on your listing?' : 'Anything wrong? Say which mic', { placeholder: 'New time, price, later nights off' })}
+        {!data.has_phone && input('phone', 'Phone (one text a month, reply STOP any time)', { type: 'tel', autoComplete: 'tel' })}
+        {input('ig', "Your mic's Instagram", { ...handle, placeholder: '@yourmic' })}
+        {more ? (
+          <>
+            {input('cohost', 'Co-host', { autoFocus: true, placeholder: 'Name, phone, email or Instagram' })}
+            {input('more', 'Other Instagrams', { ...handle, placeholder: '@venue' })}
+            {input('fix', data.mics.length === 1 ? "What's wrong on your listing?" : "What's wrong, and on which mic?", { placeholder: 'New time, price, later nights off' })}
+          </>
+        ) : <button type="button" className={`${quiet} text-left`} style={{ color: v3colors.sky }} onClick={() => setMore(true)}>Add a co-host or fix my listing</button>}
       </div>
       {problem && <p role="alert" className="mb-0 mt-2 text-[15px]">{problem}</p>}
-      <div className="mt-3 flex items-center gap-4">
+      <div className="mt-2.5 flex items-center gap-4">
         <button type="submit" className={button} style={primary} disabled={busy}>{busy ? 'Saving…' : 'Save and next'}</button>
         <button type="button" className={`${quiet} shrink-0 px-2`} style={{ color: DIM }} onClick={onNext}>Skip</button>
       </div>
