@@ -4888,3 +4888,11 @@ Adam is ending Malev & Friends at Brooklyn Art Haus on 2026-12-19. For the last 
 ## Summarize Section: 2026-12-21 (Xmas Eve tickets on /MalevAndFriends)
 - comediq.com/MalevAndFriends now shows a white card at the top for the paid Xmas Eve Kosher Chinese Comedy Show (Thu Dec 24, 8:30 PM, St. Marks Comedy Club, $15 online, $20 at the door) with a "Get tickets · $15" button to a Stripe Payment Link.
 - The card hides itself the day after the show. To feature the next paid show, change the `SPECIAL_SHOW` fields at the top of `src/pages/MalevAndFriends.tsx`. No database change.
+
+## Summarize Section: 2026-12-21 (Mic routes page)
+- New page **comediq.com/routes**: Adam's mic routes, the mics he actually hits in order.
+- Two sections: "Go-to routes" (the route he'd do any given weekday, like the Monday four-mic route) and "Recent nights" (real dated nights).
+- Each stop shows the time, neighborhood, venue (linked to its Comediq mic page) and the mic's name. Each go-to route has an "Open the route in Google Maps" button with every stop in order.
+- The routes live in `src/data/micRoutes.ts`. Adam texts or voice-notes Claude the night's mics, and Claude adds a block there. No database change.
+- First route: Monday, Dec 21: The Stand 5 PM, Zofia's Hideout 7 PM, Rodney's 9:45 PM, KGB Bar 11 PM.
+- Added /routes to `scripts/generate-sitemap.mjs`.

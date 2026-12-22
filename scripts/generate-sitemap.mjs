@@ -23,6 +23,7 @@ const routes = [
   { path: "/", source: "src/pages/Index.tsx" },
   { path: "/open-mics", source: "src/pages/OpenMics.tsx" },
   { path: "/perform", source: "src/pages/Perform.tsx" },
+  { path: "/routes", source: "src/data/micRoutes.ts" },
   { path: "/laugh", source: "src/pages/Laugh.tsx" },
   { path: "/shows", source: "src/pages/Shows.tsx" },
   { path: "/free-mics", source: "src/pages/FreeMics.tsx" },
