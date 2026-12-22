@@ -89,7 +89,8 @@ const BottomNavigation = () => {
     isMalevTicketPath(location.pathname) ||
     location.pathname === "/setbuild-privacy" ||
     // It comes back as the name field loses focus and eats the first tap.
-    location.pathname === "/confirm";
+    location.pathname === "/adminconfirm" ||
+    location.pathname.startsWith("/confirm");
 
   // Where the lava blob sits: measured from the selected button.
   const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);

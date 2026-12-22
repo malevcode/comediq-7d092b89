@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
@@ -60,6 +60,12 @@ export default function HostStart() {
 
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<OpenMic | null>(null);
+  // A host coming from their confirm link lands with their mic already picked.
+  const [asked, setAsked] = useState(() => new URLSearchParams(window.location.search).get('mic'));
+  useEffect(() => {
+    const mic = asked && mics.find((row) => row.uniqueIdentifier === asked);
+    if (mic) { setPicked(mic); setAsked(null); }
+  }, [asked, mics]);
   const [copied, setCopied] = useState(false);
 
   const isMicAdmin = useIsMicAdmin(picked?.uniqueIdentifier);
@@ -97,7 +103,7 @@ export default function HostStart() {
     return <div className="px-6 py-20 font-dmsans" style={{ color: v3colors.cream }}>Loading…</div>;
   }
   if (!user) {
-    return <Navigate to={`/auth?redirect=${encodeURIComponent('/host/start')}`} replace />;
+    return <Navigate to={`/auth?redirect=${encodeURIComponent(`/host/start${window.location.search}`)}`} replace />;
   }
 
   const slug = picked ? generateVenueSlug(picked) : '';

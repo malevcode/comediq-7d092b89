@@ -124,7 +124,7 @@ const SiteFooter = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/confirm" className="text-[#07111f]/70 hover:text-[#1a5fb4] transition text-sm dark:text-white/70 dark:hover:text-[#1a5fb4]">
+                <Link to="/adminconfirm" className="text-[#07111f]/70 hover:text-[#1a5fb4] transition text-sm dark:text-white/70 dark:hover:text-[#1a5fb4]">
                   Help confirm mics
                 </Link>
               </li>

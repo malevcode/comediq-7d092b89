@@ -4,10 +4,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import SEO from '@/components/SEO';
 import { useAuth } from '@/contexts/AuthContext';
-import { claimHost, fetchBoard, fetchStates, saveCheck, saveContact, setChangeOpen, undoSent, type HostStates, type BoardHost, type CheckReply, type MyCheck } from '@/api/hostChecks';
+import { claimHost, fetchBoard, fetchLinkCode, fetchStates, saveCheck, saveContact, setChangeOpen, undoSent, type HostStates, type BoardHost, type CheckReply, type MyCheck } from '@/api/hostChecks';
 import HostList, { standingLine, Swatch } from '@/pages/confirm/HostList';
 import MonthDashboard from '@/pages/confirm/MonthDashboard';
-import { firstMessage, followUpMessage, micLabel, nightsOf } from '@/utils/hostCheckMessages';
+import { firstMessage, followUpMessage, micLabel, nightsOf, nudgeMessage } from '@/utils/hostCheckMessages';
 import { standingOf } from '@/utils/hostStanding';
 import { CHANGE, nightKey, readHostReply } from '@/utils/readHostReply';
 import { formatOccurrence } from '@/utils/micOccurrences';
@@ -68,7 +68,7 @@ function SignedOut() {
         Help comics stop showing up to dark rooms. We give you a host and a message, you send it from your own Instagram and
         log what they say. You get 1 Comediq point for every host who answers.
       </p>
-      <Link to={`/auth?next=${encodeURIComponent('/confirm')}`} className={button} style={primary}>Sign in to start, free</Link>
+      <Link to={`/auth?next=${encodeURIComponent('/adminconfirm')}`} className={button} style={primary}>Sign in to start, free</Link>
     </>
   );
 }
@@ -170,6 +170,7 @@ function NextHost({ hosts, states, at, setAt, onReplies, sentToday, sender, onSa
   sentToday: number; sender: { name: string; isAdmin: boolean }; onSaved: () => Promise<unknown>;
 }) {
   const [held, setHeld] = useState<string | null>(null);
+  const [code, setCode] = useState<string | null>(null);
   const [lost, setLost] = useState<string[]>([]);
   const [draft, setDraft] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -190,7 +191,14 @@ function NextHost({ hosts, states, at, setAt, onReplies, sentToday, sender, onSa
     if (!claimId || claiming.current === claimId) return;
     claiming.current = claimId;
     claimHost(claimId).then(
-      (ok) => (ok ? setHeld(claimId) : setLost((ids) => [...ids, claimId])),
+      async (ok) => {
+        if (!ok) { setLost((ids) => [...ids, claimId]); return; }
+        // The link has to be in the message before it can be copied.
+        const link = await fetchLinkCode(claimId);
+        if (claiming.current !== claimId) return;
+        setCode(link);
+        setHeld(claimId);
+      },
       (error) => { claiming.current = null; setProblem(messageOf(error)); },
     );
   }, [claimId]);
@@ -259,7 +267,7 @@ function NextHost({ hosts, states, at, setAt, onReplies, sentToday, sender, onSa
     );
   }
 
-  const text = draft ?? firstMessage(host, sender);
+  const text = draft ?? firstMessage(host, sender, new Date(), held === host.id ? code : null);
   const ready = held === host.id && !busy;
   const state = states.hosts[host.id];
   const venues = [...new Set(host.mics.map((mic) => mic.venue).filter(Boolean))].slice(0, 3).join(', ');
@@ -293,7 +301,9 @@ function NextHost({ hosts, states, at, setAt, onReplies, sentToday, sender, onSa
         </p>
       ) : (
         <>
-          <textarea aria-label="Message" rows={12} value={text} onChange={(event) => setDraft(event.target.value)} style={field} />
+          {held === host.id && (
+          <textarea aria-label="Message" rows={9} value={text} onChange={(event) => setDraft(event.target.value)} style={field} />
+          )}
           <div className="mt-3 flex flex-wrap gap-2.5">
             {ready ? <CopyAndOpen host={host} text={text} onOpened={() => void step('sent')} /> : <span className={button} style={outline}>Getting this one ready…</span>}
           </div>
@@ -314,7 +324,13 @@ function Replies({ hosts, mine, onSaved }: { hosts: BoardHost[]; mine: MyCheck[]
   const rank = (check: MyCheck) => (!check.reply ? 1 : check.followup_at || check.reply === 'stop' ? 2 : 0);
   const rows = [...mine].sort((a, b) => rank(a) - rank(b));
   if (!rows.length) return <p style={{ color: DIM }}>Nobody yet. Hosts show up here once you send them a message.</p>;
-  return <>{rows.map((check) => { const host = byId.get(check.host_id); return host ? <ReplyRow key={check.id} host={host} check={check} onSaved={onSaved} /> : null; })}</>;
+  const waiting = mine.filter((check) => !check.reply).length;
+  return <>
+    <p className="mb-5 mt-0 text-[15px]" style={{ color: DIM }}>
+      Hosts who tap their link fill this in themselves. You only log an answer for someone who writes back instead.{waiting ? ` Waiting on ${waiting}.` : ''}
+    </p>
+    {rows.map((check) => { const host = byId.get(check.host_id); return host ? <ReplyRow key={check.id} host={host} check={check} onSaved={onSaved} /> : null; })}
+  </>;
 }
 
 function ReplyRow({ host, check, onSaved }: { host: BoardHost; check: MyCheck; onSaved: () => Promise<unknown> }) {
@@ -396,6 +412,13 @@ function ReplyRow({ host, check, onSaved }: { host: BoardHost; check: MyCheck; o
       <p className="mb-3 mt-1 text-sm" style={{ color: DIM }}>
         {host.mics.slice(0, 3).map(micLabel).join(', ')}{host.mics.length > 3 ? ` and ${host.mics.length - 3} more` : ''}
       </p>
+      {check.link_at ? (
+        <p className="mb-0 mt-0 text-[16px]" style={{ color: v3colors.cream }}>They answered on Comediq: {REPLIES.find(([value]) => value === check.reply)?.[1] ?? 'answered'}.{check.note ? ` They said: ${check.note}` : ''}</p>
+      ) : (
+        <>
+          {!check.reply && <Nudge host={host} opened={!!check.opened_at} />}
+          <details open={!!check.reply}>
+            <summary className="min-h-[44px] cursor-pointer text-[15px] font-semibold" style={{ color: v3colors.cream }}>They wrote back instead</summary>
       <label className="mb-1.5 block text-[15px] font-semibold" htmlFor={`paste-${check.id}`} style={{ color: v3colors.cream }}>Paste what they wrote</label>
       <textarea id={`paste-${check.id}`} rows={2} value={pasted} placeholder="We fill in the rest" onChange={(event) => readPasted(event.target.value)} style={{ ...field, padding: 11 }} />
       {read && (
@@ -462,6 +485,30 @@ function ReplyRow({ host, check, onSaved }: { host: BoardHost; check: MyCheck; o
           </div>
         </details>
       )}
+          </details>
+        </>
+      )}
     </section>
+  );
+}
+
+/** Sends a waiting host their link. Asked for on tap, so opening the list does not fetch every code. */
+function Nudge({ host, opened }: { host: BoardHost; opened: boolean }) {
+  const [code, setCode] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  if (!code) {
+    return (
+      <div className="mb-2">
+        {opened && <p className="mb-2 mt-0 text-[15px]" style={{ color: v3colors.cream }}>They opened the link but have not answered yet.</p>}
+        <button type="button" className={button} style={outline} onClick={async () => { const link = await fetchLinkCode(host.id); setCode(link); setFailed(!link); }}>Get their link</button>
+        {failed && <p role="alert" className="mb-0 mt-2 text-sm" style={{ color: v3colors.cream }}>We could not get their link. Try again.</p>}
+      </div>
+    );
+  }
+  return (
+    <div className="mb-3">
+      <p className="mb-2.5 mt-0 rounded-xl p-3.5 text-[16px]" style={{ background: v3colors.white, color: v3colors.ink, overflowWrap: 'anywhere' }}>{nudgeMessage(code)}</p>
+      <div className="flex"><CopyAndOpen host={host} text={nudgeMessage(code)} /></div>
+    </div>
   );
 }

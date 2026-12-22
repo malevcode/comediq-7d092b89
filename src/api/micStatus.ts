@@ -48,6 +48,7 @@ export interface StatusBoard {
 
 export interface OverReport extends MicBasics {
   ig: string;
+  reason?: string;
   note: string | null;
   at: string;
 }
@@ -79,6 +80,6 @@ export const fetchGraveyard = (venueSlug: string | null = null) => call<DeadMicR
 export const addMemory = (micId: string, kind: MemoryKind, body: string) =>
   call<void>("add_mic_memory", { p_mic: micId, p_kind: kind, p_body: body });
 export const flagMemory = (id: string) => call<"hidden" | "reported">("flag_memory", { p_id: id });
-export const fetchOverReports = () => call<OverReport[]>("admin_mics_reported_over");
+export const fetchOverReports = () => call<OverReport[]>("admin_mics_said_over");
 export const cancelMic = (micId: string, reason: string, note: string) =>
   call<void>("admin_cancel_mic", { p_mic: micId, p_reason: reason, p_note: note });

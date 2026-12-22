@@ -1192,7 +1192,9 @@ used to be a tiny flag and a tiny check that nobody noticed.
   take a mic off the active list.
 - Not signed in? You sign in, then land back on the page you were on.
 - Tap a card's time row to open the details. **Last confirmed** shows the date
-  and the stage name of whoever tapped Confirm (`MicConfirmedBy.tsx`). No stage
+  and who said so (`MicConfirmedBy.tsx`): one line for the host and one for the
+  last comic. The database function is `mic_confirmed_by`. When a helper logs a
+  host's DM, that counts as the host. No stage
   name means it says "a comic on Comediq". Emails and phones are never shown.
 - The "Bi-Weekly" tag left the corner because the day line already says it.
 
@@ -4914,6 +4916,8 @@ Adam is ending Malev & Friends at Brooklyn Art Haus on 2026-12-19. For the last 
 
 ### Session: /confirm, where anyone can help confirm mics
 
+**Moved Dec 22 2026: this page is now `/adminconfirm`.**
+
 **What it is.** `/confirm` hands you one open mic host at a time with an Instagram DM already written. You send it from
 your own Instagram, tap "I sent it", and later log what the host said. Anyone with a free Comediq account can use it:
 interns, comics, producers.
@@ -5059,6 +5063,39 @@ business contacts in it.
 #### Summary, Dec 22 2026
 Added the four contact columns, filled 13 venues from public sources, set host
 handles on NYC mics, and added Eastville's Monday 6 PM mic.
+
+### Session: hosts confirm their own mics at /confirm
+
+**The addresses.**
+- `comediq.com/confirm/<code>`: a host's private link. No login. This is what we DM.
+- `comediq.com/confirm`: the same idea without a code. Find your mic, tap Confirm (needs a free account).
+- `comediq.com/adminconfirm`: where Adam and helpers send the DMs. It used to live at `/confirm`.
+
+**What a host sees.** Three pages, each made to fit one phone screen with no scrolling.
+1. **Is your mic on?** One screen per mic, with its dates for the next six weeks. Everything starts as On. Tap a night to
+   turn it off and say why. More than one mic? You go mic by mic, or tap "All 12 of my mics are on". "This mic is over
+   for good" asks what happened.
+2. **How do we reach you?** Name, email, phone, the right Instagram, other Instagrams, a co-host, and anything wrong on the
+   listing. All optional.
+3. **Run your lineup free.** What signup on Comediq looks like, and a button to claim the mic.
+
+**How it saves.** Every tap on page 1 saves right away, mic by mic. Stop at mic 5 of 12 and the link opens at mic 6 next
+time. The DM only counts as answered on `/adminconfirm` once every mic has an answer.
+
+**What a link can not do.** Links get forwarded, so a link never shows a phone or email, never replaces one we already
+have, never changes an Instagram, and never takes a mic down. New handles, co-hosts and fixes land in the host's note as a
+change to make. A mic that is "over" waits at the top of `/cancelled` until an admin makes it official.
+
+**On the mic card.** Last confirmed now says "by the host" when it was the host, next to the last comic who confirmed.
+
+**The app line.** Put the public TestFlight link in `APP_TEST_LINK` in `HostAnswer.tsx` and "try the app" shows up at the
+bottom of every page. It is empty for now, so the line is hidden.
+
+**Files.** `src/pages/confirm/HostAnswer.tsx`, `HostConfirmHome.tsx`, `ConfirmHosts.tsx` (the sender page),
+`src/api/hostLink.ts`. Database: `20261222193000_host_answer_link.sql` (table `host_mic_answers`) and
+`20261222205000_mic_confirmed_by.sql`, both applied Dec 22 2026.
+
+**Tested.** Live database, inside a transaction that undid itself. Every page in a phone-size browser with pretend data.
 
 ### Session: Confirm and Report in words
 
