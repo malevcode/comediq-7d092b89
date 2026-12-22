@@ -5044,3 +5044,28 @@ business contacts in it.
 #### Summary, Dec 22 2026
 Added the four contact columns, filled 13 venues from public sources, set host
 handles on NYC mics, and added Eastville's Monday 6 PM mic.
+
+### Session: hosts answer on their own link
+
+**What it is.** Every DM from `/confirm` carries that host's own link, `comediq.com/c/<code>`. No login. They see their next
+two weeks, tap "Yes, all on", or tap a night to turn it off. It saves straight to Comediq and to the Replies tab.
+
+**How it works, like you're ten.** Each host has a secret 12 letter key. The link is the key. It opens a page with only
+their mics on it, and it can only change their mics.
+
+**What one tap does** (`host_link_answer`): confirms their mics, adds the nights they turned off to `mic_skips`, and marks the
+DM answered. The helper who sent it gets the same 1 point as logging it by hand.
+
+**Ask less, get more.** The DM asks one question. Phone, email, fixes and free signup come after the answer is saved.
+
+**Two keys, on purpose.** `confirm_token` opens a page that shows a phone and email, so only admins get it. `check_code`
+never shows either, so any helper can send it. A helper only gets the code for a host they are holding or messaged.
+
+**It never deletes.** A night already marked off cannot be turned back on from the link, because that would delete a row.
+The host writes it in the note, and it shows up as a change to make.
+
+**From the listing.** A verified host who confirms on their own listing also answers the DM, if that is their only mic.
+
+**If the link cannot be fetched**, the DM falls back to asking for a reply.
+
+**Files.** `src/pages/confirm/HostAnswer.tsx`, `src/api/hostLink.ts`, migration `20261222193000_host_answer_link.sql`.

@@ -103,14 +103,36 @@ function knownOff(mics: CheckMic[], now: Date): string | null {
 const askContact = (host: CheckHost) =>
   host.has_phone ? "" : `\n\nAlso, what's a good number${host.has_email ? "" : " and email"} for you? We'll send one text a month to check instead of a DM.`;
 
-export function firstMessage(host: CheckHost, sender: Sender, now = new Date()): string {
+export const knownOffNights = (mics: CheckMic[], now = new Date()) => knownOff(mics, now);
+
+export const hostLinkUrl = (code: string) => `https://comediq.com/c/${code}`;
+
+/** With a code the host taps their own link. Without one they are asked to reply, as before. */
+export function firstMessage(host: CheckHost, sender: Sender, now = new Date(), code?: string | null): string {
   const first = firstNameOf(host.name);
   const who = sender.isAdmin
     ? `it's ${sender.name} from Comediq.`
     : `I'm ${sender.name}, I'm helping Comediq keep the NYC open mic list right.`;
   const hi = first ? `Hey ${first}, ${who}` : `Hey! ${who[0].toUpperCase()}${who.slice(1)}`;
+  // Old pop-ups have no nights to tap, so those hosts still just reply.
+  if (code && !host.mics.every((mic) => isPastPopUp(mic, now))) {
+    return `${hi} ${linkQuestion(host, now)} One tap here, no login: ${hostLinkUrl(code)}\n\nOr just reply here.`;
+  }
   return `${hi} ${question(host, now)}${askContact(host)}`;
 }
+
+/** The short version, for when the link does the rest of the asking. */
+function linkQuestion(host: CheckHost, now: Date): string {
+  const live = host.mics.filter((mic) => nightsOf(mic, now).length > 0);
+  const why = "Quick check so nobody shows up to a dark room:";
+  if (live.length === 1) return `${why} is ${micLabel(live[0])} on for ${nightsOf(live[0], now).map(dayLabel).join(" and ")}?`;
+  if (live.length > 1) return `${why} are your ${live.length} mics on through ${dayLabel(windowEnd(now))}?`;
+  return `${why} ${host.mics.length === 1 ? `is ${micLabel(host.mics[0])}` : `are your ${host.mics.length} mics`} still running?`;
+}
+
+/** For a host who got a DM before links existed, or who has gone quiet. */
+export const nudgeMessage = (code: string) =>
+  `Hey, here's an easier way: tap this to say which nights your mic is on. One tap, no login: ${hostLinkUrl(code)}`;
 
 function question(host: CheckHost, now: Date): string {
   const month = now.getMonth();

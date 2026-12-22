@@ -19,6 +19,9 @@ export interface MyCheck {
   reply: CheckReply | null;
   note: string | null;
   followup_at: string | null;
+  /** They opened their link, and they answered on it. */
+  opened_at?: string | null;
+  link_at?: string | null;
 }
 
 export interface Board {
@@ -37,6 +40,8 @@ async function call<T>(name: string, args?: Record<string, unknown>): Promise<T>
 }
 
 export const fetchBoard = () => call<Board>('host_check_board_v2');
+/** The host's own link code. Null if it cannot be had, so the DM falls back to asking for a reply. */
+export const fetchLinkCode = (hostId: string) => call<string>('host_check_link', { p_host: hostId }).catch(() => null);
 export const claimHost = (hostId: string) => call<boolean>('host_check_claim', { p_host: hostId });
 
 export const saveCheck = (input: {
