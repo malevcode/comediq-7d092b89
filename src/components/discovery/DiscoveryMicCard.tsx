@@ -10,7 +10,7 @@ import { useUserLocation } from "@/hooks/useUserLocation";
 import { makeLinksClickable } from "@/utils/makeLinksClickable";
 import { linkManager } from "@/utils/linkManager";
 import { cn } from "@/lib/utils";
-import { ConfirmReportButtons } from "./ConfirmReportButtons";
+import { ConfirmWord, ReportWord } from "@/components/mic/ConfirmReportWords";
 
 interface DiscoveryMicCardProps {
   mic: OpenMic;
@@ -158,11 +158,8 @@ export function DiscoveryMicCard({ mic, forceExpanded, flash, onRegisterRow }: D
                 </a>
               </Button>
             )}
-            <ConfirmReportButtons
-              micUniqueIdentifier={mic.uniqueIdentifier}
-              micName={mic.openMic}
-              lastConfirmedAt={mic.lastConfirmedAt}
-            />
+            <ConfirmWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} lastConfirmedAt={mic.lastConfirmedAt} />
+            <ReportWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} lastConfirmedAt={mic.lastConfirmedAt} />
             <button
               type="button"
               className="flex items-center gap-0.5 text-xs text-muted-foreground hover:text-comediq-blue transition-colors"

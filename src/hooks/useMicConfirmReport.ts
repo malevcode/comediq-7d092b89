@@ -78,7 +78,8 @@ export function useMicConfirmReport(micUniqueIdentifier?: string, lastConfirmedA
       return data as ConfirmMicResult;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["mic-confirmation", micUniqueIdentifier, month] });
+      // Covers this month's confirm and the "Last confirmed by" line in the details.
+      queryClient.invalidateQueries({ queryKey: ["mic-confirmation", micUniqueIdentifier] });
       queryClient.invalidateQueries({ queryKey: ["openMics"] });
     },
   });

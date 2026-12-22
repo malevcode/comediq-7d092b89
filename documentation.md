@@ -1181,6 +1181,21 @@ so a later phase can use it, nothing reads it yet.
 
 ---
 
+## Confirm and Report on mic cards
+
+Every mic card has two buttons with real words on them. **Report** (black, white
+outline) sits top left. **Confirm** (white, black outline) sits top right. They
+used to be a tiny flag and a tiny check that nobody noticed.
+
+- The code is `src/components/mic/ConfirmReportWords.tsx`. The rules did not
+  change: one confirm per mic per month earns a point, two reports in a month
+  take a mic off the active list.
+- Not signed in? You sign in, then land back on the page you were on.
+- Tap a card's time row to open the details. **Last confirmed** shows the date
+  and the stage name of whoever tapped Confirm (`MicConfirmedBy.tsx`). No stage
+  name means it says "a comic on Comediq". Emails and phones are never shown.
+- The "Bi-Weekly" tag left the corner because the day line already says it.
+
 ## Summarize
 
 ### Session: nav lives in the app, not the website
@@ -5044,3 +5059,8 @@ business contacts in it.
 #### Summary, Dec 22 2026
 Added the four contact columns, filled 13 venues from public sources, set host
 handles on NYC mics, and added Eastville's Monday 6 PM mic.
+
+### Session: Confirm and Report in words
+
+Swapped the check and flag icons for the words Confirm and Report in the card's
+top corners, and added who last confirmed a mic to the details drop down.
