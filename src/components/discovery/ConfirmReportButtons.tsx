@@ -1,3 +1,4 @@
+// Retired Dec 22 2026: replaced by components/mic/ConfirmReportWords, which says Confirm and Report in words. Kept, not used.
 import { useState } from "react";
 import { Check, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
