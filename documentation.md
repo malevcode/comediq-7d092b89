@@ -4896,3 +4896,37 @@ Adam is ending Malev & Friends at Brooklyn Art Haus on 2026-12-19. For the last 
 - The routes live in `src/data/micRoutes.ts`. Adam texts or voice-notes Claude the night's mics, and Claude adds a block there. No database change.
 - First route: Monday, Dec 21: The Stand 5 PM, Zofia's Hideout 7 PM, Rodney's 9:45 PM, KGB Bar 11 PM.
 - Added /routes to `scripts/generate-sitemap.mjs`.
+
+### Session: /confirm, where anyone can help confirm mics
+
+**What it is.** `/confirm` hands you one open mic host at a time with an Instagram DM already written. You send it from
+your own Instagram, tap "I sent it", and later log what the host said. Anyone with a free Comediq account can use it:
+interns, comics, producers.
+
+**How it works, like you're ten.** Picture a stack of phone calls to make, with ten kids helping.
+
+1. The page takes the top card and writes your name on it for 20 minutes, so nobody else calls the same person.
+2. When you say "sent", that card goes away for everyone for 21 days.
+3. When the host answers, you press what they said:
+   - **All on** or **Some nights off** confirms their mics for the month (the same confirm a card tap makes).
+   - **Some nights off** or **All off for now** adds the nights you tick to `mic_skips`. Only that night is hidden.
+   - **Mic is over** changes nothing on the site. It is saved for an admin to check.
+   - **Don't message me** means nobody is ever handed that host again.
+4. You get 1 point per host who answers, not per mic, so a 35 mic club is still 1 point.
+
+**What helpers cannot see.** Phones, emails and the private `/host/confirm/:token` links. `host_check_board()` never
+returns them. Only an admin's thank-you message has the private link; everyone else sends `/claim-mics`.
+
+**Limits.** 50 sends a day per person, so Instagram does not flag them. A night can only be hidden by the person who
+messaged that host, only for that host's mics, only in the next three weeks.
+
+**Where things live.**
+- `src/pages/confirm/ConfirmHosts.tsx`: the page.
+- `src/utils/hostCheckMessages.ts`: the messages and which nights to ask about. Tests sit beside it.
+- `src/api/hostChecks.ts`: talks to the database.
+- `supabase/migrations/20261222033000_public_host_checks.sql`: the `host_checks` table and the `host_check_*` functions.
+
+**To see mics hosts say are over:** `select * from host_checks where reply = 'over'`.
+
+**One trap.** The bottom nav and the "Vote!" bar hide while you type and pop back when you tap away, which put them over
+the button mid-tap and swallowed the first tap. Both are off on `/confirm`, like on mic signup.

@@ -87,7 +87,9 @@ const BottomNavigation = () => {
     location.pathname.startsWith("/auth") ||
     isMicSignupPath(location.pathname) ||
     isMalevTicketPath(location.pathname) ||
-    location.pathname === "/setbuild-privacy";
+    location.pathname === "/setbuild-privacy" ||
+    // It comes back as the name field loses focus and eats the first tap.
+    location.pathname === "/confirm";
 
   // Where the lava blob sits: measured from the selected button.
   const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
