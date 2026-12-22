@@ -158,8 +158,8 @@ export function DiscoveryMicCard({ mic, forceExpanded, flash, onRegisterRow }: D
                 </a>
               </Button>
             )}
-            <ConfirmWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} lastConfirmedAt={mic.lastConfirmedAt} />
-            <ReportWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} lastConfirmedAt={mic.lastConfirmedAt} />
+            <ConfirmWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} />
+            <ReportWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} />
             <button
               type="button"
               className="flex items-center gap-0.5 text-xs text-muted-foreground hover:text-comediq-blue transition-colors"

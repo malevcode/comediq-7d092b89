@@ -153,7 +153,7 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
         {/* Report in the left corner, Confirm in the right, the name between them. */}
         <div className="flex items-start w-full gap-1.5">
           <div className="flex flex-1 justify-start">
-            <ReportWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} lastConfirmedAt={mic.lastConfirmedAt} />
+            <ReportWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} />
           </div>
           
           {/* Centered mic name with inline verified check */}
@@ -173,7 +173,7 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
           
           {/* How often it runs is on the day line below, so it is not repeated here. */}
           <div className="flex flex-1 justify-end">
-            <ConfirmWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} lastConfirmedAt={mic.lastConfirmedAt} />
+            <ConfirmWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} />
           </div>
         </div>
         {mic.isComediqRun && <ComediqSticker className="my-1" />}

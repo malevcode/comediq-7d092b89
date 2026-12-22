@@ -30,6 +30,7 @@ import AdminMotdControl from '@/components/admin/AdminMotdControl';
 import AdminMicOfTheDay from '@/components/admin/AdminMicOfTheDay';
 import { InstagramCommentCollector } from '@/components/admin/InstagramCommentCollector';
 import { AdminMicFlagsPanel } from '@/components/admin/AdminMicFlagsPanel';
+import { AdminReportMessages } from '@/components/admin/AdminReportMessages';
 import { MicsJsonRefreshButton } from '@/components/admin/MicsJsonRefreshButton';
 import PageHeader from '@/components/PageHeader';
 import { approveMicRequest, type MicFormData } from '@/api/admin';
@@ -429,6 +430,7 @@ const AdminInterface = () => {
           <TabsContent value="flags">
             <Card className="mb-6 shadow-lg rounded-2xl border-0">
               <CardContent className="p-4 md:p-8">
+                <AdminReportMessages />
                 <AdminMicFlagsPanel />
               </CardContent>
             </Card>

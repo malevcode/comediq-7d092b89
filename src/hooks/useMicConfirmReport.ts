@@ -2,111 +2,66 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
-type ConfirmMicResult = {
-  status: "confirmed" | "already_confirmed";
-  month: string;
-  points_awarded?: number;
-};
+export type ReportKind = "not_running" | "wrong_info" | "other";
 
-type ReportMicResult = {
-  status: "reported" | "already_reported" | "deactivated";
-  month: string;
-  flag_count: number;
-  threshold: number;
-  points_awarded_each?: number;
-};
+/** points: 1 when this tap earned one. Once per mic per month, and never without an account. */
+type ConfirmMicResult = { status: "confirmed" | "already_confirmed" | "host_said_over"; points: number };
+type ReportMicResult = { status: "sent" | "deactivated"; points: number };
 
 const currentMonth = () => new Date().toISOString().slice(0, 7);
 
-export function isConfirmedThisMonth(lastConfirmedAt?: string | null) {
-  return !!lastConfirmedAt && lastConfirmedAt.slice(0, 7) === currentMonth();
+async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
+  const { data, error } = await (supabase as any).rpc(name, args);
+  if (error) throw new Error(error.message);
+  return data as T;
 }
 
-export function useMicConfirmReport(micUniqueIdentifier?: string, lastConfirmedAt?: string | null) {
+/**
+ * Confirming is open to anybody. Reporting needs an account. `confirmedByMe` is
+ * about this person only, so everyone can confirm the same mic and earn a point.
+ */
+export function useMicConfirmReport(micUniqueIdentifier: string) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const month = currentMonth();
 
-  const confirmationQuery = useQuery({
-    queryKey: ["mic-confirmation", micUniqueIdentifier, month],
+  const mine = useQuery({
+    queryKey: ["mic-confirmation", micUniqueIdentifier, "mine", user?.id, month],
     queryFn: async () => {
-      if (!micUniqueIdentifier) return null;
-
       const { data, error } = await (supabase as any)
-        .from("mic_confirmations")
-        .select("id, created_at")
-        .eq("mic_unique_identifier", micUniqueIdentifier)
+        .from("mic_confirm_taps")
+        .select("id")
+        .eq("mic_id", micUniqueIdentifier)
+        .eq("user_id", user!.id)
         .eq("month", month)
-        .maybeSingle();
-
+        .limit(1);
       if (error) throw error;
-      return data as { id: string; created_at: string } | null;
+      return (data?.length ?? 0) > 0;
     },
-    enabled: !!micUniqueIdentifier && !!user,
+    enabled: !!user,
     staleTime: 60 * 1000,
   });
 
-  const userFlagQuery = useQuery({
-    queryKey: ["mic-user-flag", micUniqueIdentifier, user?.id, month],
-    queryFn: async () => {
-      if (!micUniqueIdentifier || !user) return null;
-
-      const { data, error } = await (supabase as any)
-        .from("mic_flags")
-        .select("id, created_at")
-        .eq("mic_unique_identifier", micUniqueIdentifier)
-        .eq("user_id", user.id)
-        .eq("month", month)
-        .maybeSingle();
-
-      if (error) throw error;
-      return data as { id: string; created_at: string } | null;
-    },
-    enabled: !!micUniqueIdentifier && !!user,
-    staleTime: 60 * 1000,
-  });
-
-  const confirmMutation = useMutation({
-    mutationFn: async () => {
-      if (!micUniqueIdentifier) throw new Error("Mic is missing an identifier");
-
-      const { data, error } = await (supabase as any).rpc("confirm_mic", {
-        p_mic_unique_identifier: micUniqueIdentifier,
-      });
-
-      if (error) throw error;
-      return data as ConfirmMicResult;
-    },
+  const confirm = useMutation({
+    mutationFn: () => rpc<ConfirmMicResult>("confirm_mic_anyone", { p_mic: micUniqueIdentifier }),
     onSuccess: () => {
-      // Covers this month's confirm and the "Last confirmed by" line in the details.
+      // Covers my own confirm and the "Last confirmed by" line in the details.
       queryClient.invalidateQueries({ queryKey: ["mic-confirmation", micUniqueIdentifier] });
       queryClient.invalidateQueries({ queryKey: ["openMics"] });
     },
   });
 
-  const reportMutation = useMutation({
-    mutationFn: async () => {
-      if (!micUniqueIdentifier) throw new Error("Mic is missing an identifier");
-
-      const { data, error } = await (supabase as any).rpc("report_mic", {
-        p_mic_unique_identifier: micUniqueIdentifier,
-      });
-
-      if (error) throw error;
-      return data as ReportMicResult;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["mic-user-flag", micUniqueIdentifier, user?.id, month] });
-      queryClient.invalidateQueries({ queryKey: ["openMics"] });
-    },
+  const report = useMutation({
+    mutationFn: ({ kind, message }: { kind: ReportKind; message: string }) =>
+      rpc<ReportMicResult>("report_mic_with_message", { p_mic: micUniqueIdentifier, p_kind: kind, p_message: message }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["openMics"] }),
   });
 
   return {
-    confirmedThisMonth: isConfirmedThisMonth(lastConfirmedAt) || !!confirmationQuery.data,
-    alreadyReportedThisMonth: !!userFlagQuery.data,
-    confirmMic: confirmMutation.mutateAsync,
-    reportMic: reportMutation.mutateAsync,
-    isConfirming: confirmMutation.isPending,
-    isReporting: reportMutation.isPending,
+    confirmedByMe: confirm.isSuccess || !!mine.data,
+    confirmMic: confirm.mutateAsync,
+    reportMic: report.mutateAsync,
+    isConfirming: confirm.isPending,
+    isReporting: report.isPending,
   };
 }

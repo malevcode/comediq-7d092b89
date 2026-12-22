@@ -33,7 +33,7 @@ export default function HostConfirmHome() {
                 <span className="block text-[16px] font-semibold">{mic.openMic}</span>
                 <span className="block text-sm" style={{ color: '#AEB9D6' }}>{mic.day}, {mic.startTime}, {mic.venueName}</span>
               </span>
-              <ConfirmWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} lastConfirmedAt={mic.lastConfirmedAt} />
+              <ConfirmWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} />
             </li>
           ))}
         </ul>

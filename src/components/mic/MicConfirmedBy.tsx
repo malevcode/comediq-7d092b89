@@ -5,12 +5,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatVerified } from "@/lib/seoShared";
 import { lastConfirmedTime } from "@/utils/micConfirmation";
 
-type Said = { who: "host" | "comic" | "admin" | "checkins"; name: string | null; at: string };
+type Said = { who: "host" | "comic" | "admin" | "checkins" | "guest"; name: string | null; at: string };
 
 const byline = ({ who, name }: Said) =>
   who === "host" ? (name ? `${name}, the host` : "the host")
   : who === "admin" ? "the Comediq team"
   : who === "checkins" ? "comics who checked in there"
+  : who === "guest" ? "a visitor"
   : name ?? "a comic on Comediq";
 
 /** In a card's details: when the mic was last confirmed and who said so. Host and comic each get a line. */
@@ -21,7 +22,7 @@ export function MicConfirmedBy({ micId, lastConfirmedAt, lastVerifiedAt }: {
     // Under "mic-confirmation" so pressing Confirm refreshes this line too.
     queryKey: ["mic-confirmation", micId, "by"],
     queryFn: async (): Promise<Said[]> => {
-      const { data, error } = await (supabase as any).rpc("mic_confirmed_by", { p_mic: micId });
+      const { data, error } = await (supabase as any).rpc("mic_confirmed_by_v2", { p_mic: micId });
       if (error) throw error;
       return Array.isArray(data) ? data : [];
     },
