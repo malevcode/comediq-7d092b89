@@ -37,7 +37,7 @@ export interface DeadMicRow extends MicBasics {
 
 export interface StatusBoard {
   skipping: Array<MicBasics & { date: string; reason: string | null; by_host: boolean }>;
-  unconfirmed: Array<MicBasics & { asked: string; last_confirmed: string | null }>;
+  unconfirmed: Array<MicBasics & { asked: string | null; last_confirmed: string | null }>;
   waiting: number;
   cancelled: DeadMicRow[];
   changed: Array<{
@@ -59,6 +59,21 @@ async function call<T>(name: string, args?: Record<string, unknown>): Promise<T>
 }
 
 export const fetchStatusBoard = () => call<StatusBoard>("mic_status_board");
+
+/** Mics tagged "unconfirmed" in open_mics_historical.tags. Remove the tag to take one off. */
+export async function fetchTaggedUnconfirmed(): Promise<StatusBoard["unconfirmed"]> {
+  const { data, error } = await (supabase as any)
+    .from("open_mics_historical")
+    .select("unique_identifier, open_mic, day, start_time, venue_name, neighborhood, city, slug, last_verified_at")
+    .eq("active", true)
+    .contains("tags", ["unconfirmed"]);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((row: any) => ({
+    id: row.unique_identifier, name: row.open_mic, day: row.day, time: row.start_time, venue: row.venue_name,
+    neighborhood: row.neighborhood, city: row.city, slug: row.slug, asked: null, last_confirmed: row.last_verified_at,
+  }));
+}
+
 /** One venue's past mics, or every older mic whose end date we never recorded. */
 export const fetchGraveyard = (venueSlug: string | null = null) => call<DeadMicRow[]>("mic_graveyard", { p_venue: venueSlug });
 export const addMemory = (micId: string, kind: MemoryKind, body: string) =>

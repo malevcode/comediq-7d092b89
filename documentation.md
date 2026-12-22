@@ -4937,7 +4937,8 @@ the button mid-tap and swallowed the first tap. Both are off on `/confirm`, like
 
 1. **Skipping this week.** Still running, off on a date in `mic_skips` in the next 7 days, with the reason. Next week folds away.
 2. **Unconfirmed.** Still listed, but we asked the host on `/confirm` 14 or more days ago and nothing has happened since: no
-   reply, no confirm, no check-in at the venue. Any one of those takes it off this list by itself.
+   reply, no confirm, no check-in at the venue. Any one of those takes it off this list by itself. A mic tagged
+   `unconfirmed` is here too (see the next section).
 3. **Cancelled.** Has a date it ended. Shows where, when, the reason, a public note, likes, and what comics remember.
    "Show older mics" loads the ones that stopped before we tracked dates, or whose host never answered.
 4. **Changed in the last 30 days.** New time, price or venue.
@@ -4969,3 +4970,12 @@ every admin. Always write `has_role(auth.uid(), 'admin') or is_current_user_admi
 
 **Files.** `src/pages/MicChanges.tsx`, `src/components/mic/DeadMic.tsx`, `src/components/venue/VenuePastMics.tsx`,
 `src/api/micStatus.ts`, migrations `20261222040456` and `20261222040552`.
+
+### The "Unconfirmed" list on /cancelled
+
+Some mics might not be running, but we are not sure yet. To put one on the
+Unconfirmed list, add the word `unconfirmed` to its `tags` in
+`open_mics_historical`. Take the word off and it leaves the list. The mic stays
+`active`, so it also stays on the main list.
+
+Mics set to `active = false` show under "Cancelled" on the same page, and stay there.

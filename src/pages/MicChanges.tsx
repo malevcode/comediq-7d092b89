@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import SEO from "@/components/SEO";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSavedMics } from "@/hooks/useSavedMics";
-import { fetchGraveyard, fetchOverReports, fetchStatusBoard, type OverReport } from "@/api/micStatus";
+import { fetchGraveyard, fetchOverReports, fetchStatusBoard, fetchTaggedUnconfirmed, type OverReport } from "@/api/micStatus";
 import { CancelForm, DeadMic, placeLine } from "@/components/mic/DeadMic";
 
 /**
@@ -117,7 +117,12 @@ const MicChanges = () => {
   const { isAdmin } = useAuth();
   const { isMicSaved } = useSavedMics();
   const { data: board, isError } = useQuery({ queryKey: ["micStatus", "board"], queryFn: fetchStatusBoard });
+  const { data: tagged = [] } = useQuery({ queryKey: ["micStatus", "tagged"], queryFn: fetchTaggedUnconfirmed });
   const today = nyToday();
+
+  // Two ways in: nobody answered for two weeks, or an admin tagged it.
+  const asked = board?.unconfirmed ?? [];
+  const unconfirmed = [...asked, ...tagged.filter((mic) => !asked.some((row) => row.id === mic.id))];
 
   const savedFirst = <T,>(rows: T[], id: (row: T) => string) => [...rows].sort((a, b) => Number(isMicSaved(id(b))) - Number(isMicSaved(id(a))));
   const weekEnd = addDays(today, 6);
@@ -171,16 +176,16 @@ const MicChanges = () => {
                 )}
               </Section>
 
-              <Section title="Unconfirmed" intro="We asked these hosts at least two weeks ago and heard nothing. The mic might be on. Check the host's Instagram before you go.">
-                {board.unconfirmed.length === 0 && <p>No mic has gone two weeks without an answer.</p>}
+              <Section title="Unconfirmed" intro="We could not confirm these, or the host has not answered us in two weeks. The mic might be on. Check the host's Instagram before you go.">
+                {unconfirmed.length === 0 && <p>Nothing unconfirmed right now.</p>}
                 {board.waiting > 0 && <p className="mt-1 text-[15px] opacity-75">Waiting to hear back about {board.waiting} more.</p>}
                 <ul className="m-0 divide-y p-0">
-                  {savedFirst(board.unconfirmed, (mic) => mic.id).map((mic) => (
+                  {savedFirst(unconfirmed, (mic) => mic.id).map((mic) => (
                     <li key={mic.id} className="list-none py-3">
                       <MicName name={mic.name} slug={mic.slug} saved={isMicSaved(mic.id)} />
                       <p className="text-sm opacity-75">{placeLine(mic)}</p>
                       <p className="text-[15px]">
-                        Asked {daysSince(mic.asked)} days ago.{mic.last_confirmed ? ` Last confirmed ${shortDate(mic.last_confirmed)}.` : " Never confirmed."}
+                        {mic.asked ? `Asked ${daysSince(mic.asked)} days ago.` : "Not sure this one is running."}{mic.last_confirmed ? ` Last confirmed ${shortDate(mic.last_confirmed)}.` : " Never confirmed."}
                       </p>
                     </li>
                   ))}
