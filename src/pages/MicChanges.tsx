@@ -1,30 +1,18 @@
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
 import SEO from "@/components/SEO";
-import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { useSavedMics } from "@/hooks/useSavedMics";
+import { fetchGraveyard, fetchOverReports, fetchStatusBoard, type OverReport } from "@/api/micStatus";
+import { CancelForm, DeadMic, placeLine } from "@/components/mic/DeadMic";
 
 /**
- * Cancelled, skipping and changed mics. One read: the mic_changes() function.
- * A signed-in comic sees their saved mics first.
+ * /cancelled, in the order a comic needs it: off this week, not confirmed,
+ * cancelled, then details that changed. Loads with one read
+ * (mic_status_board); the long list of older mics loads only when asked for.
  */
-
-type Change = {
-  kind: "skipped" | "cancelled" | "changed";
-  mic_id: string;
-  name: string;
-  venue: string | null;
-  neighborhood: string | null;
-  slug: string | null;
-  day: string | null;
-  start_time: string | null;
-  on_date: string;
-  field: string | null;
-  old_value: string | null;
-  new_value: string | null;
-  reason: string | null;
-};
 
 const FIELD_LABEL: Record<string, string> = {
   day: "Day",
@@ -33,86 +21,196 @@ const FIELD_LABEL: Record<string, string> = {
   location: "Address",
   cost: "Price",
 };
+const PAGE = 30;
 
 const nyToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
-
+const addDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
 const shortDate = (iso: string) =>
-  new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(
-    new Date(`${iso}T12:00:00Z`),
-  );
+  new Intl.DateTimeFormat("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso.slice(0, 10)}T12:00:00Z`));
+const daysSince = (iso: string) => Math.floor((Date.now() - Date.parse(iso)) / 86400000);
 
-async function fetchMicChanges(): Promise<Change[]> {
-  const { data, error } = await (supabase as any).rpc("mic_changes");
-  if (error) throw error;
-  return (data ?? []) as Change[];
+function Section({ title, intro, children }: { title: string; intro: string; children: React.ReactNode }) {
+  return (
+    <section className="mb-12">
+      <h2 className="border-b-2 border-[#1a5fb4] pb-1 text-2xl font-bold">{title}</h2>
+      <p className="mb-2 mt-2 text-[15px] opacity-75">{intro}</p>
+      {children}
+    </section>
+  );
+}
+
+function MicName({ name, slug, saved }: { name: string; slug?: string | null; saved: boolean }) {
+  return (
+    <p className="text-lg font-bold leading-snug">
+      {slug ? <Link to={`/mic/${slug}`} className="underline decoration-[#1a5fb4] underline-offset-4">{name}</Link> : name}
+      {saved && <span className="text-sm font-normal opacity-75"> (saved)</span>}
+    </p>
+  );
+}
+
+/** Admin only. Hosts who told somebody on /confirm that the mic is over. */
+function OverReports() {
+  const { data = [] } = useQuery({ queryKey: ["micStatus", "over"], queryFn: fetchOverReports });
+  const [open, setOpen] = useState<string | null>(null);
+  if (data.length === 0) return null;
+  return (
+    <Section title="Only you see this: hosts said it's over" intro="Cancel it to move it to the cancelled list. If a mic is still on, leave it.">
+      <ul className="m-0 divide-y p-0">
+        {data.map((mic: OverReport) => (
+          <li key={mic.id} className="list-none py-3">
+            <p className="text-lg font-bold">{mic.name}</p>
+            <p className="text-sm opacity-75">{placeLine({ ...mic, city: "New York" })} · @{mic.ig}</p>
+            {mic.note && <p className="text-[15px]">{mic.note}</p>}
+            {open === mic.id
+              ? <CancelForm mic={{ id: mic.id, note: mic.note }} submitLabel="Cancel this mic" onDone={() => setOpen(null)} />
+              : <button type="button" className="min-h-[44px] text-sm font-semibold underline" onClick={() => setOpen(mic.id)}>Make it official</button>}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function OlderMics() {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [shown, setShown] = useState(PAGE);
+  const { data, isError } = useQuery({
+    queryKey: ["micStatus", "graveyard", "older"],
+    queryFn: () => fetchGraveyard(),
+    enabled: open,
+    staleTime: 5 * 60 * 1000,
+  });
+  const rows = useMemo(() => {
+    const words = search.trim().toLowerCase();
+    return (data ?? []).filter((mic) => !words || [mic.name, mic.venue, mic.neighborhood, mic.day].join(" ").toLowerCase().includes(words));
+  }, [data, search]);
+
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="mt-4 min-h-[48px] rounded-lg bg-[#1a5fb4] px-5 font-bold text-white">
+        Show older mics
+      </button>
+    );
+  }
+  return (
+    <div className="mt-8">
+      <h3 className="text-xl font-bold">Older mics</h3>
+      <p className="mb-3 mt-1 text-[15px] opacity-75">
+        These stopped before we tracked end dates, or the host never answered us. If you know what happened to one, say so.
+      </p>
+      <input type="search" value={search} aria-label="Search older mics" placeholder="Search by mic, venue or neighborhood"
+        onChange={(event) => { setSearch(event.target.value); setShown(PAGE); }}
+        className="h-12 w-full rounded-lg border border-[#1a5fb4]/40 bg-white px-3 text-base text-[#08142B]" />
+      {isError && <p className="mt-3">We could not load these. Refresh to try again.</p>}
+      {!data && !isError && <p className="mt-3">Loading…</p>}
+      {data && <p className="mt-3 text-sm opacity-75">{rows.length} {rows.length === 1 ? "mic" : "mics"}</p>}
+      <ul className="m-0 divide-y p-0">{rows.slice(0, shown).map((mic) => <DeadMic key={mic.id} mic={mic} />)}</ul>
+      {rows.length > shown && (
+        <button type="button" onClick={() => setShown(shown + PAGE)} className="mt-3 min-h-[48px] rounded-lg border-2 border-[#1a5fb4] px-5 font-bold">Show more</button>
+      )}
+    </div>
+  );
 }
 
 const MicChanges = () => {
-  const { data = [], isLoading, isError } = useQuery({ queryKey: ["mic-changes"], queryFn: fetchMicChanges });
+  const { isAdmin } = useAuth();
   const { isMicSaved } = useSavedMics();
+  const { data: board, isError } = useQuery({ queryKey: ["micStatus", "board"], queryFn: fetchStatusBoard });
   const today = nyToday();
 
-  const mineFirst = (rows: Change[]) =>
-    [...rows].sort((a, b) => Number(isMicSaved(b.mic_id)) - Number(isMicSaved(a.mic_id)));
+  const savedFirst = <T,>(rows: T[], id: (row: T) => string) => [...rows].sort((a, b) => Number(isMicSaved(id(b))) - Number(isMicSaved(id(a))));
+  const weekEnd = addDays(today, 6);
+  const skipping = board?.skipping ?? [];
+  const thisWeek = skipping.filter((mic) => mic.date <= weekEnd);
+  const later = skipping.filter((mic) => mic.date > weekEnd);
 
-  const skipped = data.filter((c) => c.kind === "skipped").sort((a, b) => a.on_date.localeCompare(b.on_date));
-  const newestFirst = (kind: Change["kind"]) =>
-    data.filter((c) => c.kind === kind).sort((a, b) => b.on_date.localeCompare(a.on_date));
-
-  const sections = [
-    { title: "Skipping today", empty: "No skips logged for today.", rows: skipped.filter((c) => c.on_date === today) },
-    { title: "Coming up: skipped dates", empty: "Nothing logged for the next two weeks.", rows: skipped.filter((c) => c.on_date !== today) },
-    { title: "Cancelled", empty: "No cancellations in the last 30 days.", rows: newestFirst("cancelled") },
-    { title: "Changed", empty: "No changes in the last 30 days.", rows: newestFirst("changed") },
-  ];
+  const byDate = (rows: typeof skipping) =>
+    [...new Set(rows.map((mic) => mic.date))].map((date) => (
+      <div key={date} className="mt-5">
+        <h3 className="text-base font-bold">{date === today ? "Today" : date === addDays(today, 1) ? "Tomorrow" : shortDate(date)}</h3>
+        <ul className="m-0 divide-y p-0">
+          {savedFirst(rows.filter((mic) => mic.date === date), (mic) => mic.id).map((mic) => (
+            <li key={mic.id} className="list-none py-3">
+              <MicName name={mic.name} slug={mic.slug} saved={isMicSaved(mic.id)} />
+              <p className="text-sm opacity-75">{placeLine({ ...mic, day: null })}</p>
+              <p className="text-[15px]">{mic.by_host ? mic.reason : "A comic reported this one off. The host has not said."}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ));
 
   return (
     <>
       <SEO
         title="Cancelled and Skipping Open Mics in NYC | Comediq"
-        description="Check which NYC comedy open mics are skipping, cancelled or changed before you head out."
+        description="Check which NYC comedy open mics are skipping this week, unconfirmed or cancelled before you head out."
         url="https://comediq.com/cancelled"
       />
       <div className="min-h-screen pb-24">
         <div className="container mx-auto max-w-2xl px-4 py-8">
-          <h1 className="mb-2 text-3xl font-bold text-[#1a5fb4]">Cancelled, skipping and changed</h1>
-          <p className="mb-8 text-muted-foreground">Check here before you head out.</p>
+          <h1 className="mb-2 text-3xl font-bold">Is that mic still on?</h1>
+          <p className="mb-10 text-[17px] opacity-75">Check here before you head out.</p>
 
-          {isLoading && <p>Loading...</p>}
-          {isError && <p>We could not load the changes. Refresh to try again.</p>}
+          {isError && <p>We could not load this. Refresh to try again.</p>}
+          {!board && !isError && <p>Loading…</p>}
 
-          {!isLoading &&
-            !isError &&
-            sections.map((section) => (
-              <section key={section.title} className="mb-8">
-                <h2 className="mb-2 border-b-2 border-[#1a5fb4] pb-1 text-xl font-bold">{section.title}</h2>
-                {section.rows.length === 0 && <p className="text-muted-foreground">{section.empty}</p>}
-                <ul className="divide-y">
-                  {mineFirst(section.rows).map((c) => (
-                    <li key={`${c.kind}-${c.mic_id}-${c.field}-${c.on_date}`} className="py-3">
-                      {/* A cancelled mic has no page to open. */}
-                      {c.kind !== "cancelled" && c.slug ? (
-                        <Link to={`/mic/${c.slug}`} className="font-bold text-[#1a5fb4] underline">
-                          {c.name}
-                        </Link>
-                      ) : (
-                        <span className="font-bold">{c.name}</span>
-                      )}
-                      {isMicSaved(c.mic_id) && <span className="text-sm text-[#1a5fb4]"> (saved)</span>}
-                      <p className="text-sm text-muted-foreground">
-                        {[c.day, c.start_time, c.venue, c.neighborhood].filter(Boolean).join(" · ")}
-                      </p>
-                      <p className="text-sm">
-                        {c.kind === "skipped" && `Off ${shortDate(c.on_date)}${c.reason ? `: ${c.reason}` : ""}`}
-                        {c.kind === "cancelled" && `Cancelled ${shortDate(c.on_date)}`}
-                        {c.kind === "changed" &&
-                          `${FIELD_LABEL[c.field ?? ""] ?? c.field}: ${c.old_value} → ${c.new_value} (${shortDate(c.on_date)})`}
+          {board && (
+            <>
+              {isAdmin && <OverReports />}
+
+              <Section title="Skipping this week" intro="These mics are still going. They're just off on these nights.">
+                {thisWeek.length === 0 && <p>No skips in the next seven days.</p>}
+                {byDate(thisWeek)}
+                {later.length > 0 && (
+                  <details className="mt-5">
+                    <summary className="min-h-[44px] cursor-pointer font-semibold">Already skipping next week ({later.length})</summary>
+                    {byDate(later)}
+                  </details>
+                )}
+              </Section>
+
+              <Section title="Unconfirmed" intro="We asked these hosts at least two weeks ago and heard nothing. The mic might be on. Check the host's Instagram before you go.">
+                {board.unconfirmed.length === 0 && <p>No mic has gone two weeks without an answer.</p>}
+                {board.waiting > 0 && <p className="mt-1 text-[15px] opacity-75">Waiting to hear back about {board.waiting} more.</p>}
+                <ul className="m-0 divide-y p-0">
+                  {savedFirst(board.unconfirmed, (mic) => mic.id).map((mic) => (
+                    <li key={mic.id} className="list-none py-3">
+                      <MicName name={mic.name} slug={mic.slug} saved={isMicSaved(mic.id)} />
+                      <p className="text-sm opacity-75">{placeLine(mic)}</p>
+                      <p className="text-[15px]">
+                        Asked {daysSince(mic.asked)} days ago.{mic.last_confirmed ? ` Last confirmed ${shortDate(mic.last_confirmed)}.` : " Never confirmed."}
                       </p>
                     </li>
                   ))}
                 </ul>
-              </section>
-            ))}
+              </Section>
+
+              <Section title="Cancelled" intro="Not running anymore, with what we know about why. We keep every mic on file, so any of these can come back.">
+                {board.cancelled.length === 0 && <p>No cancellations on file yet.</p>}
+                <ul className="m-0 divide-y p-0">{board.cancelled.map((mic) => <DeadMic key={mic.id} mic={mic} />)}</ul>
+                <OlderMics />
+                <p className="mt-5 text-[15px]">
+                  Want a room for a new mic? <Link to="/historical-mics" className="font-semibold underline">See every venue that has run comedy</Link>.
+                </p>
+              </Section>
+
+              {board.changed.length > 0 && (
+                <Section title="Changed in the last 30 days" intro="Still on, with new details.">
+                  <ul className="m-0 divide-y p-0">
+                    {savedFirst(board.changed, (mic) => mic.mic_id).map((mic) => (
+                      <li key={`${mic.mic_id}-${mic.field}`} className="list-none py-3">
+                        <MicName name={mic.name} slug={mic.slug} saved={isMicSaved(mic.mic_id)} />
+                        <p className="text-sm opacity-75">{placeLine({ ...mic, time: mic.start_time, city: "New York" })}</p>
+                        <p className="text-[15px]">{FIELD_LABEL[mic.field] ?? mic.field} was {mic.old_value}, now {mic.new_value} ({shortDate(mic.on_date)})</p>
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              )}
+            </>
+          )}
         </div>
       </div>
     </>
