@@ -60,17 +60,20 @@ export function listedForLabel(row: VenueHistoryRow, now: Date = new Date()): st
 
 /** "Rusty Thursdays, Thursday 7:00 PM, ended Unknown". */
 /**
- * "No response, December 2026" for a card in the graveyard.
+ * "Host never answered, December 2026" for a card in the graveyard.
  *
  * Only the machine reasons we set get friendly words; anything else is shown
  * as written, so a reason added later still reads sensibly without a code
  * change. Returns null when the venue never went quiet on our watch.
  */
-const INACTIVE_REASON_WORDS: Record<string, string> = {
-  no_response: "No response",
+export const INACTIVE_REASON_WORDS: Record<string, string> = {
+  no_response: "Host never answered",
   cancelled_by_venue: "Cancelled by the venue",
   venue_closed: "Venue closed",
   host_stopped: "Host stopped running it",
+  low_turnout: "Low turnout",
+  moved: "Moved somewhere else",
+  other: "Another reason",
 };
 
 export function inactiveLabel(row: VenueHistoryRow): string | null {

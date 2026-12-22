@@ -38,6 +38,7 @@ export function useMicSkipNight(micUniqueIdentifier?: string) {
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ["mic-skips"] });
     queryClient.invalidateQueries({ queryKey: ["mic-changes"] });
+    queryClient.invalidateQueries({ queryKey: ["micStatus"] });
   };
 
   const skipMutation = useMutation({

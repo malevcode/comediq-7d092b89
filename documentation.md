@@ -4931,6 +4931,46 @@ messaged that host, only for that host's mics, only in the next three weeks.
 **One trap.** The bottom nav and the "Vote!" bar hide while you type and pop back when you tap away, which put them over
 the button mid-tap and swallowed the first tap. Both are off on `/confirm`, like on mic signup.
 
+### Session: /cancelled goes deeper, and no mic is ever lost
+
+**What it is.** `/cancelled` answers "is that mic still on?" in this order:
+
+1. **Skipping this week.** Still running, off on a date in `mic_skips` in the next 7 days, with the reason. Next week folds away.
+2. **Unconfirmed.** Still listed, but we asked the host on `/confirm` 14 or more days ago and nothing has happened since: no
+   reply, no confirm, no check-in at the venue. Any one of those takes it off this list by itself. A mic tagged
+   `unconfirmed` is here too (see the next section).
+3. **Cancelled.** Has a date it ended. Shows where, when, the reason, a public note, likes, and what comics remember.
+   "Show older mics" loads the ones that stopped before we tracked dates, or whose host never answered.
+4. **Changed in the last 30 days.** New time, price or venue.
+
+**One drawer for every mic, like you're ten.** `open_mics_historical` is one big drawer. A mic that ends gets a sticky note,
+it does not get thrown out. Every page looks in the same drawer:
+
+- Perform and Open Mics show rows with `active = true`.
+- `/cancelled` shows the skipping, quiet and ended ones.
+- `/historical-mics` groups them by venue, and "Past mics here" opens the ended ones.
+
+**Two guards in the database.**
+- `keep_mic_on_delete`: a delete on `open_mics_historical` turns into an archive (`inactive_reason = 'removed_from_list'`,
+  never shown in public). The admin delete buttons go through this too.
+- `stamp_mic_inactive`: when a mic is switched off by any route, `inactive_at` is filled in.
+
+**Old copies are hidden, not deleted.** If an inactive row has the same day and start time as a running mic at the same
+venue (or with the same name), the page skips it, so a renamed mic does not look cancelled.
+
+**What comics remember.** `mic_memories` holds what was good, what was bad and why it ended. Signed-in people post, 10 an
+hour at most. No name or user id is ever sent to the page. You can hide your own, an admin can hide any, everyone else reports.
+
+**Admin only.** When a host tells a helper on `/confirm` that a mic is over, it waits at the top of `/cancelled` until an
+admin taps "Make it official". "Add reason" on any ended mic edits the reason and note.
+
+**A trap.** Admins live in `user_roles`, not `profiles.isadmin`. A check that uses only `is_current_user_admin()` refuses
+every admin. Always write `has_role(auth.uid(), 'admin') or is_current_user_admin()`. `cancel_mic`, `mics_reported_over` and
+`flag_mic_memory` have that mistake and are unused; use `admin_cancel_mic`, `admin_mics_reported_over` and `flag_memory`.
+
+**Files.** `src/pages/MicChanges.tsx`, `src/components/mic/DeadMic.tsx`, `src/components/venue/VenuePastMics.tsx`,
+`src/api/micStatus.ts`, migrations `20261222040456` and `20261222040552`.
+
 ### The "Unconfirmed" list on /cancelled
 
 Some mics might not be running, but we are not sure yet. To put one on the
@@ -4938,4 +4978,4 @@ Unconfirmed list, add the word `unconfirmed` to its `tags` in
 `open_mics_historical`. Take the word off and it leaves the list. The mic stays
 `active`, so it also stays on the main list.
 
-Mics set to `active = false` show under "Cancelled" on the same page for 30 days.
+Mics set to `active = false` show under "Cancelled" on the same page, and stay there.

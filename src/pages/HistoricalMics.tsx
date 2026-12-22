@@ -6,6 +6,7 @@ import { List, Map as MapIcon, Search } from "lucide-react";
 import SEO from "@/components/SEO";
 import HistoricalVenueMap from "@/components/venue/HistoricalVenueMap";
 import VenueDealForm from "@/components/venue/VenueDealForm";
+import VenuePastMics from "@/components/venue/VenuePastMics";
 import { VenueRevival } from "@/components/venue/VenueRevival";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -208,6 +209,8 @@ function VenueCard({
           {row.last_mic_inactive_note ? ` · ${row.last_mic_inactive_note}` : ""}
         </p>
       )}
+
+      <VenuePastMics venueSlug={row.slug} />
 
       <VenueRevival
         venueSlug={row.slug}
