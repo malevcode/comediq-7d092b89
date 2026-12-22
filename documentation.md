@@ -5032,3 +5032,15 @@ the host turns white. "The listing is fixed" closes it. It does not edit the lis
 
 **A trap in reading replies.** "All on except Christmas Day, and Monday now starts at 7" once marked Mondays off, because
 "off" carried into the next bit. Now "off" carries only onto a bare date. Add a test for every misread reply you find.
+
+### Venues
+
+Every mic points at one venue: `open_mics_historical.venue_slug` matches
+`venues.slug`. The venue row holds the address, neighborhood, borough, city,
+and now `instagram` (no @), `email`, `phone` and `website`. A blank means we
+have not found it yet. Never guess one. The table is public, so only put
+business contacts in it.
+
+#### Summary, Dec 22 2026
+Added the four contact columns, filled 13 venues from public sources, set host
+handles on NYC mics, and added Eastville's Monday 6 PM mic.
