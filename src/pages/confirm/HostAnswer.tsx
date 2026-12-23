@@ -98,14 +98,14 @@ function Title({ children }: { children: React.ReactNode }) {
   return <h1 className="m-0 mb-1.5" style={{ ...V3_DISPLAY_STYLE, fontSize: 28, lineHeight: 1.1 }}>{children}</h1>;
 }
 
-/** "Dec 22 and 29, Jan 5, 12 and 19": the month is said once. */
-function dateLine(dates: Date[]): string {
+/** ["Dec 22 and 29", "Jan 5, 12 and 19"]: one line per month. */
+function dateLines(dates: Date[]): string[] {
   const months = new Map<string, number[]>();
   dates.forEach((date) => {
     const month = date.toLocaleDateString('en-US', { month: 'short' });
     months.set(month, [...(months.get(month) ?? []), date.getDate()]);
   });
-  return [...months].map(([month, days]) => `${month} ${days.length > 1 ? `${days.slice(0, -1).join(', ')} and ${days[days.length - 1]}` : days[0]}`).join(', ');
+  return [...months].map(([month, days]) => `${month} ${days.length > 1 ? `${days.slice(0, -1).join(', ')} and ${days[days.length - 1]}` : days[0]}`);
 }
 
 const placeOf = (mic: LinkMic) => [mic.day && `${mic.day}s`, mic.time?.replace(':00', ''), mic.venue].filter(Boolean).join(', ');
@@ -167,8 +167,10 @@ function MicPage({ mic, number, total, onSave }: { mic: LinkMic; number: number;
       <div className="mb-4 mt-2">
         <h2 className="m-0 break-words text-[19px] font-bold leading-snug">{mic.name}</h2>
         <p className="m-0 text-[16px]" style={{ color: DIM }}>{placeOf(mic)}</p>
-        {view === 'ask' && nights.length > 0 && <p className="mb-0 mt-2 text-[17px]">{dateLine(nights)}</p>}
-        {view === 'ask' && already.length > 0 && <p className="mb-0 mt-1 text-[15px]" style={{ color: DIM }}>Already marked off: {dateLine(already)}</p>}
+        {view === 'ask' && nights.length > 0 && (
+          <p className="mb-0 mt-3 text-[26px] font-bold leading-[1.25]">{dateLines(nights).map((line) => <span key={line} className="block">{line}</span>)}</p>
+        )}
+        {view === 'ask' && already.length > 0 && <p className="mb-0 mt-1 text-[15px]" style={{ color: DIM }}>Already marked off: {dateLines(already).join(', ')}</p>}
       </div>
 
       {view === 'ask' && (

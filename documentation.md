@@ -5121,3 +5121,7 @@ only shows the dates to a host who says they are skipping.
 
 Reports now take a message. Confirming no longer needs an account. Every signed-in
 confirm and report earns 1 Comediq point.
+
+### Session: bigger dates on the confirm page
+
+The dates on "Is this mic on?" are now big and bold, one line per month. They have no boxes, so they do not look like buttons.
