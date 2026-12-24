@@ -1,0 +1,88 @@
+import Stripe from 'npm:stripe@17.7.0'
+
+/**
+ * NYE ticket checkout on Comediq's own Stripe account.
+ *
+ * GET /functions/v1/nye-checkout?tier=ga   -> General admission
+ * GET /functions/v1/nye-checkout?tier=mg   -> Ticket + meet & greet
+ *
+ * Opens a Stripe Checkout Session with the STRIPE_SECRET_KEY the rest of the
+ * Comediq checkout already uses, then sends the buyer straight to it (303).
+ * The /NYE buttons are plain links to this function, so no page code is
+ * involved. Nothing is written to the database: Stripe is the ticket list.
+ *
+ * Prices are $40 / $65 plus a 10% processing fee (Stripe + venue), charged as
+ * one line so the fee scales with quantity.
+ */
+
+const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', { apiVersion: '2024-06-20' })
+const siteUrl = Deno.env.get('SITE_URL') ?? 'https://comediq.com'
+
+const EVENT = 'nye-2026-grisly-pear'
+const WHERE = 'New Year\'s Eve 12/31/26 at the Grisly Pear Midtown, 243 W 54th St.'
+
+const TIERS: Record<string, { name: string; cents: number; base: string; fee: string }> = {
+  ga: {
+    name: 'NYE: Neuberger, Malev & Friends (General Admission)',
+    cents: 4400,
+    base: '$40',
+    fee: '$4',
+  },
+  mg: {
+    name: 'NYE: Neuberger, Malev & Friends (Ticket + Meet & Greet)',
+    cents: 7150,
+    base: '$65',
+    fee: '$6.50',
+  },
+}
+
+Deno.serve(async (req) => {
+  const url = new URL(req.url)
+  const tierKey = url.searchParams.get('tier') ?? 'ga'
+  const tier = TIERS[tierKey]
+  if (!tier) return new Response('Unknown ticket type', { status: 400 })
+
+  try {
+    const session = await stripe.checkout.sessions.create({
+      mode: 'payment',
+      line_items: [
+        {
+          quantity: 1,
+          adjustable_quantity: { enabled: true, minimum: 1, maximum: 10 },
+          price_data: {
+            currency: 'usd',
+            unit_amount: tier.cents,
+            product_data: {
+              name: tier.name,
+              description: `${WHERE} ${tier.base} ticket + ${tier.fee} processing fee (10%, Stripe + venue).`,
+            },
+          },
+        },
+      ],
+      custom_fields: [
+        {
+          key: 'door_name',
+          label: { type: 'custom', custom: 'Name for the door list' },
+          type: 'text',
+        },
+      ],
+      custom_text: {
+        submit: { message: 'Your name goes on the list at the door.' },
+      },
+      metadata: { event: EVENT, tier: tierKey },
+      payment_intent_data: {
+        description: tier.name,
+        metadata: { event: EVENT, tier: tierKey },
+      },
+      success_url: `${siteUrl}/NYE?paid=${tierKey}`,
+      cancel_url: `${siteUrl}/NYE`,
+    })
+
+    return Response.redirect(session.url!, 303)
+  } catch (error) {
+    console.error('nye-checkout failed', error)
+    return new Response('Checkout is not available right now. Please try again in a minute.', {
+      status: 500,
+    })
+  }
+})
