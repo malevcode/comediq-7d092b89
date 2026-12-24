@@ -5129,8 +5129,8 @@ The dates on "Is this mic on?" are now big and bold, one line per month. They ha
 ## 2026-12-24: /NYE ticket page
 
 **What it is:** comediq.com/NYE (any casing works) shows the New Year's Eve flyer for "Neuberger, Malev & Friends" (12/31/26, Grisly Pear Midtown, 243 W 54th St) and two ticket buttons:
-- General admission, $40
-- Ticket + meet & greet, $65
+- General admission, $44 ($40 + 10% convenience fee)
+- Ticket + meet & greet, $71.50 ($65 + 10% convenience fee)
 
 **How it works, like you're 10:** the page is just a picture and two buttons. Each button opens a Stripe Payment Link, which is a checkout page Stripe hosts for us. Comediq stores nothing. Stripe collects the buyer's name, and you check names at the door.
 
@@ -5143,3 +5143,4 @@ The dates on "Is this mic on?" are now big and bold, one line per month. They ha
 
 ## Summarize
 - Added /NYE with the flyer and $40 / $65 Stripe ticket links (NiceStrangers account for now).
+- 2026-12-24 (later): added a 10% convenience fee to cover Stripe. It's built into each Stripe price, so it goes up with quantity. GA is $44 and meet & greet is $71.50, with new links. The first no-fee links are switched off in Stripe and tell anyone who opens them to go to comediq.com/NYE.
