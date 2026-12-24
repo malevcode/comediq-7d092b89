@@ -12,7 +12,7 @@ const isMicSignupPath = (pathname: string) =>
 // focused pages go without it, like mic signup. Case-insensitive because the
 // router is.
 const isMalevTicketPath = (pathname: string) =>
-  /^\/(malevandfriends|storytime)\/?$/i.test(pathname) || /^\/t\/[^/]+\/?$/.test(pathname);
+  /^\/(malevandfriends|storytime|nye)\/?$/i.test(pathname) || /^\/t\/[^/]+\/?$/.test(pathname);
 
 function getInitials(user: { user_metadata?: Record<string, unknown>; email?: string | null } | null) {
   if (!user) return null;

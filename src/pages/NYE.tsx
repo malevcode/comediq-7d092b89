@@ -38,7 +38,7 @@ const NYE_SHOW = {
 
 export default function NYE() {
   return (
-    <div className="mx-auto max-w-xl px-5 pb-40 pt-8 font-dmsans">
+    <div className="mx-auto max-w-xl px-5 pb-16 pt-8 font-dmsans">
       <SEO
         title="NYE Comedy Show: Neuberger, Malev & Friends | Comediq"
         description="New Year's Eve stand-up with Dovi Neuberger, Adam Malev and friends at the Grisly Pear Midtown. Tickets from $44."
@@ -90,6 +90,21 @@ export default function NYE() {
       <p className="mt-3 text-sm" style={{ color: '#AEB9D6' }}>
         Prices include a 10% convenience fee. Your name goes on the list at the door.
       </p>
+
+      {/* Every ticket comes with this perk. It is granted by hand for now:
+          see documentation.md, 2026-12-24 "NYE premium perk". */}
+      <div
+        className="mt-6 rounded-3xl p-5"
+        style={{ background: 'rgba(143,194,245,.12)', border: `1px solid ${v3colors.sky}` }}
+      >
+        <p className="text-lg font-bold" style={{ color: v3colors.white }}>
+          Bonus: 2 free months of Comediq Audience Premium
+        </p>
+        <p className="mt-1.5 text-base" style={{ color: '#DCE3F2' }}>
+          Every ticket comes with it. Claim free tickets to independently produced comedy shows
+          like this one, all over NYC. We'll email you how to turn it on.
+        </p>
+      </div>
     </div>
   );
 }
