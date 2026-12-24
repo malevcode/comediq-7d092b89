@@ -13,9 +13,8 @@ import { v3colors } from '@/theme/v3';
  * After paying, Stripe sends them back to /NYE?paid=ga (or mg), which shows the
  * "you're in" box below. Nothing is stored here: Stripe is the ticket list.
  *
- * Shown as $40 / $65 plus a 10% processing fee (Stripe + venue). Checkout
- * charges $44 / $71.50: the fee is built into each Stripe price, not a separate
- * line, so it scales with the quantity.
+ * The page shows only $40 / $65. The 10% processing fee (Stripe + venue) is
+ * shown for the first time at checkout, where it is $44 / $71.50 (Adam's call).
  * The 2 free months of Audience Premium bonus is only shown after checkout,
  * in the "you're in" box, never before (Adam's call).
  */
@@ -24,7 +23,7 @@ const CHECKOUT_BASE = `${
 }/functions/v1/nye-checkout`;
 
 const NYE_SHOW = {
-  title: "Neuberger, Malev & Friends Comedy Show",
+  title: "Neuberger, Malev, & Friends Comedy Show",
   when: "New Year's Eve, Thursday, Dec 31, 2026",
   where: 'The Grisly Pear Midtown, 243 W 54th St',
   mapUrl: 'https://maps.google.com/?q=Grisly+Pear+Midtown+243+W+54th+St+New+York',
@@ -33,13 +32,11 @@ const NYE_SHOW = {
     {
       label: 'General admission',
       price: '$40',
-      fine: '+ $4 fee',
       url: `${CHECKOUT_BASE}?tier=ga`,
     },
     {
       label: 'Ticket + meet & greet',
       price: '$65',
-      fine: '+ $6.50 fee',
       url: `${CHECKOUT_BASE}?tier=mg`,
     },
   ],
@@ -52,13 +49,13 @@ export default function NYE() {
   return (
     <div className="mx-auto max-w-xl px-5 pb-16 pt-8 font-dmsans">
       <SEO
-        title="NYE Comedy Show: Neuberger, Malev & Friends | Comediq"
+        title="NYE Comedy Show: Neuberger, Malev, & Friends | Comediq"
         description="New Year's Eve stand-up with Dovi Neuberger, Adam Malev and friends at the Grisly Pear Midtown. Tickets from $40."
       />
 
       <img
         src={NYE_SHOW.flyer}
-        alt="New Year's Eve: Neuberger, Malev & Friends Comedy Show, 12/31/26 at the Grisly Pear Midtown"
+        alt="New Year's Eve: Neuberger, Malev, & Friends Comedy Show, 12/31/26 at the Grisly Pear Midtown"
         width={1080}
         height={1350}
         className="w-full rounded-3xl"
@@ -103,7 +100,7 @@ export default function NYE() {
         {NYE_SHOW.where}
       </a>
       <p className="mt-3 text-base" style={{ color: '#DCE3F2' }}>
-        Dovi Neuberger, Adam Malev &amp; friends ring in the new year.
+        Dovi Neuberger, Adam Malev, &amp; friends ring in the new year.
       </p>
 
       <div className="mt-6 flex flex-col gap-3">
@@ -115,15 +112,12 @@ export default function NYE() {
             style={{ background: v3colors.white, color: v3colors.royal }}
           >
             <span>{ticket.label}</span>
-            <span className="text-right leading-tight">
-              {ticket.price}
-              <span className="block text-xs font-semibold opacity-70">{ticket.fine}</span>
-            </span>
+            <span>{ticket.price}</span>
           </a>
         ))}
       </div>
       <p className="mt-3 text-sm" style={{ color: '#AEB9D6' }}>
-        A 10% processing fee (Stripe + venue) is added at checkout. Your name goes on the list at the door.
+        Your name goes on the list at the door.
       </p>
     </div>
   );

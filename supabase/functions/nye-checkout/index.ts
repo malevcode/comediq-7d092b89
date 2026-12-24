@@ -23,13 +23,13 @@ const WHERE = 'New Year\'s Eve 12/31/26 at the Grisly Pear Midtown, 243 W 54th S
 
 const TIERS: Record<string, { name: string; cents: number; base: string; fee: string }> = {
   ga: {
-    name: 'NYE: Neuberger, Malev & Friends (General Admission)',
+    name: 'NYE: Neuberger, Malev, & Friends: General Admission ($40 + $4 processing fee)',
     cents: 4400,
     base: '$40',
     fee: '$4',
   },
   mg: {
-    name: 'NYE: Neuberger, Malev & Friends (Ticket + Meet & Greet)',
+    name: 'NYE: Neuberger, Malev, & Friends: Ticket + Meet & Greet ($65 + $6.50 processing fee)',
     cents: 7150,
     base: '$65',
     fee: '$6.50',
@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
             unit_amount: tier.cents,
             product_data: {
               name: tier.name,
-              description: `${WHERE} ${tier.base} ticket + ${tier.fee} processing fee (10%, Stripe + venue).`,
+              description: `${WHERE} Includes a 10% processing fee (Stripe + venue).`,
             },
           },
         },
@@ -70,11 +70,16 @@ Deno.serve(async (req) => {
         submit: { message: 'Your name goes on the list at the door.' },
       },
       metadata: { event: EVENT, tier: tierKey },
+      // Save the card on a Stripe customer so the post-checkout Audience
+      // Premium trial can be started later with one click and no re-entry.
+      customer_creation: 'always',
       payment_intent_data: {
+        setup_future_usage: 'off_session',
         description: tier.name,
         metadata: { event: EVENT, tier: tierKey },
       },
-      success_url: `${siteUrl}/NYE?paid=${tierKey}`,
+      // session_id lets the later 1-click Premium opt-in find the saved card.
+      success_url: `${siteUrl}/NYE?paid=${tierKey}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}/NYE`,
     })
 
