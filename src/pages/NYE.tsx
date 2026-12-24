@@ -1,3 +1,5 @@
+import { useSearchParams } from 'react-router-dom';
+
 import SEO from '@/components/SEO';
 import { v3colors } from '@/theme/v3';
 
@@ -5,17 +7,22 @@ import { v3colors } from '@/theme/v3';
  * New Year's Eve show page, served at /NYE (React Router matches any casing,
  * so /nye works too). The flyer says "Get tickets at Comediq.com/NYE".
  *
- * Tickets are Stripe Payment Links, so nothing is stored here. They currently
- * live on the NiceStrangers Stripe account (same LLC) because that is the only
- * account the Stripe connector can reach. To move them to Comediq's own Stripe,
- * make two new links there and swap the two URLs below.
+ * Tickets go through Comediq's own Stripe account. Each button links to the
+ * `nye-checkout` edge function (supabase/functions/nye-checkout), which opens a
+ * Stripe Checkout with Comediq's STRIPE_SECRET_KEY and sends the buyer there.
+ * After paying, Stripe sends them back to /NYE?paid=ga (or mg), which shows the
+ * "you're in" box below. Nothing is stored here: Stripe is the ticket list.
  *
  * Shown as $40 / $65 plus a 10% processing fee (Stripe + venue). Checkout
  * charges $44 / $71.50: the fee is built into each Stripe price, not a separate
  * line, so it scales with the quantity.
- * The 2 free months of Audience Premium bonus is only mentioned on Stripe's
- * confirmation screen after checkout, not on this page (Adam's call).
+ * The 2 free months of Audience Premium bonus is only shown after checkout,
+ * in the "you're in" box, never before (Adam's call).
  */
+const CHECKOUT_BASE = `${
+  import.meta.env.VITE_SUPABASE_URL || 'https://wwqoztrqprqksdubjwgj.supabase.co'
+}/functions/v1/nye-checkout`;
+
 const NYE_SHOW = {
   title: "Neuberger, Malev & Friends Comedy Show",
   when: "New Year's Eve, Thursday, Dec 31, 2026",
@@ -27,18 +34,21 @@ const NYE_SHOW = {
       label: 'General admission',
       price: '$40',
       fine: '+ $4 fee',
-      url: 'https://buy.stripe.com/cNieVcgue8bf59Lf6ggbm09',
+      url: `${CHECKOUT_BASE}?tier=ga`,
     },
     {
       label: 'Ticket + meet & greet',
       price: '$65',
       fine: '+ $6.50 fee',
-      url: 'https://buy.stripe.com/14AcN4fqaezD45H4rCgbm0a',
+      url: `${CHECKOUT_BASE}?tier=mg`,
     },
   ],
 };
 
 export default function NYE() {
+  const [params] = useSearchParams();
+  const paid = params.get('paid');
+
   return (
     <div className="mx-auto max-w-xl px-5 pb-16 pt-8 font-dmsans">
       <SEO
@@ -53,6 +63,29 @@ export default function NYE() {
         height={1350}
         className="w-full rounded-3xl"
       />
+
+      {paid && (
+        <div
+          className="mt-6 rounded-3xl p-5"
+          role="status"
+          style={{ background: 'rgba(143,194,245,.12)', border: `1px solid ${v3colors.sky}` }}
+        >
+          <p className="text-2xl font-bold" style={{ color: v3colors.white }}>
+            You're on the list!
+          </p>
+          <p className="mt-1.5 text-base" style={{ color: '#DCE3F2' }}>
+            {paid === 'mg' ? 'Show + meet & greet. ' : ''}Give your name at the door on New Year's Eve.
+            Your receipt is in your email.
+          </p>
+          <p className="mt-4 text-lg font-bold" style={{ color: v3colors.white }}>
+            Bonus: 2 free months of Comediq Audience Premium
+          </p>
+          <p className="mt-1 text-base" style={{ color: '#DCE3F2' }}>
+            Free tickets to independently produced comedy shows all over NYC. We'll email you how
+            to turn it on.
+          </p>
+        </div>
+      )}
 
       <h1 className="mt-6 text-3xl font-bold" style={{ color: v3colors.white }}>
         {NYE_SHOW.title}

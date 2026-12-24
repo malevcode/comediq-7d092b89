@@ -5158,3 +5158,20 @@ The dates on "Is this mic on?" are now big and bold, one line per month. They ha
 Building real Audience Premium (expiry dates, free ticket claims) is a bigger project for later.
 - 2026-12-24 (later still): Adam wants the headline price kept simple. The buttons now say **$40** and **$65**, each with a smaller "+ 10% processing fee" line, and the fee is described as covering Stripe + venue. Checkout still charges $44 / $71.50. The old no-fee $40 / $65 links stay switched on as a fallback.
 - The Audience Premium bonus is no longer shown on /NYE. Buyers only see it on Stripe's confirmation screen after they pay (Adam's call, a surprise perk).
+
+## 2026-12-24: NYE tickets moved to Comediq's own Stripe
+
+**Why:** the NiceStrangers checkout showed "NICE strangers" in the corner, which looked sketchy for a Comediq show.
+
+**How it works now, like you're 10:**
+1. You tap a ticket button on /NYE.
+2. The button goes to a tiny server helper called `nye-checkout` (a Supabase edge function, code in `supabase/functions/nye-checkout/index.ts`).
+3. The helper uses Comediq's Stripe key, the same one the Comediq subscription checkout already uses (stored as the `STRIPE_SECRET_KEY` secret, never in the code), to open a Stripe checkout page, and sends you there.
+4. You pay $44 (GA) or $71.50 (meet & greet). The checkout asks for "Name for the door list".
+5. Stripe sends you back to `/NYE?paid=ga` (or `mg`). The page then shows "You're on the list!" plus the 2 free months of Audience Premium bonus. The bonus never shows before you pay.
+
+**Checked:** both buttons open live checkouts (`cs_live_...`), and the NiceStrangers account says it has no such checkout, so the money goes to the other account: Comediq's.
+
+**Where to find buyers:** Comediq Stripe dashboard, Payments, filtered by metadata `event = nye-2026-grisly-pear`. The door name is in each payment's custom field.
+
+The old NiceStrangers payment links are switched off and point people to comediq.com/NYE.
