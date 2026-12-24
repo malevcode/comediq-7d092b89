@@ -9,6 +9,10 @@ import { v3colors } from '@/theme/v3';
  * live on the NiceStrangers Stripe account (same LLC) because that is the only
  * account the Stripe connector can reach. To move them to Comediq's own Stripe,
  * make two new links there and swap the two URLs below.
+ *
+ * Prices include a 10% convenience fee (covers Stripe's cut). It is built into
+ * each Stripe price, not a separate line, so it scales with the quantity.
+ * The first $40 / $65 links with no fee are switched off in Stripe.
  */
 const NYE_SHOW = {
   title: "Neuberger, Malev & Friends Comedy Show",
@@ -19,13 +23,15 @@ const NYE_SHOW = {
   tickets: [
     {
       label: 'General admission',
-      price: '$40',
-      url: 'https://buy.stripe.com/8x2bJ04Lw4Z3cCd9LWgbm07',
+      price: '$44',
+      fine: '$40 + $4 fee',
+      url: 'https://buy.stripe.com/cNieVcgue8bf59Lf6ggbm09',
     },
     {
       label: 'Ticket + meet & greet',
-      price: '$65',
-      url: 'https://buy.stripe.com/00w7sK2DogHLcCd9LWgbm08',
+      price: '$71.50',
+      fine: '$65 + $6.50 fee',
+      url: 'https://buy.stripe.com/14AcN4fqaezD45H4rCgbm0a',
     },
   ],
 };
@@ -35,7 +41,7 @@ export default function NYE() {
     <div className="mx-auto max-w-xl px-5 pb-40 pt-8 font-dmsans">
       <SEO
         title="NYE Comedy Show: Neuberger, Malev & Friends | Comediq"
-        description="New Year's Eve stand-up with Dovi Neuberger, Adam Malev and friends at the Grisly Pear Midtown. Tickets from $40."
+        description="New Year's Eve stand-up with Dovi Neuberger, Adam Malev and friends at the Grisly Pear Midtown. Tickets from $44."
       />
 
       <img
@@ -74,12 +80,15 @@ export default function NYE() {
             style={{ background: v3colors.white, color: v3colors.royal }}
           >
             <span>{ticket.label}</span>
-            <span>{ticket.price}</span>
+            <span className="text-right leading-tight">
+              {ticket.price}
+              <span className="block text-xs font-semibold opacity-70">{ticket.fine}</span>
+            </span>
           </a>
         ))}
       </div>
       <p className="mt-3 text-sm" style={{ color: '#AEB9D6' }}>
-        Your name goes on the list at the door.
+        Prices include a 10% convenience fee. Your name goes on the list at the door.
       </p>
     </div>
   );
