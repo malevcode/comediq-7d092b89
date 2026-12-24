@@ -1,6 +1,22 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 
 import { v3colors } from '@/theme/v3';
+
+// The map pulls in Mapbox, so it loads only when this box shows.
+const NyeVenueMap = lazy(() => import('@/components/NyeVenueMap'));
+
+const VENUE_NAMES = [
+  'St. Marks Comedy Club',
+  'Brooklyn Art Haus',
+  'Greenwich Village Comedy Club',
+  'Fear City Comedy Club',
+  'Broadway Comedy Club',
+  'The Grisly Pear',
+  "Rodney's",
+  'Comic Strip Live',
+  'West Side Comedy Club',
+  'The Stand',
+];
 
 /**
  * Shown only after an NYE ticket is paid for. Lets the buyer start 2 free
@@ -82,7 +98,27 @@ export default function NyePremiumOptIn({ sessionId }: { sessionId: string }) {
         Bonus: 2 free months of Comediq Audience Premium
       </p>
       <p className="mt-1 text-base" style={muted}>
-        Free tickets to independently produced comedy shows all over NYC. Pick a plan:
+        Free tickets to independently produced comedy shows all over NYC, at clubs like:
+      </p>
+      <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm" style={{ color: v3colors.white }}>
+        {VENUE_NAMES.map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ul>
+      <p className="mt-2 text-sm" style={muted}>
+        ...and dozens more independently produced comedy shows each month.
+      </p>
+
+      <Suspense fallback={null}>
+        <NyeVenueMap />
+      </Suspense>
+
+      <p className="mt-4 text-base" style={muted}>
+        Each month's show options go out at the start of the month. Use your Comediq credits online
+        to choose which shows, at which venues, you'll go to that month.
+      </p>
+      <p className="mt-3 text-base font-bold" style={{ color: v3colors.white }}>
+        Pick a plan:
       </p>
 
       <div className="mt-3 flex flex-col gap-2" role="radiogroup">

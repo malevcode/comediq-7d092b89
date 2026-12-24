@@ -21,6 +21,9 @@ import { v3colors } from '@/theme/v3';
  * (src/components/NyePremiumOptIn.tsx) that starts a 60 day trial on the card
  * they just used, then bills $20 / $30 / $40 / $50 a month by plan.
  */
+/** Public TestFlight link for the Comediq iPhone beta. The button hides while empty. */
+const APP_TEST_LINK = '';
+
 const CHECKOUT_BASE = `${
   import.meta.env.VITE_SUPABASE_URL || 'https://wwqoztrqprqksdubjwgj.supabase.co'
 }/functions/v1/nye-checkout`;
@@ -79,6 +82,27 @@ export default function NYE() {
             Your receipt is in your email.
           </p>
           {sessionId && <NyePremiumOptIn sessionId={sessionId} />}
+
+          <div className="mt-6 border-t pt-4" style={{ borderColor: 'rgba(255,255,255,.15)' }}>
+            <p className="text-lg font-bold" style={{ color: v3colors.white }}>
+              Get the Comediq app
+            </p>
+            <p className="mt-1 text-base" style={{ color: '#DCE3F2' }}>
+              Be one of our first beta testers on iPhone. Find shows on the map, use your credits, and
+              keep your tickets in one place.
+            </p>
+            {APP_TEST_LINK && (
+              <a
+                href={APP_TEST_LINK}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 flex h-12 w-full items-center justify-center rounded-full text-base font-bold"
+                style={{ background: v3colors.sky, color: '#0B1730' }}
+              >
+                Join the iPhone beta (TestFlight)
+              </a>
+            )}
+          </div>
         </div>
       )}
 
