@@ -5125,3 +5125,21 @@ confirm and report earns 1 Comediq point.
 ### Session: bigger dates on the confirm page
 
 The dates on "Is this mic on?" are now big and bold, one line per month. They have no boxes, so they do not look like buttons.
+
+## 2026-12-24: /NYE ticket page
+
+**What it is:** comediq.com/NYE (any casing works) shows the New Year's Eve flyer for "Neuberger, Malev & Friends" (12/31/26, Grisly Pear Midtown, 243 W 54th St) and two ticket buttons:
+- General admission, $40
+- Ticket + meet & greet, $65
+
+**How it works, like you're 10:** the page is just a picture and two buttons. Each button opens a Stripe Payment Link, which is a checkout page Stripe hosts for us. Comediq stores nothing. Stripe collects the buyer's name, and you check names at the door.
+
+**Where things live:**
+- Page: `src/pages/NYE.tsx`. The show details and both links sit in one `NYE_SHOW` object at the top.
+- Flyer: `public/events/nye-2026.jpg`.
+- Route: `/NYE` in `src/App.tsx`.
+
+**Which Stripe account:** the links are on the **NiceStrangers** Stripe account (same LLC), because that's the only account the Stripe connector can reach. Comediq's own Stripe key exists only as a Supabase edge function secret. To move the links to Comediq, make two Payment Links in the Comediq dashboard and swap the two `url` values.
+
+## Summarize
+- Added /NYE with the flyer and $40 / $65 Stripe ticket links (NiceStrangers account for now).
