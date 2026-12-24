@@ -5185,3 +5185,33 @@ The old NiceStrangers payment links are switched off and point people to comediq
 ### Summarize
 - PR: Oxford comma, fee hidden until checkout, card saving turned on.
 - Still to build: the 1-click Premium opt-in after checkout, charged only once the trial ends.
+
+## 2026-12-24: 1-click Audience Premium trial for NYE buyers
+
+**The trial, like you're 10:**
+1. You buy an NYE ticket. Checkout saves your card (see the entry above).
+2. Stripe sends you back to `/NYE?paid=ga&session_id=cs_...`.
+3. The "You're on the list!" box shows 4 plans:
+   - $20: 1 show a month
+   - $30: 1 show a month + up to 3 guests
+   - $40: unlimited shows
+   - $50: unlimited shows + up to 3 guests
+4. Under the plans are **Start my 2 free months** and **No thanks**.
+5. "Start" calls the `nye-premium-optin` edge function. It checks that the checkout really was paid for this show, then starts a Stripe subscription on the same card. That costs $0 today, has a 60 day trial, and bills the plan price monthly after that. Tapping twice won't make two trials.
+6. "No thanks" just hides the offer on that phone (saved in localStorage). Nothing happens in Stripe.
+
+**Files:** `supabase/functions/nye-premium-optin/index.ts`, `src/components/NyePremiumOptIn.tsx`, and a one-line hookup in `src/pages/NYE.tsx`.
+
+**Stripe products:** the 4 monthly prices are made the first time someone picks each plan. Find them by lookup key `audience_premium_p20_monthly` (and p30, p40, p50).
+
+**Payouts:** checked that Comediq's Stripe pays out weekly (Mondays) to the Chase business account.
+
+**Not automatic yet:**
+- These 4 plans don't exist inside the app yet, and `stripe-webhook` ignores them on purpose. A trial subscription does not flip anyone's account to premium. Find trial people in Stripe (Subscriptions, metadata `source = nye-2026-grisly-pear`) and give access by hand.
+- Cancelling: buyers contact Comediq, and you cancel the subscription in Stripe.
+- Turn on Stripe's "email customers before a trial ends" setting in the dashboard so nobody is surprised on day 61.
+
+### Summarize
+- Shipped a 1-click 2-month Premium trial after NYE checkout, with 4 plans ($20 to $50). It bills only after the trial.
+- Confirmed Stripe payouts go to Chase.
+- Manual for now: giving in-app access and cancelling.

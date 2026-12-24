@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 
+import NyePremiumOptIn from '@/components/NyePremiumOptIn';
 import SEO from '@/components/SEO';
 import { v3colors } from '@/theme/v3';
 
@@ -16,7 +17,9 @@ import { v3colors } from '@/theme/v3';
  * The page shows only $40 / $65. The 10% processing fee (Stripe + venue) is
  * shown for the first time at checkout, where it is $44 / $71.50 (Adam's call).
  * The 2 free months of Audience Premium bonus is only shown after checkout,
- * in the "you're in" box, never before (Adam's call).
+ * in the "you're in" box, never before (Adam's call). It is a 1-click opt-in
+ * (src/components/NyePremiumOptIn.tsx) that starts a 60 day trial on the card
+ * they just used, then bills $20 / $30 / $40 / $50 a month by plan.
  */
 const CHECKOUT_BASE = `${
   import.meta.env.VITE_SUPABASE_URL || 'https://wwqoztrqprqksdubjwgj.supabase.co'
@@ -45,6 +48,7 @@ const NYE_SHOW = {
 export default function NYE() {
   const [params] = useSearchParams();
   const paid = params.get('paid');
+  const sessionId = params.get('session_id');
 
   return (
     <div className="mx-auto max-w-xl px-5 pb-16 pt-8 font-dmsans">
@@ -74,13 +78,7 @@ export default function NYE() {
             {paid === 'mg' ? 'Show + meet & greet. ' : ''}Give your name at the door on New Year's Eve.
             Your receipt is in your email.
           </p>
-          <p className="mt-4 text-lg font-bold" style={{ color: v3colors.white }}>
-            Bonus: 2 free months of Comediq Audience Premium
-          </p>
-          <p className="mt-1 text-base" style={{ color: '#DCE3F2' }}>
-            Free tickets to independently produced comedy shows all over NYC. We'll email you how
-            to turn it on.
-          </p>
+          {sessionId && <NyePremiumOptIn sessionId={sessionId} />}
         </div>
       )}
 
