@@ -19,7 +19,7 @@ const isMicSignupPath = (pathname: string) =>
 // BottomNavigation: the bar sat over the bottom of the ticket's "Add to
 // calendar" button on a phone.
 const isMalevTicketPath = (pathname: string) =>
-  /^\/(malevandfriends|storytime)\/?$/i.test(pathname) || /^\/t\/[^/]+\/?$/.test(pathname);
+  /^\/(malevandfriends|storytime|nye)\/?$/i.test(pathname) || /^\/t\/[^/]+\/?$/.test(pathname);
 
 const MicOfTheMonthBar = () => {
   const location = useLocation();

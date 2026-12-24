@@ -5144,3 +5144,15 @@ The dates on "Is this mic on?" are now big and bold, one line per month. They ha
 ## Summarize
 - Added /NYE with the flyer and $40 / $65 Stripe ticket links (NiceStrangers account for now).
 - 2026-12-24 (later): added a 10% convenience fee to cover Stripe. It's built into each Stripe price, so it goes up with quantity. GA is $44 and meet & greet is $71.50, with new links. The first no-fee links are switched off in Stripe and tell anyone who opens them to go to comediq.com/NYE.
+
+## 2026-12-24: NYE premium perk and a cleaner /NYE page
+
+**What changed:**
+- /NYE no longer shows the bottom nav, the "Vote! by hitting like" bar, or the footer links. It's a landing page with one job: sell tickets. The hiding is a `nye` entry in the path checks in `BottomNavigation.tsx`, `MicOfTheMonthBar.tsx` and `SiteFooterWrapper` in `App.tsx`.
+- The page and all four Stripe confirmation messages now say every ticket comes with **2 free months of Comediq Audience Premium** (free tickets to independent comedy shows in NYC), and "we'll email you how to turn it on".
+
+**NYE premium perk, read this:** none of it is automatic yet. Comediq has a `subscription_plan` field on profiles (free / premium), but there's no expiry date, and no "claim free tickets to indie shows" feature exists. For now, delivering the perk is manual:
+1. Get buyer emails from Stripe (NiceStrangers account, payment links tagged `event: nye-2026-grisly-pear`).
+2. Email them. Once they have a Comediq account, an admin sets them to premium.
+3. Remember to switch them back after 2 months (nothing does it on its own).
+Building real Audience Premium (expiry dates, free ticket claims) is a bigger project for later.

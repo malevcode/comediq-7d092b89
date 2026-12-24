@@ -241,6 +241,8 @@ function SiteFooterWrapper() {
   if (isV3Path(location.pathname)) return null;
   if (isMicSignupPath(location.pathname)) return null;
   if (HIDDEN_PLAIN_PAGES.includes(location.pathname)) return null;
+  // The NYE ticket page is a single-purpose landing page: no footer links.
+  if (/^\/nye\/?$/i.test(location.pathname)) return null;
   // A host's confirm link fits one phone screen, so nothing sits under it.
   if (location.pathname.startsWith("/confirm/")) return null;
 
