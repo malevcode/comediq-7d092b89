@@ -10,9 +10,11 @@ import { v3colors } from '@/theme/v3';
  * account the Stripe connector can reach. To move them to Comediq's own Stripe,
  * make two new links there and swap the two URLs below.
  *
- * Prices include a 10% convenience fee (covers Stripe's cut). It is built into
- * each Stripe price, not a separate line, so it scales with the quantity.
- * The first $40 / $65 links with no fee are switched off in Stripe.
+ * Shown as $40 / $65 plus a 10% processing fee (Stripe + venue). Checkout
+ * charges $44 / $71.50: the fee is built into each Stripe price, not a separate
+ * line, so it scales with the quantity.
+ * The 2 free months of Audience Premium bonus is only mentioned on Stripe's
+ * confirmation screen after checkout, not on this page (Adam's call).
  */
 const NYE_SHOW = {
   title: "Neuberger, Malev & Friends Comedy Show",
@@ -23,14 +25,14 @@ const NYE_SHOW = {
   tickets: [
     {
       label: 'General admission',
-      price: '$44',
-      fine: '$40 + $4 fee',
+      price: '$40',
+      fine: '+ $4 fee',
       url: 'https://buy.stripe.com/cNieVcgue8bf59Lf6ggbm09',
     },
     {
       label: 'Ticket + meet & greet',
-      price: '$71.50',
-      fine: '$65 + $6.50 fee',
+      price: '$65',
+      fine: '+ $6.50 fee',
       url: 'https://buy.stripe.com/14AcN4fqaezD45H4rCgbm0a',
     },
   ],
@@ -41,7 +43,7 @@ export default function NYE() {
     <div className="mx-auto max-w-xl px-5 pb-16 pt-8 font-dmsans">
       <SEO
         title="NYE Comedy Show: Neuberger, Malev & Friends | Comediq"
-        description="New Year's Eve stand-up with Dovi Neuberger, Adam Malev and friends at the Grisly Pear Midtown. Tickets from $44."
+        description="New Year's Eve stand-up with Dovi Neuberger, Adam Malev and friends at the Grisly Pear Midtown. Tickets from $40."
       />
 
       <img
@@ -76,7 +78,7 @@ export default function NYE() {
           <a
             key={ticket.url}
             href={ticket.url}
-            className="flex h-16 items-center justify-between rounded-full px-6 text-lg font-bold"
+            className="flex h-16 items-center justify-between gap-3 whitespace-nowrap rounded-full px-6 text-lg font-bold"
             style={{ background: v3colors.white, color: v3colors.royal }}
           >
             <span>{ticket.label}</span>
@@ -88,23 +90,8 @@ export default function NYE() {
         ))}
       </div>
       <p className="mt-3 text-sm" style={{ color: '#AEB9D6' }}>
-        Prices include a 10% convenience fee. Your name goes on the list at the door.
+        A 10% processing fee (Stripe + venue) is added at checkout. Your name goes on the list at the door.
       </p>
-
-      {/* Every ticket comes with this perk. It is granted by hand for now:
-          see documentation.md, 2026-12-24 "NYE premium perk". */}
-      <div
-        className="mt-6 rounded-3xl p-5"
-        style={{ background: 'rgba(143,194,245,.12)', border: `1px solid ${v3colors.sky}` }}
-      >
-        <p className="text-lg font-bold" style={{ color: v3colors.white }}>
-          Bonus: 2 free months of Comediq Audience Premium
-        </p>
-        <p className="mt-1.5 text-base" style={{ color: '#DCE3F2' }}>
-          Every ticket comes with it. Claim free tickets to independently produced comedy shows
-          like this one, all over NYC. We'll email you how to turn it on.
-        </p>
-      </div>
     </div>
   );
 }

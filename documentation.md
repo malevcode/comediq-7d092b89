@@ -5156,3 +5156,5 @@ The dates on "Is this mic on?" are now big and bold, one line per month. They ha
 2. Email them. Once they have a Comediq account, an admin sets them to premium.
 3. Remember to switch them back after 2 months (nothing does it on its own).
 Building real Audience Premium (expiry dates, free ticket claims) is a bigger project for later.
+- 2026-12-24 (later still): Adam wants the headline price kept simple. The buttons now say **$40** and **$65**, each with a smaller "+ 10% processing fee" line, and the fee is described as covering Stripe + venue. Checkout still charges $44 / $71.50. The old no-fee $40 / $65 links stay switched on as a fallback.
+- The Audience Premium bonus is no longer shown on /NYE. Buyers only see it on Stripe's confirmation screen after they pay (Adam's call, a surprise perk).
