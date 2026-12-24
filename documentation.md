@@ -5215,3 +5215,23 @@ The old NiceStrangers payment links are switched off and point people to comediq
 - Shipped a 1-click 2-month Premium trial after NYE checkout, with 4 plans ($20 to $50). It bills only after the trial.
 - Confirmed Stripe payouts go to Chase.
 - Manual for now: giving in-app access and cancelling.
+
+## 2026-12-24: NYE paid box: venue list, phone map, credits copy, app beta
+
+After paying, the "You're on the list!" box now also shows:
+- **Venue list:**
+  - St. Marks Comedy Club, Brooklyn Art Haus, Greenwich Village Comedy Club, Fear City Comedy Club, Broadway Comedy Club
+  - The Grisly Pear, Rodney's, Comic Strip Live, West Side Comedy Club, The Stand
+  - "...and dozens more independently produced comedy shows each month."
+- **A phone-shaped map** (`src/components/NyeVenueMap.tsx`) with a sky-blue bubble per venue.
+  - It uses the site's existing Mapbox token and the dark map style.
+  - Coordinates come from Comediq's own `open_mics_historical` rows.
+  - It only loads after purchase, so the regular /NYE page stays light.
+- **How it works copy:** "Each month's show options go out at the start of the month. Use your Comediq credits online to choose which shows, at which venues, you'll go to that month."
+- **Get the Comediq app:** a beta tester blurb. The TestFlight button appears once `APP_TEST_LINK` in `src/pages/NYE.tsx` is filled in. It's empty for now because no public TestFlight link exists in the repo yet.
+
+None of this shows on /NYE before purchase.
+
+### Summarize
+- Added venues, map, credits explainer and app beta section to the post-purchase box.
+- Waiting on: the public TestFlight link to switch on the beta button.
