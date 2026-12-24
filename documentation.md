@@ -5175,3 +5175,13 @@ Building real Audience Premium (expiry dates, free ticket claims) is a bigger pr
 **Where to find buyers:** Comediq Stripe dashboard, Payments, filtered by metadata `event = nye-2026-grisly-pear`. The door name is in each payment's custom field.
 
 The old NiceStrangers payment links are switched off and point people to comediq.com/NYE.
+
+## 2026-12-24: NYE copy fixes + card saved for the Premium opt-in
+
+- **Oxford comma:** it's "Neuberger, Malev, & Friends" everywhere (page, SEO, flyer alt text, Stripe item names).
+- **Fee only at checkout:** the /NYE buttons show just $40 and $65. The $4 / $6.50 processing fee is shown for the first time on the Stripe checkout.
+- **Card saved:** `nye-checkout` now makes a Stripe customer and saves the card (`setup_future_usage: off_session`). The success link carries `session_id` back to /NYE. That's groundwork for the coming 1-click "start my free Premium trial" button: it can find the buyer's card without asking for it again.
+
+### Summarize
+- PR: Oxford comma, fee hidden until checkout, card saving turned on.
+- Still to build: the 1-click Premium opt-in after checkout, charged only once the trial ends.
