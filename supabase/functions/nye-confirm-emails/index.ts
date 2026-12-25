@@ -1,0 +1,115 @@
+import Stripe from 'npm:stripe@17.7.0'
+
+/**
+ * NYE ticket confirmation emails.
+ *
+ * Stripe Checkout was not sending receipts, so buyers got no email. This
+ * function finds every paid NYE checkout on Comediq's Stripe and emails each
+ * buyer once (through Resend, like the other Comediq emails). It marks the
+ * payment in Stripe (payment intent metadata `confirm_email_sent`) so nobody
+ * is ever emailed twice. pg_cron calls it every 5 minutes, which covers both
+ * everyone who already bought and everyone who buys from now on.
+ *
+ * If Resend fails, it falls back to Stripe's own receipt email instead
+ * (receipt_email on the payment), so a buyer always gets something.
+ *
+ * GET ?dry=1 lists who would be emailed (no emails sent).
+ */
+
+const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', { apiVersion: '2024-06-20' })
+const resendKey = Deno.env.get('RESEND_API_KEY') ?? ''
+const fromEmail = Deno.env.get('MALEV_FROM_EMAIL') ?? 'Comediq <hello@comediq.us>'
+const siteUrl = Deno.env.get('SITE_URL') ?? 'https://comediq.com'
+
+const EVENT = 'nye-2026-grisly-pear'
+const TIER_LABEL: Record<string, string> = {
+  ga: 'General admission',
+  mg: 'Ticket + meet & greet',
+}
+
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+function emailHtml(o: { name: string; tier: string; qty: number; total: string; link: string }) {
+  return `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:520px;margin:0 auto;color:#111">
+  <img src="${siteUrl}/events/nye-2026-poster.jpg" alt="Neuberger, Malev, &amp; Friends NYE poster" width="520" style="width:100%;border-radius:16px" />
+  <h1 style="font-size:24px;margin:20px 0 8px">You're on the list!</h1>
+  <p style="font-size:16px;line-height:1.5;margin:0 0 16px">Thanks for getting tickets to <b>Neuberger, Malev, &amp; Friends</b>, our Times Square New Year's Eve comedy show.</p>
+  <table style="font-size:16px;line-height:1.6;border-collapse:collapse">
+    <tr><td style="padding-right:16px;color:#555">When</td><td>New Year's Eve, Thursday, Dec 31, 2026</td></tr>
+    <tr><td style="padding-right:16px;color:#555">Where</td><td>The Grisly Pear Midtown, 243 W 54th St, New York</td></tr>
+    <tr><td style="padding-right:16px;color:#555">Name on the list</td><td>${esc(o.name)}</td></tr>
+    <tr><td style="padding-right:16px;color:#555">Tickets</td><td>${o.qty} x ${esc(o.tier)}</td></tr>
+    <tr><td style="padding-right:16px;color:#555">Paid</td><td>${esc(o.total)}</td></tr>
+  </table>
+  <p style="font-size:16px;line-height:1.5;margin:16px 0">Just give your name at the door. No printout needed.</p>
+  <p style="font-size:16px;line-height:1.5;margin:16px 0"><b>Bonus:</b> your ticket comes with 2 free months of Comediq Audience Premium, free tickets to independently produced comedy shows all over NYC. <a href="${o.link}">Turn it on here</a>.</p>
+  <p style="font-size:14px;color:#555;margin-top:24px">Questions? Just reply to this email. See you on New Year's Eve!<br/>Comediq</p>
+</div>`
+}
+
+Deno.serve(async (req) => {
+  const dry = new URL(req.url).searchParams.get('dry') === '1'
+  const since = Math.floor(Date.UTC(2026, 11, 20) / 1000) // tickets went on sale 12/24
+  const results: Array<{ session: string; status: string }> = []
+
+  try {
+    for await (const s of stripe.checkout.sessions.list({ created: { gte: since }, limit: 100 })) {
+      if (s.metadata?.event !== EVENT || s.payment_status !== 'paid') continue
+      const email = s.customer_details?.email
+      const piId = typeof s.payment_intent === 'string' ? s.payment_intent : null
+      if (!email || !piId) {
+        results.push({ session: s.id, status: 'skipped: no email or payment' })
+        continue
+      }
+      const pi = await stripe.paymentIntents.retrieve(piId)
+      if (pi.metadata?.confirm_email_sent) {
+        results.push({ session: s.id, status: 'already sent' })
+        continue
+      }
+
+      const items = await stripe.checkout.sessions.listLineItems(s.id, { limit: 5 })
+      const qty = items.data.reduce((n, li) => n + (li.quantity ?? 0), 0) || 1
+      const tierKey = s.metadata?.tier ?? 'ga'
+      const doorName =
+        s.custom_fields?.find((f) => f.key === 'door_name')?.text?.value?.trim() ||
+        s.customer_details?.name ||
+        email
+      const total = `$${((s.amount_total ?? 0) / 100).toFixed(2)}`
+      const link = `${siteUrl}/NYE?paid=${encodeURIComponent(tierKey)}&session_id=${encodeURIComponent(s.id)}`
+
+      if (dry) {
+        results.push({ session: s.id, status: `would send (${qty} x ${tierKey})` })
+        continue
+      }
+
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: email,
+          subject: "You're on the list: NYE with Neuberger, Malev, & Friends",
+          html: emailHtml({ name: doorName, tier: TIER_LABEL[tierKey] ?? tierKey, qty, total, link }),
+        }),
+      })
+      let method = 'resend'
+      if (!res.ok) {
+        // Resend not working (e.g. bad key): fall back to Stripe's own receipt.
+        // Setting receipt_email on a live payment makes Stripe email a receipt
+        // right away, whatever the dashboard's receipt setting is.
+        console.error('resend failed, using Stripe receipt', s.id, res.status, await res.text())
+        method = 'stripe_receipt'
+      }
+      await stripe.paymentIntents.update(piId, {
+        ...(method === 'stripe_receipt' ? { receipt_email: email } : {}),
+        metadata: { ...pi.metadata, confirm_email_sent: `${new Date().toISOString()} ${method}` },
+      })
+      results.push({ session: s.id, status: `sent (${method})` })
+    }
+    return Response.json({ dry, count: results.length, results })
+  } catch (error) {
+    console.error('nye-confirm-emails failed', error)
+    return Response.json({ error: String(error) }, { status: 500 })
+  }
+})

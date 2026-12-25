@@ -5250,3 +5250,22 @@ None of this shows on /NYE before purchase.
 
 ### Summarize
 - comediq.com/NYE (and /nye) previews now show the poster. The rest of the site is unchanged.
+
+## 2026-12-25: NYE ticket confirmation emails
+
+**Problem:** buyers paid but got no email (a buyer messaged on Instagram).
+
+**Fix, like you're 10:** a helper called `nye-confirm-emails` (`supabase/functions/nye-confirm-emails/index.ts`) runs every 5 minutes. A pg_cron job, also named `nye-confirm-emails`, calls it. Each run it:
+1. Looks at every paid NYE checkout on Comediq's Stripe.
+2. Skips anyone already emailed. The payment carries a `confirm_email_sent` note in Stripe.
+3. Tries to send the branded "You're on the list!" email (poster, date, venue, door name, tickets, Premium link) through Resend.
+4. If Resend fails, it tells Stripe to email its own receipt instead (`receipt_email`). That receipt comes from Stripe's address with "Comediq LLC" as the name.
+
+**Status 12/25:**
+- All 4 buyers so far got the Stripe receipt fallback.
+- Resend answered 401, meaning the `RESEND_API_KEY` secret on Supabase is missing or expired. Fix that, and set `MALEV_FROM_EMAIL` to `Comediq <bookings@comediq.com>`, and future emails will be the branded version from that address. The domain must be verified in Resend for that to work.
+- `?dry=1` lists who would be emailed without sending anything.
+
+### Summarize
+- Every NYE buyer now gets an email within 5 minutes. All 4 past buyers have been emailed.
+- To do: fix the Resend key so the branded email from bookings@comediq.com goes out instead of the Stripe receipt.
