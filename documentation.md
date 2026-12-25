@@ -5235,3 +5235,18 @@ None of this shows on /NYE before purchase.
 ### Summarize
 - Added venues, map, credits explainer and app beta section to the post-purchase box.
 - Waiting on: the public TestFlight link to switch on the beta button.
+
+## 2026-12-25: comediq.com/NYE link preview shows the show poster
+
+**Problem:** texting comediq.com/NYE showed the generic Comediq logo card, because iMessage reads the page's raw HTML and never runs the app.
+
+**Fix, like you're 10:** at build time, `scripts/prerender-head.mjs` already writes a separate HTML file per page with its own preview tags. Now it also writes `/NYE` and `/nye`.
+- Their preview image is the show poster, `public/events/nye-2026-poster.jpg` (1080x1350).
+- Their title is "Neuberger, Malev, & Friends: Times Square NYE Comedy".
+- Every other page still shows the logo. `headFor` takes an optional `image` now, and the default is the logo.
+- The page's own `<SEO>` uses the poster too, so it matches once the app loads.
+
+**Heads up:** comediq.com is Lovable hosting. It picks this up only after the Lovable build is republished. iMessage also caches previews, so a link already sent in a thread may keep the old card. A fresh send (or a new thread) shows the poster.
+
+### Summarize
+- comediq.com/NYE (and /nye) previews now show the poster. The rest of the site is unchanged.

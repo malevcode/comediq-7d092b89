@@ -57,7 +57,8 @@ export default function NYE() {
     <div className="mx-auto max-w-xl px-5 pb-16 pt-8 font-dmsans">
       <SEO
         title="NYE Comedy Show: Neuberger, Malev, & Friends | Comediq"
-        description="New Year's Eve stand-up with Dovi Neuberger, Adam Malev and friends at the Grisly Pear Midtown. Tickets from $40."
+        description="New Year's Eve stand-up with Dovi Neuberger, Adam Malev, & friends at the Grisly Pear Midtown. Tickets from $40."
+        image="https://comediq.com/events/nye-2026-poster.jpg"
       />
 
       <img

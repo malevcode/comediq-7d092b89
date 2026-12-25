@@ -19,8 +19,21 @@ import { blogPostMeta, blogPostSchema, pageMetaFor } from "../src/lib/seoShared.
 const ORIGIN = "https://comediq.com";
 const IMAGE = `${ORIGIN}/comediq_logo.jpg`;
 
+// NYE show: link previews (iMessage, Instagram, etc.) show the show poster
+// instead of the Comediq logo. Both casings, since the flyer says /NYE.
+const NYE_PREVIEW = {
+  title: "Neuberger, Malev, & Friends: Times Square NYE Comedy",
+  description: "New Year's Eve stand-up with Dovi Neuberger, Adam Malev, & friends at the Grisly Pear Midtown, 12/31/26. Tickets from $40.",
+  image: `${ORIGIN}/events/nye-2026-poster.jpg`,
+  imageWidth: 1080,
+  imageHeight: 1350,
+  canonical: "/NYE",
+};
+
 export const PAGES = [
   ...PUBLIC_PAGE_META,
+  { path: "/NYE", ...NYE_PREVIEW },
+  { path: "/nye", ...NYE_PREVIEW },
   { path: "/setbuild-privacy", title: "SetBuild Privacy Policy", description: "Read the SetBuild privacy policy for stand-up recordings, transcripts and analysis, including data storage and deletion requests.", noindex: true },
 ];
 
@@ -36,8 +49,8 @@ function stripOwned(html) {
     .replace(/<meta[^>]+name="twitter:[^"]+"[^>]*>\s*/gi, "");
 }
 
-function headFor({ path, title, description, jsonld, noindex, type = "website" }) {
-  const url = path === "/" ? `${ORIGIN}/` : `${ORIGIN}${path}`;
+function headFor({ path, title, description, jsonld, noindex, type = "website", image = IMAGE, imageWidth, imageHeight, canonical }) {
+  const url = path === "/" ? `${ORIGIN}/` : `${ORIGIN}${canonical ?? path}`;
   const meta = boundedMeta(title, description);
   const t = esc(meta.title), d = esc(meta.description);
   return [
@@ -51,12 +64,14 @@ function headFor({ path, title, description, jsonld, noindex, type = "website" }
     `<meta property="og:title" data-rh="true" content="${t}" />`,
     `<meta property="og:description" data-rh="true" content="${d}" />`,
     `<meta property="og:url" data-rh="true" content="${url}" />`,
-    `<meta property="og:image" data-rh="true" content="${IMAGE}" />`,
+    `<meta property="og:image" data-rh="true" content="${esc(image)}" />`,
+    imageWidth ? `<meta property="og:image:width" data-rh="true" content="${imageWidth}" />` : null,
+    imageHeight ? `<meta property="og:image:height" data-rh="true" content="${imageHeight}" />` : null,
     `<meta name="twitter:card" data-rh="true" content="summary_large_image" />`,
     `<meta name="twitter:site" data-rh="true" content="@comediq" />`,
     `<meta name="twitter:title" data-rh="true" content="${t}" />`,
     `<meta name="twitter:description" data-rh="true" content="${d}" />`,
-    `<meta name="twitter:image" data-rh="true" content="${IMAGE}" />`,
+    `<meta name="twitter:image" data-rh="true" content="${esc(image)}" />`,
     jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>` : null,
   ].filter(Boolean).map((l) => `    ${l}`).join("\n");
 }
