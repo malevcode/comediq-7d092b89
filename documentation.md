@@ -5269,3 +5269,13 @@ None of this shows on /NYE before purchase.
 ### Summarize
 - Every NYE buyer now gets an email within 5 minutes. All 4 past buyers have been emailed.
 - To do: fix the Resend key so the branded email from bookings@comediq.com goes out instead of the Stripe receipt.
+
+## 2026-12-27: ADAM10 promo code + Eye Candy comparison
+
+**ADAM10:** comediq.com/NYE checkout now has an "Add promotion code" box (`allow_promotion_codes` in `nye-checkout`). ADAM10 takes 10% off the order. Codes live in the `PROMOS` list in `supabase/functions/nye-checkout/index.ts`, and each one creates itself on Stripe the first time it's needed. Note that the screenshot a buyer sent was the **Grisly Pear's own ticket site**. Codes there are set up by the venue, not Comediq.
+
+**Eye Candy comparison:** the full side-by-side of their Winter '26 list against our database is in `docs/ingest/eyecandy-winter-26-comparison.md`. 5 mics are missing, 5 more are probably missing, 7 are switched off, and about 10 have a different time or venue.
+
+### Summarize
+- ADAM10 is live on Comediq's NYE checkout.
+- Eye Candy check is done. Missing mics are listed for research and host outreach.

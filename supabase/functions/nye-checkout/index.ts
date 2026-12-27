@@ -36,6 +36,19 @@ const TIERS: Record<string, { name: string; cents: number; base: string; fee: st
   },
 }
 
+// Promo codes buyers can type at checkout. Each is made on Stripe the first
+// time it is needed (a coupon plus its code), so adding one is one line here.
+const PROMOS: Record<string, number> = { ADAM10: 10 } // code -> percent off
+
+async function ensurePromos() {
+  for (const [code, pct] of Object.entries(PROMOS)) {
+    const found = await stripe.promotionCodes.list({ code, active: true, limit: 1 })
+    if (found.data[0]) continue
+    const coupon = await stripe.coupons.create({ percent_off: pct, duration: 'once', name: `${code} (${pct}% off)` })
+    await stripe.promotionCodes.create({ coupon: coupon.id, code, metadata: { event: EVENT } })
+  }
+}
+
 Deno.serve(async (req) => {
   const url = new URL(req.url)
   const tierKey = url.searchParams.get('tier') ?? 'ga'
@@ -43,8 +56,10 @@ Deno.serve(async (req) => {
   if (!tier) return new Response('Unknown ticket type', { status: 400 })
 
   try {
+    await ensurePromos()
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
+      allow_promotion_codes: true,
       line_items: [
         {
           quantity: 1,
