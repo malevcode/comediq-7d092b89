@@ -1280,6 +1280,111 @@
       "set": {
         "other_rules": "This mic is 1hr, 10 comics or less, and you must stay the entire time"
       }
+    },
+    {
+      "unique_identifier": "ecf3921e-5669-49d1-974e-289c1faac691",
+      "note": "Pick Me Mic (Mon 6:30, Flop House) is back on; Eye Candy lists it in this slot. The generic '6:30 Flop House Mic' row is switched off below. Source: Eye Candy Mics Winter '26 list (Instagram, 8 slides), compared 12/27/26. Adam, 12/28/26: 'Implement all of the fix existing changes'.",
+      "set": {
+        "active": true
+      }
+    },
+    {
+      "unique_identifier": "e1875e5c-9c73-44d6-bad5-683dc7d6a3cf",
+      "note": "Yard Sale (Mon 6:45, Alphaville) is running per Eye Candy; time already matches, so it is just switched back on. Source: Eye Candy Mics Winter '26 list (Instagram, 8 slides), compared 12/27/26. Adam, 12/28/26: 'Implement all of the fix existing changes'.",
+      "set": {
+        "active": true
+      }
+    },
+    {
+      "unique_identifier": "252f3b25-00f4-4896-8cdb-d74b73a93635",
+      "note": "We're All Friends Here (Cobra Club, Mondays, 2nd/4th): Eye Candy has it at 7:30, not 7:45. Start and end both move 15 min earlier so the length stays 75 min. Name keeps its 2nd/4th label. Source: Eye Candy Mics Winter '26 list (Instagram, 8 slides), compared 12/27/26. Adam, 12/28/26: 'Implement all of the fix existing changes'.",
+      "set": {
+        "active": true,
+        "start_time": "7:30 PM",
+        "latest_end_time": "8:45 PM"
+      }
+    },
+    {
+      "unique_identifier": "6dabc797-5897-4a0a-879b-54efde8092aa",
+      "note": "Finite Jest (Wed 6:30, Flop House) is back on and capitalized; the generic '6:30 Flop House Mic' Wednesday row is switched off below. Source: Eye Candy Mics Winter '26 list (Instagram, 8 slides), compared 12/27/26. Adam, 12/28/26: 'Implement all of the fix existing changes'.",
+      "set": {
+        "active": true,
+        "open_mic": "Finite Jest"
+      }
+    },
+    {
+      "unique_identifier": "bef0cd95-ea3e-4d5e-9b92-cc8850df457a",
+      "note": "Sunday Scaries (Sun 4:00, Flop House) is back on; venue name matched to the other Flop House rows. The generic '4 Flop House Mic' row is switched off below. Source: Eye Candy Mics Winter '26 list (Instagram, 8 slides), compared 12/27/26. Adam, 12/28/26: 'Implement all of the fix existing changes'.",
+      "set": {
+        "active": true,
+        "venue_name": "Flop House Comedy Club"
+      }
+    },
+    {
+      "unique_identifier": "228cc6f5-b971-4711-a88d-af84534aebdd",
+      "note": "Chopped and Unc: Eye Candy has it at 7:15 at Fiction Bar. Fiction Bar is the bar at 308 Hooper St, the address already on this row, so only the venue name changes (no geocode needed). Start and end both move 15 min later. Source: Eye Candy Mics Winter '26 list (Instagram, 8 slides), compared 12/27/26. Adam, 12/28/26: 'Implement all of the fix existing changes'.",
+      "set": {
+        "start_time": "7:15 PM",
+        "latest_end_time": "9:15 PM",
+        "venue_name": "Fiction Bar"
+      }
+    },
+    {
+      "unique_identifier": "a2c2e5c2-1709-4ba6-afa3-63abcea2616a",
+      "note": "The Champs (Pine Box, Wednesdays): Eye Candy has it at 6:00, not 6:30. Start and end both move 30 min earlier. Source: Eye Candy Mics Winter '26 list (Instagram, 8 slides), compared 12/27/26. Adam, 12/28/26: 'Implement all of the fix existing changes'.",
+      "set": {
+        "start_time": "6:00 PM",
+        "latest_end_time": "7:30 PM"
+      }
+    },
+    {
+      "unique_identifier": "11cdf464-126f-4c1b-b409-dcc45a273075",
+      "note": "Laughing Friends (Starr Bar, Wednesdays): Eye Candy has it at 5:00, not 5:30. Start and end both move 30 min earlier. Source: Eye Candy Mics Winter '26 list (Instagram, 8 slides), compared 12/27/26. Adam, 12/28/26: 'Implement all of the fix existing changes'.",
+      "set": {
+        "start_time": "5:00 PM",
+        "latest_end_time": "7:00 PM"
+      }
+    },
+    {
+      "unique_identifier": "82b14c86-6e66-45c2-8ae5-e600fe288e8f",
+      "note": "Suite's Wednesday mic: Eye Candy calls it Wednesdays at Suite at 7:00. This is the verified, active Suite row, so it is renamed and retimed rather than swapped for the old inactive 'Wednesdays At Suite' row. End moves with the start (105 min kept). Source: Eye Candy Mics Winter '26 list (Instagram, 8 slides), compared 12/27/26. Adam, 12/28/26: 'Implement all of the fix existing changes'.",
+      "set": {
+        "open_mic": "Wednesdays at Suite",
+        "start_time": "7:00 PM",
+        "latest_end_time": "8:45 PM"
+      }
+    },
+    {
+      "unique_identifier": "a8f1c202-d870-4d55-9d14-f8fa266aacd6",
+      "note": "Raw Charisma (Easy Lover, Thursdays): Eye Candy has it at 7:00, not 6:30. Start and end both move 30 min later; frequency left as is. Source: Eye Candy Mics Winter '26 list (Instagram, 8 slides), compared 12/27/26. Adam, 12/28/26: 'Implement all of the fix existing changes'.",
+      "set": {
+        "start_time": "7:00 PM",
+        "latest_end_time": "8:30 PM"
+      }
+    },
+    {
+      "unique_identifier": "d70271ea-db58-4a44-a721-6665386fabd5",
+      "note": "Mr. Owl (Telephone Room, Fridays): Eye Candy lists 'Mr. Owl Presents' at 6:30, not 7:00. Renamed to match, start and end both move 30 min earlier (stays a 1 hour mic). Source: Eye Candy Mics Winter '26 list (Instagram, 8 slides), compared 12/27/26. Adam, 12/28/26: 'Implement all of the fix existing changes'.",
+      "set": {
+        "open_mic": "Mr. Owl Presents",
+        "start_time": "6:30 PM",
+        "latest_end_time": "7:30 PM"
+      }
+    },
+    {
+      "unique_identifier": "6a2a3632-ad32-4dc9-a2e6-62c028262dc5",
+      "note": "Listen Up Queers! (Flop House, Saturdays): Eye Candy has it at 4:00, not 4:30. Start and end both move 30 min earlier. Source: Eye Candy Mics Winter '26 list (Instagram, 8 slides), compared 12/27/26. Adam, 12/28/26: 'Implement all of the fix existing changes'.",
+      "set": {
+        "start_time": "4:00 PM",
+        "latest_end_time": "6:00 PM"
+      }
+    },
+    {
+      "unique_identifier": "b91fe263-4ed1-42fd-87cd-09f80f2ab9ae",
+      "note": "The PIT's Saturday 6:30 women's mic: Eye Candy calls it Ladies Stand Up. This verified, active row is renamed to the room's full name (from the older PIT row) instead of reviving that inactive duplicate. Source: Eye Candy Mics Winter '26 list (Instagram, 8 slides), compared 12/27/26. Adam, 12/28/26: 'Implement all of the fix existing changes'.",
+      "set": {
+        "open_mic": "Ladies Stand Up (Men Sit Down)"
+      }
     }
   ],
   "removals": [
@@ -1342,6 +1447,18 @@
     {
       "unique_identifier": "0cf4485e-b91b-4f62-80a7-ffdc99356fcb",
       "note": "Rodney's Mic w/ Ellen Maloney (Wednesday 6:00 PM, Rodney's). Adam, 2026-12-16, screenshot of an Instagram DM from the host (@ellenmaloneyy): 'Hey Wednesday nights, At Rodneys 6 PM with Ellen Maloney is currently canceled till further notice.' Deactivated (active false), not deleted, the same way the Antidepressant Mic hiatus was handled. TO BRING IT BACK: rewrite this entry in place as an edit with set {\"active\": true} (and move it from removals to edits) once Ellen says it is back. No other Wednesday 6 PM mic is live at Rodney's now (The Spins Mic is already inactive and was not revived)."
+    },
+    {
+      "unique_identifier": "cb6f7ef1-945a-4e16-83f7-8d31416960b8",
+      "note": "Generic '6:30 Flop House Mic' (Monday) switched off: the slot is Pick Me Mic, switched back on above, so leaving both would list the same mic twice. Source: Eye Candy Mics Winter '26 list (Instagram, 8 slides), compared 12/27/26. Adam, 12/28/26: 'Implement all of the fix existing changes'."
+    },
+    {
+      "unique_identifier": "aaa70600-0c2d-43b1-8c57-3c46dfb10bcb",
+      "note": "Generic '6:30 Flop House Mic' (Wednesday) switched off: the slot is Finite Jest, switched back on above. Source: Eye Candy Mics Winter '26 list (Instagram, 8 slides), compared 12/27/26. Adam, 12/28/26: 'Implement all of the fix existing changes'."
+    },
+    {
+      "unique_identifier": "8244dedb-7781-4daf-b31d-5cc245dd88ef",
+      "note": "Generic '4 Flop House Mic' (Sunday) switched off: the slot is Sunday Scaries, switched back on above. Source: Eye Candy Mics Winter '26 list (Instagram, 8 slides), compared 12/27/26. Adam, 12/28/26: 'Implement all of the fix existing changes'."
     }
   ],
   "new_mics": [

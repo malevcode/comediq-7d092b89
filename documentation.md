@@ -5356,3 +5356,34 @@ Drafted Instagram DMs for the 10 mics missing from Comediq: `docs/ingest/eyecand
 
 ### Summarize
 - Tracker built. Next step: find host handles and send the DMs.
+
+## 2026-12-28: Eye Candy fixes applied to existing mics
+
+**What:** 13 of the 15 "Fix Existing" rows from the Eye Candy tracker went into `scripts/ingest/open_mic_updates.json`. Merging to main runs the Apply open mic updates workflow, which writes them and republishes mics.json. Each change targets one row by `unique_identifier`, and its note cites Eye Candy and Adam's approval.
+
+- **Back on, generic duplicate off:**
+  - Pick Me Mic (Mon 6:30) replaces the generic 6:30 Flop House Mic.
+  - Finite Jest (Wed 6:30) replaces the generic 6:30 Flop House Mic.
+  - Sunday Scaries (Sun 4:00) replaces the generic 4 Flop House Mic.
+- **Back on:**
+  - Yard Sale (Mon 6:45, Alphaville).
+  - We're All Friends Here (Cobra Club, 2nd/4th Mondays), also moved to 7:30.
+- **Time moved, end moved with it:**
+  - The Champs 6:00
+  - Laughing Friends 5:00
+  - Raw Charisma 7:00
+  - Mr. Owl Presents 6:30 (renamed)
+  - Listen Up Queers! 4:00
+  - Chopped and Unc 7:15, now at Fiction Bar (same 308 Hooper St address)
+- **Renamed the verified active row instead of reviving a duplicate:**
+  - Wednesdays at Suite (now 7:00)
+  - Ladies Stand Up (Men Sit Down) at the PIT
+
+**Held, because the host's own word beats Eye Candy's:**
+- **Antidepressant Mic:** the host posted a hiatus until January 2027. It stays off until @antidepressantmic confirms it's back.
+- **Eiffel Tower:** the host's IG said 8:15 at Easy Lover (12/13). Eye Candy says 8:30 at Eris. Ask the host first.
+
+The tracker's Fix Existing tab is marked to match. `report_stale_labels.py`: no expired labels.
+
+### Summarize
+- 13 existing mics fixed. 2 held pending host confirmation.
