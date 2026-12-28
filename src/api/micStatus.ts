@@ -25,6 +25,8 @@ interface MicBasics {
 
 /** A mic that is off. Missing fields are things we do not know, never guesses. */
 export interface DeadMicRow extends MicBasics {
+  /** The venue's key on /historical-mics, for the map. */
+  venue_slug?: string;
   cost?: string;
   ended?: string;
   reason?: string;

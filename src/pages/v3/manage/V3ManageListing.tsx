@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Pencil } from "lucide-react";
 
@@ -11,6 +11,7 @@ import { useListingAnalytics } from "@/hooks/useListingAnalytics";
 import { useMyListing } from "@/hooks/useMyListings";
 import {
   addMicSkip,
+  endMyMic,
   removeMicSkip,
   requestMicChanges,
   updateMicPresentation,
@@ -35,6 +36,8 @@ import "./manage.css";
  *   venue, day, time, price, signup      -> open_mics_requests, for an admin.
  *     The live listing keeps running untouched until approved.
  *   skipped dates                        -> mic_skips, live right away.
+ *   End this mic                         -> host_end_mic_v1, live right away.
+ *     Never a delete: it moves to Ended on /cancelled.
  */
 
 const HORIZON_DAYS = 90;
@@ -68,6 +71,9 @@ export default function V3ManageListing() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [newTag, setNewTag] = useState("");
+  const [endOpen, setEndOpen] = useState(false);
+  const [endNote, setEndNote] = useState("");
+  const [ending, setEnding] = useState(false);
 
   const today = todayIso();
 
@@ -156,6 +162,22 @@ export default function V3ManageListing() {
       setError(
         toggleError instanceof Error ? toggleError.message : "Could not change that date.",
       );
+    }
+  };
+
+  const endMic = async () => {
+    setEnding(true);
+    setError(null);
+    try {
+      await endMyMic(mic.uniqueIdentifier, endNote);
+      setEndOpen(false);
+      setMessage("Your mic has ended. It is off the map and listed under Ended, so comics know it is over.");
+      refresh();
+      queryClient.invalidateQueries({ queryKey: ["micStatus"] });
+    } catch (endError) {
+      setError(endError instanceof Error ? endError.message : "Could not end the mic.");
+    } finally {
+      setEnding(false);
     }
   };
 
@@ -397,6 +419,64 @@ export default function V3ManageListing() {
     </Field>
   );
 
+  const ended = mic.active === false;
+
+  const endedCard = (
+    <Field label="Status">
+      <div className="card p-4 text-[15px]">
+        <div className="font-bold">This mic has ended.</div>
+        <p className="mt-1" style={{ color: "#AEB9D6" }}>
+          It is off the map. Comics can still see it, and what they remember about it, under{" "}
+          <Link to="/cancelled" className="underline">Ended</Link>. To bring it back, message us at
+          @comediqapp.
+        </p>
+      </div>
+    </Field>
+  );
+
+  const endCard = (
+    <Field label="Done with this mic?">
+      <div className="card p-4 text-[15px]">
+        {!endOpen ? (
+          <>
+            <p style={{ color: "#AEB9D6" }}>
+              If the mic is over for good, end it. It comes off the map and moves to Ended, so
+              nobody shows up to an empty room. To skip a night, turn that date off instead.
+            </p>
+            <button type="button" className="btn-outline mt-3" onClick={() => setEndOpen(true)}>
+              End this mic
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="font-bold">End {mic.openMic}?</div>
+            <p className="mt-1" style={{ color: "#AEB9D6" }}>
+              All future dates come down right away. Comics will see it under Ended.
+            </p>
+            <textarea
+              aria-label="Note for comics (optional)"
+              rows={2}
+              maxLength={400}
+              value={endNote}
+              onChange={(event) => setEndNote(event.target.value)}
+              placeholder="Optional note for comics: thanks for coming out, moving to a new room…"
+              className="mt-3 w-full rounded-lg p-3 text-base"
+              style={{ background: "#fff", color: "#08142B" }}
+            />
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" className="btn-solid" disabled={ending} onClick={() => void endMic()}>
+                {ending ? "Ending…" : "Yes, end it"}
+              </button>
+              <button type="button" className="btn-outline" onClick={() => setEndOpen(false)}>
+                Keep it running
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </Field>
+  );
+
   const analyticsCard = (
     <Field label="Analytics">
       <div className="card grid grid-cols-2">
@@ -617,8 +697,9 @@ export default function V3ManageListing() {
             <section className="flex flex-col gap-4">
               {tab === "live" || editing ? (
                 <>
-                  {datesCard}
+                  {ended ? endedCard : datesCard}
                   {analyticsCard}
+                  {!ended && endCard}
                 </>
               ) : (
                 pendingPanel
@@ -637,8 +718,9 @@ export default function V3ManageListing() {
           {notices}
           {tab === "live" || editing ? (
             <>
-              {datesCard}
+              {ended ? endedCard : datesCard}
               {analyticsCard}
+              {!ended && endCard}
             </>
           ) : (
             pendingPanel

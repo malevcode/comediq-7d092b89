@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { List, Map as MapIcon, Search } from "lucide-react";
 
@@ -258,13 +258,16 @@ function VenueCard({
 
 export default function HistoricalMics() {
   const { user } = useAuth();
-  const [viewMode, setViewMode] = useState<"list" | "map">(() => readSavedViewMode());
+  // A pin on /cancelled links here as ?venue=<slug>: open the map on that room.
+  const [searchParams] = useSearchParams();
+  const linkedVenue = searchParams.get("venue");
+  const [viewMode, setViewMode] = useState<"list" | "map">(() => (linkedVenue ? "map" : readSavedViewMode()));
   const [filters, setFilters] = useState<VenueFilters>(EMPTY_VENUE_FILTERS);
   const [sort, setSort] = useState<VenueSort>("most-mics");
   const [formSlug, setFormSlug] = useState<string | null>(null);
   // Which venue is picked on the map. Not kept in the URL, so a refresh never
   // comes back still zoomed into one room.
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(linkedVenue);
 
   const { data: rows = [], isLoading } = useQuery({
     queryKey: venueHistoryQueryKey,
@@ -361,6 +364,10 @@ export default function HistoricalMics() {
         </p>
         <p className="mt-1 max-w-2xl text-sm" style={{ color: v3colors.mutedSoft }}>
           Listing dates before March 2026 come from our original sheet and are approximate.
+        </p>
+        <p className="mt-1 max-w-2xl text-sm" style={{ color: v3colors.bodyInk }}>
+          Mics that just ended or got cancelled are on{" "}
+          <Link to="/cancelled" className="font-semibold underline">Is that mic still on?</Link>
         </p>
 
         {/* Filters */}

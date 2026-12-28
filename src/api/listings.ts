@@ -272,6 +272,19 @@ export async function updateMicPresentation(
   }
 }
 
+/**
+ * End the mic for good. `host_end_mic_v1` lets only the creator or a verified
+ * host do it, and it never deletes: the mic goes to the Ended section of
+ * /cancelled and stays on its venue's card in /historical-mics.
+ */
+export async function endMyMic(micId: string, note: string): Promise<void> {
+  const { error } = await db.rpc("host_end_mic_v1", { p_mic: micId, p_note: note.trim() || null });
+  if (error) {
+    if (isMissingSchemaError(error)) throw new MigrationNeededError("Ending a mic");
+    throw error;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // 4. Skipped dates
 // ---------------------------------------------------------------------------
