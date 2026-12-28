@@ -143,7 +143,7 @@ export default function NYE() {
       </a>
       <p className="mt-3 text-base" style={{ color: '#DCE3F2' }}>
         Spend the last night of 2026 laughing steps from Times Square, then walk out with time to spare
-        before the ball drops. Co-headliners{' '}
+        before the ball drops.{' '}
         <InstagramName name="Dovi Neuberger" handle={NYE_SHOW.doviInstagram} /> and{' '}
         <InstagramName name="Adam Malev" handle={NYE_SHOW.adamInstagram} /> bring their best material of the
         year, plus special guest comedians from Dovi's Comedy Jewniverse. Small room, big night. Grab
