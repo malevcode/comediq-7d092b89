@@ -14,6 +14,8 @@ import Stripe from 'npm:stripe@17.7.0'
  * (receipt_email on the payment), so a buyer always gets something.
  *
  * GET ?dry=1 lists who would be emailed (no emails sent).
+ * GET ?resend=1 sends once more to buyers who never got the version with the
+ * show details (time, 21+, drink minimum). Marked `details_email_sent`.
  */
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', { apiVersion: '2024-06-20' })
@@ -52,7 +54,9 @@ function emailHtml(o: { name: string; tier: string; qty: number; total: string; 
 }
 
 Deno.serve(async (req) => {
-  const dry = new URL(req.url).searchParams.get('dry') === '1'
+  const params = new URL(req.url).searchParams
+  const dry = params.get('dry') === '1'
+  const resend = params.get('resend') === '1'
   const since = Math.floor(Date.UTC(2026, 11, 20) / 1000) // tickets went on sale 12/24
   const results: Array<{ session: string; status: string }> = []
 
@@ -66,7 +70,7 @@ Deno.serve(async (req) => {
         continue
       }
       const pi = await stripe.paymentIntents.retrieve(piId)
-      if (pi.metadata?.confirm_email_sent) {
+      if (resend ? pi.metadata?.details_email_sent : pi.metadata?.confirm_email_sent) {
         results.push({ session: s.id, status: 'already sent' })
         continue
       }
@@ -104,10 +108,21 @@ Deno.serve(async (req) => {
         console.error('resend failed, using Stripe receipt', s.id, res.status, await res.text())
         method = 'stripe_receipt'
       }
+      const stamp = `${new Date().toISOString()} ${method}`
+      if (method === 'stripe_receipt') {
+        // The description prints on Stripe's receipt, so put the show details in it
+        // first. Stripe emails a receipt when receipt_email is set, so clear it,
+        // then set it, to make it send again for buyers who already had one.
+        await stripe.paymentIntents.update(piId, { description: RECEIPT_DETAILS })
+        if (pi.receipt_email) await stripe.paymentIntents.update(piId, { receipt_email: '' })
+        await stripe.paymentIntents.update(piId, { receipt_email: email })
+      }
       await stripe.paymentIntents.update(piId, {
-        // The description prints on Stripe's receipt, so put the show details in it.
-        ...(method === 'stripe_receipt' ? { receipt_email: email, description: RECEIPT_DETAILS } : {}),
-        metadata: { ...pi.metadata, confirm_email_sent: `${new Date().toISOString()} ${method}` },
+        metadata: {
+          ...pi.metadata,
+          confirm_email_sent: pi.metadata?.confirm_email_sent || stamp,
+          details_email_sent: stamp,
+        },
       })
       results.push({ session: s.id, status: `sent (${method})` })
     }

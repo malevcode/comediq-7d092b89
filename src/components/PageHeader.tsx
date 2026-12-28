@@ -57,7 +57,7 @@ const PageHeader = ({ title, subtitle, children, className = "" }: PageHeaderPro
           <Link to="/open-mics" className={desktopNavLinkClass}>Perform</Link>
           <Link to="/laugh" className={desktopNavLinkClass}>Laugh</Link>
           <Link to="/leaderboard" className={desktopNavLinkClass}>{MIC_OF_THE_MONTH_LABEL}</Link>
-          <a href="https://instagram.com/comediq.us" className={desktopNavLinkClass}>For hosts</a>
+          <a href="https://instagram.com/comediqapp" className={desktopNavLinkClass}>For hosts</a>
           <Link
             to="/listing"
             className="inline-flex items-center gap-1.5 rounded-full bg-comediq-accent px-5 py-2.5 text-[15px] font-semibold text-[#0A1128]"

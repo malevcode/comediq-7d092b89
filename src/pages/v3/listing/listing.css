@@ -149,6 +149,17 @@
 .lf-root .text-input[type="date"] {
   font-size: 14px;
   padding: 0 8px;
+  /* iPhone Safari gives time/date inputs a built-in minimum width, so the
+     End box spilled past the screen edge. This lets it fit its column. */
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.lf-root .row-2 > *,
+.lf-root .row-3 > * {
+  min-width: 0;
 }
 .lf-root .text-input::placeholder {
   color: rgba(244, 237, 225, 0.6);
@@ -192,9 +203,12 @@
   border-color: #ffb4a8;
 }
 .lf-root .chip {
-  flex: 1 1 0;
+  /* Size each choice by its text so "Every other week" gets more room, and
+     let a long label wrap to two lines instead of running into the next one. */
+  flex: 1 1 auto;
   min-width: 0;
-  height: 34px;
+  min-height: 34px;
+  line-height: 1.15;
   border-radius: 9px;
   border: 0;
   background: none;
@@ -203,8 +217,8 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  padding: 0 4px;
-  white-space: nowrap;
+  padding: 4px 6px;
+  white-space: normal;
 }
 .lf-root .chip--on {
   background: #8fc2f5;

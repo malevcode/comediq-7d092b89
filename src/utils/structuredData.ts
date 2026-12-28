@@ -71,7 +71,7 @@ export const generateOrganizationSchema = (): OrganizationSchema => ({
   logo: 'https://comediq.com/comediq_logo.jpg',
   description: "NYC's comprehensive comedy open mic directory and comedian toolkit",
   sameAs: [
-    'https://instagram.com/comediq',
+    'https://instagram.com/comediqapp',
     'https://twitter.com/comediq',
   ],
 });

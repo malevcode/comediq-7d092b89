@@ -239,7 +239,7 @@ function ContactPage({ code, data, onNext, onChange }: { code: string; data: Hos
     event.preventDefault();
     setProblem(null);
     const ig = form.ig.trim() ? readHandle(form.ig) : null;
-    if (form.ig.trim() && !ig) { setProblem('That Instagram does not look right. Just the handle is fine, like @comediq.'); return; }
+    if (form.ig.trim() && !ig) { setProblem('That Instagram does not look right. Just the handle is fine, like @comediqapp.'); return; }
     // Handles, co-hosts and fixes go in as a note, so a person checks them before a listing changes.
     const note = [
       ig && ig !== data.ig?.toLowerCase() && `Instagram: use @${ig}${data.ig ? ` instead of @${data.ig}` : ''}.`,

@@ -92,7 +92,7 @@ export default function HostConfirm() {
     return (
       <Shell>
         <p className="m-0 text-[17px]" style={{ color: v3colors.cream }}>
-          We don't recognise that link. DM <a href="https://instagram.com/comediq.us" style={{ color: v3colors.sky }}>@comediq.us</a> and
+          We don't recognise that link. DM <a href="https://instagram.com/comediqapp" style={{ color: v3colors.sky }}>@comediqapp</a> and
           we'll send a new one.
         </p>
       </Shell>
@@ -250,7 +250,7 @@ export default function HostConfirm() {
       )}
       {save.data === 'unknown' && (
         <p className="mt-3 text-sm" role="alert" style={{ color: '#FFB4AB' }}>
-          That link is no longer valid. DM @comediq.us for a new one.
+          That link is no longer valid. DM @comediqapp for a new one.
         </p>
       )}
     </Shell>

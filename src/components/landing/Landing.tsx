@@ -15,7 +15,7 @@ import "./landing.css";
 
 const OpenMicsMap = lazy(() => import("@/components/map/OpenMicsMapRefactored"));
 
-const INSTAGRAM = "https://instagram.com/comediq.us";
+const INSTAGRAM = "https://instagram.com/comediqapp";
 const MALEV_INSTAGRAM = "https://instagram.com/malevcomedy";
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 // Same list the Beginner Friendly page uses.
@@ -156,7 +156,7 @@ const Hero = () => (
             target="_blank"
             rel="noopener noreferrer"
           >
-            @comediq.us
+            @comediqapp
           </a>
         </p>
       </div>
@@ -394,7 +394,7 @@ const Hosts = () => (
         New mic, new time, new cover? Message us and we'll update the listing, so comics stop asking you.
       </p>
       <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn-ghost mt-5">
-        DM @comediq.us
+        DM @comediqapp
       </a>
     </div>
   </section>
@@ -434,7 +434,7 @@ const Footer = () => (
         <Link to="/open-mics" className="hover:text-[var(--lp-accent)]">All open mics</Link>
         <Link to="/shows" className="hover:text-[var(--lp-accent)]">Shows</Link>
         <Link to="/privacy" className="hover:text-[var(--lp-accent)]">Privacy &amp; Terms</Link>
-        <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--lp-accent)]">@comediq.us</a>
+        <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--lp-accent)]">@comediqapp</a>
       </nav>
     </div>
   </footer>
