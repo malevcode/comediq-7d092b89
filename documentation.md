@@ -5458,3 +5458,18 @@ Time and price already matched the flyer. It isn't marked verified, because the 
 
 ### Summarize
 - Sesh is up to date for Dec 30 to Jan 2. Girl Dinner now shows online signup and the full price.
+
+## 2026-12-28: The Secret Mics off until Jan 4
+
+@the_secret_mics posted "No mics till Jan 4th!" Each of their six mics got a skip in `mic_skips` (reason quoted, source `host`) for its one night before then:
+- Mon 12/28: Hot Take and The Secret Mic.
+- Tue 12/29 and Wed 12/30: East Village.
+- Fri 1/1: The Pit.
+- Sat 1/2: Pioneers.
+
+Skips show on /cancelled under "Skipping this week" and hide the mic that night. Nothing needs undoing: the skips simply expire after their dates.
+
+The Friday NYCC Midtown "Secret Mic" is a different account (@lucianobunny), so it was left alone.
+
+### Summarize
+- Secret Mics skipped 12/28 to 1/2, back Jan 4.
