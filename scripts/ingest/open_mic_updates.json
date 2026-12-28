@@ -1385,6 +1385,18 @@
       "set": {
         "open_mic": "Ladies Stand Up (Men Sit Down)"
       }
+    },
+    {
+      "unique_identifier": "02a39897-a1ab-4666-8231-666141c82fdd",
+      "note": "Girl Dinner (Tue 7:30 PM, Comedy Village). Adam, 12/28/26, screenshot of the @womenstandupnyc Instagram post (collab with @comedyvillagenyc), posted August 12: flyer 'GIRL DINNER open mic. Tuesdays @ Comedy Village, 352 W 44th St. 7 PM Sign up, 7:30 Start. $5 = 5 minutes + 3 minutes feedback.' Caption: 'in person women and LGBTQ+ mic @comedyvillagenyc on Tuesdays. Signup via the link in our bio, hosted by @leohnaw and @renee.saisquoi'. Time, cost and stage time already matched, so they are untouched. Adds hosts, Instagram, the online signup and who the mic is for. Not marked verified: the post is from August, not a fresh confirmation.",
+      "set": {
+        "hosts_organizers": "@leohnaw and @renee.saisquoi",
+        "changes_updates": "@womenstandupnyc",
+        "sign_up_instructions": "Sign up online via the link in @womenstandupnyc's Instagram bio. Sign-up 7PM, show starts 7:30PM.",
+        "signup_method": "online",
+        "cost": "$5 for 5 minutes + 3 minutes of feedback",
+        "other_rules": "An in-person mic for women and LGBTQ+ comics, run by Women Stand Up NYC (@womenstandupnyc)."
+      }
     }
   ],
   "removals": [
@@ -1467,7 +1479,7 @@
   ],
   "new_mics": [
     {
-      "note": "New mic: GIRL DINNER, Tuesdays at Comedy Village",
+      "note": "New mic: GIRL DINNER, Tuesdays at Comedy Village | Adam, 12/28/26: updated in place from the @womenstandupnyc post (hosts, Instagram, online signup via bio link, women + LGBTQ+). This entry is re-applied after edits, so it must carry the same values as the edit for 02a39897.",
       "row": {
         "open_mic": "Girl Dinner",
         "day": "Tuesday",
@@ -1478,17 +1490,19 @@
         "borough": "Manhattan",
         "neighborhood": "Hell's Kitchen",
         "venue_type": "Comedy Club",
-        "cost": "$5",
+        "cost": "$5 for 5 minutes + 3 minutes of feedback",
         "stage_time": "5 minutes + 3 minutes feedback",
-        "sign_up_instructions": "Sign up 7PM, show starts 7:30PM.",
+        "sign_up_instructions": "Sign up online via the link in @womenstandupnyc's Instagram bio. Sign-up 7PM, show starts 7:30PM.",
         "city": "New York",
         "status": "trial",
         "frequency": "weekly",
-        "signup_method": "in_person",
+        "signup_method": "online",
         "signup_enabled": false,
         "slots_enabled": false,
         "slot_duration_minutes": 5,
-        "other_rules": ""
+        "other_rules": "An in-person mic for women and LGBTQ+ comics, run by Women Stand Up NYC (@womenstandupnyc).",
+        "hosts_organizers": "@leohnaw and @renee.saisquoi",
+        "changes_updates": "@womenstandupnyc"
       }
     },
     {
@@ -1932,7 +1946,7 @@
       }
     },
     {
-      "note": "New SESH Comedy one-time pop-up, Fri Nov 27 7:15 PM. Adam, 2026-11-23, from the SESH sign-up page (55 Chrystie St). 12 spots, 5 minute sets, $5, one hour. Venue, neighborhood, type and rules are the same as the other SESH pop-ups, with the new 6 hour release policy. No per-mic link on the page, so signup_url is the sign-up page. After 2026-11-27 the row is inert but still exists.",
+      "note": "Adam, 2026-12-28: 'update Sesh'. From the live SESH sign-up page (https://seshcomedy.com/mics.php), fetched 2026-12-28: 'Wed 6:30 / 12 open, Fri 7:15 / 12 open, Sat 7:00 / 12 open' = Wednesday Dec 30 6:30-7:30 PM, Friday Jan 1 7:15-8:15 PM, Saturday Jan 2 7:00-8:00 PM, each $5, 5 min sets, 12 of 12 open, 8 needed by an hour before. Fri Jan 1 7:15 PM: same database row, date moves to 2027-01-01. | Earlier note: New SESH Comedy one-time pop-up, Fri Nov 27 7:15 PM. Adam, 2026-11-23, from the SESH sign-up page (55 Chrystie St). 12 spots, 5 minute sets, $5, one hour. Venue, neighborhood, type and rules are the same as the other SESH pop-ups, with the new 6 hour release policy. No per-mic link on the page, so signup_url is the sign-up page. After 2026-11-27 the row is inert but still exists.",
       "row": {
         "open_mic": "7:15 SESH Open Mic",
         "day": "Friday",
@@ -1950,7 +1964,7 @@
         "city": "New York",
         "status": "trial",
         "frequency": "one_off",
-        "frequency_custom_text": "dates 2026-11-27",
+        "frequency_custom_text": "dates 2027-01-01",
         "signup_method": "online",
         "signup_url": "https://seshcomedy.com/mics.php",
         "signup_enabled": false,
@@ -1958,7 +1972,7 @@
       }
     },
     {
-      "note": "Adam, 2026-12-14, screenshots of the SESH sign-up page (https://seshcomedy.com/mics.php, 'Thu 5:30 / 11 open, Fri 5:30 / 10 open, Sat 7:00 / 12 open'). The weekly review routine ran 2026-12-14 and added nothing, so these were entered by hand. Sat Dec 19 7:00 PM, 12 of 12 open. Same database row as the earlier Saturday 7:00 pop-up: date moves to 2026-12-19. End time 8:00 PM assumed (every SESH mic is one hour; the screenshot only showed the 7:00 start). After 2026-12-19 the row is inert but still exists. | Earlier note: New SESH Comedy one-time pop-up, Sat Nov 28 7:00 PM. Adam, 2026-11-23, from the SESH sign-up page (55 Chrystie St). 12 spots, 5 minute sets, $5, one hour. Venue, neighborhood, type and rules are the same as the other SESH pop-ups, with the new 6 hour release policy. No per-mic link on the page, so signup_url is the sign-up page. After 2026-11-28 the row is inert but still exists.",
+      "note": "Adam, 2026-12-28: 'update Sesh'. From the live SESH sign-up page (https://seshcomedy.com/mics.php), fetched 2026-12-28: 'Wed 6:30 / 12 open, Fri 7:15 / 12 open, Sat 7:00 / 12 open' = Wednesday Dec 30 6:30-7:30 PM, Friday Jan 1 7:15-8:15 PM, Saturday Jan 2 7:00-8:00 PM, each $5, 5 min sets, 12 of 12 open, 8 needed by an hour before. Sat Jan 2 7:00 PM: same database row, date moves to 2027-01-02. | Earlier note: Adam, 2026-12-14, screenshots of the SESH sign-up page (https://seshcomedy.com/mics.php, 'Thu 5:30 / 11 open, Fri 5:30 / 10 open, Sat 7:00 / 12 open'). The weekly review routine ran 2026-12-14 and added nothing, so these were entered by hand. Sat Dec 19 7:00 PM, 12 of 12 open. Same database row as the earlier Saturday 7:00 pop-up: date moves to 2026-12-19. End time 8:00 PM assumed (every SESH mic is one hour; the screenshot only showed the 7:00 start). After 2026-12-19 the row is inert but still exists. | Earlier note: New SESH Comedy one-time pop-up, Sat Nov 28 7:00 PM. Adam, 2026-11-23, from the SESH sign-up page (55 Chrystie St). 12 spots, 5 minute sets, $5, one hour. Venue, neighborhood, type and rules are the same as the other SESH pop-ups, with the new 6 hour release policy. No per-mic link on the page, so signup_url is the sign-up page. After 2026-11-28 the row is inert but still exists.",
       "row": {
         "open_mic": "7 SESH Open Mic",
         "day": "Saturday",
@@ -1976,7 +1990,7 @@
         "city": "New York",
         "status": "trial",
         "frequency": "one_off",
-        "frequency_custom_text": "dates 2026-12-19",
+        "frequency_custom_text": "dates 2027-01-02",
         "signup_method": "online",
         "signup_url": "https://seshcomedy.com/mics.php",
         "signup_enabled": false,
@@ -2558,6 +2572,32 @@
         "slot_duration_minutes": 5,
         "latitude": 40.729629104365,
         "longitude": -74.001043361612
+      }
+    },
+    {
+      "note": "New SESH Comedy one-time pop-up, Wed Dec 30 6:30-7:30 PM. Adam, 2026-12-28: 'update Sesh'. From the live SESH sign-up page (https://seshcomedy.com/mics.php), fetched 2026-12-28: 'Wed 6:30 / 12 open, Fri 7:15 / 12 open, Sat 7:00 / 12 open' = Wednesday Dec 30 6:30-7:30 PM, Friday Jan 1 7:15-8:15 PM, Saturday Jan 2 7:00-8:00 PM, each $5, 5 min sets, 12 of 12 open, 8 needed by an hour before. Venue, rules, price and signup copied from the Saturday 7:00 SESH entry, which the page shows are the same. After 2026-12-30 the row is inert but still exists.",
+      "row": {
+        "open_mic": "6:30 SESH Open Mic",
+        "day": "Wednesday",
+        "start_time": "6:30 PM",
+        "latest_end_time": "7:30 PM",
+        "venue_name": "SESH Comedy",
+        "location": "55 Chrystie St, New York, NY",
+        "borough": "Manhattan",
+        "neighborhood": "Lower East Side",
+        "venue_type": "Other",
+        "cost": "$5",
+        "stage_time": "5 minutes",
+        "sign_up_instructions": "Sign up online, $5 holds your spot (the waitlist is free): https://seshcomedy.com/mics.php. Release at least 6 hours before for a full refund. Canceled and refunded if fewer than 8 sign up an hour before.",
+        "other_rules": "Each mic needs 8 sign-ups: if it has fewer than 8 one hour before start, it is canceled and everyone is refunded. $5 holds your spot (paid when you sign up); the waitlist is free and you have 30 minutes to pay if a spot opens. Release your spot at least 6 hours before the mic for a full refund. Cancel within 6 hours and you are still refunded but sit out 2 weeks. Stay for the whole mic. No-shows get no refund and sit out 2 weeks. 12 spots, 5 minute sets, one hour long.",
+        "city": "New York",
+        "status": "trial",
+        "frequency": "one_off",
+        "frequency_custom_text": "dates 2026-12-30",
+        "signup_method": "online",
+        "signup_url": "https://seshcomedy.com/mics.php",
+        "signup_enabled": false,
+        "slots_enabled": false
       }
     }
   ]

@@ -5128,7 +5128,7 @@ The dates on "Is this mic on?" are now big and bold, one line per month. They ha
 
 ## 2026-12-24: /NYE ticket page
 
-**What it is:** comediq.com/NYE (any casing works) shows the New Year's Eve flyer for "Neuberger, Malev & Friends" (12/31/26, Grisly Pear Midtown, 243 W 54th St) and two ticket buttons:
+**What it is:** comediq.com/NYE (any casing works) shows the New Year's Eve flyer for "Neuburger, Malev & Friends" (12/31/26, Grisly Pear Midtown, 243 W 54th St) and two ticket buttons:
 - General admission, $44 ($40 + 10% convenience fee)
 - Ticket + meet & greet, $71.50 ($65 + 10% convenience fee)
 
@@ -5136,7 +5136,7 @@ The dates on "Is this mic on?" are now big and bold, one line per month. They ha
 
 **Where things live:**
 - Page: `src/pages/NYE.tsx`. The show details and both links sit in one `NYE_SHOW` object at the top.
-- Flyer: `public/events/nye-2026.jpg`.
+- Flyer: `public/events/nye-2026-poster-v2.jpg`.
 - Route: `/NYE` in `src/App.tsx`.
 
 **Which Stripe account:** the links are on the **NiceStrangers** Stripe account (same LLC), because that's the only account the Stripe connector can reach. Comediq's own Stripe key exists only as a Supabase edge function secret. To move the links to Comediq, make two Payment Links in the Comediq dashboard and swap the two `url` values.
@@ -5178,7 +5178,7 @@ The old NiceStrangers payment links are switched off and point people to comediq
 
 ## 2026-12-24: NYE copy fixes + card saved for the Premium opt-in
 
-- **Oxford comma:** it's "Neuberger, Malev, & Friends" everywhere (page, SEO, flyer alt text, Stripe item names).
+- **Oxford comma:** it's "Neuburger, Malev, & Friends" everywhere (page, SEO, flyer alt text, Stripe item names).
 - **Fee only at checkout:** the /NYE buttons show just $40 and $65. The $4 / $6.50 processing fee is shown for the first time on the Stripe checkout.
 - **Card saved:** `nye-checkout` now makes a Stripe customer and saves the card (`setup_future_usage: off_session`). The success link carries `session_id` back to /NYE. That's groundwork for the coming 1-click "start my free Premium trial" button: it can find the buyer's card without asking for it again.
 
@@ -5241,8 +5241,8 @@ None of this shows on /NYE before purchase.
 **Problem:** texting comediq.com/NYE showed the generic Comediq logo card, because iMessage reads the page's raw HTML and never runs the app.
 
 **Fix, like you're 10:** at build time, `scripts/prerender-head.mjs` already writes a separate HTML file per page with its own preview tags. Now it also writes `/NYE` and `/nye`.
-- Their preview image is the show poster, `public/events/nye-2026-poster.jpg` (1080x1350).
-- Their title is "Neuberger, Malev, & Friends: Times Square NYE Comedy".
+- Their preview image is the show poster, `public/events/nye-2026-poster-v2.jpg` (1080x1350).
+- Their title is "Neuburger, Malev, & Friends: Times Square NYE Comedy".
 - Every other page still shows the logo. `headFor` takes an optional `image` now, and the default is the logo.
 - The page's own `<SEO>` uses the poster too, so it matches once the app loads.
 
@@ -5429,6 +5429,74 @@ The LaughPass buttons on the show cards in the Laugh tab (`/laugh`) used to pop 
 ### Summarize
 - Dead "coming soon" LaughPass buttons now open the real plans page. Click-tested on both buttons.
 
+## 2026-12-28: Girl Dinner listing filled in
+
+From Women Stand Up NYC's Instagram post (Aug 12), the Girl Dinner mic (Tuesdays 7:30 PM, Comedy Village) now has:
+- **Hosts:** @leohnaw and @renee.saisquoi.
+- **Instagram:** @womenstandupnyc.
+- **Signup:** online, through the link in their bio (7 PM signup).
+- **Who it's for:** a women and LGBTQ+ mic.
+
+Time and price already matched the flyer. It isn't marked verified, because the post is months old.
+
+### Summarize
+- Girl Dinner listing completed from the host's flyer.
+
+## 2026-12-28: Sesh this week, and a Girl Dinner follow-up
+
+**Sesh** posts a new open mic schedule every week. Each Sesh mic is a one-time pop-up in `new_mics`, with its date in `frequency_custom_text` (`dates YYYY-MM-DD`). Map and date views show a pop-up only on that date. This week's schedule came from seshcomedy.com/mics.php:
+- Wed Dec 30, 6:30 PM: new row.
+- Fri Jan 1, 7:15 PM: the existing row's date moved.
+- Sat Jan 2, 7:00 PM: the existing row's date moved.
+
+**Each week, the steps are:**
+1. Read the signup page.
+2. Move the date on any matching day and time row.
+3. Add a new pop-up for anything new.
+
+**Girl Dinner follow-up:** its old `new_mics` entry was undoing the signup and price edit, because that entry is re-applied after edits. The fix was updating the entry itself, the same trap as the Flop House rows.
+
+### Summarize
+- Sesh is up to date for Dec 30 to Jan 2. Girl Dinner now shows online signup and the full price.
+
+## 2026-12-28: The Secret Mics off until Jan 4
+
+@the_secret_mics posted "No mics till Jan 4th!" Each of their six mics got a skip in `mic_skips` (reason quoted, source `host`) for its one night before then:
+- Mon 12/28: Hot Take and The Secret Mic.
+- Tue 12/29 and Wed 12/30: East Village.
+- Fri 1/1: The Pit.
+- Sat 1/2: Pioneers.
+
+Skips show on /cancelled under "Skipping this week" and hide the mic that night. Nothing needs undoing: the skips simply expire after their dates.
+
+The Friday NYCC Midtown "Secret Mic" is a different account (@lucianobunny), so it was left alone.
+
+### Summarize
+- Secret Mics skipped 12/28 to 1/2, back Jan 4.
+
+## 2026-12-28: NYE page show details
+
+/NYE (`src/pages/NYE.tsx`) now covers:
+- A hype paragraph: steps from Times Square, Dovi Neuburger and Adam Malev, and special guests from Dovi's Comedy Jewniverse.
+- Doors 6:30 PM, show 7:00 to 8:30 PM, and the 2 drink minimum. These live in the `details` list in `NYE_SHOW`.
+- A meet & greet note: a professional photographer takes pictures with Dovi and Adam after the show.
+
+**Instagram links** come from `adamInstagram` (malevcomedy) and `doviInstagram` in `NYE_SHOW`. If a handle is blank, the name shows in bold with no link. Dovi's handle is blank until Adam confirms it.
+
+### Summarize
+- The NYE page now has the logistics, the headliners and the photographer perk. Dovi's IG link is waiting on his handle.
+- 2026-12-28 follow-up: dropped the word "Co-headliners" from the NYE page at Adam's request.
+
+### NYE poster and spelling fix (Dec 28, 2026)
+
+- The co-producer's name is spelled **Neuburger**.
+- The page, link preview and emails now use one picture: `public/events/nye-2026-poster-v2.jpg`. It has the right spelling and a QR code to comediq.com/nye.
+- The two older pictures are kept, but nothing new should point to them.
+
+**Session summary:** fixed the spelling and swapped the poster.
+
+- (Dec 28) NYE page links Instagram @adammalev and @dovineuburger. Handles live in `NYE_SHOW` in `src/pages/NYE.tsx`.
+
 ## 2026-12-28: NYE checkout in a pop-up (built, switched off)
 
 **What it is:** a way to buy NYE tickets without leaving Comediq, like Posh or Partiful. Tap a ticket and Stripe's payment form slides up on top of /NYE. **It is off for everyone right now.** Only `comediq.com/NYE?onsite=1` uses it. The normal buttons still go to Stripe's page.
@@ -5458,13 +5526,13 @@ The LaughPass buttons on the show cards in the Laugh tab (`/laugh`) used to pop 
 ## 2026-12-28: longer /NYE page
 
 The page now answers what people ask before buying:
-- **About the show:** two young Jewish comedians co-headlining a Times Square comedy club, with friends from the Jewish comedy world.
+- **About the show:** two young Jewish comedians at a comedy club steps from Times Square, with guests from Dovi's Comedy Jewniverse. (Adam dropped the word "co-headliners" on 12/28.)
 - **Good to know:** doors 6:30 PM, show 7:00, ends 8:30, 21+, 2 drink/item minimum per person.
-- **Who's on stage:** short bios and Instagram links for Dovi (@dovineuburger) and Adam (@malevcomedy).
+- **Who's on stage:** short bios and Instagram links for Dovi (@dovineuburger) and Adam (@adammalev).
 - **Getting there:** nearest trains, and why not to drive. Street and garage closures are based on what the city did in past years, so the page says to check nyc.gov that day.
 - The ticket buttons show twice, at the top and the bottom.
 
-**Spelling fix:** Dovi's last name is **Neuburger**, as on the poster. The page and link preview said "Neuberger". The live `nye-checkout` and `nye-confirm-emails` helpers still have the old spelling.
+**Spelling:** Dovi's last name is **Neuburger**, as on the poster.
 
 ### Summarize
-- /NYE has show times, bios, Instagram links and parking info. Dovi's name is spelled right.
+- /NYE has show times, bios, Instagram links and parking info. 
