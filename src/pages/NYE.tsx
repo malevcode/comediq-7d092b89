@@ -34,6 +34,10 @@ const NYE_SHOW = {
   where: 'The Grisly Pear Midtown, 243 W 54th St',
   mapUrl: 'https://maps.google.com/?q=Grisly+Pear+Midtown+243+W+54th+St+New+York',
   flyer: '/events/nye-2026.jpg',
+  /** Instagram handles without the @. A blank one shows the name with no link. */
+  adamInstagram: 'malevcomedy',
+  doviInstagram: '',
+  details: ['Doors 6:30 PM', 'Show 7:00 PM to 8:30 PM', '2 drink minimum'],
   tickets: [
     {
       label: 'General admission',
@@ -47,6 +51,21 @@ const NYE_SHOW = {
     },
   ],
 };
+
+function InstagramName({ name, handle }: { name: string; handle: string }) {
+  if (!handle) return <span className="font-bold">{name}</span>;
+  return (
+    <a
+      href={`https://instagram.com/${handle}`}
+      target="_blank"
+      rel="noreferrer"
+      className="font-bold underline"
+      style={{ color: v3colors.white }}
+    >
+      {name} (@{handle})
+    </a>
+  );
+}
 
 export default function NYE() {
   const [params] = useSearchParams();
@@ -123,7 +142,25 @@ export default function NYE() {
         {NYE_SHOW.where}
       </a>
       <p className="mt-3 text-base" style={{ color: '#DCE3F2' }}>
-        Dovi Neuberger, Adam Malev, &amp; friends ring in the new year.
+        Spend the last night of 2026 laughing steps from Times Square, then walk out with time to spare
+        before the ball drops. Co-headliners{' '}
+        <InstagramName name="Dovi Neuberger" handle={NYE_SHOW.doviInstagram} /> and{' '}
+        <InstagramName name="Adam Malev" handle={NYE_SHOW.adamInstagram} /> bring their best material of the
+        year, plus special guest comedians from Dovi's Comedy Jewniverse. Small room, big night. Grab
+        your seats early.
+      </p>
+
+      <ul className="mt-4 space-y-1.5 text-base" style={{ color: '#DCE3F2' }}>
+        {NYE_SHOW.details.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      <p className="mt-4 text-base" style={{ color: '#DCE3F2' }}>
+        <span className="font-bold" style={{ color: v3colors.white }}>
+          Meet &amp; greet:
+        </span>{' '}
+        a professional photographer will be there, so meet &amp; greet ticket holders can get pictures
+        with Dovi and Adam after the show.
       </p>
 
       <div className="mt-6 flex flex-col gap-3">
