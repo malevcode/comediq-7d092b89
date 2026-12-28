@@ -5441,7 +5441,7 @@ soon as the sheet exists, like every other mic.
 - The signup page (`src/pages/MicSignup.tsx`) reads the same moment, greys out the form and says when
   signup opens. If you wait on the page, the form unlocks by itself.
 - Opening a signup link directly on a new phone used to bounce to the mic list, because the page gave up
-  before the mics had loaded. It now waits for them.
+  before the mics had loaded. It now waits for the fresh list, even if the phone has an older saved copy.
 
 The database half went live on 2026-12-18, but its migration file was never saved in the repo. It is now
 `supabase/migrations/20261218071735_signup_opens_at_schedule.sql`, matching what is live. Nothing to run.

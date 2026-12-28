@@ -409,9 +409,7 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
 export default function MicSignup() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  // isPending, not isLoading: the mic list waits for sign-in to load, and isLoading is
-  // false during that wait, which sent people who opened this link directly to /open-mics.
-  const { data: mics, isPending: micsLoading } = useOpenMics();
+  const { data: mics, isPending, isPlaceholderData } = useOpenMics();
   const { user } = useAuth();
   const { toast } = useToast();
   const [isCreatingEvent, setIsCreatingEvent] = useState(false);
@@ -419,6 +417,9 @@ export default function MicSignup() {
   const [sheetError, setSheetError] = useState<string | null>(null);
 
   const mic = mics?.find(m => generateVenueSlug(m) === slug);
+  // Only give up on finding the mic once the fresh list is in. Before that there is
+  // either no list yet or a saved copy that may predate this mic.
+  const micsLoading = isPending || (!mic && isPlaceholderData);
 
   const { data: events, isLoading: eventsLoading, refetch: refetchEvents } = useSignupEvents(mic?.uniqueIdentifier || '');
   const { data: currentUserHost } = useCurrentUserHostForMic(mic?.uniqueIdentifier || '', !!user);
