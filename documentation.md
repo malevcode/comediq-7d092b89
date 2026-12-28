@@ -5397,7 +5397,6 @@ Host @kanseicomedy said the show ended and asked for the listing to be deleted. 
 ### Summarize
 - One ended mic removed from listings at the host's request.
 
-<<<<<<< Updated upstream
 ## 2026-12-28: Hosts can end their own mic; /cancelled gets Ended and a map
 
 **Why:** a host whose show ended (Tokyo Comedy Night) could only turn off dates one by one, then had to DM us to delete the listing.
@@ -5422,7 +5421,7 @@ Host @kanseicomedy said the show ended and asked for the listing to be deleted. 
 
 ### Summarize
 - Hosts can end a mic themselves. /cancelled shows Ended and a map. Both pages link to each other.
-=======
+
 ## 2026-12-28: Crash Landing popup buttons and signup opening time
 
 **The mic popup (`src/components/MicDetailModal.tsx`).** The buttons are now two even rows of the same
@@ -5451,4 +5450,3 @@ The database half went live on 2026-12-18, but its migration file was never save
 - Popup buttons line up in two rows, with check-in next to Sign up.
 - The signup page says when signup opens instead of failing when you press the button.
 - The live migration is now in the repo. No live data changed.
->>>>>>> Stashed changes
