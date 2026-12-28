@@ -80,6 +80,23 @@ Deno.serve(async (req) => {
           label: { type: 'custom', custom: 'Name for the door list' },
           type: 'text',
         },
+        {
+          key: 'found',
+          label: { type: 'custom', custom: 'How did you hear about us?' },
+          type: 'dropdown',
+          optional: true,
+          dropdown: {
+            options: [
+              { label: 'Instagram', value: 'instagram' },
+              { label: 'A friend', value: 'friend' },
+              { label: 'Adam', value: 'adam' },
+              { label: 'TikTok', value: 'tiktok' },
+              { label: 'A comedy show or open mic', value: 'show' },
+              { label: 'Google', value: 'google' },
+              { label: 'Other', value: 'other' },
+            ],
+          },
+        },
       ],
       custom_text: {
         submit: { message: 'Your name goes on the list at the door.' },
