@@ -63,8 +63,8 @@ export default function Listing() {
 
           <p className="mt-5 text-sm text-[#D2DCF0]">
             Questions?{" "}
-            <a href="https://instagram.com/comediq.us" className="underline underline-offset-4">
-              DM @comediq.us
+            <a href="https://instagram.com/comediqapp" className="underline underline-offset-4">
+              DM @comediqapp
             </a>
           </p>
         </div>

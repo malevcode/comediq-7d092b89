@@ -5301,3 +5301,18 @@ Signups from either site land in the same place. No backend changes.
 ### Summarize
 - comediq.com/showtn is live after Lovable republishes. It mirrors showtn.com and uses the same signup and checkout.
 - Stripe check on 12/27: account healthy, 0 card declines recorded, 11 paid NYE orders.
+
+## 2026-12-28: NYE detailed resend, add-a-mic layout fix, Instagram @comediqapp
+
+**NYE emails:** `nye-confirm-emails` (deployed v5) has a new `?resend=1` mode. It sends once more to any buyer who hasn't had the version with show details (7 PM, arrive by 6:45, 21+, 2 drink/item minimum). Each such payment is marked `details_email_sent` so nobody gets it twice. Ran it: all 11 paid orders were re-sent. They went as Stripe receipts, because Resend still answers 401. Before re-sending, the function writes the details into the payment's description, which Stripe prints on the receipt. It also clears and re-sets `receipt_email` so Stripe sends again.
+
+**Add-a-mic page (`/v3/listing`, `src/pages/v3/listing/listing.css`):**
+- On iPhone the End time box poked past the right edge. Safari gives time inputs a built-in minimum width, so they now get `appearance: none; min-width: 0`.
+- "Every other week" ran into "Monthly". Every choice had an equal-width slot and couldn't wrap. Now each choice is sized by its text and a long one wraps to 2 lines.
+
+**Instagram:** the handle changed to @comediqapp. Every Instagram link and "DM @comediq.us" on the site now says @comediqapp: menu, landing page, header, hero, listing pages, host confirm, ShowTN, and the structured data. The `hello@comediq.us` email address is unchanged.
+
+### Summarize
+- All 11 NYE buyers got a receipt with the show details.
+- The add-a-mic form fits the screen with no overlapping words.
+- The site points to @comediqapp on Instagram.

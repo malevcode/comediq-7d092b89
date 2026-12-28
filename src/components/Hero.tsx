@@ -67,12 +67,12 @@ const Hero = () => {
                 Made and maintained by Adam Malev @malevcomedy
               </a>
               <a
-                href="https://instagram.com/comediq.us"
+                href="https://instagram.com/comediqapp"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block text-sm text-white/70 transition-colors hover:text-[#1a5fb4]"
               >
-                Questions or collabs? DM @comediq.us
+                Questions or collabs? DM @comediqapp
               </a>
             </div>
           </div>

@@ -685,7 +685,7 @@ export default function ListingV2() {
           </button>
         </div>
         <div style={{ textAlign: "center", marginTop: 18 }}><button className="text-link" onClick={() => setStep(4)}>Manage my listings</button></div>
-        <p style={{ margin: "10px 0 0", textAlign: "center", fontSize: 15, color: "#C9D3EA" }}>Questions? <a href="https://instagram.com/comediq.us" style={{ color: "#8FC2F5" }}>DM @comediq.us</a></p>
+        <p style={{ margin: "10px 0 0", textAlign: "center", fontSize: 15, color: "#C9D3EA" }}>Questions? <a href="https://instagram.com/comediqapp" style={{ color: "#8FC2F5" }}>DM @comediqapp</a></p>
       </>
     );
   } else if (step === 1) {

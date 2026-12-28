@@ -22,7 +22,7 @@ const PLANS = [
   { tickets: 4, price: 27, label: '$27/month: 4 tickets to pro NYC comedy shows per month' },
 ];
 
-const IG_URL = 'https://www.instagram.com/comediq.us/';
+const IG_URL = 'https://www.instagram.com/comediqapp/';
 
 const FAQ: Array<{ q: string; a: ReactNode }> = [
   {
@@ -39,7 +39,7 @@ const FAQ: Array<{ q: string; a: ReactNode }> = [
       <>
         Send us a DM on{' '}
         <a href={IG_URL} target="_blank" rel="noopener noreferrer" className="underline">
-          Instagram @comediq.us
+          Instagram @comediqapp
         </a>{' '}
         or email us at{' '}
         <a href="mailto:hello@comediq.us" className="underline">
@@ -222,7 +222,7 @@ const ShowTN = () => {
             <a href="mailto:hello@comediq.us" className="hover:text-white">hello@comediq.us</a>
             <span>·</span>
             <a href={IG_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-white">
-              <Instagram className="h-3.5 w-3.5" /> @comediq.us
+              <Instagram className="h-3.5 w-3.5" /> @comediqapp
             </a>
           </div>
         </div>
