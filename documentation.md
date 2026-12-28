@@ -3019,6 +3019,11 @@ Where the number lives: `mic_signups.signup_order`. `get_event_slots` lists who 
 ### Summarize
 - 2026-12-01: Built pick-your-slot (database, website). Replaces "order by arrival" for Comediq sign-up mics. The phone app screen is built separately in the app repo.
 - 2026-12-02: Superseded by `preferred_position`, one grid on both platforms, and a host override. See the 2026-12-02 entry above.
+- 2026-12-28: Ran the sign-up page at phone width for the first time, with a pretend database. Signed out, signed up,
+  too far, checked in, number taken, moving, cancelling and Back all work. One fix: once anyone has picked, the badge by
+  each name shows their picked number (or "-"). Before, it showed the order people signed up, so you could be 9 in the
+  grid and 2 in the list. The test is `e2e/pick-your-slot.spec.ts` and it never touches the real database. Gnihton closed
+  on 2026-12-14, so Crash Landing Comedy is the only mic using this flow.
 
 ## Summarize: a host switch for the numbers, and the stale labels cleared (2026-12-03)
 
