@@ -19,7 +19,7 @@ const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', { apiVersion:
 const siteUrl = Deno.env.get('SITE_URL') ?? 'https://comediq.com'
 
 const EVENT = 'nye-2026-grisly-pear'
-const WHERE = 'New Year\'s Eve 12/31/26 at the Grisly Pear Midtown, 243 W 54th St.'
+const WHERE = 'New Year\'s Eve, Thu 12/31/26, 7 PM (arrive by 6:45) at the Grisly Pear Midtown, 243 W 54th St. 21+, 2 drink/item minimum per guest.'
 
 const TIERS: Record<string, { name: string; cents: number; base: string; fee: string }> = {
   ga: {
@@ -90,7 +90,7 @@ Deno.serve(async (req) => {
       customer_creation: 'always',
       payment_intent_data: {
         setup_future_usage: 'off_session',
-        description: tier.name,
+        description: `${tier.name}. ${WHERE}`, // shows on the Stripe receipt
         metadata: { event: EVENT, tier: tierKey },
       },
       // session_id lets the later 1-click Premium opt-in find the saved card.

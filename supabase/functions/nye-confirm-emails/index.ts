@@ -22,6 +22,8 @@ const fromEmail = Deno.env.get('MALEV_FROM_EMAIL') ?? 'Comediq <hello@comediq.us
 const siteUrl = Deno.env.get('SITE_URL') ?? 'https://comediq.com'
 
 const EVENT = 'nye-2026-grisly-pear'
+const RECEIPT_DETAILS =
+  "NYE: Neuberger, Malev, & Friends. Thu 12/31/26, 7 PM (arrive by 6:45) at the Grisly Pear Midtown, 243 W 54th St. 21+, 2 drink/item minimum per guest. Give your name at the door."
 const TIER_LABEL: Record<string, string> = {
   ga: 'General admission',
   mg: 'Ticket + meet & greet',
@@ -36,8 +38,9 @@ function emailHtml(o: { name: string; tier: string; qty: number; total: string; 
   <h1 style="font-size:24px;margin:20px 0 8px">You're on the list!</h1>
   <p style="font-size:16px;line-height:1.5;margin:0 0 16px">Thanks for getting tickets to <b>Neuberger, Malev, &amp; Friends</b>, our Times Square New Year's Eve comedy show.</p>
   <table style="font-size:16px;line-height:1.6;border-collapse:collapse">
-    <tr><td style="padding-right:16px;color:#555">When</td><td>New Year's Eve, Thursday, Dec 31, 2026</td></tr>
+    <tr><td style="padding-right:16px;color:#555">When</td><td>New Year's Eve, Thursday, Dec 31, 2026, 7 PM (arrive by 6:45 PM)</td></tr>
     <tr><td style="padding-right:16px;color:#555">Where</td><td>The Grisly Pear Midtown, 243 W 54th St, New York</td></tr>
+    <tr><td style="padding-right:16px;color:#555">Good to know</td><td>21+. 2 drink/item minimum per guest.</td></tr>
     <tr><td style="padding-right:16px;color:#555">Name on the list</td><td>${esc(o.name)}</td></tr>
     <tr><td style="padding-right:16px;color:#555">Tickets</td><td>${o.qty} x ${esc(o.tier)}</td></tr>
     <tr><td style="padding-right:16px;color:#555">Paid</td><td>${esc(o.total)}</td></tr>
@@ -102,7 +105,8 @@ Deno.serve(async (req) => {
         method = 'stripe_receipt'
       }
       await stripe.paymentIntents.update(piId, {
-        ...(method === 'stripe_receipt' ? { receipt_email: email } : {}),
+        // The description prints on Stripe's receipt, so put the show details in it.
+        ...(method === 'stripe_receipt' ? { receipt_email: email, description: RECEIPT_DETAILS } : {}),
         metadata: { ...pi.metadata, confirm_email_sent: `${new Date().toISOString()} ${method}` },
       })
       results.push({ session: s.id, status: `sent (${method})` })
