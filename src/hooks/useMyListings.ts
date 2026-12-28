@@ -42,7 +42,8 @@ export function useMyListings() {
     queryKey: myMicsQueryKey(userId),
     queryFn: async () => {
       const rows = await fetchMyMicRows(userId!);
-      return rows.map(mapSupabaseRow);
+      // active is passed through so an ended mic shows as ended, not live.
+      return rows.map((row) => ({ ...mapSupabaseRow(row), active: row.active as boolean | null }));
     },
     enabled: Boolean(userId),
   });

@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
 import SEO from "@/components/SEO";
+import HistoricalVenueMap from "@/components/venue/HistoricalVenueMap";
+import { fetchVenueHistory, venueHistoryQueryKey } from "@/api/venueHistory";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSavedMics } from "@/hooks/useSavedMics";
 import { fetchGraveyard, fetchOverReports, fetchStatusBoard, fetchTaggedUnconfirmed, type OverReport } from "@/api/micStatus";
@@ -10,7 +12,9 @@ import { CancelForm, DeadMic, placeLine } from "@/components/mic/DeadMic";
 
 /**
  * /cancelled, in the order a comic needs it: off this week, not confirmed,
- * cancelled, then details that changed. Loads with one read
+ * ended by the host, cancelled, a map of where they were, then details that
+ * changed. Ended is inactive_reason 'host_stopped', which is what the host's
+ * "End this mic" button (host_end_mic_v1) writes. Loads with one read
  * (mic_status_board); the long list of older mics loads only when asked for.
  */
 
@@ -67,6 +71,21 @@ function OverReports() {
           </li>
         ))}
       </ul>
+    </Section>
+  );
+}
+
+/** Where the ended and cancelled mics were. A pin opens that venue on /historical-mics. */
+function EndedMap({ slugs }: { slugs: Set<string> }) {
+  const navigate = useNavigate();
+  const { data: venues = [] } = useQuery({ queryKey: venueHistoryQueryKey, queryFn: fetchVenueHistory, staleTime: 5 * 60 * 1000 });
+  const shown = useMemo(() => venues.filter((venue) => slugs.has(venue.slug)), [venues, slugs]);
+  if (shown.length === 0) return null;
+  return (
+    <Section title="Where they were" intro="Every room on this page that lost a mic. Tap one to see its whole history.">
+      <div className="overflow-hidden rounded-xl" style={{ height: 360 }}>
+        <HistoricalVenueMap venues={shown} onSelect={(slug) => navigate(`/historical-mics?venue=${encodeURIComponent(slug)}`)} />
+      </div>
     </Section>
   );
 }
@@ -129,6 +148,13 @@ const MicChanges = () => {
   const skipping = board?.skipping ?? [];
   const thisWeek = skipping.filter((mic) => mic.date <= weekEnd);
   const later = skipping.filter((mic) => mic.date > weekEnd);
+  const cancelledAll = board?.cancelled ?? [];
+  const ended = cancelledAll.filter((mic) => mic.reason === "host_stopped");
+  const cancelled = cancelledAll.filter((mic) => mic.reason !== "host_stopped");
+  const mapSlugs = useMemo(
+    () => new Set(cancelledAll.map((mic) => mic.venue_slug).filter((slug): slug is string => Boolean(slug))),
+    [cancelledAll],
+  );
 
   const byDate = (rows: typeof skipping) =>
     [...new Set(rows.map((mic) => mic.date))].map((date) => (
@@ -192,14 +218,21 @@ const MicChanges = () => {
                 </ul>
               </Section>
 
+              <Section title="Ended" intro="The host closed these out. They're over, not skipping.">
+                {ended.length === 0 && <p>No mics ended by their host yet.</p>}
+                <ul className="m-0 divide-y p-0">{ended.map((mic) => <DeadMic key={mic.id} mic={mic} />)}</ul>
+              </Section>
+
               <Section title="Cancelled" intro="Not running anymore, with what we know about why. We keep every mic on file, so any of these can come back.">
-                {board.cancelled.length === 0 && <p>No cancellations on file yet.</p>}
-                <ul className="m-0 divide-y p-0">{board.cancelled.map((mic) => <DeadMic key={mic.id} mic={mic} />)}</ul>
+                {cancelled.length === 0 && <p>No cancellations on file yet.</p>}
+                <ul className="m-0 divide-y p-0">{cancelled.map((mic) => <DeadMic key={mic.id} mic={mic} />)}</ul>
                 <OlderMics />
                 <p className="mt-5 text-[15px]">
                   Want a room for a new mic? <Link to="/historical-mics" className="font-semibold underline">See every venue that has run comedy</Link>.
                 </p>
               </Section>
+
+              <EndedMap slugs={mapSlugs} />
 
               {board.changed.length > 0 && (
                 <Section title="Changed in the last 30 days" intro="Still on, with new details.">

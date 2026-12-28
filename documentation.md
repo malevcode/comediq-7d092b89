@@ -5396,3 +5396,28 @@ Host @kanseicomedy said the show ended and asked for the listing to be deleted. 
 
 ### Summarize
 - One ended mic removed from listings at the host's request.
+
+## 2026-12-28: Hosts can end their own mic; /cancelled gets Ended and a map
+
+**Why:** a host whose show ended (Tokyo Comedy Night) could only turn off dates one by one, then had to DM us to delete the listing.
+
+**How it works, simply:**
+- **End this mic button.** Hosts find it at the bottom of their listing in Manage (`/manage/:id`). Tapping it asks "End <mic>?", takes an optional note for comics, then calls `endMyMic` (`src/api/listings.ts`).
+- **The database function** `host_end_mic_v1` lives in migration `20261228090000_host_end_mic.sql`.
+  - It lets in only the mic's creator, or a verified host in `mic_hosts`.
+  - It sets `active = false`, turns off signups, and records reason `host_stopped` plus the note.
+  - It never deletes. The existing trigger stamps the end date.
+- **After ending,** the Manage page swaps the date switches for "This mic has ended", with a link to /cancelled. Bringing a mic back is an admin turning it on again.
+- **/cancelled (`src/pages/MicChanges.tsx`)** splits the old Cancelled list in two:
+  - **Ended:** reason `host_stopped`, meaning the host closed it out.
+  - **Cancelled:** everything else.
+- **Where they were.** A map below those lists reuses `HistoricalVenueMap`, showing only venues that lost a mic. Tapping a pin opens `/historical-mics?venue=<slug>`, which starts in map view with that venue picked. Its card already lists that room's past mics.
+- **/historical-mics** links back to /cancelled under its header.
+
+**Tested:**
+- The database function was tested in a rolled-back transaction: a stranger is refused; the creator's mic goes off with the reason, note and date.
+- /cancelled was rendered with mocked data: Tokyo appeared under Ended, a venue-closed mic stayed under Cancelled, and the map section appeared.
+- Typecheck is clean.
+
+### Summarize
+- Hosts can end a mic themselves. /cancelled shows Ended and a map. Both pages link to each other.
