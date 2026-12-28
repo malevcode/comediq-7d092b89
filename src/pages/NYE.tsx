@@ -162,6 +162,9 @@ export default function NYE() {
         a professional photographer will be there, so meet &amp; greet ticket holders can get pictures
         with Dovi and Adam after the show!
       </p>
+      <a href="/s/nye" className="mt-4 inline-block font-bold underline" style={{ color: v3colors.white }}>
+        See the lineup
+      </a>
 
       <div className="mt-6 flex flex-col gap-3">
         {NYE_SHOW.tickets.map((ticket) => (
