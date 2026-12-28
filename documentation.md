@@ -5279,3 +5279,25 @@ None of this shows on /NYE before purchase.
 ### Summarize
 - ADAM10 is live on Comediq's NYE checkout.
 - Eye Candy check is done. Missing mics are listed for research and host outreach.
+
+## 2026-12-28: comediq.com/showtn (copy of showtn.com)
+
+**What:** comediq.com/showtn (any casing) now shows the same page as showtn.com, the LaughPass landing page. Same words, same 3 plans ($10 = 1 ticket, $18 = 2, $27 = 4 a month), same tier details and FAQ. The file is `src/pages/ShowTN.tsx`.
+
+**How it works, like you're 10:** showtn.com and Comediq share the same Supabase backend. So the page's buttons call the same two helpers showtn.com calls:
+1. `waitlist-signup` saves the email, plan and zip code.
+2. `create-checkout` (paid plans only) opens Stripe so they can pay.
+
+Signups from either site land in the same place. No backend changes.
+
+**Also:** no bottom nav, Mic of the Month bar or footer on this page, like /NYE. The link preview title and description come from `scripts/prerender-head.mjs`.
+
+**If showtn.com changes** its prices or wording, edit `PLANS` and `FAQ` at the top of `ShowTN.tsx` to match.
+
+**NYE edits in the same PR:**
+- `nye-checkout`: show time, 21+ and the 2-drink minimum are now on the checkout and on the Stripe receipt. Already live (deployed v7).
+- `nye-confirm-emails`: the same details were added to the email. **Not deployed yet.**
+
+### Summarize
+- comediq.com/showtn is live after Lovable republishes. It mirrors showtn.com and uses the same signup and checkout.
+- Stripe check on 12/27: account healthy, 0 card declines recorded, 11 paid NYE orders.

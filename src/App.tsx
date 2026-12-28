@@ -29,6 +29,7 @@ import ListingV2 from "./pages/ListingV2";
 // Malev & Friends reservations (2026-12-03) and the admin list behind them.
 const MalevAndFriends = lazy(() => import("./pages/MalevAndFriends"));
 const NYE = lazy(() => import("./pages/NYE"));
+const ShowTN = lazy(() => import("./pages/ShowTN"));
 const MicRoutes = lazy(() => import("./pages/MicRoutes"));
 const AdminReservations = lazy(() => import("./pages/AdminReservations"));
 const TicketClaim = lazy(() => import("./pages/TicketClaim"));
@@ -242,7 +243,7 @@ function SiteFooterWrapper() {
   if (isMicSignupPath(location.pathname)) return null;
   if (HIDDEN_PLAIN_PAGES.includes(location.pathname)) return null;
   // The NYE ticket page is a single-purpose landing page: no footer links.
-  if (/^\/nye\/?$/i.test(location.pathname)) return null;
+  if (/^\/(nye|showtn)\/?$/i.test(location.pathname)) return null;
   // A host's confirm link fits one phone screen, so nothing sits under it.
   if (location.pathname.startsWith("/confirm/")) return null;
 
@@ -400,6 +401,8 @@ function AppShell() {
             <Route path="/storytime" element={<MalevAndFriends />} />
             {/* New Year's Eve show. The flyer points at Comediq.com/NYE. */}
             <Route path="/NYE" element={<NYE />} />
+            {/* ShowTN / LaughPass: a copy of showtn.com on comediq.com. */}
+            <Route path="/showtn" element={<ShowTN />} />
             <Route path="/routes" element={<MicRoutes />} />
             <Route path="/admin/reservations" element={<AdminReservations />} />
             {/* What the QR on a ticket opens. */}

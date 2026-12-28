@@ -34,6 +34,7 @@ export const PAGES = [
   ...PUBLIC_PAGE_META,
   { path: "/NYE", ...NYE_PREVIEW },
   { path: "/nye", ...NYE_PREVIEW },
+  { path: "/showtn", title: "LaughPass: Find a Show Tonight in NYC", description: "LaughPass: Find a show tonight in NYC. Your monthly pass to the best stand-up comedy. Free weeknight shows, half-off weekends, and a community of comedy lovers.", canonical: "/showtn" },
   { path: "/setbuild-privacy", title: "SetBuild Privacy Policy", description: "Read the SetBuild privacy policy for stand-up recordings, transcripts and analysis, including data storage and deletion requests.", noindex: true },
 ];
 
