@@ -5441,3 +5441,20 @@ Time and price already matched the flyer. It isn't marked verified, because the 
 
 ### Summarize
 - Girl Dinner listing completed from the host's flyer.
+
+## 2026-12-28: Sesh this week, and a Girl Dinner follow-up
+
+**Sesh** posts a new open mic schedule every week. Each Sesh mic is a one-time pop-up in `new_mics`, with its date in `frequency_custom_text` (`dates YYYY-MM-DD`). Map and date views show a pop-up only on that date. This week's schedule came from seshcomedy.com/mics.php:
+- Wed Dec 30, 6:30 PM: new row.
+- Fri Jan 1, 7:15 PM: the existing row's date moved.
+- Sat Jan 2, 7:00 PM: the existing row's date moved.
+
+**Each week, the steps are:**
+1. Read the signup page.
+2. Move the date on any matching day and time row.
+3. Add a new pop-up for anything new.
+
+**Girl Dinner follow-up:** its old `new_mics` entry was undoing the signup and price edit, because that entry is re-applied after edits. The fix was updating the entry itself, the same trap as the Flop House rows.
+
+### Summarize
+- Sesh is up to date for Dec 30 to Jan 2. Girl Dinner now shows online signup and the full price.
