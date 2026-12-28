@@ -5316,3 +5316,10 @@ Signups from either site land in the same place. No backend changes.
 - All 11 NYE buyers got a receipt with the show details.
 - The add-a-mic form fits the screen with no overlapping words.
 - The site points to @comediqapp on Instagram.
+
+## 2026-12-28: Eye Candy host DMs
+
+Drafted Instagram DMs for the 10 mics missing from Comediq: `docs/ingest/eyecandy-host-dms.md`. Send them from @comediqapp. Each asks the host to confirm day, time and signup before we add the mic.
+
+### Summarize
+- 10 DMs drafted. Host handles still need looking up, since they are not in our data.
