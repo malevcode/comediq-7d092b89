@@ -5128,7 +5128,7 @@ The dates on "Is this mic on?" are now big and bold, one line per month. They ha
 
 ## 2026-12-24: /NYE ticket page
 
-**What it is:** comediq.com/NYE (any casing works) shows the New Year's Eve flyer for "Neuberger, Malev & Friends" (12/31/26, Grisly Pear Midtown, 243 W 54th St) and two ticket buttons:
+**What it is:** comediq.com/NYE (any casing works) shows the New Year's Eve flyer for "Neuburger, Malev & Friends" (12/31/26, Grisly Pear Midtown, 243 W 54th St) and two ticket buttons:
 - General admission, $44 ($40 + 10% convenience fee)
 - Ticket + meet & greet, $71.50 ($65 + 10% convenience fee)
 
@@ -5136,7 +5136,7 @@ The dates on "Is this mic on?" are now big and bold, one line per month. They ha
 
 **Where things live:**
 - Page: `src/pages/NYE.tsx`. The show details and both links sit in one `NYE_SHOW` object at the top.
-- Flyer: `public/events/nye-2026.jpg`.
+- Flyer: `public/events/nye-2026-poster-v2.jpg`.
 - Route: `/NYE` in `src/App.tsx`.
 
 **Which Stripe account:** the links are on the **NiceStrangers** Stripe account (same LLC), because that's the only account the Stripe connector can reach. Comediq's own Stripe key exists only as a Supabase edge function secret. To move the links to Comediq, make two Payment Links in the Comediq dashboard and swap the two `url` values.
@@ -5178,7 +5178,7 @@ The old NiceStrangers payment links are switched off and point people to comediq
 
 ## 2026-12-24: NYE copy fixes + card saved for the Premium opt-in
 
-- **Oxford comma:** it's "Neuberger, Malev, & Friends" everywhere (page, SEO, flyer alt text, Stripe item names).
+- **Oxford comma:** it's "Neuburger, Malev, & Friends" everywhere (page, SEO, flyer alt text, Stripe item names).
 - **Fee only at checkout:** the /NYE buttons show just $40 and $65. The $4 / $6.50 processing fee is shown for the first time on the Stripe checkout.
 - **Card saved:** `nye-checkout` now makes a Stripe customer and saves the card (`setup_future_usage: off_session`). The success link carries `session_id` back to /NYE. That's groundwork for the coming 1-click "start my free Premium trial" button: it can find the buyer's card without asking for it again.
 
@@ -5241,8 +5241,8 @@ None of this shows on /NYE before purchase.
 **Problem:** texting comediq.com/NYE showed the generic Comediq logo card, because iMessage reads the page's raw HTML and never runs the app.
 
 **Fix, like you're 10:** at build time, `scripts/prerender-head.mjs` already writes a separate HTML file per page with its own preview tags. Now it also writes `/NYE` and `/nye`.
-- Their preview image is the show poster, `public/events/nye-2026-poster.jpg` (1080x1350).
-- Their title is "Neuberger, Malev, & Friends: Times Square NYE Comedy".
+- Their preview image is the show poster, `public/events/nye-2026-poster-v2.jpg` (1080x1350).
+- Their title is "Neuburger, Malev, & Friends: Times Square NYE Comedy".
 - Every other page still shows the logo. `headFor` takes an optional `image` now, and the default is the logo.
 - The page's own `<SEO>` uses the poster too, so it matches once the app loads.
 
@@ -5477,7 +5477,7 @@ The Friday NYCC Midtown "Secret Mic" is a different account (@lucianobunny), so 
 ## 2026-12-28: NYE page show details
 
 /NYE (`src/pages/NYE.tsx`) now covers:
-- A hype paragraph: steps from Times Square, Dovi Neuberger and Adam Malev, and special guests from Dovi's Comedy Jewniverse.
+- A hype paragraph: steps from Times Square, Dovi Neuburger and Adam Malev, and special guests from Dovi's Comedy Jewniverse.
 - Doors 6:30 PM, show 7:00 to 8:30 PM, and the 2 drink minimum. These live in the `details` list in `NYE_SHOW`.
 - A meet & greet note: a professional photographer takes pictures with Dovi and Adam after the show.
 
@@ -5486,3 +5486,11 @@ The Friday NYCC Midtown "Secret Mic" is a different account (@lucianobunny), so 
 ### Summarize
 - The NYE page now has the logistics, the headliners and the photographer perk. Dovi's IG link is waiting on his handle.
 - 2026-12-28 follow-up: dropped the word "Co-headliners" from the NYE page at Adam's request.
+
+### NYE poster and spelling fix (Dec 28, 2026)
+
+- The co-producer's name is spelled **Neuburger**.
+- The page, link preview and emails now use one picture: `public/events/nye-2026-poster-v2.jpg`. It has the right spelling and a QR code to comediq.com/nye.
+- The two older pictures are kept, but nothing new should point to them.
+
+**Session summary:** fixed the spelling and swapped the poster.

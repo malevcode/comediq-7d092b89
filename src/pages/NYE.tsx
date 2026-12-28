@@ -29,11 +29,11 @@ const CHECKOUT_BASE = `${
 }/functions/v1/nye-checkout`;
 
 const NYE_SHOW = {
-  title: "Neuberger, Malev, & Friends Comedy Show",
+  title: "Neuburger, Malev, & Friends Comedy Show",
   when: "New Year's Eve, Thursday, Dec 31, 2026",
   where: 'The Grisly Pear Midtown, 243 W 54th St',
   mapUrl: 'https://maps.google.com/?q=Grisly+Pear+Midtown+243+W+54th+St+New+York',
-  flyer: '/events/nye-2026.jpg',
+  flyer: '/events/nye-2026-poster-v2.jpg',
   /** Instagram handles without the @. A blank one shows the name with no link. */
   adamInstagram: 'malevcomedy',
   doviInstagram: '',
@@ -75,14 +75,14 @@ export default function NYE() {
   return (
     <div className="mx-auto max-w-xl px-5 pb-16 pt-8 font-dmsans">
       <SEO
-        title="NYE Comedy Show: Neuberger, Malev, & Friends | Comediq"
-        description="New Year's Eve stand-up with Dovi Neuberger, Adam Malev, & friends at the Grisly Pear Midtown. Tickets from $40."
-        image="https://comediq.com/events/nye-2026-poster.jpg"
+        title="NYE Comedy Show: Neuburger, Malev, & Friends | Comediq"
+        description="New Year's Eve stand-up with Dovi Neuburger, Adam Malev, & friends at the Grisly Pear Midtown. Tickets from $40."
+        image="https://comediq.com/events/nye-2026-poster-v2.jpg"
       />
 
       <img
         src={NYE_SHOW.flyer}
-        alt="New Year's Eve: Neuberger, Malev, & Friends Comedy Show, 12/31/26 at the Grisly Pear Midtown"
+        alt="New Year's Eve: Neuburger, Malev, & Friends Comedy Show, 12/31/26 at the Grisly Pear Midtown"
         width={1080}
         height={1350}
         className="w-full rounded-3xl"
@@ -144,7 +144,7 @@ export default function NYE() {
       <p className="mt-3 text-base" style={{ color: '#DCE3F2' }}>
         Spend the last night of 2026 laughing steps from Times Square, then walk out with time to spare
         before the ball drops.{' '}
-        <InstagramName name="Dovi Neuberger" handle={NYE_SHOW.doviInstagram} /> and{' '}
+        <InstagramName name="Dovi Neuburger" handle={NYE_SHOW.doviInstagram} /> and{' '}
         <InstagramName name="Adam Malev" handle={NYE_SHOW.adamInstagram} /> bring their best material of the
         year, plus special guest comedians from Dovi's Comedy Jewniverse. Small room, big night. Grab
         your seats early.
