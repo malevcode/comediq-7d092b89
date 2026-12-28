@@ -5389,3 +5389,10 @@ The tracker's Fix Existing tab is marked to match. `report_stale_labels.py`: no 
 - 13 existing mics fixed. 2 held pending host confirmation.
 
 **Gotcha hit while applying:** a removal does not stick for a row that also has a `new_mics` entry. The applier re-asserts `new_mics` after removals and defaults `active` to true, so the Monday and Sunday generic Flop House rows came straight back on. The fix is to set `"active": false` inside that `new_mics` entry's `row`.
+
+## 2026-12-28: Tokyo Comedy Night Open Mic taken down
+
+Host @kanseicomedy said the show ended and asked for the listing to be deleted. It was switched off (`active = false`) through the updates batch rather than deleted, per the add-only rule. It no longer shows on the site.
+
+### Summarize
+- One ended mic removed from listings at the host's request.
