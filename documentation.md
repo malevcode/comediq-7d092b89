@@ -5496,3 +5496,43 @@ The Friday NYCC Midtown "Secret Mic" is a different account (@lucianobunny), so 
 **Session summary:** fixed the spelling and swapped the poster.
 
 - (Dec 28) NYE page links Instagram @adammalev and @dovineuburger. Handles live in `NYE_SHOW` in `src/pages/NYE.tsx`.
+
+## 2026-12-28: NYE checkout in a pop-up (built, switched off)
+
+**What it is:** a way to buy NYE tickets without leaving Comediq, like Posh or Partiful. Tap a ticket and Stripe's payment form slides up on top of /NYE. **It is off for everyone right now.** Only `comediq.com/NYE?onsite=1` uses it. The normal buttons still go to Stripe's page.
+
+**How it works, like you're 10:**
+1. You tap a ticket. The page asks a small server helper, `nye-checkout-embed`, to start an order.
+2. The helper hands back a one-time ticket number for that order, and Stripe draws its payment form inside our pop-up. The card boxes belong to Stripe, so Comediq never sees card numbers.
+3. You pay. The pop-up closes and "You're on the list!" shows, at the same `/NYE?paid=ga&session_id=...` address as before. So the Premium offer, ticket emails and sales dashboard work the same.
+4. If the pop-up can't load (error, blocked, or 12 seconds pass), you're sent to the old Stripe page instead.
+
+**Files:** `src/components/NyeCheckoutPopup.tsx`, `supabase/functions/nye-checkout-embed/index.ts`, and the `ONSITE_CHECKOUT_LIVE` switch in `src/pages/NYE.tsx`. The old `nye-checkout` helper is untouched.
+
+**The key:** Stripe's form needs Comediq's *publishable* key (`pk_live_...`). It is public by design (every buyer's browser sees it), so it sits in the code of `nye-checkout-embed`.
+
+**To turn it on:**
+1. Buy a test ticket at `/NYE?onsite=1`, then refund it.
+2. Set `ONSITE_CHECKOUT_LIVE = true` and publish in Lovable.
+
+**Good to know:**
+- Ticket names and prices live in both helpers. Change one, change the other.
+- Apple Pay in the pop-up needs comediq.com registered in Stripe (Settings, Payment method domains).
+- Klarna and Cash App need to leave the page, so the pop-up doesn't offer them. The "Trouble paying?" link goes to the Stripe page.
+
+### Summarize
+- Pop-up checkout is built and off by default. Live ticket links did not change.
+
+## 2026-12-28: longer /NYE page
+
+The page now answers what people ask before buying:
+- **About the show:** two young Jewish comedians at a comedy club steps from Times Square, with guests from Dovi's Comedy Jewniverse. (Adam dropped the word "co-headliners" on 12/28.)
+- **Good to know:** doors 6:30 PM, show 7:00, ends 8:30, 21+, 2 drink/item minimum per person.
+- **Who's on stage:** short bios and Instagram links for Dovi (@dovineuburger) and Adam (@adammalev).
+- **Getting there:** nearest trains, and why not to drive. Street and garage closures are based on what the city did in past years, so the page says to check nyc.gov that day.
+- The ticket buttons show twice, at the top and the bottom.
+
+**Spelling:** Dovi's last name is **Neuburger**, as on the poster.
+
+### Summarize
+- /NYE has show times, bios, Instagram links and parking info. 
