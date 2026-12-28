@@ -75,3 +75,7 @@ verify_jwt = true
 [functions.parse-show-link]
 enabled = true
 verify_jwt = false
+
+[functions.ticket-sales]
+enabled = true
+verify_jwt = true
