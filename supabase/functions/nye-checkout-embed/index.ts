@@ -14,16 +14,16 @@ import Stripe from 'npm:stripe@17.7.0'
  */
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', { apiVersion: '2024-06-20' })
-// Public by design (pk_live_...), kept next to the secret key so both always
-// come from the same Stripe account.
-const publishableKey = Deno.env.get('STRIPE_PUBLISHABLE_KEY') ?? ''
+// Comediq's publishable key. Public by design: every buyer's browser sees it.
+// It must be from the same Stripe account as STRIPE_SECRET_KEY.
+const publishableKey = 'pk_live_51SKDeECko2DFxWIk5zFkREOuEDMiiF1haTPfHzqcyx8u6i0OTELEuya22kt8EkntwNkCKY0pRhZNy6RPdLifGKeZ00b8LAYxpt'
 
 const EVENT = 'nye-2026-grisly-pear'
-const WHERE = 'New Year\'s Eve, Thu 12/31/26, 7 PM (arrive by 6:45) at the Grisly Pear Midtown, 243 W 54th St. 21+, 2 drink/item minimum per guest.'
+const WHERE = 'New Year\'s Eve, Thu 12/31/26, doors 6:30 PM, show 7 PM at the Grisly Pear Midtown, 243 W 54th St. 21+, 2 drink/item minimum per guest.'
 
 const TIERS: Record<string, { name: string; cents: number }> = {
-  ga: { name: 'NYE: Neuberger, Malev, & Friends: General Admission ($40 + $4 processing fee)', cents: 4400 },
-  mg: { name: 'NYE: Neuberger, Malev, & Friends: Ticket + Meet & Greet ($65 + $6.50 processing fee)', cents: 7150 },
+  ga: { name: 'NYE: Neuburger, Malev, & Friends: General Admission ($40 + $4 processing fee)', cents: 4400 },
+  mg: { name: 'NYE: Neuburger, Malev, & Friends: Ticket + Meet & Greet ($65 + $6.50 processing fee)', cents: 7150 },
 }
 
 const cors = {
@@ -38,7 +38,6 @@ const json = (body: unknown, status = 200) =>
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405)
-  if (!publishableKey) return json({ error: 'On-site checkout is not set up yet.' }, 503)
 
   try {
     const { tier: tierKey } = await req.json()

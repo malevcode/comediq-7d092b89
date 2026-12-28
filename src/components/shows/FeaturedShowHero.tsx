@@ -1,5 +1,6 @@
 import { format, parseISO } from "date-fns";
 import { Ticket, Share2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { AudienceShow } from "@/api/audienceShows";
 import { RsvpButton } from "./RsvpButton";
 import { TicketPurchaseButton } from "./TicketPurchaseButton";
@@ -17,6 +18,7 @@ interface FeaturedShowHeroProps {
  * LaughMobile.dc.html. Everything below this is the month-grouped list.
  */
 export function FeaturedShowHero({ show, onClick }: FeaturedShowHeroProps) {
+  const navigate = useNavigate();
   const showDate = parseISO(show.show_date);
   const formattedDate = format(showDate, "EEE, MMM d");
   const showPaidButton = show.is_paid && show.price_cents;
@@ -93,10 +95,8 @@ export function FeaturedShowHero({ show, onClick }: FeaturedShowHeroProps) {
             variant="outline"
             onClick={(e) => {
               e.stopPropagation();
-              toast({
-                title: "LaughPass",
-                description: "Subscribe for $20/month and get 2 comedy show tickets every month. Coming soon!",
-              });
+              // LaughPass is live: send them to the plans page.
+                  navigate("/showtn");
             }}
             className="h-11 rounded-full border-white/40 px-5 text-comediq-cream"
           >

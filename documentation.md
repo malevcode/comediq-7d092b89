@@ -5357,6 +5357,78 @@ Drafted Instagram DMs for the 10 mics missing from Comediq: `docs/ingest/eyecand
 ### Summarize
 - Tracker built. Next step: find host handles and send the DMs.
 
+## 2026-12-28: Eye Candy fixes applied to existing mics
+
+**What:** 13 of the 15 "Fix Existing" rows from the Eye Candy tracker went into `scripts/ingest/open_mic_updates.json`. Merging to main runs the Apply open mic updates workflow, which writes them and republishes mics.json. Each change targets one row by `unique_identifier`, and its note cites Eye Candy and Adam's approval.
+
+- **Back on, generic duplicate off:**
+  - Pick Me Mic (Mon 6:30) replaces the generic 6:30 Flop House Mic.
+  - Finite Jest (Wed 6:30) replaces the generic 6:30 Flop House Mic.
+  - Sunday Scaries (Sun 4:00) replaces the generic 4 Flop House Mic.
+- **Back on:**
+  - Yard Sale (Mon 6:45, Alphaville).
+  - We're All Friends Here (Cobra Club, 2nd/4th Mondays), also moved to 7:30.
+- **Time moved, end moved with it:**
+  - The Champs 6:00
+  - Laughing Friends 5:00
+  - Raw Charisma 7:00
+  - Mr. Owl Presents 6:30 (renamed)
+  - Listen Up Queers! 4:00
+  - Chopped and Unc 7:15, now at Fiction Bar (same 308 Hooper St address)
+- **Renamed the verified active row instead of reviving a duplicate:**
+  - Wednesdays at Suite (now 7:00)
+  - Ladies Stand Up (Men Sit Down) at the PIT
+
+**Held, because the host's own word beats Eye Candy's:**
+- **Antidepressant Mic:** the host posted a hiatus until January 2027. It stays off until @antidepressantmic confirms it's back.
+- **Eiffel Tower:** the host's IG said 8:15 at Easy Lover (12/13). Eye Candy says 8:30 at Eris. Ask the host first.
+
+The tracker's Fix Existing tab is marked to match. `report_stale_labels.py`: no expired labels.
+
+### Summarize
+- 13 existing mics fixed. 2 held pending host confirmation.
+
+**Gotcha hit while applying:** a removal does not stick for a row that also has a `new_mics` entry. The applier re-asserts `new_mics` after removals and defaults `active` to true, so the Monday and Sunday generic Flop House rows came straight back on. The fix is to set `"active": false` inside that `new_mics` entry's `row`.
+
+## 2026-12-28: Tokyo Comedy Night Open Mic taken down
+
+Host @kanseicomedy said the show ended and asked for the listing to be deleted. It was switched off (`active = false`) through the updates batch rather than deleted, per the add-only rule. It no longer shows on the site.
+
+### Summarize
+- One ended mic removed from listings at the host's request.
+
+## 2026-12-28: Hosts can end their own mic; /cancelled gets Ended and a map
+
+**Why:** a host whose show ended (Tokyo Comedy Night) could only turn off dates one by one, then had to DM us to delete the listing.
+
+**How it works, simply:**
+- **End this mic button.** Hosts find it at the bottom of their listing in Manage (`/manage/:id`). Tapping it asks "End <mic>?", takes an optional note for comics, then calls `endMyMic` (`src/api/listings.ts`).
+- **The database function** `host_end_mic_v1` lives in migration `20261228090000_host_end_mic.sql`.
+  - It lets in only the mic's creator, or a verified host in `mic_hosts`.
+  - It sets `active = false`, turns off signups, and records reason `host_stopped` plus the note.
+  - It never deletes. The existing trigger stamps the end date.
+- **After ending,** the Manage page swaps the date switches for "This mic has ended", with a link to /cancelled. Bringing a mic back is an admin turning it on again.
+- **/cancelled (`src/pages/MicChanges.tsx`)** splits the old Cancelled list in two:
+  - **Ended:** reason `host_stopped`, meaning the host closed it out.
+  - **Cancelled:** everything else.
+- **Where they were.** A map below those lists reuses `HistoricalVenueMap`, showing only venues that lost a mic. Tapping a pin opens `/historical-mics?venue=<slug>`, which starts in map view with that venue picked. Its card already lists that room's past mics.
+- **/historical-mics** links back to /cancelled under its header.
+
+**Tested:**
+- The database function was tested in a rolled-back transaction: a stranger is refused; the creator's mic goes off with the reason, note and date.
+- /cancelled was rendered with mocked data: Tokyo appeared under Ended, a venue-closed mic stayed under Cancelled, and the map section appeared.
+- Typecheck is clean.
+
+### Summarize
+- Hosts can end a mic themselves. /cancelled shows Ended and a map. Both pages link to each other.
+
+## 2026-12-28: LaughPass buttons go to the real plans page
+
+The LaughPass buttons on the show cards in the Laugh tab (`/laugh`) used to pop up "Subscribe for $20/month and get 2 comedy show tickets every month. Coming soon!". LaughPass is live, and that price was wrong. They now open `/showtn`, the LaughPass plans page. The files are `FeaturedShowHero.tsx` (the big top card) and `AudienceShowCard.tsx` (each smaller card).
+
+### Summarize
+- Dead "coming soon" LaughPass buttons now open the real plans page. Click-tested on both buttons.
+
 ## 2026-12-28: NYE checkout in a pop-up (built, switched off)
 
 **What it is:** a way to buy NYE tickets without leaving Comediq, like Posh or Partiful. Tap a ticket and Stripe's payment form slides up on top of /NYE. **It is off for everyone right now.** Only `comediq.com/NYE?onsite=1` uses it. The normal buttons still go to Stripe's page.
@@ -5369,10 +5441,11 @@ Drafted Instagram DMs for the 10 mics missing from Comediq: `docs/ingest/eyecand
 
 **Files:** `src/components/NyeCheckoutPopup.tsx`, `supabase/functions/nye-checkout-embed/index.ts`, and the `ONSITE_CHECKOUT_LIVE` switch in `src/pages/NYE.tsx`. The old `nye-checkout` helper is untouched.
 
+**The key:** Stripe's form needs Comediq's *publishable* key (`pk_live_...`). It is public by design (every buyer's browser sees it), so it sits in the code of `nye-checkout-embed`.
+
 **To turn it on:**
-1. Add the `STRIPE_PUBLISHABLE_KEY` secret in Supabase (Comediq's `pk_live_...`, from the same Stripe account as `STRIPE_SECRET_KEY`).
-2. Buy a test ticket at `/NYE?onsite=1`, then refund it.
-3. Set `ONSITE_CHECKOUT_LIVE = true` and publish in Lovable.
+1. Buy a test ticket at `/NYE?onsite=1`, then refund it.
+2. Set `ONSITE_CHECKOUT_LIVE = true` and publish in Lovable.
 
 **Good to know:**
 - Ticket names and prices live in both helpers. Change one, change the other.
@@ -5381,3 +5454,17 @@ Drafted Instagram DMs for the 10 mics missing from Comediq: `docs/ingest/eyecand
 
 ### Summarize
 - Pop-up checkout is built and off by default. Live ticket links did not change.
+
+## 2026-12-28: longer /NYE page
+
+The page now answers what people ask before buying:
+- **About the show:** two young Jewish comedians co-headlining a Times Square comedy club, with friends from the Jewish comedy world.
+- **Good to know:** doors 6:30 PM, show 7:00, ends 8:30, 21+, 2 drink/item minimum per person.
+- **Who's on stage:** short bios and Instagram links for Dovi (@dovineuburger) and Adam (@malevcomedy).
+- **Getting there:** nearest trains, and why not to drive. Street and garage closures are based on what the city did in past years, so the page says to check nyc.gov that day.
+- The ticket buttons show twice, at the top and the bottom.
+
+**Spelling fix:** Dovi's last name is **Neuburger**, as on the poster. The page and link preview said "Neuberger". The live `nye-checkout` and `nye-confirm-emails` helpers still have the old spelling.
+
+### Summarize
+- /NYE has show times, bios, Instagram links and parking info. Dovi's name is spelled right.

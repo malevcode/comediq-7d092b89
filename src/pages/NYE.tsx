@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import NyeCheckoutPopup from '@/components/NyeCheckoutPopup';
@@ -37,11 +37,30 @@ const CHECKOUT_BASE = `${
 }/functions/v1/nye-checkout`;
 
 const NYE_SHOW = {
-  title: "Neuberger, Malev, & Friends Comedy Show",
+  title: "Neuburger, Malev, & Friends Comedy Show",
   when: "New Year's Eve, Thursday, Dec 31, 2026",
   where: 'The Grisly Pear Midtown, 243 W 54th St',
   mapUrl: 'https://maps.google.com/?q=Grisly+Pear+Midtown+243+W+54th+St+New+York',
   flyer: '/events/nye-2026.jpg',
+  facts: [
+    ['Doors open', '6:30 PM'],
+    ['Show starts', '7:00 PM'],
+    ['Show ends', '8:30 PM'],
+    ['Minimum', '2 drinks or items per person'],
+    ['Ages', '21+'],
+  ],
+  comics: [
+    {
+      name: 'Dovi Neuburger',
+      handle: 'dovineuburger',
+      bio: 'New York stand-up with jokes about Orthodox Jewish life, dating and family. Has opened for Elon Gold in theaters.',
+    },
+    {
+      name: 'Adam Malev',
+      handle: 'malevcomedy',
+      bio: 'New York stand-up, host of the weekly Malev & Friends show in Brooklyn, and founder of Comediq.',
+    },
+  ],
   tickets: [
     {
       tier: 'ga',
@@ -58,6 +77,17 @@ const NYE_SHOW = {
   ],
 };
 
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-10 text-base leading-relaxed" style={{ color: '#DCE3F2' }}>
+      <h2 className="mb-3 text-2xl font-bold" style={{ color: v3colors.white }}>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
 export default function NYE() {
   const [params, setParams] = useSearchParams();
   const paid = params.get('paid');
@@ -65,17 +95,40 @@ export default function NYE() {
   const onsite = ONSITE_CHECKOUT_LIVE || params.get('onsite') === '1';
   const [buying, setBuying] = useState<(typeof NYE_SHOW.tickets)[number] | null>(null);
 
+  // Shown twice: under the title and again at the bottom of the page.
+  const ticketButtons = (
+    <div className="mt-6 flex flex-col gap-3">
+      {NYE_SHOW.tickets.map((ticket) => (
+        <a
+          key={ticket.url}
+          href={ticket.url}
+          onClick={(e) => {
+            // Off, or opening in a new tab: let the plain link work.
+            if (!onsite || e.metaKey || e.ctrlKey || e.shiftKey) return;
+            e.preventDefault();
+            setBuying(ticket);
+          }}
+          className="flex h-16 items-center justify-between gap-3 whitespace-nowrap rounded-full px-6 text-lg font-bold"
+          style={{ background: v3colors.white, color: v3colors.royal }}
+        >
+          <span>{ticket.label}</span>
+          <span>{ticket.price}</span>
+        </a>
+      ))}
+    </div>
+  );
+
   return (
     <div className="mx-auto max-w-xl px-5 pb-16 pt-8 font-dmsans">
       <SEO
-        title="NYE Comedy Show: Neuberger, Malev, & Friends | Comediq"
-        description="New Year's Eve stand-up with Dovi Neuberger, Adam Malev, & friends at the Grisly Pear Midtown. Tickets from $40."
+        title="NYE Comedy Show: Neuburger, Malev, & Friends | Comediq"
+        description="New Year's Eve stand-up with Dovi Neuburger, Adam Malev, & friends at the Grisly Pear Midtown. Tickets from $40."
         image="https://comediq.com/events/nye-2026-poster.jpg"
       />
 
       <img
         src={NYE_SHOW.flyer}
-        alt="New Year's Eve: Neuberger, Malev, & Friends Comedy Show, 12/31/26 at the Grisly Pear Midtown"
+        alt="New Year's Eve: Neuburger, Malev, & Friends Comedy Show, 12/31/26 at the Grisly Pear Midtown"
         width={1080}
         height={1350}
         className="w-full rounded-3xl"
@@ -135,31 +188,83 @@ export default function NYE() {
         {NYE_SHOW.where}
       </a>
       <p className="mt-3 text-base" style={{ color: '#DCE3F2' }}>
-        Dovi Neuberger, Adam Malev, &amp; friends ring in the new year.
+        Two young Jewish comedians co-headline a comedy club in Times Square on New Year's Eve, and
+        they're bringing out some of their funniest friends from the Jewish comedy universe.
       </p>
 
-      <div className="mt-6 flex flex-col gap-3">
-        {NYE_SHOW.tickets.map((ticket) => (
-          <a
-            key={ticket.url}
-            href={ticket.url}
-            onClick={(e) => {
-              // Off, or opening in a new tab: let the plain link work.
-              if (!onsite || e.metaKey || e.ctrlKey || e.shiftKey) return;
-              e.preventDefault();
-              setBuying(ticket);
-            }}
-            className="flex h-16 items-center justify-between gap-3 whitespace-nowrap rounded-full px-6 text-lg font-bold"
-            style={{ background: v3colors.white, color: v3colors.royal }}
-          >
-            <span>{ticket.label}</span>
-            <span>{ticket.price}</span>
-          </a>
-        ))}
-      </div>
+      {ticketButtons}
       <p className="mt-3 text-sm" style={{ color: '#AEB9D6' }}>
         Your name goes on the list at the door.
       </p>
+
+      <Section title="Good to know">
+        <dl className="divide-y divide-white/15">
+          {NYE_SHOW.facts.map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-6 py-2.5">
+              <dt>{label}</dt>
+              <dd className="text-right font-bold" style={{ color: v3colors.white }}>
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-2">Laugh first, then you still have hours to go before midnight.</p>
+      </Section>
+
+      <Section title="Who's on stage">
+        {NYE_SHOW.comics.map((comic) => (
+          <div key={comic.handle} className="mb-5">
+            <h3 className="text-lg font-bold" style={{ color: v3colors.white }}>
+              {comic.name}
+            </h3>
+            <p className="mt-1">{comic.bio}</p>
+            <a
+              href={`https://www.instagram.com/${comic.handle}/`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-block py-2 font-bold underline"
+              style={{ color: v3colors.sky }}
+            >
+              @{comic.handle} on Instagram
+            </a>
+          </div>
+        ))}
+        <h3 className="text-lg font-bold" style={{ color: v3colors.white }}>
+          &amp; friends
+        </h3>
+        <p className="mt-1">A few surprise guests from the Jewish comedy scene.</p>
+      </Section>
+
+      <Section title="Getting there on New Year's Eve">
+        <p>
+          <b style={{ color: v3colors.white }}>Take the train.</b> The club is on 54th St between
+          Broadway and 8th Ave. Closest stops: 50 St (C, E), 7 Av (B, D, E), 57 St-7 Av (N, Q, R, W)
+          and 59 St-Columbus Circle (A, B, C, D, 1).
+        </p>
+        <p className="mt-3">
+          <b style={{ color: v3colors.white }}>Driving?</b> Don't count on parking near the club. In
+          past years the city closed streets from about 34th to 59th St between 6th and 8th Ave, and
+          garages inside that area stopped taking cars at 11 AM. Book a garage well outside it, like
+          the Upper West Side, and take the train or walk from there. Cars left on closed streets get
+          towed.
+        </p>
+        <p className="mt-3">
+          <b style={{ color: v3colors.white }}>Leave extra time.</b> Come from the 8th Ave side and
+          keep your ticket receipt on your phone, in case police ask where you're headed. Check{' '}
+          <a
+            href="https://www.nyc.gov"
+            target="_blank"
+            rel="noreferrer"
+            className="underline"
+            style={{ color: v3colors.sky }}
+          >
+            nyc.gov
+          </a>{' '}
+          that day for this year's closures.
+        </p>
+      </Section>
+
+      <div className="mt-10">{ticketButtons}</div>
 
       {buying && (
         <NyeCheckoutPopup
