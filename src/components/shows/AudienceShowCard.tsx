@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ interface AudienceShowCardProps {
 }
 
 export function AudienceShowCard({ show, onClick }: AudienceShowCardProps) {
+  const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const showDate = parseISO(show.show_date);
   const formattedDate = format(showDate, 'EEE, MMM d');
@@ -175,10 +177,8 @@ export function AudienceShowCard({ show, onClick }: AudienceShowCardProps) {
                 size="sm" 
                 onClick={(e) => {
                   e.stopPropagation();
-                  toast({
-                    title: "LaughPass",
-                    description: "Subscribe for $20/month and get 2 comedy show tickets every month. Coming soon!",
-                  });
+                  // LaughPass is live: send them to the plans page.
+                  navigate("/showtn");
                 }}
                 className="text-[10px] h-6 px-1.5 bg-foreground text-background hover:bg-foreground/90"
               >

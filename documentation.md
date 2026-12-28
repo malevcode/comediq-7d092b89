@@ -5421,3 +5421,10 @@ Host @kanseicomedy said the show ended and asked for the listing to be deleted. 
 
 ### Summarize
 - Hosts can end a mic themselves. /cancelled shows Ended and a map. Both pages link to each other.
+
+## 2026-12-28: LaughPass buttons go to the real plans page
+
+The LaughPass buttons on the show cards in the Laugh tab (`/laugh`) used to pop up "Subscribe for $20/month and get 2 comedy show tickets every month. Coming soon!". LaughPass is live, and that price was wrong. They now open `/showtn`, the LaughPass plans page. The files are `FeaturedShowHero.tsx` (the big top card) and `AudienceShowCard.tsx` (each smaller card).
+
+### Summarize
+- Dead "coming soon" LaughPass buttons now open the real plans page. Click-tested on both buttons.
