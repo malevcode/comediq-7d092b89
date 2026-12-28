@@ -1,6 +1,10 @@
 # Host DMs for mics missing from Comediq (Eye Candy Winter '26 list)
 
-Send from @comediqapp. Details come from Eye Candy's list, so each DM asks the host to confirm before we add it. Host handles are not in our data, so find each one on the venue's or the mic's Instagram first. When a host replies, add the mic with the naming rule: start time first, and 90 minutes unless they say it's an hour.
+**The tracker is `docs/ingest/eyecandy-mic-import-tracker.xlsx`.** It holds these DMs ready to copy, plus host contacts, confirmation status and an import-ready flag. Send from @comediqapp. Details come from Eye Candy's list, so each DM asks the host to confirm before we add it. Host handles are not in our data, so find each one on the venue's or the mic's Instagram first. When a host replies, add the mic with the naming rule: start time first, and 90 minutes unless they say it's an hour.
+
+Every DM ends with: "You can also take signups right on Comediq: comediq.com/host/start. Comics grab a spot and you get the list."
+
+**Follow-up after they confirm:** "Amazing, you're on the map. What's the best email and number for you? We only use them to check the mic is still running, so comics never show up to a dead room. And if you want, comediq.com/host/start sets up Comediq signups in two minutes."
 
 ## Not on Comediq at all
 
