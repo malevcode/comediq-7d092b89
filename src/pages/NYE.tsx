@@ -35,8 +35,8 @@ const NYE_SHOW = {
   mapUrl: 'https://maps.google.com/?q=Grisly+Pear+Midtown+243+W+54th+St+New+York',
   flyer: '/events/nye-2026-poster-v2.jpg',
   /** Instagram handles without the @. A blank one shows the name with no link. */
-  adamInstagram: 'malevcomedy',
-  doviInstagram: '',
+  adamInstagram: 'adammalev',
+  doviInstagram: 'dovineuburger',
   details: ['Doors 6:30 PM', 'Show 7:00 PM to 8:30 PM', '2 drink minimum'],
   tickets: [
     {
@@ -160,7 +160,7 @@ export default function NYE() {
           Meet &amp; greet:
         </span>{' '}
         a professional photographer will be there, so meet &amp; greet ticket holders can get pictures
-        with Dovi and Adam after the show.
+        with Dovi and Adam after the show!
       </p>
 
       <div className="mt-6 flex flex-col gap-3">
