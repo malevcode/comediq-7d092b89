@@ -5337,3 +5337,22 @@ up by day, price, promo code and how people found us. Nothing is saved or change
 ### Summarize
 Built one admin page for ticket sales across both Stripe accounts, and wrote down every
 ticketing problem, its fix and what prevents it next time.
+
+## 2026-12-28: Eye Candy host DMs
+
+Drafted Instagram DMs for the 10 mics missing from Comediq: `docs/ingest/eyecandy-host-dms.md`. Send them from @comediqapp. Each asks the host to confirm day, time and signup before we add the mic.
+
+### Summarize
+- 10 DMs drafted. Host handles still need looking up, since they are not in our data.
+
+## 2026-12-28: Eye Candy import tracker spreadsheet
+
+**File:** `docs/ingest/eyecandy-mic-import-tracker.xlsx`, 3 tabs:
+- **How To Use:** what to fill in, the steps for each mic, a follow-up DM that asks for email and phone and pitches Comediq signups, an example row, and progress counts that update themselves.
+- **New Mics:** the 10 mics to chase. Each row has the day, time, venue, proposed Comediq name (start time first), what Comediq has now and a ready-to-send first DM. Yellow columns are for you: host IG, email, phone, DM date, replied, confirmed, signup method, using Comediq signup. "Ready to import" turns READY once a host IG is in and the day and time are confirmed.
+- **Fix Existing:** 15 mics already on Comediq that are switched off, or whose time or venue differs from Eye Candy.
+
+**Rule:** nothing is imported until it says READY. Eye Candy is a secondary source.
+
+### Summarize
+- Tracker built. Next step: find host handles and send the DMs.
