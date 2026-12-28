@@ -1479,7 +1479,7 @@
   ],
   "new_mics": [
     {
-      "note": "New mic: GIRL DINNER, Tuesdays at Comedy Village",
+      "note": "New mic: GIRL DINNER, Tuesdays at Comedy Village | Adam, 12/28/26: updated in place from the @womenstandupnyc post (hosts, Instagram, online signup via bio link, women + LGBTQ+). This entry is re-applied after edits, so it must carry the same values as the edit for 02a39897.",
       "row": {
         "open_mic": "Girl Dinner",
         "day": "Tuesday",
@@ -1490,17 +1490,19 @@
         "borough": "Manhattan",
         "neighborhood": "Hell's Kitchen",
         "venue_type": "Comedy Club",
-        "cost": "$5",
+        "cost": "$5 for 5 minutes + 3 minutes of feedback",
         "stage_time": "5 minutes + 3 minutes feedback",
-        "sign_up_instructions": "Sign up 7PM, show starts 7:30PM.",
+        "sign_up_instructions": "Sign up online via the link in @womenstandupnyc's Instagram bio. Sign-up 7PM, show starts 7:30PM.",
         "city": "New York",
         "status": "trial",
         "frequency": "weekly",
-        "signup_method": "in_person",
+        "signup_method": "online",
         "signup_enabled": false,
         "slots_enabled": false,
         "slot_duration_minutes": 5,
-        "other_rules": ""
+        "other_rules": "An in-person mic for women and LGBTQ+ comics, run by Women Stand Up NYC (@womenstandupnyc).",
+        "hosts_organizers": "@leohnaw and @renee.saisquoi",
+        "changes_updates": "@womenstandupnyc"
       }
     },
     {
