@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import NyeCheckoutPopup from '@/components/NyeCheckoutPopup';
 import NyePremiumOptIn from '@/components/NyePremiumOptIn';
 import SEO from '@/components/SEO';
 import { v3colors } from '@/theme/v3';
@@ -24,6 +26,12 @@ import { v3colors } from '@/theme/v3';
 /** Public TestFlight link for the Comediq iPhone beta. The button hides while empty. */
 const APP_TEST_LINK = '';
 
+/**
+ * On-site checkout (a pop-up instead of Stripe's page). While false, only
+ * /NYE?onsite=1 uses it, so it can be tested without touching live sales.
+ */
+const ONSITE_CHECKOUT_LIVE = false;
+
 const CHECKOUT_BASE = `${
   import.meta.env.VITE_SUPABASE_URL || 'https://wwqoztrqprqksdubjwgj.supabase.co'
 }/functions/v1/nye-checkout`;
@@ -36,11 +44,13 @@ const NYE_SHOW = {
   flyer: '/events/nye-2026.jpg',
   tickets: [
     {
+      tier: 'ga',
       label: 'General admission',
       price: '$40',
       url: `${CHECKOUT_BASE}?tier=ga`,
     },
     {
+      tier: 'mg',
       label: 'Ticket + meet & greet',
       price: '$65',
       url: `${CHECKOUT_BASE}?tier=mg`,
@@ -49,9 +59,11 @@ const NYE_SHOW = {
 };
 
 export default function NYE() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const paid = params.get('paid');
   const sessionId = params.get('session_id');
+  const onsite = ONSITE_CHECKOUT_LIVE || params.get('onsite') === '1';
+  const [buying, setBuying] = useState<(typeof NYE_SHOW.tickets)[number] | null>(null);
 
   return (
     <div className="mx-auto max-w-xl px-5 pb-16 pt-8 font-dmsans">
@@ -131,6 +143,12 @@ export default function NYE() {
           <a
             key={ticket.url}
             href={ticket.url}
+            onClick={(e) => {
+              // Off, or opening in a new tab: let the plain link work.
+              if (!onsite || e.metaKey || e.ctrlKey || e.shiftKey) return;
+              e.preventDefault();
+              setBuying(ticket);
+            }}
             className="flex h-16 items-center justify-between gap-3 whitespace-nowrap rounded-full px-6 text-lg font-bold"
             style={{ background: v3colors.white, color: v3colors.royal }}
           >
@@ -142,6 +160,21 @@ export default function NYE() {
       <p className="mt-3 text-sm" style={{ color: '#AEB9D6' }}>
         Your name goes on the list at the door.
       </p>
+
+      {buying && (
+        <NyeCheckoutPopup
+          tier={buying.tier}
+          fallbackUrl={buying.url}
+          onClose={() => setBuying(null)}
+          onPaid={(paidSession) => {
+            // Same address Stripe's page returns to, so the box below the flyer
+            // and the Premium opt-in work the same either way.
+            setBuying(null);
+            setParams({ paid: buying.tier, session_id: paidSession });
+            window.scrollTo(0, 0);
+          }}
+        />
+      )}
     </div>
   );
 }

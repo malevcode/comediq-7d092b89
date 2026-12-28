@@ -5356,3 +5356,28 @@ Drafted Instagram DMs for the 10 mics missing from Comediq: `docs/ingest/eyecand
 
 ### Summarize
 - Tracker built. Next step: find host handles and send the DMs.
+
+## 2026-12-28: NYE checkout in a pop-up (built, switched off)
+
+**What it is:** a way to buy NYE tickets without leaving Comediq, like Posh or Partiful. Tap a ticket and Stripe's payment form slides up on top of /NYE. **It is off for everyone right now.** Only `comediq.com/NYE?onsite=1` uses it. The normal buttons still go to Stripe's page.
+
+**How it works, like you're 10:**
+1. You tap a ticket. The page asks a small server helper, `nye-checkout-embed`, to start an order.
+2. The helper hands back a one-time ticket number for that order, and Stripe draws its payment form inside our pop-up. The card boxes belong to Stripe, so Comediq never sees card numbers.
+3. You pay. The pop-up closes and "You're on the list!" shows, at the same `/NYE?paid=ga&session_id=...` address as before. So the Premium offer, ticket emails and sales dashboard work the same.
+4. If the pop-up can't load (error, blocked, or 12 seconds pass), you're sent to the old Stripe page instead.
+
+**Files:** `src/components/NyeCheckoutPopup.tsx`, `supabase/functions/nye-checkout-embed/index.ts`, and the `ONSITE_CHECKOUT_LIVE` switch in `src/pages/NYE.tsx`. The old `nye-checkout` helper is untouched.
+
+**To turn it on:**
+1. Add the `STRIPE_PUBLISHABLE_KEY` secret in Supabase (Comediq's `pk_live_...`, from the same Stripe account as `STRIPE_SECRET_KEY`).
+2. Buy a test ticket at `/NYE?onsite=1`, then refund it.
+3. Set `ONSITE_CHECKOUT_LIVE = true` and publish in Lovable.
+
+**Good to know:**
+- Ticket names and prices live in both helpers. Change one, change the other.
+- Apple Pay in the pop-up needs comediq.com registered in Stripe (Settings, Payment method domains).
+- Klarna and Cash App need to leave the page, so the pop-up doesn't offer them. The "Trouble paying?" link goes to the Stripe page.
+
+### Summarize
+- Pop-up checkout is built and off by default. Live ticket links did not change.
