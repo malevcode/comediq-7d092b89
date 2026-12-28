@@ -44,6 +44,7 @@ const AdminGrowth = lazy(() => import("./pages/admin/AdminGrowth"));
 const AdminMapPlacements = lazy(() => import("./pages/admin/AdminMapPlacements"));
 // The host contact directory, and the form a host fills in from a DM link.
 const AdminHostData = lazy(() => import("./pages/admin/AdminHostData"));
+const AdminTickets = lazy(() => import("./pages/admin/AdminTickets"));
 const ConfirmHosts = lazy(() => import("./pages/confirm/ConfirmHosts"));
 const HostAnswer = lazy(() => import("./pages/confirm/HostAnswer"));
 const HostConfirmHome = lazy(() => import("./pages/confirm/HostConfirmHome"));
@@ -413,6 +414,7 @@ function AppShell() {
             <Route path="/admin/growth" element={<AdminGrowth />} />
             <Route path="/admin/map-placements" element={<AdminMapPlacements />} />
             <Route path="/admin/host-data" element={<AdminHostData />} />
+            <Route path="/admin/tickets" element={<AdminTickets />} />
             {/* Anyone signed in can message a host and log the answer. */}
             <Route path="/adminconfirm" element={<ConfirmHosts />} />
             {/* The link in a host's DM. No sign-in: the code is the key. */}

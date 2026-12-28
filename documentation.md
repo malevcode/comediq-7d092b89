@@ -5317,6 +5317,27 @@ Signups from either site land in the same place. No backend changes.
 - The add-a-mic form fits the screen with no overlapping words.
 - The site points to @comediqapp on Instagram.
 
+## 2026-12-28: Ticket sales dashboard (/admin/tickets) and ticketing issue log
+
+**How it works (simple version).** Stripe is the cash register. Comediq and NiceStrangers
+each have their own register. When you open comediq.com/admin/tickets, the page asks a
+small server helper (`supabase/functions/ticket-sales`) to read both registers. The helper
+first checks that you are an admin, then sends back one list of orders. The page adds them
+up by day, price, promo code and how people found us. Nothing is saved or changed.
+
+- Comediq sales use the existing `STRIPE_SECRET_KEY` secret.
+- NiceStrangers sales need a `STRIPE_KEY_NICESTRANGERS` secret (read-only restricted key).
+  Until it is added, the page says so.
+- Only `paid` and `free` orders count in totals. Holds, releases and refunds are listed only.
+- "How they found us" shows "not asked" when Stripe has no answer for an order.
+- Admin here means the `admin` row in `user_roles`, not `profiles.isadmin`.
+
+**Ticketing issue log** (both sites): `TICKETING_LOG.md` in the private nicestrangers repo.
+
+### Summarize
+Built one admin page for ticket sales across both Stripe accounts, and wrote down every
+ticketing problem, its fix and what prevents it next time.
+
 ## 2026-12-28: Eye Candy host DMs
 
 Drafted Instagram DMs for the 10 mics missing from Comediq: `docs/ingest/eyecandy-host-dms.md`. Send them from @comediqapp. Each asks the host to confirm day, time and signup before we add the mic.

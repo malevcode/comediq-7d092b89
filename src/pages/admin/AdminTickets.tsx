@@ -1,0 +1,148 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+
+import SEO from '@/components/SEO';
+import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
+
+/** Ticket sales from both Stripe accounts. Data comes from the ticket-sales edge function. */
+
+interface Order {
+  id: string;
+  brand: string;
+  created: number;
+  event: string;
+  name: string;
+  email: string;
+  tickets: number;
+  paid: number;
+  status: string;
+  promo: string;
+  found: string;
+}
+
+const day = (o: Order) =>
+  new Date(o.created * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+const money = (n: number) => `$${n.toFixed(2)}`;
+const COLUMNS = ['Day', 'Brand', 'Event', 'Name', 'Email', 'Tickets', 'Paid', 'Status', 'Promo', 'Found us'];
+const cells = (o: Order) => [
+  day(o), o.brand, o.event, o.name, o.email, o.tickets, money(o.paid), o.status, o.promo, o.found,
+];
+
+// A leading = + - @ would run as a formula when the file is opened in a spreadsheet.
+const csvCell = (v: unknown) => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+
+function downloadCsv(rows: Order[]) {
+  const text = [COLUMNS, ...rows.map(cells)].map((r) => r.map(csvCell).join(',')).join('\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  link.download = 'ticket-sales.csv';
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function Breakdown({ title, rows, group }: { title: string; rows: Order[]; group: (o: Order) => string }) {
+  const totals = new Map<string, { buyers: Set<string>; tickets: number; paid: number }>();
+  for (const o of rows) {
+    const key = group(o);
+    const t = totals.get(key) ?? { buyers: new Set<string>(), tickets: 0, paid: 0 };
+    t.buyers.add(o.email.toLowerCase() || o.id);
+    t.tickets += o.tickets;
+    t.paid += o.paid;
+    totals.set(key, t);
+  }
+  return (
+    <section className="mb-6">
+      <h2 className="font-bold mb-1">{title}</h2>
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="text-left border-b border-blue-200">
+            <th>{title.replace('By ', '')}</th><th>Buyers</th><th>Tickets</th><th>Money</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[...totals].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([key, t]) => (
+            <tr key={key} className="border-b border-blue-100">
+              <td>{key}</td><td>{t.buyers.size}</td><td>{t.tickets}</td><td>{money(t.paid)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+export default function AdminTickets() {
+  const { isAdmin } = useAuth();
+  const [event, setEvent] = useState('all');
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['ticketSales'],
+    enabled: isAdmin,
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke('ticket-sales');
+      if (error) throw error;
+      return data as { orders: Order[]; problems: string[] };
+    },
+  });
+
+  if (!isAdmin) return <div className="p-8">Not authorized. You are not an admin.</div>;
+
+  const all = data?.orders ?? [];
+  const label = (o: Order) => `${o.brand}: ${o.event}`;
+  const events = [...new Set(all.map(label))];
+  const visible = all.filter((o) => event === 'all' || label(o) === event);
+  // Holds, releases and refunds are not sales, so only these are counted.
+  const sold = visible.filter((o) => o.status === 'paid' || o.status === 'free');
+
+  return (
+    <main className="min-h-screen bg-white text-blue-950 p-4 pb-24">
+      <SEO title="Ticket sales" description="Admin ticket sales" noindex />
+      <h1 className="text-2xl font-black mb-3">Ticket sales</h1>
+      {isLoading && <p>Loading from Stripe...</p>}
+      {error && <p>Could not load sales: {(error as Error).message}</p>}
+      {data?.problems.map((p) => <p key={p} className="mb-2 font-bold">{p}</p>)}
+
+      <div className="flex gap-2 mb-4">
+        <select
+          value={event}
+          onChange={(e) => setEvent(e.target.value)}
+          className="flex-1 min-w-0 border border-blue-300 rounded p-2 bg-white text-blue-950"
+        >
+          <option value="all">Every event</option>
+          {events.map((e) => <option key={e} value={e}>{e}</option>)}
+        </select>
+        <button onClick={() => downloadCsv(visible)} className="rounded bg-blue-700 text-white px-3 font-bold">
+          CSV
+        </button>
+      </div>
+
+      <p className="text-lg font-bold mb-4">
+        {sold.reduce((n, o) => n + o.tickets, 0)} tickets, {money(sold.reduce((n, o) => n + o.paid, 0))} before Stripe fees
+      </p>
+
+      <Breakdown title="By day" rows={sold} group={day} />
+      <Breakdown title="By price per ticket" rows={sold} group={(o) => money(o.paid / o.tickets)} />
+      <Breakdown title="By promo code" rows={sold} group={(o) => o.promo || 'none'} />
+      <Breakdown title="By how they found us" rows={sold} group={(o) => o.found || 'not asked'} />
+
+      <h2 className="font-bold mb-1">Every order</h2>
+      <div className="overflow-x-auto">
+        <table className="text-sm whitespace-nowrap">
+          <thead>
+            <tr className="text-left border-b border-blue-200">
+              {COLUMNS.map((c) => <th key={c} className="pr-3">{c}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((o) => (
+              <tr key={o.id} className="border-b border-blue-100">
+                {cells(o).map((v, i) => <td key={i} className="pr-3">{v}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  );
+}
