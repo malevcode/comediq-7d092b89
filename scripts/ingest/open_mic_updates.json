@@ -1385,6 +1385,18 @@
       "set": {
         "open_mic": "Ladies Stand Up (Men Sit Down)"
       }
+    },
+    {
+      "unique_identifier": "02a39897-a1ab-4666-8231-666141c82fdd",
+      "note": "Girl Dinner (Tue 7:30 PM, Comedy Village). Adam, 12/28/26, screenshot of the @womenstandupnyc Instagram post (collab with @comedyvillagenyc), posted August 12: flyer 'GIRL DINNER open mic. Tuesdays @ Comedy Village, 352 W 44th St. 7 PM Sign up, 7:30 Start. $5 = 5 minutes + 3 minutes feedback.' Caption: 'in person women and LGBTQ+ mic @comedyvillagenyc on Tuesdays. Signup via the link in our bio, hosted by @leohnaw and @renee.saisquoi'. Time, cost and stage time already matched, so they are untouched. Adds hosts, Instagram, the online signup and who the mic is for. Not marked verified: the post is from August, not a fresh confirmation.",
+      "set": {
+        "hosts_organizers": "@leohnaw and @renee.saisquoi",
+        "changes_updates": "@womenstandupnyc",
+        "sign_up_instructions": "Sign up online via the link in @womenstandupnyc's Instagram bio. Sign-up 7PM, show starts 7:30PM.",
+        "signup_method": "online",
+        "cost": "$5 for 5 minutes + 3 minutes of feedback",
+        "other_rules": "An in-person mic for women and LGBTQ+ comics, run by Women Stand Up NYC (@womenstandupnyc)."
+      }
     }
   ],
   "removals": [

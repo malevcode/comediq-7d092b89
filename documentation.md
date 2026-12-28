@@ -5428,3 +5428,16 @@ The LaughPass buttons on the show cards in the Laugh tab (`/laugh`) used to pop 
 
 ### Summarize
 - Dead "coming soon" LaughPass buttons now open the real plans page. Click-tested on both buttons.
+
+## 2026-12-28: Girl Dinner listing filled in
+
+From Women Stand Up NYC's Instagram post (Aug 12), the Girl Dinner mic (Tuesdays 7:30 PM, Comedy Village) now has:
+- **Hosts:** @leohnaw and @renee.saisquoi.
+- **Instagram:** @womenstandupnyc.
+- **Signup:** online, through the link in their bio (7 PM signup).
+- **Who it's for:** a women and LGBTQ+ mic.
+
+Time and price already matched the flyer. It isn't marked verified, because the post is months old.
+
+### Summarize
+- Girl Dinner listing completed from the host's flyer.
