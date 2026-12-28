@@ -5477,7 +5477,7 @@ The Friday NYCC Midtown "Secret Mic" is a different account (@lucianobunny), so 
 ## 2026-12-28: NYE page show details
 
 /NYE (`src/pages/NYE.tsx`) now covers:
-- A hype paragraph: steps from Times Square, co-headliners Dovi Neuberger and Adam Malev, and special guests from Dovi's Comedy Jewniverse.
+- A hype paragraph: steps from Times Square, Dovi Neuberger and Adam Malev, and special guests from Dovi's Comedy Jewniverse.
 - Doors 6:30 PM, show 7:00 to 8:30 PM, and the 2 drink minimum. These live in the `details` list in `NYE_SHOW`.
 - A meet & greet note: a professional photographer takes pictures with Dovi and Adam after the show.
 
@@ -5485,3 +5485,4 @@ The Friday NYCC Midtown "Secret Mic" is a different account (@lucianobunny), so 
 
 ### Summarize
 - The NYE page now has the logistics, the headliners and the photographer perk. Dovi's IG link is waiting on his handle.
+- 2026-12-28 follow-up: dropped the word "Co-headliners" from the NYE page at Adam's request.
