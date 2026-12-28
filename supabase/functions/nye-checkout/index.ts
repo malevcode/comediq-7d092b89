@@ -23,13 +23,13 @@ const WHERE = 'New Year\'s Eve, Thu 12/31/26, 7 PM (arrive by 6:45) at the Grisl
 
 const TIERS: Record<string, { name: string; cents: number; base: string; fee: string }> = {
   ga: {
-    name: 'NYE: Neuberger, Malev, & Friends: General Admission ($40 + $4 processing fee)',
+    name: 'NYE: Neuburger, Malev, & Friends: General Admission ($40 + $4 processing fee)',
     cents: 4400,
     base: '$40',
     fee: '$4',
   },
   mg: {
-    name: 'NYE: Neuberger, Malev, & Friends: Ticket + Meet & Greet ($65 + $6.50 processing fee)',
+    name: 'NYE: Neuburger, Malev, & Friends: Ticket + Meet & Greet ($65 + $6.50 processing fee)',
     cents: 7150,
     base: '$65',
     fee: '$6.50',

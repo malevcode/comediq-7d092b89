@@ -25,7 +25,7 @@ const siteUrl = Deno.env.get('SITE_URL') ?? 'https://comediq.com'
 
 const EVENT = 'nye-2026-grisly-pear'
 const RECEIPT_DETAILS =
-  "NYE: Neuberger, Malev, & Friends. Thu 12/31/26, 7 PM (arrive by 6:45) at the Grisly Pear Midtown, 243 W 54th St. 21+, 2 drink/item minimum per guest. Give your name at the door."
+  "NYE: Neuburger, Malev, & Friends. Thu 12/31/26, 7 PM (arrive by 6:45) at the Grisly Pear Midtown, 243 W 54th St. 21+, 2 drink/item minimum per guest. Give your name at the door."
 const TIER_LABEL: Record<string, string> = {
   ga: 'General admission',
   mg: 'Ticket + meet & greet',
@@ -36,9 +36,9 @@ const esc = (s: string) =>
 
 function emailHtml(o: { name: string; tier: string; qty: number; total: string; link: string }) {
   return `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:520px;margin:0 auto;color:#111">
-  <img src="${siteUrl}/events/nye-2026-poster.jpg" alt="Neuberger, Malev, &amp; Friends NYE poster" width="520" style="width:100%;border-radius:16px" />
+  <img src="${siteUrl}/events/nye-2026-poster-v2.jpg" alt="Neuburger, Malev, &amp; Friends NYE poster" width="520" style="width:100%;border-radius:16px" />
   <h1 style="font-size:24px;margin:20px 0 8px">You're on the list!</h1>
-  <p style="font-size:16px;line-height:1.5;margin:0 0 16px">Thanks for getting tickets to <b>Neuberger, Malev, &amp; Friends</b>, our Times Square New Year's Eve comedy show.</p>
+  <p style="font-size:16px;line-height:1.5;margin:0 0 16px">Thanks for getting tickets to <b>Neuburger, Malev, &amp; Friends</b>, our Times Square New Year's Eve comedy show.</p>
   <table style="font-size:16px;line-height:1.6;border-collapse:collapse">
     <tr><td style="padding-right:16px;color:#555">When</td><td>New Year's Eve, Thursday, Dec 31, 2026, 7 PM (arrive by 6:45 PM)</td></tr>
     <tr><td style="padding-right:16px;color:#555">Where</td><td>The Grisly Pear Midtown, 243 W 54th St, New York</td></tr>
@@ -96,7 +96,7 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           from: fromEmail,
           to: email,
-          subject: "You're on the list: NYE with Neuberger, Malev, & Friends",
+          subject: "You're on the list: NYE with Neuburger, Malev, & Friends",
           html: emailHtml({ name: doorName, tier: TIER_LABEL[tierKey] ?? tierKey, qty, total, link }),
         }),
       })

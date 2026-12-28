@@ -22,9 +22,9 @@ const IMAGE = `${ORIGIN}/comediq_logo.jpg`;
 // NYE show: link previews (iMessage, Instagram, etc.) show the show poster
 // instead of the Comediq logo. Both casings, since the flyer says /NYE.
 const NYE_PREVIEW = {
-  title: "Neuberger, Malev, & Friends: Times Square NYE Comedy",
-  description: "New Year's Eve stand-up with Dovi Neuberger, Adam Malev, & friends at the Grisly Pear Midtown, 12/31/26. Tickets from $40.",
-  image: `${ORIGIN}/events/nye-2026-poster.jpg`,
+  title: "Neuburger, Malev, & Friends: Times Square NYE Comedy",
+  description: "New Year's Eve stand-up with Dovi Neuburger, Adam Malev, & friends at the Grisly Pear Midtown, 12/31/26. Tickets from $40.",
+  image: `${ORIGIN}/events/nye-2026-poster-v2.jpg`,
   imageWidth: 1080,
   imageHeight: 1350,
   canonical: "/NYE",
