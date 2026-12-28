@@ -343,8 +343,10 @@ const MicDetailModal = ({ mic, onClose, onAddToSchedule }: MicDetailModalProps) 
     "flex h-8 w-8 items-center justify-center rounded-full bg-[#07111f]/[0.06] text-[#07111f]/70 transition hover:bg-[#07111f]/10 dark:bg-white/10 dark:text-white/70 dark:hover:bg-white/20";
   const pill =
     "inline-flex items-center gap-1.5 rounded-full border border-[#07111f]/15 px-3 py-1.5 text-[13px] font-semibold transition hover:bg-[#07111f]/[0.06] dark:border-white/20 dark:hover:bg-white/10";
-  const tripleBtn =
-    "flex flex-col items-center gap-1 rounded-xl border border-[#07111f]/15 px-1 py-2.5 text-[13px] font-semibold leading-tight transition hover:bg-[#07111f]/[0.06] dark:border-white/15 dark:hover:bg-white/10";
+  // Every action button shares one shape, so the two rows line up.
+  const actionShape =
+    "flex h-12 w-full items-center justify-center gap-2 rounded-xl border px-3 text-[14px] font-semibold transition";
+  const quietBtn = `${actionShape} border-[#07111f]/15 bg-transparent text-[#07111f] hover:bg-[#07111f]/[0.06] hover:text-[#07111f] dark:border-white/20 dark:text-white dark:hover:bg-white/10 dark:hover:text-white`;
 
   const facts = [
     { icon: <Clock className="h-3.5 w-3.5" aria-hidden="true" />, text: stageTimeShort },
@@ -469,34 +471,31 @@ const MicDetailModal = ({ mic, onClose, onAddToSchedule }: MicDetailModalProps) 
             </div>
           )}
 
-          {/* 6. One primary action, then three small ones. */}
-          <button
-            type="button"
-            onClick={primaryAction}
-            className="w-full rounded-full py-3 text-[15px] font-bold text-white"
-            style={{ background: BLUE }}
-          >
-            {primaryLabel}
-          </button>
-
-          <div className="mt-2 grid grid-cols-3 gap-2">
+          {/* 6. The primary action and check-in, then the two small ones. */}
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={primaryAction}
+              className={`${actionShape} text-white hover:opacity-90`}
+              style={{ background: BLUE, borderColor: BLUE }}
+            >
+              {primaryLabel}
+            </button>
             {user ? (
               // Signed in: the real check-in, which knows the window and the
               // distance rules. It brings its own button.
-              <div className="flex items-center justify-center">
-                <WentUpToggle mic={mic} />
-              </div>
+              <WentUpToggle mic={mic} className={quietBtn} />
             ) : (
-              <button type="button" onClick={() => navigate("/auth")} className={tripleBtn}>
+              <button type="button" onClick={() => navigate("/auth")} className={quietBtn}>
                 <MapPin className="h-4 w-4" aria-hidden="true" />
                 Went up
               </button>
             )}
-            <button type="button" onClick={openGoogleCalendar} className={tripleBtn}>
+            <button type="button" onClick={openGoogleCalendar} className={quietBtn}>
               <CalendarPlus className="h-4 w-4" aria-hidden="true" />
               Calendar
             </button>
-            <a href={mapUrl} target="_blank" rel="noopener noreferrer" className={tripleBtn}>
+            <a href={mapUrl} target="_blank" rel="noopener noreferrer" className={quietBtn}>
               <Navigation className="h-4 w-4" aria-hidden="true" />
               Directions
             </a>

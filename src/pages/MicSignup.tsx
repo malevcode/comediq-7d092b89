@@ -36,6 +36,13 @@ const isLiveSheet = (e: { is_active?: boolean; event_date?: unknown }) =>
 const glassCardClass = "border-0 bg-white/40 text-[#07111f] shadow-[0_18px_60px_rgba(4,20,55,0.18)] backdrop-blur-xl transition-all duration-300 dark:bg-[#07111f]/60 dark:text-white dark:shadow-[0_18px_60px_rgba(4,20,55,0.34)]";
 const glassPanelClass = "rounded-lg border-0 bg-white/30 p-4 text-[#07111f] shadow-[0_10px_30px_rgba(2,10,30,0.12)] backdrop-blur-xl dark:bg-[#07111f]/50 dark:text-white dark:shadow-[0_10px_30px_rgba(2,10,30,0.22)]";
 
+/** "Friday, January 1 at 12:00 PM", always New York time. */
+const formatOpensAt = (opensAt: Date) => {
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    opensAt.toLocaleString('en-US', { timeZone: 'America/New_York', ...options });
+  return `${part({ weekday: 'long', month: 'long', day: 'numeric' })} at ${part({ hour: 'numeric', minute: '2-digit' })}`;
+};
+
 interface SignupSheetProps {
   event: any;
   micId: string;
@@ -70,6 +77,19 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
   const currentUserSignup = user
     ? confirmedSignups.find((signup: any) => signup.user_id === user.id)
     : null;
+  // Some mics open signup at a set time. The database refuses anyone early
+  // except the mic's admins, so the form says when instead of failing.
+  const opensAt = event.signup_opens_at ? new Date(event.signup_opens_at) : null;
+  const [now, setNow] = useState(() => Date.now());
+  const isBeforeOpen = !!opensAt && opensAt.getTime() > now;
+  const notOpenYet = isBeforeOpen && !isMicAdmin;
+  useEffect(() => {
+    // Unlocks the form by itself for people waiting on the page.
+    if (!isBeforeOpen) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [isBeforeOpen]);
+  const formDisabled = isFull || notOpenYet || !!currentUserSignup;
   const refreshSignupData = () => {
     queryClient.invalidateQueries({ queryKey: ['eventSignups', event.id] });
     queryClient.invalidateQueries({ queryKey: ['eventLineup', event.id] });
@@ -213,7 +233,7 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
             <p className="text-sm text-[#07111f]/60 dark:text-white/60">Loading signups...</p>
           ) : confirmedSignups.length === 0 ? (
             <div className={`${glassPanelClass} border border-dashed border-[#07111f]/10 text-sm dark:border-white/10`}>
-              No signups yet. Be the first on the list.
+              {notOpenYet ? 'No signups yet.' : 'No signups yet. Be the first on the list.'}
             </div>
           ) : lineupByCheckin && lineup ? (
             <div className="space-y-2">
@@ -316,6 +336,11 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
             <UserPlus className="h-4 w-4 text-[#1a5fb4]" />
             <h3 className="font-semibold text-[#07111f] dark:text-white">Join the signup sheet</h3>
           </div>
+          {notOpenYet && !currentUserSignup && (
+            <p className="mb-4 rounded-lg border border-[#1a5fb4]/30 bg-[#1a5fb4]/10 px-3 py-2 text-sm font-medium text-[#07111f] dark:text-white">
+              Signup opens {formatOpensAt(opensAt!)} New York time.
+            </p>
+          )}
           {!user ? (
             <div className="space-y-3">
               <p className="text-sm text-[#07111f]/60 dark:text-white/60">
@@ -339,7 +364,7 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="your name"
                   autoComplete="name"
-                  disabled={isFull || signupMutation.isPending || !!currentUserSignup}
+                  disabled={formDisabled || signupMutation.isPending}
                 />
               </div>
               <div>
@@ -351,22 +376,24 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="your phone number"
                   autoComplete="tel"
-                  disabled={isFull || signupMutation.isPending || !!currentUserSignup}
+                  disabled={formDisabled || signupMutation.isPending}
                 />
               </div>
               <Button
                 type="button"
                 className="w-full bg-[#1a5fb4] hover:bg-[#1550a0]"
-                disabled={isFull || signupMutation.isPending || !!currentUserSignup}
+                disabled={formDisabled || signupMutation.isPending}
                 onClick={handleSignUp}
               >
                 {isFull
                   ? 'Signup Full'
                   : currentUserSignup
                     ? 'You are signed up'
-                    : signupMutation.isPending
-                      ? 'Signing up...'
-                      : 'Sign Up'}
+                    : notOpenYet
+                      ? 'Not open yet'
+                      : signupMutation.isPending
+                        ? 'Signing up...'
+                        : 'Sign Up'}
               </Button>
               {currentUserSignup && (
                 <ArrivalCheckIn mic={mic} pickSlots myRow={myLineupRow} />
@@ -382,7 +409,7 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
 export default function MicSignup() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { data: mics, isLoading: micsLoading } = useOpenMics();
+  const { data: mics, isPending, isPlaceholderData } = useOpenMics();
   const { user } = useAuth();
   const { toast } = useToast();
   const [isCreatingEvent, setIsCreatingEvent] = useState(false);
@@ -390,6 +417,9 @@ export default function MicSignup() {
   const [sheetError, setSheetError] = useState<string | null>(null);
 
   const mic = mics?.find(m => generateVenueSlug(m) === slug);
+  // Only give up on finding the mic once the fresh list is in. Before that there is
+  // either no list yet or a saved copy that may predate this mic.
+  const micsLoading = isPending || (!mic && isPlaceholderData);
 
   const { data: events, isLoading: eventsLoading, refetch: refetchEvents } = useSignupEvents(mic?.uniqueIdentifier || '');
   const { data: currentUserHost } = useCurrentUserHostForMic(mic?.uniqueIdentifier || '', !!user);

@@ -5421,3 +5421,32 @@ Host @kanseicomedy said the show ended and asked for the listing to be deleted. 
 
 ### Summarize
 - Hosts can end a mic themselves. /cancelled shows Ended and a map. Both pages link to each other.
+
+## 2026-12-28: Crash Landing popup buttons and signup opening time
+
+**The mic popup (`src/components/MicDetailModal.tsx`).** The buttons are now two even rows of the same
+shape. Row 1: Sign up, with check-in ("Check-in closed", "I Went Up" or "Went Up") right next to it.
+Row 2: Calendar and Directions, half each. `WentUpToggle` takes a `className` so it can match its
+neighbours; anywhere that does not pass one looks the same as before. This is every mic's popup, not
+only Crash Landing's.
+
+**When signup opens.** Think of a store with its hours on the door. A mic can have two settings in
+`open_mics_historical`: `signup_opens_days_before` and `signup_opens_time` (New York time). Crash Landing
+is Monday, 3 days before at 12:00, so signup opens Friday at noon. Leave them empty and signup is open as
+soon as the sheet exists, like every other mic.
+
+- When a weekly sheet is made, the database works out the exact moment and saves it on the sheet as
+  `mic_signup_events.signup_opens_at`.
+- If someone tries before then, the database says no. The mic's admins can still add themselves.
+- The signup page (`src/pages/MicSignup.tsx`) reads the same moment, greys out the form and says when
+  signup opens. If you wait on the page, the form unlocks by itself.
+- Opening a signup link directly on a new phone used to bounce to the mic list, because the page gave up
+  before the mics had loaded. It now waits for the fresh list, even if the phone has an older saved copy.
+
+The database half went live on 2026-12-18, but its migration file was never saved in the repo. It is now
+`supabase/migrations/20261218071735_signup_opens_at_schedule.sql`, matching what is live. Nothing to run.
+
+### Summarize
+- Popup buttons line up in two rows, with check-in next to Sign up.
+- The signup page says when signup opens instead of failing when you press the button.
+- The live migration is now in the repo. No live data changed.

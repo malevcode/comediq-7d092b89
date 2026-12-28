@@ -4,12 +4,15 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { cn } from '@/lib/utils';
 import type { OpenMic } from '@/types/openMic';
 import { evaluateCheckinWindow, formatMeters } from '@/utils/micCheckin';
 import { readPreciseLocation } from '@/utils/deviceLocation';
 
 interface WentUpToggleProps {
   mic: Pick<OpenMic, 'uniqueIdentifier' | 'day' | 'startTime' | 'openMic'>;
+  /** Extra button classes, so it can match whatever sits next to it. */
+  className?: string;
 }
 
 type CheckinResult = {
@@ -33,7 +36,7 @@ type CheckinRow = { id: string; is_verified: boolean | null };
  * Gate 2 is enforced in the database rather than here, because anything decided
  * in the browser can be faked by whoever owns the browser.
  */
-export function WentUpToggle({ mic }: WentUpToggleProps) {
+export function WentUpToggle({ mic, className }: WentUpToggleProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -142,7 +145,7 @@ export function WentUpToggle({ mic }: WentUpToggleProps) {
       <Button
         variant="default"
         size="sm"
-        className="gap-1.5 text-xs h-8"
+        className={cn('gap-1.5 text-xs h-8', className)}
         onClick={() => undoMutation.mutate()}
         disabled={isBusy}
         title={checkin?.is_verified ? 'Verified at the venue' : 'Recorded, not location-verified'}
@@ -162,7 +165,7 @@ export function WentUpToggle({ mic }: WentUpToggleProps) {
       <Button
         variant="outline"
         size="sm"
-        className="gap-1.5 text-xs h-8"
+        className={cn('gap-1.5 text-xs h-8', className)}
         disabled
         title={window.reason}
       >
@@ -176,7 +179,7 @@ export function WentUpToggle({ mic }: WentUpToggleProps) {
     <Button
       variant="outline"
       size="sm"
-      className="gap-1.5 text-xs h-8"
+      className={cn('gap-1.5 text-xs h-8', className)}
       onClick={() => checkInMutation.mutate()}
       disabled={isBusy}
       title="Checks your location to confirm you are at the venue"
