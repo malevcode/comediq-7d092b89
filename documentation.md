@@ -5387,3 +5387,5 @@ The tracker's Fix Existing tab is marked to match. `report_stale_labels.py`: no 
 
 ### Summarize
 - 13 existing mics fixed. 2 held pending host confirmation.
+
+**Gotcha hit while applying:** a removal does not stick for a row that also has a `new_mics` entry. The applier re-asserts `new_mics` after removals and defaults `active` to true, so the Monday and Sunday generic Flop House rows came straight back on. The fix is to set `"active": false` inside that `new_mics` entry's `row`.
