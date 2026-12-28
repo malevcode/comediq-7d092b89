@@ -118,6 +118,10 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
     },
   });
 
+  // Once anyone has picked, the badge by a name is their number, so the list and the grid agree.
+  const pickedNumbers = new Map((lineup ?? []).map((row) => [row.signup_id, row.preferred_position]));
+  const anyPicked = (lineup ?? []).some((row) => row.preferred_position !== null);
+
   const myLineupRow = user ? lineup?.find((row) => row.user_id === user.id) ?? null : null;
 
   const claimMutation = useMutation({
@@ -260,7 +264,7 @@ function SignupSheet({ event, micId, mic, isHost }: SignupSheetProps) {
                   className="flex items-center gap-3 rounded-lg border-0 bg-white/30 px-3 py-2 text-sm text-[#07111f] shadow-[0_8px_24px_rgba(2,10,30,0.10)] backdrop-blur-xl dark:bg-[#07111f]/40 dark:text-white"
                 >
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1a5fb4] text-xs font-bold text-white">
-                    {index + 1}
+                    {anyPicked ? pickedNumbers.get(signup.id) ?? '-' : index + 1}
                   </span>
                   <span className="font-medium text-[#07111f] dark:text-white">
                     {signup.profiles?.username || signup.guest_name || 'Comedian'}
