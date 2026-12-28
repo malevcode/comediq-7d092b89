@@ -1742,7 +1742,7 @@
       }
     },
     {
-      "note": "Adam, 2026-12-14: Register button for all Flop House mics now goes to https://flophousecomedy.com/openmics (replaces the Square checkout link). | Earlier note: New Flop House Monday mic. Adam, 2026-10-15, from @flophouseopenmic posts (Aug 28, 2025: 'Weekday mics' Mon to Fri 6:30-7:45, 'Weekend mics' Sat 4:30 and Sun 4PM, 'Sign up online, $4 for 3-5 minutes (includes a drink!)') and a screenshot of their live Square sign-up form, which lists Mon 6:30-7:15, Tue/Wed/Thu/Fri 6:30-7:45, Sat 4:30-6:30, Sun 4:00-6:30. Where the old post and the live form differ, the live form wins. Adam asked that every Flop House description carry @flophouseopenmic and that exact link. Monday is 45 minutes (6:30-7:15) on the live form, which answers the old question; the 2025 post said 7:45. NAME is a placeholder in the comediq time-first style, because the room's materials call these only 'weekday mics' / 'weekend mics' and we do not know their real names (the open question from the original job). Venue, address and coordinates copied from the verified Friday Pure Chaos row (uid ca4ac065), not invented. Hosts unknown, left blank.",
+      "note": "Adam, 2026-12-14: Register button for all Flop House mics now goes to https://flophousecomedy.com/openmics (replaces the Square checkout link). | Earlier note: New Flop House Monday mic. Adam, 2026-10-15, from @flophouseopenmic posts (Aug 28, 2025: 'Weekday mics' Mon to Fri 6:30-7:45, 'Weekend mics' Sat 4:30 and Sun 4PM, 'Sign up online, $4 for 3-5 minutes (includes a drink!)') and a screenshot of their live Square sign-up form, which lists Mon 6:30-7:15, Tue/Wed/Thu/Fri 6:30-7:45, Sat 4:30-6:30, Sun 4:00-6:30. Where the old post and the live form differ, the live form wins. Adam asked that every Flop House description carry @flophouseopenmic and that exact link. Monday is 45 minutes (6:30-7:15) on the live form, which answers the old question; the 2025 post said 7:45. NAME is a placeholder in the comediq time-first style, because the room's materials call these only 'weekday mics' / 'weekend mics' and we do not know their real names (the open question from the original job). Venue, address and coordinates copied from the verified Friday Pure Chaos row (uid ca4ac065), not invented. Hosts unknown, left blank. | Adam, 12/28/26 (Eye Candy fixes): switched OFF. The real mic in this slot is relisted under its own name (Pick Me Mic on Monday, Sunday Scaries on Sunday). active is set false HERE because this new_mics entry is re-applied after removals and would otherwise default back to true.",
       "row": {
         "open_mic": "6:30 Flop House Mic",
         "day": "Monday",
@@ -1763,11 +1763,12 @@
         "signup_enabled": false,
         "slots_enabled": false,
         "latitude": 40.712208240625,
-        "longitude": -73.95578066537
+        "longitude": -73.95578066537,
+        "active": false
       }
     },
     {
-      "note": "Adam, 2026-12-14: Register button for all Flop House mics now goes to https://flophousecomedy.com/openmics (replaces the Square checkout link). | Earlier note: New Flop House Sunday mic. Adam, 2026-10-15, from @flophouseopenmic posts (Aug 28, 2025: 'Weekday mics' Mon to Fri 6:30-7:45, 'Weekend mics' Sat 4:30 and Sun 4PM, 'Sign up online, $4 for 3-5 minutes (includes a drink!)') and a screenshot of their live Square sign-up form, which lists Mon 6:30-7:15, Tue/Wed/Thu/Fri 6:30-7:45, Sat 4:30-6:30, Sun 4:00-6:30. Where the old post and the live form differ, the live form wins. Adam asked that every Flop House description carry @flophouseopenmic and that exact link. Sunday is 4:00-6:30 PM on the live form (the 2025 post gave only '4PM'). NAME is a placeholder in the comediq time-first style, because the room's materials call these only 'weekday mics' / 'weekend mics' and we do not know their real names (the open question from the original job). Venue, address and coordinates copied from the verified Friday Pure Chaos row (uid ca4ac065), not invented. Hosts unknown, left blank.",
+      "note": "Adam, 2026-12-14: Register button for all Flop House mics now goes to https://flophousecomedy.com/openmics (replaces the Square checkout link). | Earlier note: New Flop House Sunday mic. Adam, 2026-10-15, from @flophouseopenmic posts (Aug 28, 2025: 'Weekday mics' Mon to Fri 6:30-7:45, 'Weekend mics' Sat 4:30 and Sun 4PM, 'Sign up online, $4 for 3-5 minutes (includes a drink!)') and a screenshot of their live Square sign-up form, which lists Mon 6:30-7:15, Tue/Wed/Thu/Fri 6:30-7:45, Sat 4:30-6:30, Sun 4:00-6:30. Where the old post and the live form differ, the live form wins. Adam asked that every Flop House description carry @flophouseopenmic and that exact link. Sunday is 4:00-6:30 PM on the live form (the 2025 post gave only '4PM'). NAME is a placeholder in the comediq time-first style, because the room's materials call these only 'weekday mics' / 'weekend mics' and we do not know their real names (the open question from the original job). Venue, address and coordinates copied from the verified Friday Pure Chaos row (uid ca4ac065), not invented. Hosts unknown, left blank. | Adam, 12/28/26 (Eye Candy fixes): switched OFF. The real mic in this slot is relisted under its own name (Pick Me Mic on Monday, Sunday Scaries on Sunday). active is set false HERE because this new_mics entry is re-applied after removals and would otherwise default back to true.",
       "row": {
         "open_mic": "4 Flop House Mic",
         "day": "Sunday",
@@ -1788,7 +1789,8 @@
         "signup_enabled": false,
         "slots_enabled": false,
         "latitude": 40.712208240625,
-        "longitude": -73.95578066537
+        "longitude": -73.95578066537,
+        "active": false
       }
     },
     {
