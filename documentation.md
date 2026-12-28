@@ -5494,3 +5494,5 @@ The Friday NYCC Midtown "Secret Mic" is a different account (@lucianobunny), so 
 - The two older pictures are kept, but nothing new should point to them.
 
 **Session summary:** fixed the spelling and swapped the poster.
+
+- (Dec 28) NYE page links Instagram @adammalev and @dovineuburger. Handles live in `NYE_SHOW` in `src/pages/NYE.tsx`.
