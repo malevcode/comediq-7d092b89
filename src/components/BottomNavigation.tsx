@@ -124,7 +124,7 @@ const BottomNavigation = () => {
     <div className="keyboard-fixed-hide fixed bottom-0 left-0 right-0 z-50 flex items-center gap-2.5 px-3.5 pb-6 pt-2.5">
       <nav
         aria-label="Main"
-        className="relative mx-auto flex max-w-md flex-1 gap-1 rounded-full border border-white/25 bg-comediq-cream/15 p-1.5 shadow-[0_10px_30px_rgba(10,17,40,0.35)] backdrop-blur-xl [backdrop-filter:blur(20px)_saturate(160%)]"
+        className="relative mx-auto flex max-w-md flex-1 gap-1 rounded-full border border-white/25 bg-[#0C1D3D]/75 p-1.5 shadow-[0_10px_30px_rgba(10,17,40,0.35)] backdrop-blur-xl [backdrop-filter:blur(20px)_saturate(160%)]"
       >
         {blob && (
           <>

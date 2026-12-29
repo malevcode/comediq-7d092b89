@@ -19,6 +19,9 @@ import { useNavigate, useSearchParams, Link, useParams, Navigate, useLocation } 
 import { PAGE_SIZE, resolveFilter, listingMeta, filterMics, summaryText, itemListSchema, breadcrumbSchema as seoBreadcrumb, graph, slugify as seoSlugify, ORIGIN } from "@/lib/seoShared";
 import NotFound from "./NotFound";
 import OpenMicsDetailedList from "@/components/OpenMicsDetailedList";
+import { useMicListTheme } from "@/hooks/useMicListTheme";
+import { MicListThemeToggle } from "@/components/mic/MicListThemeToggle";
+import "@/components/mic/micListTheme.css";
 import { canonicalNeighborhood } from "@/utils/micFormat";
 import { MicRequestFormData } from "@/components/host/AddMicRequestForm";
 import { EditableMicCard } from "@/components/EditableMicCard";
@@ -516,14 +519,16 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
 
     return (
       <>
-        <div className="mb-4 rounded-xl border border-[#07111f]/10 bg-white/25 px-3 py-2 text-[#07111f] shadow-[0_24px_80px_rgba(4,20,55,0.16),0_8px_28px_rgba(4,20,55,0.08)] backdrop-blur-2xl dark:border-0 dark:bg-[#102a53]/20 dark:text-white dark:shadow-[0_24px_80px_rgba(2,10,30,0.34),0_8px_28px_rgba(2,10,30,0.2)]">
-          <p className="text-xs text-[#07111f]/70 dark:text-white/70">
+        {/* Count line, with the list's Light / Dark switch beside it (2026-12-29). */}
+        <div className="mq-panel mb-4 flex items-center justify-between gap-3 rounded-xl px-3 py-2">
+          <p className="mq-muted text-sm">
             Showing {Math.min(visibleCount, micsToShow.length)} of {micsToShow.length}
             {tabName === "next" ? " upcoming" : tabName === "liked" ? " liked" : tabName === "new" ? " new" : ""} open mic
             {micsToShow.length !== 1 ? "s" : ""}
             {tabName !== "next" && tabName !== "liked" && tabName !== "new" ? ` on ${tabName}` : ""}
             {tabName === "new" ? " added in the last 30 days" : ""}
           </p>
+          <MicListThemeToggle theme={listTheme} onChange={setListTheme} className="shrink-0" />
         </div>
 
         <OpenMicsDetailedList
@@ -540,9 +545,9 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
         />
 
         {micsToShow.length === 0 && (
-          <div className="rounded-xl bg-white/10 px-4 py-12 text-center text-white shadow-[0_24px_80px_rgba(2,10,30,0.34),0_8px_28px_rgba(2,10,30,0.2)] backdrop-blur-2xl">
+          <div className="mq-panel rounded-xl px-4 py-12 text-center">
             <div className="text-4xl mb-3">🎤</div>
-            <p className="text-white/80 font-medium">
+            <p className="font-medium">
               {tabName === "liked"
                 ? "No liked open mics yet"
                 : tabName === "new"
@@ -553,7 +558,7 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
                         tabName !== "next" && tabName !== "liked" ? ` for ${tabName}` : ""
                       }`}
             </p>
-            <p className="text-sm text-white/60 mt-1">
+            <p className="mq-muted text-sm mt-1">
               {tabName === "liked"
                 ? "Start liking mics to see them here!"
                 : tabName === "new"
@@ -700,6 +705,8 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
     : "grid grid-cols-9";
   const loggedOutMobileTabClass = "";
 
+  const { theme: listTheme, setTheme: setListTheme } = useMicListTheme();
+
   const tabTriggerClass = `text-xs py-1 px-1 data-[state=active]:bg-white/80 data-[state=active]:text-[#1a5fb4] data-[state=active]:shadow-none dark:data-[state=active]:bg-white/10 dark:data-[state=active]:text-white ${loggedOutMobileTabClass}`;
 
   // Defined once and rendered in both the list filter bar and the map's
@@ -750,7 +757,9 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
 
         {viewMode === 'list' ? (
           <>
-      <div className={`max-w-7xl mx-auto px-4 ${embedded ? 'pt-0' : 'page-content-offset'} pb-0`}>
+      {/* Cream (or deep blue) from right under the header, so no dark strip shows above the list. */}
+      <div className={`mq mq-surface max-w-none ${embedded ? 'pt-0' : 'page-content-offset'} pb-0`} data-mq-theme={listTheme}>
+      <div className="max-w-7xl mx-auto px-4">
         {/* Key/Legend */}
         {showKey && (
             <div className="block mb-3">
@@ -830,15 +839,21 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
             </div>
         )}
       </div>
+      </div>
 
+      {/* The list area has its own Light / Dark theme (default light, follows the
+          device, remembered). Scoped here: the header and the rest of the site
+          stay as they are. See src/components/mic/micListTheme.css. */}
+      <div className="mq mq-surface pt-3 pb-8" data-mq-theme={listTheme}>
       <div className="max-w-7xl mx-auto px-4 py-0">
         {/* Search and Filters */}
-        <div className="relative z-[90] rounded-xl bg-white/25 p-3 mb-3 block text-gray-700 shadow-[0_30px_100px_rgba(4,20,55,0.18),0_10px_32px_rgba(4,20,55,0.10)] backdrop-blur-2xl dark:bg-[#102a53]/20 dark:text-white dark:shadow-[0_30px_100px_rgba(2,10,30,0.44),0_10px_32px_rgba(2,10,30,0.28)]">
+        <div className="mq-panel relative z-[90] rounded-xl p-3 mb-3 block">
           <div className="flex flex-row gap-3 items-center">
             <div className="flex-1 relative">
-              <Search className="absolute left-2 top-3 h-4 w-4 text-gray dark:text-white/40" />
+              <Search className="mq-muted absolute left-2 top-3 h-4 w-4" />
               <Input
                 placeholder="Search venues..."
+                aria-label="Search venues"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-8 py-2 text-sm border-0 bg-white/10 text-gray-900 placeholder:text-gray-400 focus-visible:ring-gray-200 shadow-[0_12px_38px_rgba(2,10,30,0.10)] backdrop-blur-xl dark:bg-[#102a53]/20 dark:text-white dark:placeholder:text-white/50 dark:focus-visible:ring-[#8ec5ff]/50 dark:shadow-[0_12px_38px_rgba(2,10,30,0.24)]"
@@ -878,7 +893,7 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
 
         {/* Day Tabs */}
         <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-          <TabsList className={`mb-6 h-auto w-full gap-1 border-0 bg-white/25 p-2 text-gray-500 shadow-[0_30px_100px_rgba(4,20,55,0.18),0_10px_32px_rgba(4,20,55,0.10)] backdrop-blur-2xl dark:bg-[#102a53]/20 dark:text-comediq-accent dark:shadow-[0_30px_100px_rgba(2,10,30,0.44),0_10px_32px_rgba(2,10,30,0.28)] ${tabListLayoutClass}`}>
+          <TabsList className={`mq-panel mq-tabs mb-6 h-auto w-full gap-1 border-0 bg-white/25 p-2 text-gray-500 shadow-[0_30px_100px_rgba(4,20,55,0.18),0_10px_32px_rgba(4,20,55,0.10)] backdrop-blur-2xl dark:bg-[#102a53]/20 dark:text-comediq-accent dark:shadow-[0_30px_100px_rgba(2,10,30,0.44),0_10px_32px_rgba(2,10,30,0.28)] ${tabListLayoutClass}`}>
             <TabsTrigger value="next" className={tabTriggerClass}>
               Next
             </TabsTrigger>
@@ -940,14 +955,15 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
             first mic. */}
         {!embedded && openMics.length > 0 && (
           <>
-            <p className="mt-6 text-sm text-foreground/75">{listingSummary}</p>
+            <p className="mq-muted mt-6 text-sm">{listingSummary}</p>
             <p className="mt-2 text-sm">
-              <Link to="/historical-mics" className="font-semibold underline underline-offset-2">
+              <Link to="/historical-mics" className="font-semibold underline underline-offset-2" style={{ color: 'inherit' }}>
                 See every venue we've ever tracked
               </Link>
             </p>
           </>
         )}
+      </div>
       </div>
           </>
         ) : null}
