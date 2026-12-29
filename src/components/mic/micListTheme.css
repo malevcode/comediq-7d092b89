@@ -1,0 +1,927 @@
+/*
+ * Mic list theme and the tight mic row (Option C, 2026-12-29).
+ *
+ * Everything here is scoped under .mq, so the rest of the site keeps its
+ * forced dark look. data-mq-theme="light" (default) or "dark" picks the
+ * colours. The site's <html> always has the .dark class, so Tailwind dark:
+ * utilities still fire inside this area; the overrides at the bottom put the
+ * right colours back where older pieces hard-code white text.
+ *
+ * Contrast (WCAG 2.2 AA), measured:
+ *   light: ink #0C1D3D on white 16.9:1, muted #4A5671 on white 7.6:1,
+ *          on cream 6.5:1, blue #1E4894 on white 9.0:1, cream on blue 7.9:1.
+ *   dark:  white on #1E4894 9.0:1, muted #D6E2F5 on #1E4894 7.0:1,
+ *          navy #0C1D3D on cream (Register) 14.6:1.
+ */
+
+.mq {
+  --mq-bg: #f4ede1;
+  --mq-card: #ffffff;
+  --mq-ink: #0c1d3d;
+  --mq-muted: #4a5671;
+  --mq-line: #e3dccd;
+  --mq-accent: #1e4894;
+  --mq-chip: #eef3fb;
+  --mq-chip-hover: #dde7f6;
+  --mq-chip-on: #1e4894;
+  --mq-chip-on-ink: #ffffff;
+  --mq-reg-bg: #1e4894;
+  --mq-reg-bg-hover: #173a7a;
+  --mq-reg-ink: #f4ede1;
+  --mq-panel: #faf7f1;
+  --mq-link: #1e4894;
+  --mq-focus: #1e4894;
+  --mq-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  color: var(--mq-ink);
+}
+
+.mq[data-mq-theme="dark"] {
+  --mq-bg: #173a7a;
+  --mq-card: #1e4894;
+  --mq-ink: #ffffff;
+  --mq-muted: #d6e2f5;
+  --mq-line: rgba(255, 255, 255, 0.18);
+  --mq-accent: #f4ede1;
+  --mq-chip: rgba(255, 255, 255, 0.12);
+  --mq-chip-hover: rgba(255, 255, 255, 0.22);
+  --mq-chip-on: #f4ede1;
+  --mq-chip-on-ink: #0c1d3d;
+  --mq-reg-bg: #f4ede1;
+  --mq-reg-bg-hover: #ffffff;
+  --mq-reg-ink: #0c1d3d;
+  --mq-panel: rgba(12, 29, 61, 0.28);
+  --mq-link: #bde3ff;
+  --mq-focus: #f4ede1;
+}
+
+/* The page area behind the list. */
+.mq-surface {
+  background: var(--mq-bg);
+  color: var(--mq-ink);
+  transition: background-color 250ms var(--mq-ease-out), color 250ms var(--mq-ease-out);
+}
+
+/* Panels in the list header (search bar, day tabs, count line). */
+.mq[data-mq-theme] .mq-panel {
+  background: var(--mq-card);
+  color: var(--mq-ink);
+  border: 1px solid var(--mq-line);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.mq[data-mq-theme] .mq-panel input {
+  background: var(--mq-chip);
+  color: var(--mq-ink);
+  box-shadow: none;
+}
+.mq[data-mq-theme] .mq-panel input::placeholder { color: var(--mq-muted); }
+.mq[data-mq-theme] .mq-panel .mq-muted, .mq[data-mq-theme] .mq-muted { color: var(--mq-muted); }
+.mq[data-mq-theme] .mq-tabs { color: var(--mq-muted); }
+.mq[data-mq-theme] .mq-tabs [role="tab"] { color: var(--mq-muted); min-height: 40px; }
+.mq[data-mq-theme] .mq-tabs [role="tab"][data-state="active"] {
+  background: var(--mq-chip-on);
+  color: var(--mq-chip-on-ink);
+}
+
+/* Older header controls hard-code white text for the dark site. */
+.mq[data-mq-theme] .mq-panel button[class*="dark:!text-white"] {
+  color: var(--mq-ink) !important;
+  background: var(--mq-chip) !important;
+  box-shadow: none !important;
+}
+.mq[data-mq-theme] .mq-panel :is(button, select) { min-height: 40px; }
+.mq[data-mq-theme] .mq-panel input { min-height: 40px; }
+
+/* Mic of the Day and sponsor spot: solid deep blue so their white text reads on cream. */
+.mq[data-mq-theme="light"] [data-testid="featured-mic-slot"] > * {
+  background-color: #173a7a !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+/* Light / Dark switch. */
+.mq-toggle {
+  display: inline-flex;
+  border: 1px solid var(--mq-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--mq-card);
+}
+.mq-toggle button {
+  border: 0;
+  background: transparent;
+  color: var(--mq-ink);
+  font: 600 14px/1 "Instrument Sans", "Helvetica Neue", sans-serif;
+  padding: 0 14px;
+  min-height: 40px;
+  min-width: 56px;
+  cursor: pointer;
+}
+.mq-toggle button[aria-pressed="true"] {
+  background: var(--mq-ink);
+  color: var(--mq-card);
+}
+
+/* ---------- The row ---------- */
+
+.mq-list { display: flex; flex-direction: column; gap: 12px; }
+
+.mq-row {
+  position: relative;
+  background: var(--mq-card);
+  color: var(--mq-ink);
+  border: 1px solid var(--mq-line);
+  border-left-width: 4px;
+  border-radius: 16px;
+  padding: 12px 12px 12px 14px;
+  text-align: left;
+  font-family: "Instrument Sans", "Helvetica Neue", Helvetica, sans-serif;
+  transition: background-color 250ms var(--mq-ease-out), box-shadow 200ms var(--mq-ease-out);
+}
+.mq-row[data-flash="true"] { box-shadow: 0 0 0 3px var(--mq-focus); }
+.mq-row[data-finished="true"] .mq-time { opacity: 0.75; }
+
+.mq-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "time  price"
+    "info  info"
+    "acts  acts";
+  column-gap: 12px;
+  row-gap: 4px;
+  align-items: start;
+}
+.mq-time-cell { grid-area: time; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.mq-info { grid-area: info; min-width: 0; }
+.mq-price { grid-area: price; text-align: right; }
+.mq-acts { grid-area: acts; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+.mq-time {
+  white-space: nowrap;
+  font: 800 16px/1.2 Archivo, "Arial Narrow", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--mq-accent);
+}
+.mq-day { font-size: 13px; line-height: 1.2; color: var(--mq-muted); white-space: nowrap; }
+
+.mq-name {
+  display: inline-block;
+  max-width: 100%;
+  min-height: 24px;
+  margin: 2px 0 4px;
+  font: 800 19px/1.3 Archivo, "Arial Narrow", sans-serif;
+  font-stretch: 85%;
+  color: var(--mq-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.mq-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* The venue line is also the details toggle, like the old time/cost row. */
+.mq-venue {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  margin: 0 0 -6px -6px;
+  padding: 0 6px;
+  max-width: calc(100% + 6px);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mq-ink);
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.mq-venue:hover { background: var(--mq-chip); }
+.mq-venue > span { min-width: 0; }
+.mq-venue svg { display: inline-block; vertical-align: -3px; margin-left: 4px; flex-shrink: 0; width: 16px; height: 16px; color: var(--mq-muted); transition: transform 200ms var(--mq-ease-out); }
+.mq-venue[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+.mq-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; font-size: 13px; color: var(--mq-muted); }
+.mq-flags .mq-skip { font-weight: 700; color: #9b1c1c; }
+.mq[data-mq-theme="dark"] .mq-flags .mq-skip { color: #ffd6d6; }
+.mq-flags .mq-comediq { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--mq-accent); }
+
+.mq-price-big {
+  display: block;
+  white-space: nowrap;
+  font: 800 22px/1 Archivo, "Arial Narrow", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--mq-ink);
+}
+.mq-price-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 500;
+  color: var(--mq-muted);
+  max-width: 11rem;
+  margin-left: auto;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mq-price[data-fallback="true"] .mq-price-note { font-size: 14px; font-weight: 600; color: var(--mq-ink); margin-top: 0; }
+
+.mq-icons { display: flex; align-items: center; gap: 4px; }
+.mq-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--mq-chip);
+  color: var(--mq-ink);
+  font: 600 14px/1 "Instrument Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mq-ic:hover { background: var(--mq-chip-hover); }
+.mq-ic svg { width: 18px; height: 18px; }
+.mq-ic[aria-pressed="true"] { background: var(--mq-chip-on); color: var(--mq-chip-on-ink); }
+.mq-ic:disabled { cursor: default; opacity: 0.6; }
+.mq-ic-blank { min-width: 40px; min-height: 40px; }
+
+.mq-reg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--mq-reg-bg);
+  color: var(--mq-reg-ink);
+  font: 700 16px/1 "Instrument Sans", sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mq-reg:hover { background: var(--mq-reg-bg-hover); }
+.mq-reg-quiet {
+  background: transparent;
+  color: var(--mq-ink);
+  border: 2px solid var(--mq-line);
+  font-size: 15px;
+}
+.mq-reg-quiet:hover { background: var(--mq-chip); }
+
+.mq-row a:focus-visible,
+.mq-row button:focus-visible,
+.mq-toggle button:focus-visible {
+  outline: 3px solid var(--mq-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mq-reg, .mq-ic, .mq-venue { transition: background-color 150ms var(--mq-ease-out), scale 150ms var(--mq-ease-out); }
+  a.mq-reg:active, a.mq-ic:active { scale: 0.97; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mq-surface, .mq-row, .mq-venue svg { transition: none; }
+}
+
+/* Tablet: time, name and venue on the left, price, then icons and Register on the right. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .mq-main {
+    grid-template-columns: minmax(0, 1fr) 110px auto;
+    grid-template-areas:
+      "time price acts"
+      "info price acts";
+    column-gap: 16px;
+    align-items: center;
+  }
+  .mq-time-cell { align-self: end; }
+  .mq-info { align-self: start; }
+  .mq-price { text-align: left; }
+  .mq-price-note { margin-left: 0; }
+  .mq-acts { margin-top: 0; flex-wrap: nowrap; }
+  .mq-icons { width: 188px; }
+  .mq-reg-cell { width: 152px; display: flex; }
+  .mq-reg-cell .mq-reg { width: 100%; }
+}
+
+/* Desktop: one left-aligned row. time | name + venue | price | icons | Register */
+@media (min-width: 1024px) {
+  .mq-row { padding: 14px 18px; }
+  .mq-main {
+    grid-template-columns: 92px minmax(0, 1fr) 150px 200px 140px;
+    grid-template-areas: "time info price acts acts";
+    column-gap: 20px;
+    align-items: center;
+  }
+  .mq-time-cell { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .mq-time { font-size: 17px; }
+  .mq-price { text-align: left; }
+  .mq-price-note { margin-left: 0; }
+  .mq-acts { margin-top: 0; flex-wrap: nowrap; display: contents; }
+  .mq-icons { grid-column: 4; grid-row: 1; justify-content: flex-start; }
+  .mq-reg-cell { grid-column: 5; grid-row: 1; display: flex; justify-content: stretch; }
+  .mq-reg-cell .mq-reg { width: 100%; }
+}
+
+/* ---------- Expanded details ---------- */
+
+.mq-expand {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--mq-panel);
+  border: 1px solid var(--mq-line);
+  color: var(--mq-ink);
+  font-size: 14px;
+  line-height: 1.45;
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 1024px) {
+  .mq-expand { grid-template-columns: 1fr 1fr; column-gap: 24px; }
+  .mq-expand .mq-span { grid-column: 1 / -1; }
+}
+.mq-expand h4 { margin: 0 0 2px; font-size: 13px; font-weight: 700; color: var(--mq-ink); }
+.mq-expand p { margin: 0; }
+.mq-expand .mq-muted { color: var(--mq-muted); }
+.mq-expand a:not(.mq-reg):not(.mq-ic):not(.mq-linkbtn) { color: var(--mq-link); text-decoration: underline; text-underline-offset: 2px; }
+.mq-expand .mq-linkbtn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px;
+  border-radius: 10px; border: 1px solid var(--mq-line); background: var(--mq-card); color: var(--mq-ink);
+  font-weight: 600; font-size: 14px; text-decoration: none; cursor: pointer;
+}
+.mq-expand .mq-linkbtn:hover { background: var(--mq-chip); }
+.mq-expand .mq-linkbtn svg { width: 16px; height: 16px; }
+.mq-expand .mq-linkbtn[data-on="true"] { background: #fde2e2; color: #7a1010; border-color: #f2b8b8; }
+.mq-expand .mq-row-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Older pieces inside the details hard-code white or Tailwind dark: text,
+   written for the old dark card. On the light theme, put readable colours back. */
+.mq[data-mq-theme="light"] .mq-expand .text-white:not(.bg-black),
+.mq[data-mq-theme="light"] .mq-expand [class*="text-white/"]:not(.bg-black),
+.mq[data-mq-theme="light"] .mq-expand [class*="dark:text-white"]:not(.bg-black) { color: var(--mq-ink) !important; }
+.mq[data-mq-theme="light"] .mq-expand .text-muted-foreground { color: var(--mq-muted) !important; }
+.mq[data-mq-theme="dark"] .mq-expand a.text-blue-600,
+.mq[data-mq-theme="dark"] .mq-expand .text-primary { color: var(--mq-link) !important; }
+.mq .mq-expand .mq-handle a { color: var(--mq-link) !important; }
+
+/* ---------- Taste and glass pass (2026-12-29) ----------
+ * Hierarchy (what the eye should land on, in order): price, time, name,
+ * where it is, then Register as the one solid action. Glass follows the
+ * glassmorphism skill (translucent gradient fill, gradient edge, blur over
+ * a soft "liquid" backdrop) in Comediq colours only, with fills kept opaque
+ * enough that every text colour still passes 4.5:1 on the lightest spot.
+ */
+
+/* Sky backdrop (SkyBackdrop.tsx): a chill translucent sky gradient with soft clouds. */
+.mq.mq-surface { position: relative; isolation: isolate; background: transparent; }
+.mq {
+  --sky-top: #a9d2f7; --sky-mid: #d6eafc; --sky-low: #eef6fd; --sky-floor: #f7f1e6;
+  --cloud: rgba(255, 255, 255, 0.75); --cloud-blue: rgba(143, 194, 245, 0.45);
+}
+.mq[data-mq-theme="dark"] {
+  --sky-top: #0c1d3d; --sky-mid: #173a7a; --sky-low: #1e4894; --sky-floor: #24539f;
+  --cloud: rgba(143, 194, 245, 0.16); --cloud-blue: rgba(255, 255, 255, 0.07);
+}
+.mq-sky {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  --sky-x: 0; --sky-y: 0; --sky-s: 0;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 38%, var(--sky-low) 72%, var(--sky-floor) 100%);
+  transition: background 400ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.mq-sky-cloud {
+  position: absolute; border-radius: 50%; filter: blur(40px); will-change: transform;
+  background: radial-gradient(closest-side, var(--cloud), transparent);
+}
+.mq-sky-cloud-a { width: 60vmax; height: 26vmax; left: -12vmax; top: 6vh;
+  transform: translate3d(calc(var(--sky-x) * 40px), calc(var(--sky-y) * 24px + var(--sky-s) * -60px), 0); }
+.mq-sky-cloud-b { width: 48vmax; height: 22vmax; right: -14vmax; top: 34vh;
+  background: radial-gradient(closest-side, var(--cloud-blue), transparent);
+  transform: translate3d(calc(var(--sky-x) * -56px), calc(var(--sky-y) * -30px + var(--sky-s) * -120px), 0); }
+.mq-sky-cloud-c { width: 70vmax; height: 30vmax; left: 10vmax; bottom: -14vmax;
+  transform: translate3d(calc(var(--sky-x) * 28px), calc(var(--sky-y) * 16px + var(--sky-s) * -40px), 0); }
+@media (prefers-reduced-motion: no-preference) {
+  .mq-sky-cloud { animation: mq-drift 38s ease-in-out infinite alternate; }
+  .mq-sky-cloud-b { animation-duration: 46s; animation-delay: -12s; }
+  .mq-sky-cloud-c { animation-duration: 54s; animation-delay: -24s; }
+}
+@keyframes mq-drift { from { translate: -3vw 0; } to { translate: 3vw -1.5vh; } }
+
+/* Glass surfaces: rows and header panels. */
+.mq { --mq-glass: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(255,255,255,0.80));
+      --mq-glass-edge: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(143,194,245,0.55) 55%, rgba(30,72,148,0.25));
+      --mq-glass-shadow: 0 1px 2px rgba(12,29,61,0.06), 0 10px 30px rgba(12,29,61,0.08); }
+.mq[data-mq-theme="dark"] { --mq-glass: linear-gradient(135deg, rgba(30,72,148,0.92), rgba(23,58,122,0.86));
+      --mq-glass-edge: linear-gradient(135deg, rgba(255,255,255,0.45), rgba(143,194,245,0.25) 55%, rgba(255,255,255,0.08));
+      --mq-glass-shadow: 0 1px 2px rgba(0,0,0,0.2), 0 12px 32px rgba(4,12,30,0.35); }
+
+.mq .mq-row,
+.mq[data-mq-theme] .mq-panel {
+  background: var(--mq-glass) padding-box, var(--mq-glass-edge) border-box;
+  border-color: transparent;
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: var(--mq-glass-shadow);
+}
+/* Keep the borough colour strip, drawn inside the glass edge. */
+.mq .mq-row { border-left-width: 1px; border-left-color: transparent !important; }
+.mq .mq-row::before {
+  content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px;
+  border-radius: 0 4px 4px 0; background: var(--mq-strip, var(--mq-accent));
+}
+
+/* Price: the biggest thing on the row. Free gets the same weight. */
+.mq-price-big { font-size: 26px; letter-spacing: -0.01em; }
+.mq-price-note { font-size: 13px; color: var(--mq-ink); opacity: 0.8; }
+@media (min-width: 1024px) { .mq-price-big { font-size: 30px; } }
+
+/* Time: second read. Name: clear but below price. */
+.mq-time { font-size: 18px; }
+@media (min-width: 1024px) { .mq-time { font-size: 20px; } }
+.mq-name { font-size: 20px; line-height: 1.2; margin: 2px 0 2px; }
+
+/* Where: full ink, a touch bigger; the neighbourhood is the part people scan for. */
+.mq-venue { font-size: 15px; font-weight: 500; }
+
+/* Icons stay quiet so Register is the only solid accent. */
+.mq-ic { background: transparent; box-shadow: inset 0 0 0 1px var(--mq-line); }
+.mq-ic:hover { background: var(--mq-chip); }
+.mq-ic[aria-pressed="true"] { box-shadow: none; }
+
+/* Register: the one solid, raised action. */
+.mq-reg { min-height: 52px; font-size: 17px; box-shadow: 0 6px 16px rgba(30,72,148,0.28); }
+.mq[data-mq-theme="dark"] .mq-reg { box-shadow: 0 6px 16px rgba(4,12,30,0.35); }
+.mq-reg-quiet { box-shadow: none; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .mq .mq-row, .mq[data-mq-theme] .mq-panel { background: var(--mq-card); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--mq-line); }
+  .mq-sky-cloud { display: none; }
+}
+
+/* ---------- Glass button system (2026-12-29) ----------
+ * One recipe for every button in the mic list. The phone app and /new use the
+ * same numbers (see docs/ui-guidelines.md, "Buttons").
+ *
+ *   Primary (Register): blue glass, cream text, the one solid action.
+ *   Secondary (.mq-btn): clear glass with a defined edge, navy text.
+ *   On / pressed (aria-pressed="true" or data-on): blue fill, white text.
+ *
+ * Palette only: #1E4894, #173A7A, #0C1D3D, #F4EDE1, #8FC2F5, white.
+ */
+.mq {
+  --mq-p-fill: linear-gradient(135deg, rgba(30, 72, 148, 0.92), rgba(23, 58, 122, 0.88));
+  --mq-p-fill-hover: linear-gradient(135deg, rgba(30, 72, 148, 1), rgba(23, 58, 122, 0.97));
+  --mq-p-edge: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(143, 194, 245, 0.35));
+  --mq-p-ink: #f4ede1;
+  --mq-p-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(30, 72, 148, 0.28);
+  --mq-p-solid: #1e4894;
+
+  --mq-s-fill: rgba(255, 255, 255, 0.55);
+  --mq-s-fill-hover: rgba(255, 255, 255, 0.8);
+  --mq-s-edge: rgba(30, 72, 148, 0.22);
+  --mq-s-ink: #0c1d3d;
+  --mq-s-solid: #ffffff;
+  --mq-on-fill: #1e4894;
+  --mq-on-ink: #ffffff;
+  --mq-on-edge: #1e4894;
+  --mq-strip-use: var(--mq-strip);
+}
+.mq[data-mq-theme="dark"] {
+  --mq-p-fill: linear-gradient(135deg, rgba(244, 237, 225, 0.92), rgba(244, 237, 225, 0.86));
+  --mq-p-fill-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.97), rgba(244, 237, 225, 0.95));
+  --mq-p-edge: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(143, 194, 245, 0.45));
+  --mq-p-ink: #0c1d3d;
+  --mq-p-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 20px rgba(4, 12, 30, 0.35);
+  --mq-p-solid: #f4ede1;
+
+  --mq-s-fill: rgba(255, 255, 255, 0.1);
+  --mq-s-fill-hover: rgba(255, 255, 255, 0.2);
+  --mq-s-edge: rgba(255, 255, 255, 0.28);
+  --mq-s-ink: #ffffff;
+  --mq-s-solid: #173a7a;
+  /* Royal on a royal card would vanish, so "on" goes navy with a sky edge. */
+  --mq-on-fill: #0c1d3d;
+  --mq-on-ink: #ffffff;
+  --mq-on-edge: #8fc2f5;
+  --mq-strip-use: var(--mq-strip-dark, var(--mq-strip));
+}
+.mq .mq-row::before { background: var(--mq-strip-use, var(--mq-accent)); }
+
+/* Primary */
+.mq .mq-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--mq-p-fill) padding-box, var(--mq-p-edge) border-box;
+  color: var(--mq-p-ink);
+  box-shadow: var(--mq-p-shadow);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font: 700 17px/1 "Instrument Sans", "Helvetica Neue", sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mq .mq-btn-primary:hover { background: var(--mq-p-fill-hover) padding-box, var(--mq-p-edge) border-box; }
+
+/* Secondary */
+.mq .mq-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--mq-s-edge);
+  border-radius: 12px;
+  background: var(--mq-s-fill);
+  color: var(--mq-s-ink);
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font: 600 14px/1.1 "Instrument Sans", "Helvetica Neue", sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mq .mq-btn:hover { background: var(--mq-s-fill-hover); }
+.mq .mq-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+.mq .mq-btn:is([aria-pressed="true"], [data-on="true"]) {
+  background: var(--mq-on-fill);
+  border-color: var(--mq-on-edge);
+  color: var(--mq-on-ink);
+}
+.mq .mq-btn:disabled { cursor: default; opacity: 0.6; }
+
+/* Focus, press, motion, all buttons */
+.mq :is(.mq-btn, .mq-btn-primary):focus-visible {
+  outline: 3px solid var(--mq-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mq :is(.mq-btn, .mq-btn-primary) {
+    transition: background-color 150ms var(--mq-ease-out), background 150ms var(--mq-ease-out), scale 150ms var(--mq-ease-out);
+  }
+  .mq :is(.mq-btn, .mq-btn-primary):active:not(:disabled) { scale: 0.97; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mq :is(.mq-btn, .mq-btn-primary) { transition: none; }
+  .mq :is(.mq-btn, .mq-btn-primary):active { scale: 1; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .mq .mq-btn-primary { background: var(--mq-p-solid); border-color: var(--mq-p-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .mq .mq-btn { background: var(--mq-s-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .mq .mq-btn:is([aria-pressed="true"], [data-on="true"]) { background: var(--mq-on-fill); }
+}
+
+/* "How to sign up" (no link): a secondary button, same height as Register. */
+.mq .mq-btn.mq-reg-quiet { min-height: 52px; border-radius: 14px; font-size: 15px; font-weight: 700; padding: 0 16px; }
+
+/* Details buttons follow the secondary recipe too. */
+.mq .mq-expand .mq-linkbtn {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--mq-s-edge);
+  background: var(--mq-s-fill);
+  color: var(--mq-s-ink);
+}
+.mq .mq-expand .mq-linkbtn:hover { background: var(--mq-s-fill-hover); }
+
+/* List header: search field, Map, city, Add mic, Filter */
+.mq[data-mq-theme] .mq-panel input.mq-search {
+  min-height: 44px;
+  border: 1px solid var(--mq-s-edge);
+  border-radius: 12px;
+  background: var(--mq-s-fill);
+  color: var(--mq-s-ink);
+  box-shadow: none;
+}
+.mq[data-mq-theme] .mq-panel input.mq-search::placeholder { color: var(--mq-muted); opacity: 1; }
+.mq[data-mq-theme] .mq-panel input.mq-search:focus-visible { outline: 3px solid var(--mq-focus); outline-offset: 1px; box-shadow: none; }
+.mq[data-mq-theme] .mq-panel .mq-btn { min-height: 44px; flex: 1 1 auto; }
+@media (min-width: 640px) { .mq[data-mq-theme] .mq-panel .mq-btn { flex: 0 0 auto; } }
+.mq-select-wrap { position: relative; display: flex; flex: 1 1 auto; }
+@media (min-width: 640px) { .mq-select-wrap { flex: 0 0 auto; } }
+.mq .mq-btn.mq-select { appearance: none; -webkit-appearance: none; width: 100%; min-width: 76px; padding-right: 30px; text-align: left; }
+.mq .mq-btn.mq-select option { background: #ffffff; color: #0c1d3d; }
+.mq-select-chev { position: absolute; right: 10px; top: 50%; translate: 0 -50%; width: 16px; height: 16px; pointer-events: none; color: var(--mq-s-ink); }
+.mq-panel .relative:has(> .mq-btn) { display: flex; flex: 1 1 auto; }
+.mq-panel .relative:has(> .mq-btn) > .mq-btn { width: 100%; }
+@media (min-width: 640px) { .mq-panel .relative:has(> .mq-btn) { flex: 0 0 auto; } }
+
+/* ---------- Row actions with words ---------- */
+.mq .mq-icons { display: flex; align-items: stretch; gap: 8px; }
+.mq .mq-act { min-width: 44px; }
+.mq .mq-act-blank { display: none; }
+.mq .mq-act-count { font-variant-numeric: tabular-nums; }
+.mq .mq-lbl-long { display: none; }
+.mq .mq-lbl-short { display: inline; }
+
+/* Phones: one row of four equal actions, then Register full width under them. */
+@media (max-width: 767.98px) {
+  .mq .mq-acts { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+  .mq .mq-icons { width: 100%; }
+  .mq .mq-act { flex: 1 1 0; padding: 0 6px; }
+  .mq .mq-reg-cell, .mq .mq-reg-cell > * { width: 100%; }
+}
+/* Wide phones have room for "Instagram" beside the icon. */
+@media (min-width: 600px) and (max-width: 767.98px) {
+  .mq .mq-lbl-long { display: inline; }
+  .mq .mq-lbl-short { display: none; }
+}
+/* Too narrow for words beside icons: put the word under the icon (11px), never drop it.
+   Stacked, "Instagram" fits again, down to 360px wide. */
+@media (max-width: 429.98px) {
+  .mq .mq-act { flex-direction: column; gap: 3px; min-height: 52px; padding: 6px 4px; font-size: 11px; line-height: 1.1; }
+  .mq .mq-lbl-long { display: inline; }
+  .mq .mq-lbl-short { display: none; }
+}
+
+/* Tablet: time, name, venue on the left, price on the right; actions and Register on one line below. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .mq .mq-main {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "time price"
+      "info price"
+      "acts acts";
+    align-items: start;
+  }
+  .mq .mq-price { text-align: right; }
+  .mq .mq-price-note { margin-left: auto; }
+  .mq .mq-acts { margin-top: 10px; flex-wrap: nowrap; }
+  .mq .mq-icons { width: auto; }
+  .mq .mq-reg-cell { width: 200px; }
+  .mq .mq-reg-cell > * { width: 100%; }
+  .mq .mq-lbl-long { display: inline; }
+  .mq .mq-lbl-short { display: none; }
+}
+
+/* Desktop: one row. Fixed action widths so every row lines up, blank slot when there is no Instagram. */
+@media (min-width: 1024px) {
+  .mq .mq-main { grid-template-columns: 88px minmax(0, 1fr) 128px auto 150px; column-gap: 18px; }
+  .mq .mq-icons { grid-column: 4; }
+  .mq .mq-act-blank { display: block; }
+  /* 1024 to 1279: word under the icon keeps the name column wide enough. */
+  .mq .mq-act { flex-direction: column; gap: 3px; min-height: 52px; width: 64px; padding: 6px 4px; font-size: 12px; }
+}
+@media (min-width: 1280px) {
+  .mq .mq-act { flex-direction: row; gap: 6px; min-height: 44px; padding: 0 10px; font-size: 14px; }
+  .mq .mq-act-like { width: 92px; }
+  .mq .mq-act-map { width: 76px; }
+  .mq .mq-act-ig { width: 64px; }
+  .mq .mq-act-cal { width: 112px; }
+}
+@media (min-width: 1440px) {
+  .mq .mq-act-ig { width: 118px; }
+  .mq .mq-lbl-long { display: inline; }
+  .mq .mq-lbl-short { display: none; }
+}
+
+/* Small phones: header buttons drop their icons (words stay), so all four fit on one line. */
+@media (max-width: 399.98px) {
+  .mq .mq-hdr-btns .mq-btn { padding: 0 10px; }
+  .mq .mq-hdr-btns .mq-btn > svg { display: none; }
+}
+
+/* ---------- Compact card pass (2026-12-29, Adam's in-person review) ----------
+ * Phone first (390 and 360 wide). Collapsed card = at most 4 lines:
+ *   Confirm (tiny, top-left corner)            Report (tiny, top-right corner)
+ *   1  TUE · 4:00 to 5:30 PM · 5 min sets                $5.00 + 1 drink
+ *   2  Mic name (bold, one line)
+ *   3  [pin] Venue, Neighborhood · @handle
+ *   4  [like 2] [map] [ig] [cal] [...]                     [ Register ]
+ * Everything else is behind More (the ... button): the details panel.
+ * Lengths: icon buttons 40px square, Register 40px tall, radii 12 (controls)
+ * and 16 (cards). Spacing 4/8/12/16.
+ */
+
+/* Lighter, airier sky so the glass cards read as separate objects. */
+.mq {
+  --sky-top: #d4e9fc; --sky-mid: #e8f3fd; --sky-low: #f6fafe; --sky-floor: #fbf7f0;
+  --cloud: rgba(255, 255, 255, 0.95); --cloud-blue: rgba(143, 194, 245, 0.30);
+}
+.mq[data-mq-theme="dark"] {
+  /* A softer night: navy easing into deep blue, brighter sky clouds, so royal cards stand apart. */
+  --sky-top: #0c1d3d; --sky-mid: #0f2550; --sky-low: #173a7a; --sky-floor: #173a7a;
+  --cloud: rgba(143, 194, 245, 0.24); --cloud-blue: rgba(244, 237, 225, 0.08);
+}
+.mq-sky-cloud { opacity: 0.9; filter: blur(48px); }
+
+/* Glass cards: each one floats. */
+.mq {
+  --mq-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.90), rgba(255, 255, 255, 0.78));
+  --mq-glass-shadow: 0 1px 2px rgba(12, 29, 61, 0.06), 0 12px 28px rgba(30, 72, 148, 0.12);
+}
+.mq[data-mq-theme="dark"] {
+  --mq-glass: linear-gradient(135deg, rgba(30, 72, 148, 0.94), rgba(23, 58, 122, 0.90));
+  --mq-glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 14px 34px rgba(2, 8, 22, 0.45);
+}
+
+/* Room for the floating bottom nav and the vote strip above it, so nothing covers Register. */
+.mq.mq-surface.mq-list-surface { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); overflow-x: clip; }
+/* overflow-x clip: a card dragged sideways must never widen the page (phones would zoom out). */
+
+/* Search row: one line, search grows, Map and Filter compact. */
+.mq .mq-searchbar { margin-bottom: 8px; }
+.mq[data-mq-theme] .mq-searchbar .mq-btn { flex: 0 0 auto; padding: 0 12px; }
+.mq .mq-searchbar .relative:has(> .mq-btn) { flex: 0 0 auto; }
+.mq .mq-tabs.mq-panel { margin-bottom: 12px !important; }
+.mq .mq-list { gap: 8px; }
+
+/* Small secondary button (Copy in details). */
+.mq .mq-btn.mq-btn-sm { position: relative; min-height: 32px; padding: 0 10px; border-radius: 12px; font-size: 13px; font-weight: 700; }
+.mq .mq-btn.mq-btn-sm::before { content: ""; position: absolute; inset: -6px -2px; }
+
+/* The card. The old 3-area grid is not used any more (.mq-main is gone). */
+.mq .mq-row { padding: 18px 12px 10px 14px; }
+
+/* Confirm / Report: tiny words in the corners, no box, 24px tap area. */
+.mq .mq-tiny {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  min-height: 24px;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--mq-muted);
+  font: 700 11px/16px "Instrument Sans", "Helvetica Neue", sans-serif;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.mq .mq-tiny:hover { color: var(--mq-ink); text-decoration-color: currentColor; }
+.mq .mq-tiny:disabled { cursor: default; opacity: 0.85; text-decoration: none; }
+.mq .mq-tiny-confirm { left: 6px; }
+.mq .mq-tiny-report { right: 6px; }
+.mq .mq-tiny:focus-visible { outline: 3px solid var(--mq-focus); outline-offset: 0; border-radius: 6px; }
+
+/* Line 1: when (left) and price (right). */
+.mq .mq-l1 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 26px; }
+.mq .mq-when {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 700 14px/1.3 "Instrument Sans", "Helvetica Neue", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--mq-accent);
+}
+.mq .mq-price { display: flex; flex: 0 0 auto; align-items: baseline; gap: 4px; margin: 0; text-align: right; }
+.mq .mq-price-big { display: inline; font-size: 22px; line-height: 1; }
+.mq .mq-price-note {
+  display: inline; margin: 0; max-width: none; white-space: nowrap;
+  font-size: 12px; font-weight: 600; color: var(--mq-ink); opacity: 0.8;
+  -webkit-line-clamp: unset; overflow: visible;
+}
+.mq .mq-price[data-fallback="true"] .mq-price-note { font-size: 13px; opacity: 1; }
+
+/* Line 2: name, one line. */
+.mq .mq-name {
+  display: block;
+  margin: 0;
+  min-height: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 800;
+}
+
+/* Line 3: where (opens maps) · @handle (opens Instagram), one line. */
+.mq .mq-l3 { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 28px; white-space: nowrap; font-size: 14px; line-height: 1.25; }
+.mq .mq-where {
+  display: inline-flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto;
+  padding: 2px 0; color: var(--mq-ink); font-weight: 600; text-decoration: none;
+}
+.mq .mq-where > span { overflow: hidden; text-overflow: ellipsis; }
+.mq .mq-where:hover > span { text-decoration: underline; text-underline-offset: 3px; }
+.mq .mq-where svg { flex-shrink: 0; width: 15px; height: 15px; color: var(--mq-accent); }
+.mq .mq-sep { color: var(--mq-muted); flex: 0 0 auto; }
+.mq .mq-handle-link {
+  flex: 0 10 auto; min-width: 3.5em; overflow: hidden; text-overflow: ellipsis;
+  padding: 2px 0; color: var(--mq-link); font-weight: 700; text-decoration: none;
+  -webkit-user-select: text; user-select: text; -webkit-touch-callout: default;
+}
+.mq .mq-handle-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mq .mq-flagword { flex: 0 0 auto; margin-left: auto; padding-left: 6px; font-size: 12px; font-weight: 700; color: var(--mq-muted); }
+.mq .mq-flagword[data-kind="skip"] { color: #9b1c1c; }
+.mq[data-mq-theme="dark"] .mq-flagword[data-kind="skip"] { color: #ffd6d6; }
+.mq .mq-where:focus-visible, .mq .mq-handle-link:focus-visible, .mq .mq-name:focus-visible { outline: 3px solid var(--mq-focus); outline-offset: 1px; border-radius: 4px; }
+
+/* Line 4: one line of icon buttons, Register at the end. */
+.mq .mq-acts { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.mq .mq-icons { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; width: auto; }
+.mq .mq-btn.mq-ic2 {
+  min-width: 40px; width: auto; height: 40px; min-height: 40px; padding: 0 9px; gap: 4px;
+  border-radius: 12px; font-size: 13px; font-weight: 700;
+}
+.mq .mq-btn.mq-ic2 svg { width: 18px; height: 18px; }
+.mq .mq-ic2-blank { display: none; }
+.mq .mq-reg-cell { display: flex; flex: 1 1 auto; justify-content: flex-end; width: auto; min-width: 0; }
+.mq .mq-reg-cell > * { width: 100%; max-width: 168px; }
+.mq .mq-btn-primary.mq-reg,
+.mq .mq-btn.mq-reg-quiet { min-height: 40px; height: 40px; border-radius: 12px; font-size: 15px; padding: 0 14px; }
+.mq .mq-btn.mq-reg-quiet { font-size: 14px; }
+/* 360px phones: a hair tighter so all five icons and Register share the line. */
+@media (max-width: 379.98px) {
+  .mq .mq-row { padding-left: 12px; padding-right: 10px; }
+  .mq .mq-icons { gap: 4px; }
+  .mq .mq-btn.mq-ic2 { min-width: 38px; height: 38px; min-height: 38px; padding: 0 7px; }
+  .mq .mq-btn-primary.mq-reg { padding: 0 10px; }
+}
+
+/* Tablet and desktop: same four lines, Register gets a fixed width. */
+@media (min-width: 768px) {
+  .mq .mq-row { padding: 18px 16px 12px 18px; }
+  .mq .mq-reg-cell > * { max-width: 180px; }
+}
+@media (min-width: 1024px) {
+  /* Desktop: lines 1 to 3 on the left, price, then icons and Register, on two rows. */
+  .mq .mq-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "l1 acts" "name acts" "l3 acts" "expand expand" "extra extra";
+    column-gap: 20px;
+    align-items: center;
+  }
+  .mq .mq-l1 { grid-area: l1; }
+  .mq .mq-name { grid-area: name; }
+  .mq .mq-l3 { grid-area: l3; }
+  .mq .mq-acts { grid-area: acts; margin-top: 0; align-self: center; }
+  .mq .mq-reg-cell > * { width: 160px; }
+  .mq .mq-expand { grid-area: expand; }
+  .mq .mq-row > :not(.mq-l1):not(.mq-name):not(.mq-l3):not(.mq-acts):not(.mq-expand):not(.mq-tiny) { grid-column: 1 / -1; }
+}
+
+/* ---------- Swipe to confirm / report ---------- */
+.mq .mq-swipe { position: relative; border-radius: 16px; }
+.mq .mq-swipe > .mq-row { touch-action: pan-y; }
+.mq .mq-swipe > .mq-row[data-swiping="true"] { will-change: transform; }
+.mq .mq-swipe-act {
+  position: absolute; top: 0; bottom: 0; width: 0; overflow: hidden;
+  display: flex; align-items: center; border-radius: 16px;
+  font: 700 15px/1 "Instrument Sans", "Helvetica Neue", sans-serif;
+  pointer-events: none;
+}
+.mq .mq-swipe-act > span { display: inline-flex; align-items: center; gap: 6px; padding: 0 18px; white-space: nowrap; opacity: 0.7; transition: opacity 150ms var(--mq-ease-out), scale 150ms var(--mq-ease-out); }
+.mq .mq-swipe-act[data-armed="true"] > span { opacity: 1; scale: 1.06; }
+.mq .mq-swipe-act svg { width: 18px; height: 18px; }
+.mq .mq-swipe-confirm { left: 0; justify-content: flex-start; background: #1e4894; color: #ffffff; }
+.mq .mq-swipe-report { right: 0; justify-content: flex-end; background: #0c1d3d; color: #f4ede1; }
+.mq[data-mq-theme="dark"] .mq-swipe-confirm { background: #8fc2f5; color: #0c1d3d; }
+.mq[data-mq-theme="dark"] .mq-swipe-report { background: #f4ede1; color: #0c1d3d; }
+@media (prefers-reduced-motion: reduce) {
+  .mq .mq-swipe-act > span { transition: none; }
+  .mq .mq-swipe-act[data-armed="true"] > span { scale: 1; }
+}
+
+/* Details: Instagram handle with Copy. */
+.mq .mq-ig { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
+.mq .mq-ig-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; min-width: 0;
+  color: var(--mq-link); font-weight: 700; text-decoration: none;
+  -webkit-user-select: text; user-select: text; -webkit-touch-callout: default;
+}
+.mq .mq-ig-link svg { flex-shrink: 0; width: 16px; height: 16px; }
+.mq .mq-ig-text { overflow-wrap: anywhere; }
+.mq .mq-expand .mq-ig-link { color: var(--mq-link) !important; text-decoration: none !important; }
+.mq .mq-expand .mq-ig-link:hover .mq-ig-text { text-decoration: underline; }
+.mq .mq-ig-copy { flex: 0 0 auto; min-width: 60px; }
+.mq .mq-expand { margin-top: 10px; }
+
+/* ---------- Show cards (ShowRowTight), 2026-12-29: same card as a mic. */
+.mq .mq-show-row { display: block; }
+.mq .mq-show-poster {
+  display: block; max-width: none; width: calc(100% + 26px); margin: -12px -12px 10px -14px;
+  max-height: 260px; object-fit: cover; object-position: top;
+  border-radius: 16px 16px 0 0;
+}
+@media (min-width: 1024px) { .mq .mq-show-poster { width: calc(100% + 36px); margin: -14px -18px 12px; max-height: 320px; } }
+.mq .mq-name-btn { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.mq .mq-show-tier { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--mq-line); padding-top: 6px; }
+.mq .mq-month { margin: 8px 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.02em; color: var(--mq-ink); }
+/* An empty icon slot keeps its 40px, so Register sits at the same width on every card. */
+.mq .mq-ic2-blank { display: inline-flex; flex: 0 0 auto; width: 40px; height: 40px; visibility: hidden; }
+/* A solid base colour under the sky. The sky still paints on top (it sits at
+   z-index -1 inside this isolated box), and text checks see a real colour. */
+.mq.mq-surface { background-color: var(--mq-bg); }

@@ -56,7 +56,7 @@ function timeline(slots: Slot[], showStart: string) {
 }
 
 const box = 'rounded-xl border border-slate-300 bg-white px-2 py-2 text-base text-slate-900';
-const button = 'rounded-xl bg-[#1F4894] px-4 py-3 font-bold text-white disabled:opacity-50';
+const button = 'rounded-xl bg-[#1E4894] px-4 py-3 font-bold text-white disabled:opacity-50';
 
 function Insta({ handle }: { handle: string }) {
   if (!handle) return null;
@@ -136,7 +136,7 @@ export default function ShowPage() {
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`rounded-lg px-3 py-2 text-sm font-bold capitalize ${tab === t ? 'bg-[#1F4894] text-white' : 'bg-slate-100'}`}
+              className={`rounded-lg px-3 py-2 text-sm font-bold capitalize ${tab === t ? 'bg-[#1E4894] text-white' : 'bg-slate-100'}`}
             >
               {t === 'crew' ? 'Crew & ads' : t}
             </button>
@@ -199,7 +199,7 @@ function Lineup({ show, canEdit }: { show: any; canEdit: boolean }) {
     refetchInterval: 15000,
     queryFn: async () => {
       const { data, error } = await db
-        .from('show_lineup')
+        .from('show_bts_lineup')
         .select('*')
         .eq('show_id', show.show_id)
         .eq('removed', false)
@@ -211,7 +211,7 @@ function Lineup({ show, canEdit }: { show: any; canEdit: boolean }) {
 
   const save = useMutation({
     mutationFn: async (rows: Partial<Slot>[]) => {
-      const { error } = await db.from('show_lineup').upsert(rows);
+      const { error } = await db.from('show_bts_lineup').upsert(rows);
       if (error) throw error;
     },
     onSuccess: () => setMessage(''),
@@ -308,7 +308,7 @@ function Row({
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-3"
     >
-      <p className="text-lg font-bold">
+      <p className="text-lg font-bold tabular-nums">
         {pretty(on)} on · <span className="text-red-700">{pretty(light)} light</span> · {pretty(off)} off
       </p>
       {!canEdit ? (

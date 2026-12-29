@@ -10,7 +10,7 @@ create table if not exists public.show_bts (
   created_at timestamptz not null default now()
 );
 
-create table if not exists public.show_lineup (
+create table if not exists public.show_bts_lineup (
   id uuid primary key default gen_random_uuid(),
   show_id uuid not null references public.show_bts(show_id),
   position int not null default 0,
@@ -42,21 +42,21 @@ returns text language sql stable security definer set search_path = public as $$
 $$;
 
 alter table public.show_bts enable row level security;
-alter table public.show_lineup enable row level security;
+alter table public.show_bts_lineup enable row level security;
 alter table public.show_crew enable row level security;
 
-revoke all on public.show_bts, public.show_lineup, public.show_crew from anon, authenticated;
-grant select on public.show_bts, public.show_lineup, public.show_crew to authenticated;
+revoke all on public.show_bts, public.show_bts_lineup, public.show_crew from anon, authenticated;
+grant select on public.show_bts, public.show_bts_lineup, public.show_crew to authenticated;
 grant insert (show_id, slug, start_time, sponsors), update (start_time, sponsors) on public.show_bts to authenticated;
-grant insert, update on public.show_lineup, public.show_crew to authenticated;
+grant insert, update on public.show_bts_lineup, public.show_crew to authenticated;
 
 create policy bts_read on public.show_bts for select to authenticated using (show_role(show_id) is not null);
 create policy bts_add on public.show_bts for insert to authenticated with check (owns_show(show_id));
 create policy bts_edit on public.show_bts for update to authenticated
   using (show_role(show_id) = 'producer') with check (show_role(show_id) = 'producer');
-create policy lineup_read on public.show_lineup for select to authenticated using (show_role(show_id) is not null);
-create policy lineup_add on public.show_lineup for insert to authenticated with check (show_role(show_id) = 'producer');
-create policy lineup_edit on public.show_lineup for update to authenticated
+create policy lineup_read on public.show_bts_lineup for select to authenticated using (show_role(show_id) is not null);
+create policy lineup_add on public.show_bts_lineup for insert to authenticated with check (show_role(show_id) = 'producer');
+create policy lineup_edit on public.show_bts_lineup for update to authenticated
   using (show_role(show_id) = 'producer') with check (show_role(show_id) = 'producer');
 create policy crew_read on public.show_crew for select to authenticated using (show_role(show_id) = 'producer');
 create policy crew_add on public.show_crew for insert to authenticated with check (show_role(show_id) = 'producer');
@@ -72,7 +72,7 @@ returns jsonb language sql stable security definer set search_path = public as $
     'image', s.image_url, 'start_time', b.start_time, 'sponsors', b.sponsors,
     'role', show_role(b.show_id),
     'lineup', coalesce((select jsonb_agg(jsonb_build_object('id', l.id, 'name', l.name, 'instagram', l.instagram) order by l.position)
-                        from show_lineup l where l.show_id = b.show_id and not l.removed and l.name <> ''), '[]'::jsonb))
+                        from show_bts_lineup l where l.show_id = b.show_id and not l.removed and l.name <> ''), '[]'::jsonb))
   from show_bts b join audience_shows s on s.id = b.show_id
   where b.slug = p_slug and auth.uid() is not null
 $$;
@@ -91,5 +91,5 @@ with s as (
   insert into public.show_bts (show_id, slug, start_time, stripe_event)
   select id, 'nye', '19:00', 'nye-2026-grisly-pear' from s returning show_id
 )
-insert into public.show_lineup (show_id, position, name, instagram)
+insert into public.show_bts_lineup (show_id, position, name, instagram)
 select show_id, n, nm, ig from b, (values (1,'Dovi Neuburger','dovineuburger'), (2,'Adam Malev','adammalev')) v(n,nm,ig);

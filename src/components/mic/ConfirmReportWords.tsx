@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,16 @@ import { cn } from "@/lib/utils";
 interface Props {
   micUniqueIdentifier: string;
   micName: string;
+  /** "glass": the mic list's small secondary glass button (top line of MicRowTight). */
+  variant?: "classic" | "glass" | "tiny";
+  /** Bump this number to open the dialog from outside (the card's swipe). 0 or unset does nothing. */
+  openRequest?: number;
 }
+
+// Small glass secondary button for the mic list card's top line (2026-12-29).
+const glass = "mq-btn mq-btn-sm";
+// Tiny corner words on the mic list card (2026-12-29): 11-12px text, no box, 24px tap area.
+const tiny = "mq-tiny";
 
 // The ::before makes the tap area 44px tall without making the button that tall.
 const base =
@@ -45,7 +54,7 @@ function useSignInFirst() {
   };
 }
 
-export function ConfirmWord({ micUniqueIdentifier, micName }: Props) {
+export function ConfirmWord({ micUniqueIdentifier, micName, variant = "classic", openRequest = 0 }: Props) {
   const { user } = useAuth();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
@@ -53,6 +62,11 @@ export function ConfirmWord({ micUniqueIdentifier, micName }: Props) {
   const { userSkippedThisWeek, reconfirmNight, isReconfirming } = useMicSkipNight(micUniqueIdentifier);
   // Confirm is also how a comic says a skipped mic is back on, so it stays live then.
   const done = confirmedByMe && !userSkippedThisWeek;
+  useEffect(() => {
+    if (openRequest > 0 && !done) setOpen(true);
+    // Only a new request opens it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openRequest]);
 
   const save = async () => {
     try {
@@ -71,7 +85,7 @@ export function ConfirmWord({ micUniqueIdentifier, micName }: Props) {
 
   return (
     <>
-      <button type="button" className={cn(base, white)} disabled={done || isConfirming || isReconfirming}
+      <button type="button" className={variant === "tiny" ? cn(tiny, "mq-tiny-confirm") : variant === "glass" ? cn(glass, "mq-confirm") : cn(base, white)} data-on={variant !== "classic" && done ? "true" : undefined} disabled={done || isConfirming || isReconfirming}
         aria-label={done ? "You confirmed this mic this month" : `Confirm ${micName} is running`}
         onClick={(event) => { event.stopPropagation(); setOpen(true); }}>
         {done ? "Confirmed" : "Confirm"}
@@ -98,7 +112,7 @@ const KINDS: Array<{ value: ReportKind; label: string; ask: string }> = [
   { value: "other", label: "Something else", ask: "What's going on?" },
 ];
 
-export function ReportWord({ micUniqueIdentifier, micName }: Props) {
+export function ReportWord({ micUniqueIdentifier, micName, variant = "classic", openRequest = 0 }: Props) {
   const signedIn = useSignInFirst();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
@@ -107,6 +121,11 @@ export function ReportWord({ micUniqueIdentifier, micName }: Props) {
   const { reportMic, isReporting } = useMicConfirmReport(micUniqueIdentifier);
   const picked = KINDS.find((row) => row.value === kind);
   const ready = !!kind && (kind === "not_running" || message.trim().length > 0);
+  useEffect(() => {
+    if (openRequest > 0 && signedIn("report a mic")) setOpen(true);
+    // Only a new request opens it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openRequest]);
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -127,7 +146,7 @@ export function ReportWord({ micUniqueIdentifier, micName }: Props) {
 
   return (
     <>
-      <button type="button" className={cn(base, black)} disabled={isReporting} aria-label={`Report a problem with ${micName}`}
+      <button type="button" className={variant === "tiny" ? cn(tiny, "mq-tiny-report") : variant === "glass" ? cn(glass, "mq-report") : cn(base, black)} disabled={isReporting} aria-label={`Report a problem with ${micName}`}
         onClick={(event) => { event.stopPropagation(); if (signedIn("report a mic")) setOpen(true); }}>
         Report
       </button>

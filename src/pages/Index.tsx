@@ -19,7 +19,7 @@ const Index = () => {
     <>
       <SEO
         title="Comediq! Find Comedy in NYC"
-        description="Find open mics, track your sets, discover comedy shows, and get monthly tickets with LaughPass. 1,250+ comedians use Comediq every week."
+        description="Find open mics, track your sets, discover comedy shows, and get monthly tickets with LaughPass. 15,000+ visitors a month."
         url="https://comediq.com"
         structuredData={structuredData}
       />

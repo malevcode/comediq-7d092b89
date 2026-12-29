@@ -59,6 +59,15 @@ const V3SetReview = lazy(() => import("./pages/v3/V3SetReview"));
 const V3Profile = lazy(() => import("./pages/v3/V3Profile"));
 const V3AddListing = lazy(() => import("./pages/v3/listing/V3AddListing"));
 const ClaimMics = lazy(() => import("./pages/ClaimMics"));
+// New site (2026-12-29), built on the Kringle template layout. Lives under
+// /new so the live pages stay exactly as they are. See documentation.md.
+const NewHome = lazy(() => import("./pages/new/NewHome"));
+const NewWork = lazy(() => import("./pages/new/NewWork"));
+const NewMic = lazy(() => import("./pages/new/NewMic"));
+const NewServices = lazy(() => import("./pages/new/NewServices"));
+const NewAbout = lazy(() => import("./pages/new/NewAbout"));
+const NewContact = lazy(() => import("./pages/new/NewContact"));
+const NewNotFound = lazy(() => import("./pages/new/NewNotFound"));
 const HistoricalMics = lazy(() => import("./pages/HistoricalMics"));
 const MicChanges = lazy(() => import("./pages/MicChanges"));
 const V3ManageHome = lazy(() => import("./pages/v3/manage/V3ManageHome"));
@@ -232,9 +241,13 @@ function isV3Path(pathname: string) {
   );
 }
 
+/** The new site under /new brings its own nav and curtain footer. */
+const isNewSitePath = (pathname: string) => pathname === "/new" || pathname.startsWith("/new/");
+
 function BottomNavigationWrapper() {
   const location = useLocation();
   if (isV3Path(location.pathname)) return null;
+  if (isNewSitePath(location.pathname)) return null; // the new site has its own nav and footer
   return <BottomNavigation />;
 }
 
@@ -242,6 +255,7 @@ function SiteFooterWrapper() {
   const location = useLocation();
 
   if (isV3Path(location.pathname)) return null;
+  if (isNewSitePath(location.pathname)) return null; // the new site has its own nav and footer
   if (isMicSignupPath(location.pathname)) return null;
   if (HIDDEN_PLAIN_PAGES.includes(location.pathname)) return null;
   // The NYE ticket page is a single-purpose landing page: no footer links.
@@ -343,6 +357,13 @@ function AppShell() {
                 opens on the list; its Map toggle shows the new map. The v3
                 versions stay at /v3, /v3/map and /v3/profile. */}
             <Route path="/" element={<Index />} />
+            <Route path="/new" element={<NewHome />} />
+            <Route path="/new/work" element={<NewWork />} />
+            <Route path="/new/work/:slug" element={<NewMic />} />
+            <Route path="/new/services" element={<NewServices />} />
+            <Route path="/new/about" element={<NewAbout />} />
+            <Route path="/new/contact" element={<NewContact />} />
+            <Route path="/new/*" element={<NewNotFound />} />
             <Route path="/perform" element={<TabProvider><Perform /></TabProvider>} />
             <Route path="/profile" element={<V3ProfileNew />} />
             <Route element={<V3Layout />}>

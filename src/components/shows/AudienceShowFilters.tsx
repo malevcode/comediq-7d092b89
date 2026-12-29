@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SlidersHorizontal } from "lucide-react";
 
 interface AudienceShowFiltersProps {
   borough: string;
@@ -54,9 +53,9 @@ export function AudienceShowFilters({
           variant="outline"
           size="sm"
           aria-label={activeCount > 0 ? `Filter shows, ${activeCount} active` : 'Filter shows'}
-          className="relative h-8 w-8 shrink-0 border-0 bg-white/70 p-0 text-gray-700 hover:bg-white/90 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+          className="mq-btn relative h-11 flex-none px-3"
         >
-          <SlidersHorizontal className="h-3.5 w-3.5" />
+          Filter
           {activeCount > 0 && (
             <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-[#1a5fb4] dark:bg-[#8ec5ff]" />
           )}

@@ -1,4 +1,5 @@
 import { ComediqSticker } from "@/components/ComediqSticker";
+import { withCents } from "@/utils/micRowFormat";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
@@ -73,7 +74,7 @@ const isFree = (cost?: string) => /free|no cover|\$0\b/i.test(cost ?? "");
 /** The cost line under "Free to play" is worth showing only when it adds something. */
 const costDetail = (cost?: string) => {
   const raw = (cost ?? "").trim();
-  return !raw || /^free$/i.test(raw) ? undefined : raw;
+  return !raw || /^free$/i.test(raw) ? undefined : withCents(raw);
 };
 
 /** "5" reads as nothing on its own. "5 min sets" reads as a set length. */

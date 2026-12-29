@@ -6,6 +6,9 @@ import Stripe from 'npm:stripe@17.7.0'
  * GET /functions/v1/nye-checkout?tier=ga   -> General admission
  * GET /functions/v1/nye-checkout?tier=mg   -> Ticket + meet & greet
  *
+ * Add &embed=1 to get { clientSecret } back instead, so /NYE can show the same
+ * checkout inside the page. Same price, fields and receipt either way.
+ *
  * Opens a Stripe Checkout Session with the STRIPE_SECRET_KEY the rest of the
  * Comediq checkout already uses, then sends the buyer straight to it (303).
  * The /NYE buttons are plain links to this function, so no page code is
@@ -49,10 +52,17 @@ async function ensurePromos() {
   }
 }
 
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
 Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response(null, { headers: cors })
   const url = new URL(req.url)
   const tierKey = url.searchParams.get('tier') ?? 'ga'
   const tier = TIERS[tierKey]
+  const embed = url.searchParams.get('embed') === '1'
   if (!tier) return new Response('Unknown ticket type', { status: 400 })
 
   try {
@@ -93,16 +103,25 @@ Deno.serve(async (req) => {
         description: `${tier.name}. ${WHERE}`, // shows on the Stripe receipt
         metadata: { event: EVENT, tier: tierKey },
       },
+      ...(embed
+        ? {
+            ui_mode: 'embedded' as const,
+            return_url: `${siteUrl}/NYE?paid=${tierKey}&session_id={CHECKOUT_SESSION_ID}`,
+          }
+        : {
       // session_id lets the later 1-click Premium opt-in find the saved card.
       success_url: `${siteUrl}/NYE?paid=${tierKey}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}/NYE`,
+          }),
     })
 
+    if (embed) return Response.json({ clientSecret: session.client_secret }, { headers: cors })
     return Response.redirect(session.url!, 303)
   } catch (error) {
     console.error('nye-checkout failed', error)
     return new Response('Checkout is not available right now. Please try again in a minute.', {
       status: 500,
+      headers: cors,
     })
   }
 })

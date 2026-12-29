@@ -1,0 +1,93 @@
+/*
+ * Bottom nav, matching the app's V3TabBar (2026-12-29).
+ * App numbers: pill padding 6, tab 58 x 50, gap 4, radius full, white 0.94 with
+ * a rgba(18,26,51,0.06) edge and a 0 10px 30px rgba(8,20,43,0.16) shadow;
+ * round action 62 x 62; icons 26px, stroke 2.
+ * Tabs shrink (down to 44px wide) so five fit beside Search on a 360px phone.
+ */
+.cq-nav {
+  --nav-pill: rgba(255, 255, 255, 0.94);
+  --nav-edge: rgba(18, 26, 51, 0.06);
+  --nav-ink: #0c1d3d;
+  --nav-blob: #1e4894;
+  --nav-blob-ink: #f4ede1;
+  --nav-shadow: 0 10px 30px rgba(8, 20, 43, 0.16);
+  --nav-focus: #1e4894;
+}
+.cq-nav[data-theme="dark"] {
+  --nav-pill: rgba(12, 29, 61, 0.86);
+  --nav-edge: rgba(143, 194, 245, 0.35);
+  --nav-ink: #f4ede1;
+  --nav-blob: #f4ede1;
+  --nav-blob-ink: #0c1d3d;
+  --nav-shadow: 0 10px 30px rgba(2, 8, 22, 0.45);
+  --nav-focus: #f4ede1;
+}
+.cq-nav-pill {
+  border-radius: 999px;
+  border: 1px solid var(--nav-edge);
+  background: var(--nav-pill);
+  box-shadow: var(--nav-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+.cq-nav-tab {
+  flex: 1 1 58px;
+  min-width: 44px;
+  max-width: 58px;
+  height: 50px;
+  border-radius: 999px;
+  color: var(--nav-ink);
+  transition: color 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.cq-nav-tab[data-active="true"] { color: var(--nav-blob-ink); }
+.cq-nav-blob {
+  border-radius: 999px;
+  background: var(--nav-blob);
+  transition: left 420ms cubic-bezier(0.34, 1.4, 0.5, 1), width 420ms cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+.cq-nav-avatar {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+.cq-nav-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #8fc2f5;
+  color: #0c1d3d;
+  font: 800 12px/1 "Instrument Sans", "Helvetica Neue", sans-serif;
+}
+.cq-nav-search {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 1px solid var(--nav-edge);
+  background: var(--nav-pill);
+  color: var(--nav-ink);
+  box-shadow: var(--nav-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  cursor: pointer;
+}
+.cq-nav-tab:focus-visible,
+.cq-nav-search:focus-visible { outline: 3px solid var(--nav-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cq-nav-search { transition: scale 150ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .cq-nav-search:active, .cq-nav-tab:active { scale: 0.97; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cq-nav-blob, .cq-nav-tab { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .cq-nav-pill, .cq-nav-search { -webkit-backdrop-filter: none; backdrop-filter: none; background: #ffffff; }
+  .cq-nav[data-theme="dark"] .cq-nav-pill, .cq-nav[data-theme="dark"] .cq-nav-search { background: #0c1d3d; }
+}
+/* Very narrow phones: a slightly smaller Search so five tabs keep 44px. */
+@media (max-width: 359.98px) {
+  .cq-nav-search { width: 54px; height: 54px; }
+}

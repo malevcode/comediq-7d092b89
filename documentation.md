@@ -138,6 +138,33 @@ that exact title and date is touched, so re-running does nothing. Anyone who
 already RSVP'd keeps their RSVP and is not told: the script does not message
 people.
 
+### Pinned shows on the Laugh tab
+
+Two hand-picked cards sit at the very top of `/laugh`, above every show from
+the database: the New Year's Eve show (big card with the flyer, button goes to
+`/nye`) and Malev & Friends every Saturday at the Mush Hut (button opens
+malevandfriends.eventbrite.com in a new tab, with a smaller "Reserve free on
+Comediq" button to `/MalevAndFriends`). They are not database rows. They live in
+one file, `src/config/pinnedShows.ts`, and are drawn by
+`src/components/shows/PinnedShowCard.tsx`.
+
+- **Change a detail:** edit the entry's fields (title, times, venue, prices,
+  buttons). Write prices with cents, like "$40.00".
+- **Take one down:** delete its entry, or set `showUntil` to a past date. The
+  NYE card has `showUntil: "2027-01-01"`, so it disappears by itself on Jan 2,
+  2027 (New York time).
+- **Add one:** copy an entry. Order in the file is order on the page, and the
+  first one gets the big flyer card.
+- **No doubles:** a database show on the same date (or, for a weekly show, the
+  same weekday) at the same venue is left out of the list below. `sameAs` in
+  each entry says what counts as the same event.
+- The pinned cards hide while someone is searching or filtering, and they are
+  not on the map. Their buttons go straight to the show's own page instead of
+  opening the detail popup.
+- The NYE card copies `NYE_SHOW` in `src/pages/NYE.tsx`. If that changes, change
+  this too. The checkout fee and the Premium bonus stay off this card on purpose
+  (they are only shown at checkout).
+
 ### The four ways a show gets added
 
 1. **The public form** at `/add-show` (`src/pages/AddShow.tsx`). Submits with `verified = false`, so an admin still has to approve it by flipping the flag in the database. There is no admin UI for this yet.
@@ -5499,7 +5526,7 @@ The Friday NYCC Midtown "Secret Mic" is a different account (@lucianobunny), so 
 
 ## Show backstage: /s/nye (Dec 28, 2026)
 
-**Status: the database part is NOT applied yet.** The file is `supabase/migrations/20261228200000_show_bts.sql`.
+The database part was applied Dec 29. The file is `supabase/migrations/20261228200000_show_bts.sql`.
 
 Think of it as one link per show with a backstage door.
 
@@ -5510,9 +5537,179 @@ Think of it as one link per show with a backstage door.
 How it works inside:
 
 - `show_bts` is one row per show (the link name, start time, sponsors, Stripe tag).
-- `show_lineup` is one row per comic. Each comic starts when the one before ends, unless you type a time. Light time = off time minus the light minutes.
+- `show_bts_lineup` is one row per comic. Each comic starts when the one before ends, unless you type a time. Light time = off time minus the light minutes.
 - `show_crew` is the guest list for the backstage door.
 - The `show-orders` function asks Stripe for the buyers, and only answers producers.
 - Page: `src/pages/ShowPage.tsx`.
 
 **Session summary:** built the page, the ticket list function and the database file.
+## Session: UI cleanup, 2026-12-29 (explained simply)
+We looked at 5 pages on a phone, a tablet and a computer, and ran an automatic reading test (axe).
+- Some blue words sat on a blue background and were hard to read. We made them lighter.
+- Some buttons had only a picture, so screen readers said nothing. We gave them names.
+- Some tap spots were tiny. We made them taller.
+- Buttons now shrink a tiny bit when pressed, so you can feel the tap.
+- The visitor number now says 15,000+ a month.
+Rules for next time live in `docs/ui-guidelines.md`.
+
+## Session: NYE checkout inside the page, 2026-12-29 (explained simply)
+Before: tapping a ticket button sent you away to Stripe's website.
+Now: the Stripe payment form opens right on comediq.com/NYE, under our flyer.
+
+1. You tap a ticket button.
+2. The page asks `nye-checkout` (with `&embed=1`) for a one-time pass called a "client secret".
+3. `NyeCheckout.tsx` loads Stripe's script and draws Stripe's form in a box on our page. Card numbers go to Stripe, never to us.
+4. After paying you land on `/NYE?paid=...`, same as before.
+
+**Safety net:** if the form cannot load, you are sent to Stripe's own page like before. There is also a "Pay on Stripe's page" link under the form.
+
+**Switch:** `STRIPE_PUBLISHABLE_KEY` in `src/pages/NYE.tsx`. Empty means the old behaviour. Paste the `pk_live_...` key to turn the new one on.
+
+**Apple Pay:** inside our page it only shows once comediq.com is added under Stripe's payment method domains.
+
+### Summarize
+- Built the in-page checkout. Price, fee, promo code, door name, receipt and saved card are unchanged.
+
+## The new site at /new (2026-12-29, explained simply)
+
+We built a second version of the website, side by side with the real one. It lives at **comediq.com/new** and nothing on the live pages changed.
+
+**What it is.** The layout copies the shape of a free Framer template called "Kringle": a big moving ribbon at the top, a giant sentence that lights up word by word, a stack of cards, a menu with prices, a pile of cards you can flick, and a footer that shows up like a curtain lifting. Only the shape is borrowed. Every word, number, color and photo is Comediq's.
+
+**The pages.**
+- `/new` home: the ribbon with "comediq" on it (drag it, it pulls), the big sentence, tonight's mics, the four ways to use Comediq, and the Mic of the Month card pile.
+- `/new/work` every mic, by day and city. On a computer, a little card follows your mouse with the time and cost.
+- `/new/work/<mic>` one mic, painted in its own blue. A mic card grows into this page when you click it.
+- `/new/services` prices (only real ones: Basic $0, Full Pass $20 a month, LaughPass $10, $18 or $27 a month, free for hosts), how to get up at a mic in 4 steps, questions and answers.
+- `/new/about` real numbers (counted live from the mic list), values you can drag around, and Adam.
+- `/new/contact` a form where the biggest box comes first and each one after is smaller. It opens your own email app to hello@comediq.us. Nothing is saved anywhere.
+- Anything else under `/new` shows a friendly "This one bombed" page.
+
+**Where the files are.** Pages: `src/pages/new/`. Pieces: `src/components/new/` (the ribbon is `RibbonHero.tsx`, the styles are `newSite.css`, every style starts with `.nq` so it cannot touch other pages). Real quotes for the card pile go in `src/config/newSiteKindWords.ts`. It is empty on purpose: we never make up quotes.
+
+**How the motion works.**
+- Colors never meet with a hard line. A soft fade band (`Blend.tsx`) sits between sections, and the bottom of every page is a rounded curtain over the navy footer.
+- Moving between `/new` pages uses the browser's View Transitions: the old page lifts away, the new one fades up, and a mic card grows into the mic page. Browsers without it get a short fade.
+- Things ease up into place once as you scroll (`data-reveal`), lists ripple in 30ms apart.
+- Everything you can press shrinks a hair (0.97) when pressed.
+- If your phone or computer asks for less motion, the ribbon stands still (you can still drag it), nothing slides, and pages change instantly.
+
+**Small changes outside the new folders.** `src/App.tsx` got the `/new` routes, and the site-wide footer and bottom bar now step aside on `/new` (it has its own). `MicOfTheMonthBar.tsx` hides on `/new` because the card pile shows the winner. The new pages are marked "noindex" so Google keeps ranking the live pages.
+
+**Checked.** Screens at 1280, 820 and 390 wide, axe (WCAG 2.2 AA) with no problems on any new page, no sideways scrolling, and a recording of scrolling and page changes with almost no layout jumping (CLS 0.004 or less).
+
+### Summarize
+- New Kringle-style site at /new, /new/work, /new/work/:slug, /new/services, /new/about, /new/contact and a /new 404. Real Comediq data only; no invented quotes, team or awards. Live pages untouched.
+
+## The tight mic list, light and dark, and "What are you doing tonight?" (2026-12-29, explained simply)
+
+Adam picked Option C, "Tight list", from the three Perform designs. This is it, live on the list at `/perform` and `/open-mics` (and every other page that shows `OpenMicsDetailedList`).
+
+**One row per mic.** On a computer each mic is one left-aligned line: the time (big, blue), the mic name with "venue, neighborhood · 5 min sets" under it, the price big ("$5") with the rest small under it ("+ 1 drink"), a group of icon buttons (like with its count, map, host Instagram, add to calendar), and a big Register button on the right. On a phone it is a card: time and price on top, the name, the venue, then the icons and Register. Tablets get a middle version.
+
+**How the price is read.** "Free" for anything starting with free. Otherwise the leading "$5" or "$5.90" goes big and the rest goes small. A bare "5" is shown as "$5". If the text does not start with a price ("Buy a drink"), the whole text shows instead. An empty cost says "Cost not listed", not "Free", because unknown is not free. Set length shows as "N min sets" only when it is a plain number. All of this is in `src/utils/micRowFormat.ts`.
+
+**Nothing was dropped, some things moved.** Tap the venue line (it has a little arrow) to open the details. That is where these live now: Confirm and Report, the verified date, when it runs, the full cost and stage time text, the host, sign-up instructions, the address and "All mics at this venue", house rules, who confirmed it last, Sign up for spots, Add to my schedule, Google and Apple calendar, Dislike, "Skipping this week?", Share, Edit and Claim. "Unconfirmed", "Skipping this week", "Sign up on Comediq" and the Comediq sticker still show on the row itself. Mics with no sign-up link show "How to sign up", which opens the details. The calendar icon opens a small menu: Google Calendar or Apple Calendar.
+
+**Light and dark, just for the list.** The rest of the site stays dark. The list area is light by default (cream page, white cards, navy text, blue buttons) and has a Light / Dark switch next to "Showing 24 of 331". It starts from your phone or computer's setting and remembers your choice. Dark is deep blue with blue cards and a cream Register button. The Mic of the Day box and the sponsor card turn solid deep blue on the light theme so their white text stays readable. The floating bottom bar got a darker glass so its icons show on cream.
+
+**Files.** New: `src/components/MicRowTight.tsx` (the row), `src/components/mic/micListTheme.css` (all colours, scoped under `.mq`), `src/hooks/useMicListTheme.ts` (the switch), `src/components/mic/MicListThemeToggle.tsx`, `src/utils/micRowFormat.ts`. Changed: `OpenMicsDetailedList.tsx` renders the new row (the old card is still in that file and still used for the full card on a mic's sign-up page), `OpenMics.tsx` wraps the list in the theme, `MicActionBar.tsx` now exports its two link helpers, `BottomNavigation.tsx` darker glass.
+
+**The chooser on /new.** The top of the `/new` home page now asks "What are you doing tonight?" with two big answers: Perform (goes to `/perform`) and Laugh (goes to `/laugh`). Side by side on a computer, stacked on a phone. The ribbon is still there under it, and the 15k+ sticker now rides on the ribbon. The old "Find a mic tonight" button in the hero is gone because Perform does that job. Files: `src/components/new/TonightChooser.tsx`, styles at the bottom of `newSite.css`. The live home page `/` is unchanged.
+
+**Checked.** Screens at 1280, 820 and 390, light and dark, before and after, in `/home/claude/microw-shots/`. Like, details, calendar, Register and the theme switch were clicked in a test (logged out, so Like sends you to sign in; nothing was written). axe with WCAG 2.2 AA tags.
+
+### Summarize
+- Mic list is now Option C "Tight list" (`MicRowTight`), with a scoped Light / Dark theme (light default, follows the device, remembered). Everything from the old card is kept, the extras moved into the details.
+- `/new` home asks "What are you doing tonight?" with Perform and Laugh as the two main actions.
+
+## Session: mic list taste pass and sky background, 2026-12-29 (explained simply)
+- Behind the mic list there is now a soft sky: light blue at the top fading to cream, with blurry clouds that drift slowly and lean a little toward your mouse and when you scroll. In dark mode it is a night sky. It lives in `src/components/mic/SkyBackdrop.tsx` and the bottom of `src/components/mic/micListTheme.css`. If your phone asks for less motion, the sky stays still.
+- Mic cards and the search panels are now frosted glass (see-through, blurred) so the sky shows through a little, but solid enough that all text stays easy to read.
+- What your eye sees first, on purpose: the price (biggest), then the time, then the mic name, then where it is. Register is the only solid button, so it is obvious what to tap. The small icon buttons are outlined so they don't compete.
+- Checked with the reading test (axe) in light and dark, phone and computer: no problems.
+
+## /new polish: sky, glass buttons, the stage and the mic (2026-12-29, explained simply)
+
+The new site at `/new` now looks like the same family as the mic list. Nothing outside `/new` changed.
+
+**The sky.** Behind every `/new` page there is the same soft sky as the mic list: light blue at the top of the screen fading to cream, with blurry clouds that drift and lean toward your mouse and when you scroll. The cream sections are now see-through, so the sky tints through them, and the dark sections fade in and out with no hard line. The footer is still the navy curtain. File: `src/components/new/NewSky.tsx`. With less motion asked for, the sky stands still. With less transparency asked for, the clouds go and the sections are solid.
+
+**One button system.** Every button on `/new` is one of two kinds.
+- Main button: blue glass with cream text (on dark sections it turns cream glass with navy text). Only one per section, so it is always obvious what to tap.
+- Second button: clear glass with a thin blue edge. Used for "See all mics", day filters (the picked day turns blue), "Show more", "Next card", "Report a change" and the other plans.
+- Everything shrinks a hair when pressed and has a clear focus ring.
+
+**The hero.** "What are you doing tonight?" is still first, with two big glass tiles: Perform ("Find an open mic and get up") and Laugh ("Find a show to watch"). Next to it is a drawn comedy stage: brick wall, curtains, a spotlight that breathes slowly, a stool and a mic on a stand, with dust drifting in the light that moves away from your mouse. File: `src/components/new/StageScene.tsx`. The "comediq" ribbon is still under it.
+
+**The mic everywhere (but not too much).** One mic drawing (`src/components/new/MicGlyph.tsx`) is used for the small label above each section heading (plain words, no all-caps badge), the step markers, the questions list, the progress bar, loading cards, the 404 and the footer.
+
+**New sections on the home page** (ideas from the "Fluence" template, rebuilt in our colours):
+- "The problem": three cards about finding a mic tonight, knowing the cost and sign-up, and keeping track of your sets. All true.
+- "How it works": Pick, Check, Get up, with a bar that fills and ends in a mic, over a quiet blue dot pattern that ripples.
+- "By the numbers": numbers that count up, only real ones: 15,000+ visitors a month, the live mic count, the live room count, 4 scenes.
+- A slow strip of real venue names from the mic list.
+- Questions and answers (the same true answers as the Plans page, now in `src/components/new/faq.ts`).
+- The big opening sentence comes into focus word by word as you scroll.
+
+**Glass cards.** Tonight's mic cards, Up close, the plan cards, the numbers, the problem cards and the contact form are frosted glass, solid enough that all text passes the reading-contrast test. Tonight's cards show the time and price first and big.
+
+**Money always has cents.** "$5.00", "$20.00 a month", "$10.00". "Free" stays "Free". This is done by a tiny helper, `src/components/new/money.ts`, used on every `/new` page.
+
+**Checked.** Typecheck, build, screenshots of every `/new` page at 1280, 820 and 390 wide, frames taken while scrolling (no seams or flashes), and the reading test (axe, WCAG 2.2 AA) with no problems on any page. Pictures are in `/home/claude/newpolish-shots/`.
+
+### Summarize
+- `/new` now has the mic list's sky and glass look, one shared button system, a drawn comedy stage in the hero, a repeated mic symbol, new Problem / How it works / Numbers / venue strip / Questions sections, and every price shown with cents. Files are all under `src/components/new/` and `src/pages/new/`.
+## Session: glass buttons, money with cents, Appearance in settings, 2026-12-29 (explained simply)
+- **Prices always show cents.** "$5" is now "$5.00", "$5.9" is "$5.90". "Free" and "Cost not listed" stay as they are. The small note under the price ("+ 1 drink") is still there. One rule in `src/utils/micRowFormat.ts` (`formatMoney`, `withCents`, `formatCostText`), used by the list row, the details, the map pins and the mic pop-up.
+- **Buttons are glass but still obvious.** Register is blue glass with cream words (cream glass with navy words in dark). Every other button is clear glass with a clear edge. Liked or "on" buttons turn solid blue. Buttons shrink a touch when pressed, show a clear outline when you tab to them, and go solid if your phone asks for less see-through effects. Exact numbers are in `docs/ui-guidelines.md` under "Buttons" so the app and /new can match.
+- **No more mystery icons.** Each mic's actions say what they do: "Like 2", "Map", "Instagram" (shortened to "IG" on a computer where space is tight), "Calendar". On phones they are one row of four, with the word under the icon, and Register is a full-width button under them. The search bar buttons say "Map", "NY", "Add mic", "Filter" ("Filters on" when a filter is set).
+- **Colours match.** Only the Comediq blues, navy, cream, sky and white in the list. The borough stripe colours (which had brown, orange and purple) are now shades of blue, with lighter versions on dark cards. The bright blue search bar buttons and the orange "back to top" circle are now on-brand too.
+- **Light / Dark moved to settings.** It is no longer in the list. Find "Appearance (mic lists): Light / Dark / Match my device" in the site menu (phone menu, and an "Appearance" button in the computer's top bar) and in a small "Settings" box on /profile (shown signed in or not, since it is saved on this device). "Match my device" is the default. Changing it anywhere updates every open list right away, even in other tabs. The old switch file (`MicListThemeToggle.tsx`) is kept, just not shown.
+- **Files.** New: `src/components/settings/AppearanceSetting.tsx`, `src/components/settings/DesktopAppearanceMenu.tsx`. Changed: `useMicListTheme.ts` (now has "system"), `MicRowTight.tsx`, `micListTheme.css`, `micRowFormat.ts`, `micFormat.ts`, `MapUtils.ts`, `MicDetailModal.tsx`, `MicDetailModalClassic.tsx`, `boroughColors.ts`, `OpenMics.tsx`, `MicFilters.tsx`, `HamburgerMenu.tsx`, `PageHeader.tsx`, `SiteFooter.tsx`, `V3ProfileNew.tsx`.
+- **Checked.** Typecheck and build pass. Screens at 1280, 820, 390 and 360, light and dark, plus the menus and /profile, in `/home/claude/glassbtn-shots/contact-sheet.png`. Reading test (axe, WCAG 2.2 AA): no problems on /perform light and dark, phone and computer. No sideways scroll.
+
+### Summarize
+- Prices show cents everywhere, buttons follow one glass system with words on every action, list colours are palette only, and Light / Dark / Match my device lives in the menu and on /profile.
+
+## Session: compact mic cards, swipe, City in settings, app-style bottom nav, 2026-12-29 (explained simply)
+From Adam's in-person review, phone first. Files: `src/components/MicRowTight.tsx`, `src/components/mic/micListTheme.css` (bottom section), `src/hooks/useSwipeToAct.ts`, `src/utils/instagramHandle.ts`, `src/components/mic/InstagramHandleLink.tsx`, `src/hooks/useMicListCity.ts`, `src/components/settings/CitySetting.tsx`, `src/components/BottomNavigation.tsx` + `bottomNav.css`.
+
+- **Each mic is at most 4 lines until you open it.**
+  1. "TUE · 4:00 to 5:30 PM · 5 min sets" on the left, the price big on the right ($5.00). A short note like "+ 1 drink" rides along only if it fits; the full cost is always in the details.
+  2. The mic name, bold, one line.
+  3. A pin with "venue, neighborhood" (tap it to open maps) and the host's "@handle" (tap it to open Instagram).
+  4. One row of small icon buttons: Like (with its count), Map, Instagram, Calendar, More, then Register on the right.
+  No words under the icons any more; every icon has a name for screen readers and a tooltip on hover.
+- **Confirm and Report** are tiny words in the top-left and top-right corners of each card. Same dialogs as before.
+- **Swipe (phones):** drag a card right to Confirm, left to Report. A blue (Confirm) or navy (Report) panel shows behind it; once you drag far enough it lights up, and letting go opens the normal "are you sure" dialog. Drag back, or tap Cancel, to back out. Scrolling up and down still works: the card only moves sideways after a clear sideways drag. No vibration. If your phone asks for less motion, the card does not slide but the swipe still works. Keyboard and mouse use the corner words.
+- **More (the ... button)** opens the full details like before: when (full day), full cost, stage time, host with a Copy button, sign-up instructions, address and "All mics at this venue", house rules, who confirmed it and when, Google / Apple calendar, Sign up for spots, Add to my schedule, Dislike, Skipping this week, Share, Edit and Claim. The "Comediq run" sticker and "Sign up on Comediq" moved in here too.
+- **Instagram handles** follow one rule everywhere (`src/utils/instagramHandle.ts`): on a phone, tapping tries the Instagram app (`instagram://user?username=...`) and opens instagram.com if the app does not take over within 0.9 seconds; on a computer it opens instagram.com in a new tab. The link is the web address, so press-and-hold copy and "open in new tab" work. Copy (in the details) copies "@handle" and says "Copied".
+- **Share** uses the phone's share sheet, or copies the mic page link if there is none.
+- **Search row** is one line: the search box, Map and Filter. "Add mic" left this row; adding a mic is still in the menu ("Create a listing") and at `/open-mics?addMic=true`.
+- **City moved to settings**, next to Appearance: phone menu (Settings section), the computer's top bar button (now called "Settings") and /profile. It is saved on this device (default New York, then whatever you last picked) and the list changes right away. Picking a city in the map view or in Filters also saves it.
+- **Mic of the Day:** the button just says "Submit your bid" (the second line is gone). Bid amounts now show cents.
+- **Sky** is lighter and airier (more white and cream, softer clouds); dark mode is a softer night with brighter clouds, so the cards float as separate glass pieces.
+- **Bottom nav now matches the app:** a white glass pill with Home, Map, Laugh, Stats and your profile picture (initials, or a person icon when logged out), the active tab a royal blue blob, and a round white Search button on the right. Dark appearance: navy pill, cream blob. Map opens the mic map (`/open-mics?view=map`), Search opens the list and puts the cursor in the search box, Stats goes to the leaderboard (hosts: their dashboard, like the app's Manage tab), Profile goes to /profile. The app has no Laugh tab; the website keeps Laugh in the pill so it stays one tap away. The old nav is kept, not shown, in `BottomNavigationClassic.tsx`. The "Vote!" strip now sits just above the nav instead of under it, and the list has room at the bottom so the nav never covers a Register button.
+- **Fit on screen (390 x 844 phone):** 2 cards fully visible before, 4 after. 360 x 780: 2 before, 3 after. 1280 desktop: 6 before and after.
+- **Checked:** typecheck and build pass; screens at 390, 360, 820 and 1280, light and dark; a simulated swipe (mid-swipe and the dialog), Copy, Share fallback, map and Instagram links, the City setting, the nav's Map and Search; axe (WCAG 2.2 AA) with no problems on /perform light and dark at 390 and 1280. Contact sheet: `/home/claude/mobilecard-shots/contact-sheet.png`.
+
+### Summarize
+- Mic cards are 4 lines with icon-only actions, corner Confirm / Report, swipe to confirm or report, and the full details behind More. City lives in settings. The bottom nav looks like the app's.
+
+## /new: photo reel and ribbon intro (Dec 29, 2026)
+
+- **Photo reel** (`src/components/new/PhotoReel.tsx`): two rows of real Malev & Friends photos slide past on the /new home page, comics on the mic on top and the crowd laughing below, moving in opposite directions. Hover pauses them. With reduced motion they sit still and you can scroll them sideways.
+- The photos live in `public/new/photos/` as `mf-<number>-640.webp` and `mf-<number>-1200.webp`. They were shrunk from the originals in Adam's Dropbox folder "Malev and Friends/best comedy show pics" (the number matches the original file name). To add one, export both sizes and add a line to the `STAGE` or `CROWD` list.
+- **Ribbon intro** (`RibbonHero.tsx`): when the page opens, the blue "comediq" ribbon unrolls from left to right with a big wave that settles over about 1.4 seconds, and the word streams faster at first. After that it flows a little quicker than before. Reduced motion still gets one still frame.
+
+## One card for every show and mic (Dec 29, 2026)
+
+Every list of mics or shows now uses the same card, colors and button spot, so nothing looks different from page to page.
+
+- **Mics:** Perform, Free mics (`/free-mics`), Beginner mics (`/beginner-friendly`) and neighborhood pages (`/neighborhoods/...`) all use the Perform card (`MicRowTight`) through `src/components/mic/StandardMicList.tsx`. That file has `MicListPageShell` (the sky, light/dark from settings) and `StandardMicCards` (the card list). New mic list pages should use these two.
+- **Shows:** Laugh tab shows (from the database) and pinned shows (NYE, Malev & Friends) use `src/components/shows/ShowRowTight.tsx`, built from the same CSS classes as the mic card: when and price on top (price always with cents), name, venue and @handle, then Share, Map, Instagram, Calendar, More, and the blue main button on the right ("Get tickets", or "Reserve" for free RSVP shows). More opens the details.
+- **Laugh tab** now has the same sky, the same light/dark setting and the same top bar as Perform: search, Map, Filter on one line, then the Find Shows / My Reviews tabs. The + button is gone, like on Perform; adding a show is in the menu ("Create a listing").
+- An empty icon slot (no Instagram, no calendar) keeps its space, so the main button is the same width on every card.
+- Old cards kept, unused: `AudienceShowCardClassic.tsx`, `PinnedShowCardClassic.tsx`.
+- Pinned shows have two new fields in `src/config/pinnedShows.ts`: `whenShort` (top line) and `priceShort`, plus optional `calendar`.

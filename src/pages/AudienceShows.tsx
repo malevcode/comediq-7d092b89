@@ -4,6 +4,8 @@ import { format, parseISO } from "date-fns";
 import { useAudienceShows } from "@/hooks/useAudienceShows";
 import { AudienceShowCard } from "@/components/shows/AudienceShowCard";
 import { FeaturedShowHero } from "@/components/shows/FeaturedShowHero";
+import { PinnedShowCard } from "@/components/shows/PinnedShowCard";
+import { activePinnedShows, isPinnedDuplicate } from "@/config/pinnedShows";
 import { AudienceShowDetailModal } from "@/components/shows/AudienceShowDetailModal";
 import AudienceShowsMap from "@/components/map/AudienceShowsMap";
 import { AudienceShow } from "@/api/audienceShows";
@@ -50,6 +52,16 @@ export default function AudienceShows({ searchTerm, borough, showType, viewMode 
   }), [borough, showType, searchTerm]);
 
   const { data: shows, isLoading, error } = useAudienceShows(filters);
+
+  // Pinned shows (src/config/pinnedShows.ts) sit above the database list, but
+  // only on the plain list: a search or filter shows just what matches it.
+  const filtering = Boolean(searchTerm) || borough !== 'all' || showType !== 'all';
+  const pinned = useMemo(() => (filtering ? [] : activePinnedShows()), [filtering]);
+  // A database row for the same event as a pinned show is not listed twice.
+  const listShows = useMemo(
+    () => (shows ?? []).filter((show) => !isPinnedDuplicate(show, pinned)),
+    [shows, pinned],
+  );
 
   // Sync URL param with selected show
   const showIdFromUrl = searchParams.get('show');
@@ -128,18 +140,29 @@ export default function AudienceShows({ searchTerm, borough, showType, viewMode 
 
   return (
     <div className="space-y-4">
+      {pinned.length > 0 && (
+        <section aria-label="Pinned shows" className="space-y-3">
+          {pinned.map((show, i) => (
+            <PinnedShowCard key={show.id} show={show} hero={i === 0} />
+          ))}
+        </section>
+      )}
       {isLoading ? (
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-32 w-full rounded-lg" />
           ))}
         </div>
-      ) : shows && shows.length > 0 ? (
+      ) : listShows.length > 0 ? (
         <div className="space-y-4">
-          <FeaturedShowHero show={shows[0]} onClick={() => handleShowSelect(shows[0])} />
-          {groupByMonth(shows.slice(1)).map((group) => (
+          {/* With pinned shows up top, the first pinned show is the big card,
+              so every database show goes in the month list. */}
+          {pinned.length === 0 && (
+            <FeaturedShowHero show={listShows[0]} onClick={() => handleShowSelect(listShows[0])} />
+          )}
+          {groupByMonth(pinned.length === 0 ? listShows.slice(1) : listShows).map((group) => (
             <div key={group.label}>
-              <h2 className="font-display mb-2 text-xl uppercase tracking-wide text-comediq-cream">
+              <h2 className="mq-month">
                 {group.label}
               </h2>
               <div className="space-y-3">
@@ -154,7 +177,7 @@ export default function AudienceShows({ searchTerm, borough, showType, viewMode 
             </div>
           ))}
         </div>
-      ) : (
+      ) : pinned.length > 0 ? null : (
         <div className="text-center py-12">
           <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
             <Ticket className="w-8 h-8 text-muted-foreground" />

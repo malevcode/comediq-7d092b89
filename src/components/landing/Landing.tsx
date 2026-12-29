@@ -218,7 +218,7 @@ const Stats = () => (
   <section className="border-y border-[var(--lp-line)]">
     <div className="mx-auto grid max-w-6xl gap-0 px-5 sm:px-8 md:grid-cols-3 md:gap-8">
       {[
-        ["1,250+", "comedians visit weekly"],
+        ["15,000+", "visitors a month"],
         ["500+", "open mics tracked"],
         ["4 scenes", "NYC, Hudson Valley, LA and Austin"],
       ].map(([big, small]) => (

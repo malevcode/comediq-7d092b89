@@ -1,3 +1,4 @@
+import { formatMoney } from '@/utils/micRowFormat';
 // Calculate distance between two coordinates in miles
 export const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
   const R = 3959; // Radius of the Earth in miles
@@ -76,10 +77,11 @@ export const formatTime = (timeStr: string): string => {
 };
 
 // Format cost for display
+// Money always shows cents ("$5.00"), same rule as the list (micRowFormat).
 export const formatCost = (cost: string): string => {
   if (cost.toLowerCase().includes('free')) return 'Free';
-  const match = cost.match(/\$?(\d+)/);
-  if (match) return `$${match[1]}`;
+  const match = cost.match(/\$?(\d+(?:\.\d{1,2})?)/);
+  if (match) return formatMoney(match[1]);
   return cost.length > 8 ? cost.substring(0, 8) + '...' : cost;
 };
 

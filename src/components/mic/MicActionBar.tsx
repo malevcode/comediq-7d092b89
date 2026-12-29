@@ -50,7 +50,7 @@ interface MicActionBarProps {
 // - www-prefixed: www.example.com
 // - Bare domains/paths: slotted.co/foo, example.com, sub.example.io/path
 // Returns a normalized https:// URL, or null if nothing valid is found.
-const extractFirstUrl = (text?: string): string | null => {
+export const extractFirstUrl = (text?: string): string | null => {
   if (!text) return null;
   const trimmed = text.trim();
   if (!trimmed) return null;
@@ -77,7 +77,7 @@ const extractFirstUrl = (text?: string): string | null => {
 
 // Builds a usable Instagram URL from freeform host text: a full URL, a bare
 // "@handle", or a bare "handle".
-const getInstagramUrl = (text?: string): string | null => {
+export const getInstagramUrl = (text?: string): string | null => {
   if (!text) return null;
   const trimmed = text.trim();
   if (!trimmed) return null;

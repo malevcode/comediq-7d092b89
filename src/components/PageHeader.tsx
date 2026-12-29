@@ -1,6 +1,7 @@
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import HamburgerMenu from "@/components/HamburgerMenu";
+import { DesktopAppearanceMenu } from "@/components/settings/DesktopAppearanceMenu";
 import Wordmark from "@/components/Wordmark";
 import { TopAdBar } from "@/components/TopAdBar";
 import { ReactNode, useLayoutEffect, useRef } from "react";
@@ -49,7 +50,7 @@ const PageHeader = ({ title, subtitle, children, className = "" }: PageHeaderPro
           {title && title !== 'Comediq' && (
             <span className="ml-2 hidden min-w-0 truncate text-sm text-comediq-cream/70 sm:inline">{title}</span>
           )}
-          {subtitle && <span className="ml-2 hidden min-w-0 truncate text-xs text-comediq-cream/60 md:inline">{subtitle}</span>}
+          {subtitle && <span className="ml-2 hidden min-w-0 truncate text-xs text-comediq-cream/80 md:inline">{subtitle}</span>}
         </div>
 
         {/* Desktop nav, matching Main.dc.html */}
@@ -58,6 +59,7 @@ const PageHeader = ({ title, subtitle, children, className = "" }: PageHeaderPro
           <Link to="/laugh" className={desktopNavLinkClass}>Laugh</Link>
           <Link to="/leaderboard" className={desktopNavLinkClass}>{MIC_OF_THE_MONTH_LABEL}</Link>
           <a href="https://instagram.com/comediqapp" className={desktopNavLinkClass}>For hosts</a>
+          <DesktopAppearanceMenu />
           <Link
             to="/listing"
             className="inline-flex items-center gap-1.5 rounded-full bg-comediq-accent px-5 py-2.5 text-[15px] font-semibold text-[#0A1128]"

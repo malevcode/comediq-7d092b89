@@ -30,6 +30,11 @@ import ClaimMicButton from '@/components/host/ClaimMicButton';
 import { getBoroughOutline } from "@/utils/boroughColors";
 import CalendarSheet from "@/components/mic/CalendarSheet"; // kept for reuse, popup retired here
 import { getGoogleCalendarUrl, downloadMicIcs } from "@/utils/micCalendar";
+// 2026-12-29: the list renders MicRowTight (Option C "Tight list") instead of
+// OpenMicDetailedCard. The old card stays below, still used by OpenMicFullCard.
+import MicRowTight from "@/components/MicRowTight";
+import { useMicListTheme } from "@/hooks/useMicListTheme";
+import "@/components/mic/micListTheme.css";
 
 // Mapbox is a heavy dependency, load it only once someone actually opens the
 // mini map on a row, not on every visit to the mic list.
@@ -185,7 +190,7 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
             Sign up on Comediq
           </span>
         )}
-        <div className="mb-0.5 text-xs text-[#07111f]/60 dark:text-white/60">
+        <div className="mb-0.5 text-xs text-[#07111f]/70 dark:text-white/70">
           {isUnconfirmed(mic) ? (
             <span
               className="mx-auto mb-0.5 block w-fit rounded-full bg-gray-500/20 px-2 py-0.5 text-[10px] font-semibold text-gray-300"
@@ -194,7 +199,7 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
               Unconfirmed
             </span>
           ) : formatVerified(mic.lastVerifiedAt) && (
-            <span className="block text-center text-[10px] text-[#07111f]/50 dark:text-white/45">
+            <span className="block text-center text-[10px] text-[#07111f]/70 dark:text-white/70">
               Verified {formatVerified(mic.lastVerifiedAt)}
             </span>
           )}
@@ -204,12 +209,12 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
               href={getMapUrl(mic.location, mic.venueName)}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:underline truncate text-gray-500 dark:text-white/50"
+              className="hover:underline truncate py-1 text-gray-600 dark:text-white/70"
               title={`${mic.venueName}, ${mic.neighborhood}`}
             >
             {mic.venueName}, {mic.neighborhood}
             </a>
-            <Link to={venuePath(mic)} className="ml-1 shrink-0 text-[10px] underline decoration-dotted text-gray-500 hover:text-[#1a5fb4] dark:text-white/50" aria-label={`All mics at ${mic.venueName}`}>venue</Link>
+            <Link to={venuePath(mic)} className="ml-1 inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center text-[10px] underline decoration-dotted text-gray-600 hover:text-[#1a5fb4] dark:text-white/70" aria-label={`All mics at ${mic.venueName}`}>venue</Link>
             {distance && (
               <span className="flex items-center gap-1 ml-1 text-[#8ec5ff]  font-medium">
                 <Navigation className="w-3 h-3" />
@@ -223,13 +228,13 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
             )}
           </span>
           <span className="flex flex-row md:flex-col gap-1.5 md:gap-0 justify-center">
-            <span className="flex items-center gap-1 justify-center text-gray-500 dark:text-white/50">
+            <span className="flex items-center gap-1 justify-center text-gray-600 dark:text-white/70">
               <Calendar className="w-3 h-3 flex-shrink-0 text-gray-400 dark:text-white/50" />
               {mic.frequency === 'weekly' ? '' : `${FREQUENCY_LABELS[mic.frequency]} · `}{mic.day}
             </span>
             <span className="flex items-center gap-1 md:hidden justify-center">
               <CircleUser className="w-3 h-3 flex-shrink-0" />
-              <span className="truncate text-xs text-gray-700 [&_a]:!text-gray-700 [&_a:hover]:!text-gray-950 dark:text-[#bde3ff] dark:[&_a]:!text-[#bde3ff] dark:[&_a:hover]:!text-white">
+              <span className="truncate text-xs text-gray-700 [&_a]:inline-block [&_a]:py-1 [&_a]:!text-gray-700 [&_a:hover]:!text-gray-950 dark:text-[#bde3ff] dark:[&_a]:!text-[#bde3ff] dark:[&_a:hover]:!text-white">
                 {mic.instagramHandle && mic.instagramHandle.trim() ? makeLinksClickable(mic.instagramHandle) : "No host"}
               </span>
             </span>
@@ -239,7 +244,7 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
       {/* Mid: Time, Cost, Stage Time - Clickable to expand */}
       <div className={`flex-1 flex flex-col min-w-0 gap-x-3 text-xs text-gray-700 mb-0 mr-1 ${expanded ? 'justify-center md:justify-start md:pt-1' : 'justify-center'}`}>
         <div 
-          className={`flex min-w-0 flex-row gap-x-3 sm:gap-2 items-center justify-center text-xs text-gray-700 cursor-pointer hover:bg-blue-50 rounded-md px-1 py-0.5 transition-colors dark:text-white/70 dark:hover:bg-white/10 ${expanded ? 'flex-wrap gap-y-1' : 'flex-nowrap'}`}
+          className={`flex min-w-0 flex-row gap-x-3 sm:gap-2 items-center justify-center text-xs text-gray-700 cursor-pointer hover:bg-blue-50 rounded-md px-1 py-0.5 min-h-8 transition-colors dark:text-white/70 dark:hover:bg-white/10 ${expanded ? 'flex-wrap gap-y-1' : 'flex-nowrap'}`}
           onClick={() => setExpanded(e => !e)}
           role="button"
           tabIndex={0}
@@ -272,7 +277,7 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
         {/* Host info - only on desktop, stays outside clickable area */}
         <span className="hidden md:flex items-center gap-1 mt-0.5 justify-center">
           <CircleUser className="w-3 h-3 flex-shrink-0 text-gray-400 dark:text-white/50" />
-          <span className="truncate text-xs text-gray-700 [&_a]:!text-blue-600 [&_a:hover]:!text-blue-900 dark:text-[#8ec5ff] dark:[&_a]:!text-[#8ec5ff] dark:[&_a:hover]:!text-blue-200">
+          <span className="truncate text-xs text-gray-700 [&_a]:inline-block [&_a]:py-1 [&_a]:!text-blue-600 [&_a:hover]:!text-blue-900 dark:text-[#8ec5ff] dark:[&_a]:!text-[#8ec5ff] dark:[&_a:hover]:!text-blue-200">
             {mic.instagramHandle && mic.instagramHandle.trim() ? makeLinksClickable(mic.instagramHandle) : "No host"}
           </span>
         </span>
@@ -557,11 +562,19 @@ export default function OpenMicsDetailedList({
     }
   };
 
+  const { theme } = useMicListTheme();
+  // Light theme: a dark sponsor card keeps its own white text readable on cream.
+  const sponsorClass = theme === 'light'
+    ? "border-white/15 bg-[#173A7A] text-white"
+    : "border-white/10 bg-white/10 text-white shadow-[0_30px_100px_rgba(2,10,30,0.44),0_10px_32px_rgba(2,10,30,0.28)] backdrop-blur-2xl";
+
   return (
-    <div className="flex flex-col gap-3">
-      {(showSponsor || showMicOfDay) && (() => {
+    <div className="mq mq-list" data-mq-theme={theme}>
+      {/* Keep the list still while the featured mic or sponsor request resolves.
+          Long content remains scrollable rather than expanding the reserved spot. */}
+      {(showSponsor || showMicOfDay) && <div data-testid="featured-mic-slot" className="h-[160px] md:h-[144px] shrink-0 overflow-y-auto">{(() => {
         const sponsor = showSponsor ? (
-          <SponsorCard placement="mic_list" className="border-white/10 bg-white/10 text-white shadow-[0_30px_100px_rgba(2,10,30,0.44),0_10px_32px_rgba(2,10,30,0.28)] backdrop-blur-2xl" />
+          <SponsorCard placement="mic_list" className={sponsorClass} />
         ) : null;
         // Mic of the Day takes the top spot. With nothing pinned or claimable, the sponsor
         // card shows instead (on the Next tab), like before.
@@ -575,9 +588,9 @@ export default function OpenMicsDetailedList({
             }}
           />
         ) : sponsor;
-      })()}
+      })()}</div>}
       {validMics.slice(0, visibleCount).map((mic) => (
-        <OpenMicDetailedCard
+        <MicRowTight
           key={mic.id}
           mic={mic}
           onAddToCalendar={handleAddToCalendar}
@@ -593,7 +606,7 @@ export default function OpenMicsDetailedList({
           <a
             href={nextHref || `?page=${Math.floor(visibleCount / pageSize) + 1}`}
             rel="next"
-            className="px-3 py-2 mt-4 w-auto bg-primary text-primary-foreground rounded hover:bg-primary/90 text-sm"
+            className="mq-reg mt-4 w-auto"
             onClick={(e) => {
               e.preventDefault();
               const next = visibleCount + pageSize;

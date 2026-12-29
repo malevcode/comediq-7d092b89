@@ -1,3 +1,4 @@
+- [x] Stabilize /open-mics loading layout and reserve featured-card space; delayed-loading browser checks pass on desktop and mobile, with search and first mic staying in place.
 - [x] Fix failing SEO finding: descriptive homepage heading and sponsor link text; verify rendered result and record correction.
 - [x] Add footer-only blog index and post pages with shared content, readable formatting, initial HTML metadata, Article/breadcrumb markup and accurate sitemap dates; verified with 8 tests and desktop/mobile browser checks. No invented posts published.
 - [ ] Landing hero: mascot to the right of the wordmark, bottom-aligned, 8px gap (mobile h1 58px / mascot 170px, desktop clamp(56px,6vw,92px) / 240px).
