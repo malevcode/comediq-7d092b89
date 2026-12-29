@@ -1,0 +1,375 @@
+/*
+ * Mic list theme and the tight mic row (Option C, 2026-12-29).
+ *
+ * Everything here is scoped under .mq, so the rest of the site keeps its
+ * forced dark look. data-mq-theme="light" (default) or "dark" picks the
+ * colours. The site's <html> always has the .dark class, so Tailwind dark:
+ * utilities still fire inside this area; the overrides at the bottom put the
+ * right colours back where older pieces hard-code white text.
+ *
+ * Contrast (WCAG 2.2 AA), measured:
+ *   light: ink #0C1D3D on white 16.9:1, muted #4A5671 on white 7.6:1,
+ *          on cream 6.5:1, blue #1E4894 on white 9.0:1, cream on blue 7.9:1.
+ *   dark:  white on #1E4894 9.0:1, muted #D6E2F5 on #1E4894 7.0:1,
+ *          navy #0C1D3D on cream (Register) 14.6:1.
+ */
+
+.mq {
+  --mq-bg: #f4ede1;
+  --mq-card: #ffffff;
+  --mq-ink: #0c1d3d;
+  --mq-muted: #4a5671;
+  --mq-line: #e3dccd;
+  --mq-accent: #1e4894;
+  --mq-chip: #eef3fb;
+  --mq-chip-hover: #dde7f6;
+  --mq-chip-on: #1e4894;
+  --mq-chip-on-ink: #ffffff;
+  --mq-reg-bg: #1e4894;
+  --mq-reg-bg-hover: #173a7a;
+  --mq-reg-ink: #f4ede1;
+  --mq-panel: #faf7f1;
+  --mq-link: #1e4894;
+  --mq-focus: #1e4894;
+  --mq-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  color: var(--mq-ink);
+}
+
+.mq[data-mq-theme="dark"] {
+  --mq-bg: #173a7a;
+  --mq-card: #1e4894;
+  --mq-ink: #ffffff;
+  --mq-muted: #d6e2f5;
+  --mq-line: rgba(255, 255, 255, 0.18);
+  --mq-accent: #f4ede1;
+  --mq-chip: rgba(255, 255, 255, 0.12);
+  --mq-chip-hover: rgba(255, 255, 255, 0.22);
+  --mq-chip-on: #f4ede1;
+  --mq-chip-on-ink: #0c1d3d;
+  --mq-reg-bg: #f4ede1;
+  --mq-reg-bg-hover: #ffffff;
+  --mq-reg-ink: #0c1d3d;
+  --mq-panel: rgba(12, 29, 61, 0.28);
+  --mq-link: #bde3ff;
+  --mq-focus: #f4ede1;
+}
+
+/* The page area behind the list. */
+.mq-surface {
+  background: var(--mq-bg);
+  color: var(--mq-ink);
+  transition: background-color 250ms var(--mq-ease-out), color 250ms var(--mq-ease-out);
+}
+
+/* Panels in the list header (search bar, day tabs, count line). */
+.mq[data-mq-theme] .mq-panel {
+  background: var(--mq-card);
+  color: var(--mq-ink);
+  border: 1px solid var(--mq-line);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.mq[data-mq-theme] .mq-panel input {
+  background: var(--mq-chip);
+  color: var(--mq-ink);
+  box-shadow: none;
+}
+.mq[data-mq-theme] .mq-panel input::placeholder { color: var(--mq-muted); }
+.mq[data-mq-theme] .mq-panel .mq-muted, .mq[data-mq-theme] .mq-muted { color: var(--mq-muted); }
+.mq[data-mq-theme] .mq-tabs { color: var(--mq-muted); }
+.mq[data-mq-theme] .mq-tabs [role="tab"] { color: var(--mq-muted); min-height: 40px; }
+.mq[data-mq-theme] .mq-tabs [role="tab"][data-state="active"] {
+  background: var(--mq-chip-on);
+  color: var(--mq-chip-on-ink);
+}
+
+/* Older header controls hard-code white text for the dark site. */
+.mq[data-mq-theme] .mq-panel button[class*="dark:!text-white"] {
+  color: var(--mq-ink) !important;
+  background: var(--mq-chip) !important;
+  box-shadow: none !important;
+}
+.mq[data-mq-theme] .mq-panel :is(button, select) { min-height: 40px; }
+.mq[data-mq-theme] .mq-panel input { min-height: 40px; }
+
+/* Mic of the Day and sponsor spot: solid deep blue so their white text reads on cream. */
+.mq[data-mq-theme="light"] [data-testid="featured-mic-slot"] > * {
+  background-color: #173a7a !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+/* Light / Dark switch. */
+.mq-toggle {
+  display: inline-flex;
+  border: 1px solid var(--mq-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--mq-card);
+}
+.mq-toggle button {
+  border: 0;
+  background: transparent;
+  color: var(--mq-ink);
+  font: 600 14px/1 "Instrument Sans", "Helvetica Neue", sans-serif;
+  padding: 0 14px;
+  min-height: 40px;
+  min-width: 56px;
+  cursor: pointer;
+}
+.mq-toggle button[aria-pressed="true"] {
+  background: var(--mq-ink);
+  color: var(--mq-card);
+}
+
+/* ---------- The row ---------- */
+
+.mq-list { display: flex; flex-direction: column; gap: 12px; }
+
+.mq-row {
+  position: relative;
+  background: var(--mq-card);
+  color: var(--mq-ink);
+  border: 1px solid var(--mq-line);
+  border-left-width: 4px;
+  border-radius: 16px;
+  padding: 12px 12px 12px 14px;
+  text-align: left;
+  font-family: "Instrument Sans", "Helvetica Neue", Helvetica, sans-serif;
+  transition: background-color 250ms var(--mq-ease-out), box-shadow 200ms var(--mq-ease-out);
+}
+.mq-row[data-flash="true"] { box-shadow: 0 0 0 3px var(--mq-focus); }
+.mq-row[data-finished="true"] .mq-time { opacity: 0.75; }
+
+.mq-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "time  price"
+    "info  info"
+    "acts  acts";
+  column-gap: 12px;
+  row-gap: 4px;
+  align-items: start;
+}
+.mq-time-cell { grid-area: time; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.mq-info { grid-area: info; min-width: 0; }
+.mq-price { grid-area: price; text-align: right; }
+.mq-acts { grid-area: acts; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+.mq-time {
+  white-space: nowrap;
+  font: 800 16px/1.2 Archivo, "Arial Narrow", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--mq-accent);
+}
+.mq-day { font-size: 13px; line-height: 1.2; color: var(--mq-muted); white-space: nowrap; }
+
+.mq-name {
+  display: inline-block;
+  max-width: 100%;
+  min-height: 24px;
+  margin: 2px 0 4px;
+  font: 800 19px/1.3 Archivo, "Arial Narrow", sans-serif;
+  font-stretch: 85%;
+  color: var(--mq-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.mq-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* The venue line is also the details toggle, like the old time/cost row. */
+.mq-venue {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  margin: 0 0 -6px -6px;
+  padding: 0 6px;
+  max-width: calc(100% + 6px);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mq-ink);
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.mq-venue:hover { background: var(--mq-chip); }
+.mq-venue > span { min-width: 0; }
+.mq-venue svg { display: inline-block; vertical-align: -3px; margin-left: 4px; flex-shrink: 0; width: 16px; height: 16px; color: var(--mq-muted); transition: transform 200ms var(--mq-ease-out); }
+.mq-venue[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+.mq-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; font-size: 13px; color: var(--mq-muted); }
+.mq-flags .mq-skip { font-weight: 700; color: #9b1c1c; }
+.mq[data-mq-theme="dark"] .mq-flags .mq-skip { color: #ffd6d6; }
+.mq-flags .mq-comediq { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--mq-accent); }
+
+.mq-price-big {
+  display: block;
+  white-space: nowrap;
+  font: 800 22px/1 Archivo, "Arial Narrow", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--mq-ink);
+}
+.mq-price-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 500;
+  color: var(--mq-muted);
+  max-width: 11rem;
+  margin-left: auto;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mq-price[data-fallback="true"] .mq-price-note { font-size: 14px; font-weight: 600; color: var(--mq-ink); margin-top: 0; }
+
+.mq-icons { display: flex; align-items: center; gap: 4px; }
+.mq-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--mq-chip);
+  color: var(--mq-ink);
+  font: 600 14px/1 "Instrument Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mq-ic:hover { background: var(--mq-chip-hover); }
+.mq-ic svg { width: 18px; height: 18px; }
+.mq-ic[aria-pressed="true"] { background: var(--mq-chip-on); color: var(--mq-chip-on-ink); }
+.mq-ic:disabled { cursor: default; opacity: 0.6; }
+.mq-ic-blank { min-width: 40px; min-height: 40px; }
+
+.mq-reg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--mq-reg-bg);
+  color: var(--mq-reg-ink);
+  font: 700 16px/1 "Instrument Sans", sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mq-reg:hover { background: var(--mq-reg-bg-hover); }
+.mq-reg-quiet {
+  background: transparent;
+  color: var(--mq-ink);
+  border: 2px solid var(--mq-line);
+  font-size: 15px;
+}
+.mq-reg-quiet:hover { background: var(--mq-chip); }
+
+.mq-row a:focus-visible,
+.mq-row button:focus-visible,
+.mq-toggle button:focus-visible {
+  outline: 3px solid var(--mq-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mq-reg, .mq-ic, .mq-venue { transition: background-color 150ms var(--mq-ease-out), scale 150ms var(--mq-ease-out); }
+  a.mq-reg:active, a.mq-ic:active { scale: 0.97; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mq-surface, .mq-row, .mq-venue svg { transition: none; }
+}
+
+/* Tablet: time, name and venue on the left, price, then icons and Register on the right. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .mq-main {
+    grid-template-columns: minmax(0, 1fr) 110px auto;
+    grid-template-areas:
+      "time price acts"
+      "info price acts";
+    column-gap: 16px;
+    align-items: center;
+  }
+  .mq-time-cell { align-self: end; }
+  .mq-info { align-self: start; }
+  .mq-price { text-align: left; }
+  .mq-price-note { margin-left: 0; }
+  .mq-acts { margin-top: 0; flex-wrap: nowrap; }
+  .mq-icons { width: 188px; }
+  .mq-reg-cell { width: 152px; display: flex; }
+  .mq-reg-cell .mq-reg { width: 100%; }
+}
+
+/* Desktop: one left-aligned row. time | name + venue | price | icons | Register */
+@media (min-width: 1024px) {
+  .mq-row { padding: 14px 18px; }
+  .mq-main {
+    grid-template-columns: 92px minmax(0, 1fr) 150px 200px 140px;
+    grid-template-areas: "time info price acts acts";
+    column-gap: 20px;
+    align-items: center;
+  }
+  .mq-time-cell { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .mq-time { font-size: 17px; }
+  .mq-price { text-align: left; }
+  .mq-price-note { margin-left: 0; }
+  .mq-acts { margin-top: 0; flex-wrap: nowrap; display: contents; }
+  .mq-icons { grid-column: 4; grid-row: 1; justify-content: flex-start; }
+  .mq-reg-cell { grid-column: 5; grid-row: 1; display: flex; justify-content: stretch; }
+  .mq-reg-cell .mq-reg { width: 100%; }
+}
+
+/* ---------- Expanded details ---------- */
+
+.mq-expand {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--mq-panel);
+  border: 1px solid var(--mq-line);
+  color: var(--mq-ink);
+  font-size: 14px;
+  line-height: 1.45;
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 1024px) {
+  .mq-expand { grid-template-columns: 1fr 1fr; column-gap: 24px; }
+  .mq-expand .mq-span { grid-column: 1 / -1; }
+}
+.mq-expand h4 { margin: 0 0 2px; font-size: 13px; font-weight: 700; color: var(--mq-ink); }
+.mq-expand p { margin: 0; }
+.mq-expand .mq-muted { color: var(--mq-muted); }
+.mq-expand a:not(.mq-reg):not(.mq-ic):not(.mq-linkbtn) { color: var(--mq-link); text-decoration: underline; text-underline-offset: 2px; }
+.mq-expand .mq-linkbtn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px;
+  border-radius: 10px; border: 1px solid var(--mq-line); background: var(--mq-card); color: var(--mq-ink);
+  font-weight: 600; font-size: 14px; text-decoration: none; cursor: pointer;
+}
+.mq-expand .mq-linkbtn:hover { background: var(--mq-chip); }
+.mq-expand .mq-linkbtn svg { width: 16px; height: 16px; }
+.mq-expand .mq-linkbtn[data-on="true"] { background: #fde2e2; color: #7a1010; border-color: #f2b8b8; }
+.mq-expand .mq-row-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Older pieces inside the details hard-code white or Tailwind dark: text,
+   written for the old dark card. On the light theme, put readable colours back. */
+.mq[data-mq-theme="light"] .mq-expand .text-white:not(.bg-black),
+.mq[data-mq-theme="light"] .mq-expand [class*="text-white/"]:not(.bg-black),
+.mq[data-mq-theme="light"] .mq-expand [class*="dark:text-white"]:not(.bg-black) { color: var(--mq-ink) !important; }
+.mq[data-mq-theme="light"] .mq-expand .text-muted-foreground { color: var(--mq-muted) !important; }
+.mq[data-mq-theme="dark"] .mq-expand a.text-blue-600,
+.mq[data-mq-theme="dark"] .mq-expand .text-primary { color: var(--mq-link) !important; }
+.mq .mq-expand .mq-handle a { color: var(--mq-link) !important; }

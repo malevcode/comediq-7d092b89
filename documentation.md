@@ -5554,3 +5554,25 @@ We built a second version of the website, side by side with the real one. It liv
 
 ### Summarize
 - New Kringle-style site at /new, /new/work, /new/work/:slug, /new/services, /new/about, /new/contact and a /new 404. Real Comediq data only; no invented quotes, team or awards. Live pages untouched.
+
+## The tight mic list, light and dark, and "What are you doing tonight?" (2026-12-29, explained simply)
+
+Adam picked Option C, "Tight list", from the three Perform designs. This is it, live on the list at `/perform` and `/open-mics` (and every other page that shows `OpenMicsDetailedList`).
+
+**One row per mic.** On a computer each mic is one left-aligned line: the time (big, blue), the mic name with "venue, neighborhood · 5 min sets" under it, the price big ("$5") with the rest small under it ("+ 1 drink"), a group of icon buttons (like with its count, map, host Instagram, add to calendar), and a big Register button on the right. On a phone it is a card: time and price on top, the name, the venue, then the icons and Register. Tablets get a middle version.
+
+**How the price is read.** "Free" for anything starting with free. Otherwise the leading "$5" or "$5.90" goes big and the rest goes small. A bare "5" is shown as "$5". If the text does not start with a price ("Buy a drink"), the whole text shows instead. An empty cost says "Cost not listed", not "Free", because unknown is not free. Set length shows as "N min sets" only when it is a plain number. All of this is in `src/utils/micRowFormat.ts`.
+
+**Nothing was dropped, some things moved.** Tap the venue line (it has a little arrow) to open the details. That is where these live now: Confirm and Report, the verified date, when it runs, the full cost and stage time text, the host, sign-up instructions, the address and "All mics at this venue", house rules, who confirmed it last, Sign up for spots, Add to my schedule, Google and Apple calendar, Dislike, "Skipping this week?", Share, Edit and Claim. "Unconfirmed", "Skipping this week", "Sign up on Comediq" and the Comediq sticker still show on the row itself. Mics with no sign-up link show "How to sign up", which opens the details. The calendar icon opens a small menu: Google Calendar or Apple Calendar.
+
+**Light and dark, just for the list.** The rest of the site stays dark. The list area is light by default (cream page, white cards, navy text, blue buttons) and has a Light / Dark switch next to "Showing 24 of 331". It starts from your phone or computer's setting and remembers your choice. Dark is deep blue with blue cards and a cream Register button. The Mic of the Day box and the sponsor card turn solid deep blue on the light theme so their white text stays readable. The floating bottom bar got a darker glass so its icons show on cream.
+
+**Files.** New: `src/components/MicRowTight.tsx` (the row), `src/components/mic/micListTheme.css` (all colours, scoped under `.mq`), `src/hooks/useMicListTheme.ts` (the switch), `src/components/mic/MicListThemeToggle.tsx`, `src/utils/micRowFormat.ts`. Changed: `OpenMicsDetailedList.tsx` renders the new row (the old card is still in that file and still used for the full card on a mic's sign-up page), `OpenMics.tsx` wraps the list in the theme, `MicActionBar.tsx` now exports its two link helpers, `BottomNavigation.tsx` darker glass.
+
+**The chooser on /new.** The top of the `/new` home page now asks "What are you doing tonight?" with two big answers: Perform (goes to `/perform`) and Laugh (goes to `/laugh`). Side by side on a computer, stacked on a phone. The ribbon is still there under it, and the 15k+ sticker now rides on the ribbon. The old "Find a mic tonight" button in the hero is gone because Perform does that job. Files: `src/components/new/TonightChooser.tsx`, styles at the bottom of `newSite.css`. The live home page `/` is unchanged.
+
+**Checked.** Screens at 1280, 820 and 390, light and dark, before and after, in `/home/claude/microw-shots/`. Like, details, calendar, Register and the theme switch were clicked in a test (logged out, so Like sends you to sign in; nothing was written). axe with WCAG 2.2 AA tags.
+
+### Summarize
+- Mic list is now Option C "Tight list" (`MicRowTight`), with a scoped Light / Dark theme (light default, follows the device, remembered). Everything from the old card is kept, the extras moved into the details.
+- `/new` home asks "What are you doing tonight?" with Perform and Laugh as the two main actions.

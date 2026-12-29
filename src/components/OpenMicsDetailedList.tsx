@@ -30,6 +30,11 @@ import ClaimMicButton from '@/components/host/ClaimMicButton';
 import { getBoroughOutline } from "@/utils/boroughColors";
 import CalendarSheet from "@/components/mic/CalendarSheet"; // kept for reuse, popup retired here
 import { getGoogleCalendarUrl, downloadMicIcs } from "@/utils/micCalendar";
+// 2026-12-29: the list renders MicRowTight (Option C "Tight list") instead of
+// OpenMicDetailedCard. The old card stays below, still used by OpenMicFullCard.
+import MicRowTight from "@/components/MicRowTight";
+import { useMicListTheme } from "@/hooks/useMicListTheme";
+import "@/components/mic/micListTheme.css";
 
 // Mapbox is a heavy dependency, load it only once someone actually opens the
 // mini map on a row, not on every visit to the mic list.
@@ -557,13 +562,19 @@ export default function OpenMicsDetailedList({
     }
   };
 
+  const { theme } = useMicListTheme();
+  // Light theme: a dark sponsor card keeps its own white text readable on cream.
+  const sponsorClass = theme === 'light'
+    ? "border-white/15 bg-[#173A7A] text-white"
+    : "border-white/10 bg-white/10 text-white shadow-[0_30px_100px_rgba(2,10,30,0.44),0_10px_32px_rgba(2,10,30,0.28)] backdrop-blur-2xl";
+
   return (
-    <div className="flex flex-col gap-3">
+    <div className="mq mq-list" data-mq-theme={theme}>
       {/* Keep the list still while the featured mic or sponsor request resolves.
           Long content remains scrollable rather than expanding the reserved spot. */}
       {(showSponsor || showMicOfDay) && <div data-testid="featured-mic-slot" className="h-[160px] md:h-[144px] shrink-0 overflow-y-auto">{(() => {
         const sponsor = showSponsor ? (
-          <SponsorCard placement="mic_list" className="border-white/10 bg-white/10 text-white shadow-[0_30px_100px_rgba(2,10,30,0.44),0_10px_32px_rgba(2,10,30,0.28)] backdrop-blur-2xl" />
+          <SponsorCard placement="mic_list" className={sponsorClass} />
         ) : null;
         // Mic of the Day takes the top spot. With nothing pinned or claimable, the sponsor
         // card shows instead (on the Next tab), like before.
@@ -579,7 +590,7 @@ export default function OpenMicsDetailedList({
         ) : sponsor;
       })()}</div>}
       {validMics.slice(0, visibleCount).map((mic) => (
-        <OpenMicDetailedCard
+        <MicRowTight
           key={mic.id}
           mic={mic}
           onAddToCalendar={handleAddToCalendar}
@@ -595,7 +606,7 @@ export default function OpenMicsDetailedList({
           <a
             href={nextHref || `?page=${Math.floor(visibleCount / pageSize) + 1}`}
             rel="next"
-            className="px-3 py-2 mt-4 w-auto bg-primary text-primary-foreground rounded hover:bg-primary/90 text-sm"
+            className="mq-reg mt-4 w-auto"
             onClick={(e) => {
               e.preventDefault();
               const next = visibleCount + pageSize;

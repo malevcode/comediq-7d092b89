@@ -7,6 +7,7 @@ import Manifesto from "@/components/new/Manifesto";
 import WaysIn from "@/components/new/WaysIn";
 import KindWords from "@/components/new/KindWords";
 import Starburst from "@/components/new/Starburst";
+import TonightChooser from "@/components/new/TonightChooser";
 import Blend, { C } from "@/components/new/Blend";
 import {
   cleanName,
@@ -30,20 +31,23 @@ const Hero = () => (
     <h1 id="nq-hero-title" className="nq-sr">
       Comediq: find a comedy open mic or show tonight
     </h1>
-    <RibbonHero />
-    <Starburst className="nq-burst-badge" fill="#8FC2F5" ink="#0C1D3D" size="clamp(0.85rem, 1.2vw, 1.05rem)">
-      <span className="nq-num" style={{ display: "block", fontSize: "1.6em" }}>15k+</span>
-      visitors a month
-    </Starburst>
+    {/* 2026-12-29: the question comes first, with Perform and Laugh as the two main actions. */}
+    <TonightChooser />
+    <div className="nq-ribbon-wrap">
+      <RibbonHero />
+      <Starburst className="nq-burst-badge" fill="#8FC2F5" ink="#0C1D3D" size="clamp(0.85rem, 1.2vw, 1.05rem)">
+        <span className="nq-num" style={{ display: "block", fontSize: "1.6em" }}>15k+</span>
+        visitors a month
+      </Starburst>
+    </div>
     <div className="nq-hero-foot">
       <div style={{ display: "grid", gap: 20, maxWidth: 620 }}>
         <p className="nq-bl">
           Open mics and comedy shows in NYC, the Hudson Valley, LA and Austin. Built by a working comic, checked by the hosts and comics who use it.
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center" }}>
-          <Link to="/open-mics" className="nq-btn">
-            Find a mic tonight <ArrowRight size={18} aria-hidden="true" />
-          </Link>
+          {/* The "Find a mic tonight" button moved up: Perform in the chooser
+              is the main action now, one main button per screen. */}
           <a href="#tonight" className="nq-link">
             See tonight's picks
           </a>
