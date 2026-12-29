@@ -7,6 +7,8 @@ import { ArrowRight, Mic, Laugh } from "lucide-react";
  * an audience member each get their own door before anything else.
  *
  * Perform goes to the live mic list (/perform), Laugh to shows (/laugh).
+ * Polish pass: two big glass tiles (blue glass and sky glass) with a plain
+ * line under each word, so the choice reads in one glance.
  */
 const TonightChooser = () => (
   <div className="nq-choose" role="group" aria-labelledby="nq-choose-q">
@@ -16,7 +18,7 @@ const TonightChooser = () => (
         <Mic className="nq-choice-icon" aria-hidden="true" />
         <span className="nq-choice-text">
           <span className="nq-choice-word">Perform</span>
-          <span className="nq-choice-sub">Go up at an open mic</span>
+          <span className="nq-choice-sub">Find an open mic and get up</span>
         </span>
         <ArrowRight className="nq-choice-arrow" aria-hidden="true" />
       </Link>
@@ -24,7 +26,7 @@ const TonightChooser = () => (
         <Laugh className="nq-choice-icon" aria-hidden="true" />
         <span className="nq-choice-text">
           <span className="nq-choice-word">Laugh</span>
-          <span className="nq-choice-sub">Watch a comedy show</span>
+          <span className="nq-choice-sub">Find a show to watch</span>
         </span>
         <ArrowRight className="nq-choice-arrow" aria-hidden="true" />
       </Link>

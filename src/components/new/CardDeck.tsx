@@ -113,7 +113,7 @@ const CardDeck = ({ cards }: { cards: DeckCard[] }) => {
           })}
       </div>
       {cards.length > 1 ? (
-        <button type="button" className="nq-btn nq-btn-ghost" onClick={() => next(1)} aria-label={`Next card, ${order[0] + 1} of ${cards.length} showing`}>
+        <button type="button" className="nq-btn nq-btn-2" onClick={() => next(1)} aria-label={`Next card, ${order[0] + 1} of ${cards.length} showing`}>
           Next card
         </button>
       ) : null}

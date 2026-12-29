@@ -5582,3 +5582,35 @@ Adam picked Option C, "Tight list", from the three Perform designs. This is it, 
 - Mic cards and the search panels are now frosted glass (see-through, blurred) so the sky shows through a little, but solid enough that all text stays easy to read.
 - What your eye sees first, on purpose: the price (biggest), then the time, then the mic name, then where it is. Register is the only solid button, so it is obvious what to tap. The small icon buttons are outlined so they don't compete.
 - Checked with the reading test (axe) in light and dark, phone and computer: no problems.
+
+## /new polish: sky, glass buttons, the stage and the mic (2026-12-29, explained simply)
+
+The new site at `/new` now looks like the same family as the mic list. Nothing outside `/new` changed.
+
+**The sky.** Behind every `/new` page there is the same soft sky as the mic list: light blue at the top of the screen fading to cream, with blurry clouds that drift and lean toward your mouse and when you scroll. The cream sections are now see-through, so the sky tints through them, and the dark sections fade in and out with no hard line. The footer is still the navy curtain. File: `src/components/new/NewSky.tsx`. With less motion asked for, the sky stands still. With less transparency asked for, the clouds go and the sections are solid.
+
+**One button system.** Every button on `/new` is one of two kinds.
+- Main button: blue glass with cream text (on dark sections it turns cream glass with navy text). Only one per section, so it is always obvious what to tap.
+- Second button: clear glass with a thin blue edge. Used for "See all mics", day filters (the picked day turns blue), "Show more", "Next card", "Report a change" and the other plans.
+- Everything shrinks a hair when pressed and has a clear focus ring.
+
+**The hero.** "What are you doing tonight?" is still first, with two big glass tiles: Perform ("Find an open mic and get up") and Laugh ("Find a show to watch"). Next to it is a drawn comedy stage: brick wall, curtains, a spotlight that breathes slowly, a stool and a mic on a stand, with dust drifting in the light that moves away from your mouse. File: `src/components/new/StageScene.tsx`. The "comediq" ribbon is still under it.
+
+**The mic everywhere (but not too much).** One mic drawing (`src/components/new/MicGlyph.tsx`) is used for the small label above each section heading (plain words, no all-caps badge), the step markers, the questions list, the progress bar, loading cards, the 404 and the footer.
+
+**New sections on the home page** (ideas from the "Fluence" template, rebuilt in our colours):
+- "The problem": three cards about finding a mic tonight, knowing the cost and sign-up, and keeping track of your sets. All true.
+- "How it works": Pick, Check, Get up, with a bar that fills and ends in a mic, over a quiet blue dot pattern that ripples.
+- "By the numbers": numbers that count up, only real ones: 15,000+ visitors a month, the live mic count, the live room count, 4 scenes.
+- A slow strip of real venue names from the mic list.
+- Questions and answers (the same true answers as the Plans page, now in `src/components/new/faq.ts`).
+- The big opening sentence comes into focus word by word as you scroll.
+
+**Glass cards.** Tonight's mic cards, Up close, the plan cards, the numbers, the problem cards and the contact form are frosted glass, solid enough that all text passes the reading-contrast test. Tonight's cards show the time and price first and big.
+
+**Money always has cents.** "$5.00", "$20.00 a month", "$10.00". "Free" stays "Free". This is done by a tiny helper, `src/components/new/money.ts`, used on every `/new` page.
+
+**Checked.** Typecheck, build, screenshots of every `/new` page at 1280, 820 and 390 wide, frames taken while scrolling (no seams or flashes), and the reading test (axe, WCAG 2.2 AA) with no problems on any page. Pictures are in `/home/claude/newpolish-shots/`.
+
+### Summarize
+- `/new` now has the mic list's sky and glass look, one shared button system, a drawn comedy stage in the hero, a repeated mic symbol, new Problem / How it works / Numbers / venue strip / Questions sections, and every price shown with cents. Files are all under `src/components/new/` and `src/pages/new/`.

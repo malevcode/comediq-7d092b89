@@ -7,11 +7,12 @@ import Blend, { C } from "@/components/new/Blend";
 import { useFinePointer, useReducedMotion } from "@/components/new/motion";
 import { MIC_OF_THE_MONTH_WINNER } from "@/config/micOfTheMonth";
 import type { OpenMic } from "@/types/openMic";
+import { costText, leadPrice } from "@/components/new/money";
+import { SectionLabel } from "@/components/new/MicGlyph";
 import {
   DAYS,
   byStart,
   cleanName,
-  costLabel,
   micColour,
   nyNow,
   sceneOf,
@@ -61,7 +62,7 @@ const Peek = ({ mic, show }: { mic: OpenMic | null; show: boolean }) => {
         <div style={{ display: "grid", gap: 10 }}>
           <p className="nq-dm nq-display nq-num">{shortTime(mic.startTime)}</p>
           <p className="nq-label">{mic.day}s</p>
-          <p className="nq-small">{costLabel(mic) === "Not listed" ? "Cost not listed" : costLabel(mic)}{stageLabel(mic) ? ` · ${stageLabel(mic)} sets` : ""}</p>
+          <p className="nq-label nq-num">{costText(mic)}{stageLabel(mic) ? ` · ${stageLabel(mic)} sets` : ""}</p>
           <p className="nq-small">{mic.venueType || "Venue"}{mic.neighborhood ? ` in ${mic.neighborhood}` : ""}</p>
         </div>
       ) : null}
@@ -110,6 +111,7 @@ const NewWork = () => {
       />
       <section className="nq-paper" style={{ padding: "clamp(120px, 14vw, 180px) var(--nq-pad-x) clamp(40px, 5.6vw, 72px)" }}>
         <div className="nq-wrap" style={{ padding: 0, display: "grid", gap: 24 }}>
+          <SectionLabel>Every room on the list</SectionLabel>
           <h1 className="nq-dxl">
             Mics<sup className="nq-ts nq-num" style={{ verticalAlign: "super", marginLeft: 6 }}>({isLoading ? "…" : stats.mics})</sup>
           </h1>
@@ -126,7 +128,7 @@ const NewWork = () => {
               <button
                 key={d}
                 type="button"
-                className="nq-chip"
+                className="nq-btn2"
                 aria-pressed={day === d}
                 onClick={() => setDay(d)}
               >
@@ -155,7 +157,11 @@ const NewWork = () => {
                 >
                   <span className="nq-label nq-num">{shortTime(mic.startTime)}</span>
                   <span className="nq-index-name" data-vt-title>{cleanName(mic.openMic)}</span>
-                  <span className="nq-index-meta nq-b nq-muted">{whereLabel(mic)}</span>
+                  <span className="nq-index-meta nq-b nq-muted">
+                    {whereLabel(mic)}
+                    {" · "}
+                    <span className="nq-index-cost">{leadPrice(mic)?.price ?? costText(mic)}</span>
+                  </span>
                   <span className="nq-index-scene nq-small nq-muted">{sceneOf(mic)}</span>
                 </Link>
               </li>
@@ -163,7 +169,7 @@ const NewWork = () => {
           </ul>
           {!isLoading && list.length === 0 ? <p className="nq-bl">No mics on the list for that day and scene yet.</p> : null}
           {list.length > limit ? (
-            <button type="button" className="nq-btn nq-btn-ghost" style={{ justifySelf: "start" }} onClick={() => setLimit((l) => l + PAGE)}>
+            <button type="button" className="nq-btn nq-btn-2" style={{ justifySelf: "start" }} onClick={() => setLimit((l) => l + PAGE)}>
               Show {Math.min(PAGE, list.length - limit)} more
             </button>
           ) : null}
@@ -175,22 +181,27 @@ const NewWork = () => {
         <Blend from={C.paper} to={C.paper2} />
         <section className="nq-paper-2" aria-labelledby="nq-wall" style={{ padding: "clamp(40px, 5vw, 64px) var(--nq-pad-x) clamp(88px, 12.5vw, 160px)" }}>
           <div className="nq-wrap" style={{ padding: 0, display: "grid", gap: "clamp(32px, 4.4vw, 56px)" }}>
-            <h2 id="nq-wall" className="nq-dl" data-reveal="head">Up close.</h2>
+            <div style={{ display: "grid", gap: 14 }}>
+              <SectionLabel>Recently checked</SectionLabel>
+              <h2 id="nq-wall" className="nq-dl" data-reveal="head">Up close.</h2>
+            </div>
             <div className="nq-wall" data-stagger>
               {wall.map((mic, i) => {
                 const colour = micColour(mic);
                 const isWinner = mic.uniqueIdentifier === MIC_OF_THE_MONTH_WINNER?.micId;
                 return (
-                  <Link key={mic.uniqueIdentifier} to={`/new/work/${mic.slug}`} className="nq-wall-card" data-reveal="card" data-vt="mic" style={{ background: colour.bg, color: colour.ink }}>
+                  <Link key={mic.uniqueIdentifier} to={`/new/work/${mic.slug}`} className="nq-wall-card nq-glass" data-reveal="card" data-vt="mic" style={{ "--nq-accent": colour.bg === "#FFFFFF" ? "#8FC2F5" : colour.bg } as React.CSSProperties}>
                     <p className="nq-label">
                       {isWinner ? `${MIC_OF_THE_MONTH_WINNER?.month} Mic of the Month` : `Checked ${verifiedDate(mic)}`}
                     </p>
                     <div style={{ display: "grid", gap: 10 }}>
                       <h3 className="nq-dm" data-vt-title>{cleanName(mic.openMic)}</h3>
-                      <p className="nq-b">{mic.day}s at {shortTime(mic.startTime)}, {whereLabel(mic)}.</p>
+                      <p className="nq-b">
+                        <strong className="nq-num">{mic.day}s at {shortTime(mic.startTime)}</strong>, {whereLabel(mic)}. {costText(mic)}.
+                      </p>
                     </div>
-                    <span className="nq-link nq-label">
-                      Open <ArrowRight size={16} aria-hidden="true" />
+                    <span className="nq-cardcta">
+                      See the mic <ArrowRight size={16} aria-hidden="true" />
                     </span>
                   </Link>
                 );
