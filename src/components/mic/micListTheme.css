@@ -373,3 +373,96 @@
 .mq[data-mq-theme="dark"] .mq-expand a.text-blue-600,
 .mq[data-mq-theme="dark"] .mq-expand .text-primary { color: var(--mq-link) !important; }
 .mq .mq-expand .mq-handle a { color: var(--mq-link) !important; }
+
+/* ---------- Taste and glass pass (2026-12-29) ----------
+ * Hierarchy (what the eye should land on, in order): price, time, name,
+ * where it is, then Register as the one solid action. Glass follows the
+ * glassmorphism skill (translucent gradient fill, gradient edge, blur over
+ * a soft "liquid" backdrop) in Comediq colours only, with fills kept opaque
+ * enough that every text colour still passes 4.5:1 on the lightest spot.
+ */
+
+/* Sky backdrop (SkyBackdrop.tsx): a chill translucent sky gradient with soft clouds. */
+.mq.mq-surface { position: relative; isolation: isolate; background: transparent; }
+.mq {
+  --sky-top: #a9d2f7; --sky-mid: #d6eafc; --sky-low: #eef6fd; --sky-floor: #f7f1e6;
+  --cloud: rgba(255, 255, 255, 0.75); --cloud-blue: rgba(143, 194, 245, 0.45);
+}
+.mq[data-mq-theme="dark"] {
+  --sky-top: #0c1d3d; --sky-mid: #173a7a; --sky-low: #1e4894; --sky-floor: #24539f;
+  --cloud: rgba(143, 194, 245, 0.16); --cloud-blue: rgba(255, 255, 255, 0.07);
+}
+.mq-sky {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  --sky-x: 0; --sky-y: 0; --sky-s: 0;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 38%, var(--sky-low) 72%, var(--sky-floor) 100%);
+  transition: background 400ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.mq-sky-cloud {
+  position: absolute; border-radius: 50%; filter: blur(40px); will-change: transform;
+  background: radial-gradient(closest-side, var(--cloud), transparent);
+}
+.mq-sky-cloud-a { width: 60vmax; height: 26vmax; left: -12vmax; top: 6vh;
+  transform: translate3d(calc(var(--sky-x) * 40px), calc(var(--sky-y) * 24px + var(--sky-s) * -60px), 0); }
+.mq-sky-cloud-b { width: 48vmax; height: 22vmax; right: -14vmax; top: 34vh;
+  background: radial-gradient(closest-side, var(--cloud-blue), transparent);
+  transform: translate3d(calc(var(--sky-x) * -56px), calc(var(--sky-y) * -30px + var(--sky-s) * -120px), 0); }
+.mq-sky-cloud-c { width: 70vmax; height: 30vmax; left: 10vmax; bottom: -14vmax;
+  transform: translate3d(calc(var(--sky-x) * 28px), calc(var(--sky-y) * 16px + var(--sky-s) * -40px), 0); }
+@media (prefers-reduced-motion: no-preference) {
+  .mq-sky-cloud { animation: mq-drift 38s ease-in-out infinite alternate; }
+  .mq-sky-cloud-b { animation-duration: 46s; animation-delay: -12s; }
+  .mq-sky-cloud-c { animation-duration: 54s; animation-delay: -24s; }
+}
+@keyframes mq-drift { from { translate: -3vw 0; } to { translate: 3vw -1.5vh; } }
+
+/* Glass surfaces: rows and header panels. */
+.mq { --mq-glass: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(255,255,255,0.80));
+      --mq-glass-edge: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(143,194,245,0.55) 55%, rgba(30,72,148,0.25));
+      --mq-glass-shadow: 0 1px 2px rgba(12,29,61,0.06), 0 10px 30px rgba(12,29,61,0.08); }
+.mq[data-mq-theme="dark"] { --mq-glass: linear-gradient(135deg, rgba(30,72,148,0.92), rgba(23,58,122,0.86));
+      --mq-glass-edge: linear-gradient(135deg, rgba(255,255,255,0.45), rgba(143,194,245,0.25) 55%, rgba(255,255,255,0.08));
+      --mq-glass-shadow: 0 1px 2px rgba(0,0,0,0.2), 0 12px 32px rgba(4,12,30,0.35); }
+
+.mq .mq-row,
+.mq[data-mq-theme] .mq-panel {
+  background: var(--mq-glass) padding-box, var(--mq-glass-edge) border-box;
+  border-color: transparent;
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: var(--mq-glass-shadow);
+}
+/* Keep the borough colour strip, drawn inside the glass edge. */
+.mq .mq-row { border-left-width: 1px; border-left-color: transparent !important; }
+.mq .mq-row::before {
+  content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px;
+  border-radius: 0 4px 4px 0; background: var(--mq-strip, var(--mq-accent));
+}
+
+/* Price: the biggest thing on the row. Free gets the same weight. */
+.mq-price-big { font-size: 26px; letter-spacing: -0.01em; }
+.mq-price-note { font-size: 13px; color: var(--mq-ink); opacity: 0.8; }
+@media (min-width: 1024px) { .mq-price-big { font-size: 30px; } }
+
+/* Time: second read. Name: clear but below price. */
+.mq-time { font-size: 18px; }
+@media (min-width: 1024px) { .mq-time { font-size: 20px; } }
+.mq-name { font-size: 20px; line-height: 1.2; margin: 2px 0 2px; }
+
+/* Where: full ink, a touch bigger; the neighbourhood is the part people scan for. */
+.mq-venue { font-size: 15px; font-weight: 500; }
+
+/* Icons stay quiet so Register is the only solid accent. */
+.mq-ic { background: transparent; box-shadow: inset 0 0 0 1px var(--mq-line); }
+.mq-ic:hover { background: var(--mq-chip); }
+.mq-ic[aria-pressed="true"] { box-shadow: none; }
+
+/* Register: the one solid, raised action. */
+.mq-reg { min-height: 52px; font-size: 17px; box-shadow: 0 6px 16px rgba(30,72,148,0.28); }
+.mq[data-mq-theme="dark"] .mq-reg { box-shadow: 0 6px 16px rgba(4,12,30,0.35); }
+.mq-reg-quiet { box-shadow: none; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .mq .mq-row, .mq[data-mq-theme] .mq-panel { background: var(--mq-card); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--mq-line); }
+  .mq-sky-cloud { display: none; }
+}

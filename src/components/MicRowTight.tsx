@@ -223,7 +223,7 @@ export default function MicRowTight({
       data-testid="mic-row-tight"
       data-flash={flash ? "true" : undefined}
       data-finished={finishedToday(mic) ? "true" : undefined}
-      style={{ borderLeftColor: isComediqPartner ? "#8FC2F5" : getBoroughOutline(mic.borough) }}
+      style={{ borderLeftColor: isComediqPartner ? "#8FC2F5" : getBoroughOutline(mic.borough), ["--mq-strip" as string]: isComediqPartner ? "#8FC2F5" : getBoroughOutline(mic.borough) } as React.CSSProperties}
     >
       <div className="mq-main">
         <div className="mq-time-cell">

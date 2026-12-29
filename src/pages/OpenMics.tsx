@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
+import SkyBackdrop from "@/components/mic/SkyBackdrop";
 import { comediqSignupFirst } from "@/utils/venues";
 import { confirmedFirst } from "@/utils/micConfirmation";
 import { Search, HelpCircle, LogIn, Plus, Map, List } from "lucide-react";
@@ -759,6 +760,7 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
           <>
       {/* Cream (or deep blue) from right under the header, so no dark strip shows above the list. */}
       <div className={`mq mq-surface max-w-none ${embedded ? 'pt-0' : 'page-content-offset'} pb-0`} data-mq-theme={listTheme}>
+        <SkyBackdrop />
       <div className="max-w-7xl mx-auto px-4">
         {/* Key/Legend */}
         {showKey && (
@@ -845,6 +847,7 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
           device, remembered). Scoped here: the header and the rest of the site
           stay as they are. See src/components/mic/micListTheme.css. */}
       <div className="mq mq-surface pt-3 pb-8" data-mq-theme={listTheme}>
+        <SkyBackdrop />
       <div className="max-w-7xl mx-auto px-4 py-0">
         {/* Search and Filters */}
         <div className="mq-panel relative z-[90] rounded-xl p-3 mb-3 block">

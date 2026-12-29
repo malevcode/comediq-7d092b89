@@ -5576,3 +5576,9 @@ Adam picked Option C, "Tight list", from the three Perform designs. This is it, 
 ### Summarize
 - Mic list is now Option C "Tight list" (`MicRowTight`), with a scoped Light / Dark theme (light default, follows the device, remembered). Everything from the old card is kept, the extras moved into the details.
 - `/new` home asks "What are you doing tonight?" with Perform and Laugh as the two main actions.
+
+## Session: mic list taste pass and sky background, 2026-12-29 (explained simply)
+- Behind the mic list there is now a soft sky: light blue at the top fading to cream, with blurry clouds that drift slowly and lean a little toward your mouse and when you scroll. In dark mode it is a night sky. It lives in `src/components/mic/SkyBackdrop.tsx` and the bottom of `src/components/mic/micListTheme.css`. If your phone asks for less motion, the sky stays still.
+- Mic cards and the search panels are now frosted glass (see-through, blurred) so the sky shows through a little, but solid enough that all text stays easy to read.
+- What your eye sees first, on purpose: the price (biggest), then the time, then the mic name, then where it is. Register is the only solid button, so it is obvious what to tap. The small icon buttons are outlined so they don't compete.
+- Checked with the reading test (axe) in light and dark, phone and computer: no problems.
