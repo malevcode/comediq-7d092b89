@@ -29,6 +29,7 @@ import ListingV2 from "./pages/ListingV2";
 // Malev & Friends reservations (2026-12-03) and the admin list behind them.
 const MalevAndFriends = lazy(() => import("./pages/MalevAndFriends"));
 const NYE = lazy(() => import("./pages/NYE"));
+const ShowPage = lazy(() => import('./pages/ShowPage'));
 const ShowTN = lazy(() => import("./pages/ShowTN"));
 const MicRoutes = lazy(() => import("./pages/MicRoutes"));
 const AdminReservations = lazy(() => import("./pages/AdminReservations"));
@@ -423,6 +424,7 @@ function AppShell() {
             <Route path="/storytime" element={<MalevAndFriends />} />
             {/* New Year's Eve show. The flyer points at Comediq.com/NYE. */}
             <Route path="/NYE" element={<NYE />} />
+            <Route path="/s/:slug" element={<ShowPage />} />
             {/* ShowTN / LaughPass: a copy of showtn.com on comediq.com. */}
             <Route path="/showtn" element={<ShowTN />} />
             <Route path="/routes" element={<MicRoutes />} />

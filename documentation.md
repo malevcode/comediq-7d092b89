@@ -5524,6 +5524,25 @@ The Friday NYCC Midtown "Secret Mic" is a different account (@lucianobunny), so 
 
 - (Dec 28) NYE page links Instagram @adammalev and @dovineuburger. Handles live in `NYE_SHOW` in `src/pages/NYE.tsx`.
 
+## Show backstage: /s/nye (Dec 28, 2026)
+
+The database part was applied Dec 29. The file is `supabase/migrations/20261228200000_show_bts.sql`.
+
+Think of it as one link per show with a backstage door.
+
+- **Guests** open the link, tap Continue with Google, and see the lineup and sponsors.
+- **Comics** you add by email also see when to go on, when they get the light, and when to get off.
+- **Producers** can drag names around, change times, see who bought tickets, add crew and add sponsors.
+
+How it works inside:
+
+- `show_bts` is one row per show (the link name, start time, sponsors, Stripe tag).
+- `show_bts_lineup` is one row per comic. Each comic starts when the one before ends, unless you type a time. Light time = off time minus the light minutes.
+- `show_crew` is the guest list for the backstage door.
+- The `show-orders` function asks Stripe for the buyers, and only answers producers.
+- Page: `src/pages/ShowPage.tsx`.
+
+**Session summary:** built the page, the ticket list function and the database file.
 ## Session: UI cleanup, 2026-12-29 (explained simply)
 We looked at 5 pages on a phone, a tablet and a computer, and ran an automatic reading test (axe).
 - Some blue words sat on a blue background and were hard to read. We made them lighter.

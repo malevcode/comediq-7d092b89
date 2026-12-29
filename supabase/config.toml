@@ -79,3 +79,7 @@ verify_jwt = false
 [functions.ticket-sales]
 enabled = true
 verify_jwt = true
+
+[functions.show-orders]
+enabled = true
+verify_jwt = false
