@@ -28,3 +28,6 @@
 - `.claude/skills/emil-design-eng`, `.claude/skills/improve-animations` (MIT, emilkowalski/skills), copied as text.
 - Checklist ideas also from pbakaus/impeccable and leonxlnx/taste-skill. Those two were not installed: their packages run scripts or hooks on your machine.
 - Figma: https://www.figma.com/design/8TJy2dkzRy1azwvInATwwG
+
+## New site tokens (/new, 2026-12-29)
+- Scoped under `.nq` in `src/components/new/newSite.css`: paper `#F4EDE1`, paper-2 `#EAE0CD`, ink `#0C1D3D`, muted `#46536F` (passes 4.5:1 on both papers), fonts Bricolage Grotesque (display, capped at 6rem) and Geist (body). Motion curves `--ease-out`, `--ease-in-out`, `--ease-drawer` from the emil-design-eng skill.
