@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import NyeCheckout from '@/components/NyeCheckout';
 import NyePremiumOptIn from '@/components/NyePremiumOptIn';
 import SEO from '@/components/SEO';
 import { v3colors } from '@/theme/v3';
@@ -27,6 +29,12 @@ const APP_TEST_LINK = '';
 const CHECKOUT_BASE = `${
   import.meta.env.VITE_SUPABASE_URL || 'https://wwqoztrqprqksdubjwgj.supabase.co'
 }/functions/v1/nye-checkout`;
+
+/**
+ * Stripe publishable key (pk_live_...) for Comediq's account. It is public by
+ * design. While empty, the buttons open Stripe's own page, as before.
+ */
+const STRIPE_PUBLISHABLE_KEY: string = '';
 
 const NYE_SHOW = {
   title: "Neuburger, Malev, & Friends Comedy Show",
@@ -71,6 +79,7 @@ export default function NYE() {
   const [params] = useSearchParams();
   const paid = params.get('paid');
   const sessionId = params.get('session_id');
+  const [buying, setBuying] = useState<(typeof NYE_SHOW.tickets)[number] | null>(null);
 
   return (
     <div className="mx-auto max-w-xl px-5 pb-16 pt-8 font-dmsans">
@@ -163,11 +172,25 @@ export default function NYE() {
         with Dovi and Adam after the show!
       </p>
 
-      <div className="mt-6 flex flex-col gap-3">
+      {buying && (
+        <NyeCheckout
+          publishableKey={STRIPE_PUBLISHABLE_KEY}
+          label={buying.label}
+          url={buying.url}
+          onClose={() => setBuying(null)}
+        />
+      )}
+
+      <div className={buying ? 'hidden' : 'mt-6 flex flex-col gap-3'}>
         {NYE_SHOW.tickets.map((ticket) => (
           <a
             key={ticket.url}
             href={ticket.url}
+            onClick={(e) => {
+              if (!STRIPE_PUBLISHABLE_KEY) return;
+              e.preventDefault();
+              setBuying(ticket);
+            }}
             className="flex h-16 items-center justify-between gap-3 whitespace-nowrap rounded-full px-6 text-lg font-bold"
             style={{ background: v3colors.white, color: v3colors.royal }}
           >
