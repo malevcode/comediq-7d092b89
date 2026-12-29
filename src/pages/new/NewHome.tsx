@@ -15,6 +15,7 @@ import Counter from "@/components/new/Counter";
 import VenueTicker from "@/components/new/VenueTicker";
 import MicProgress from "@/components/new/MicProgress";
 import FaqList from "@/components/new/FaqList";
+import PhotoReel from "@/components/new/PhotoReel";
 import { MicGlyph, SectionLabel } from "@/components/new/MicGlyph";
 import { costText, leadPrice, money } from "@/components/new/money";
 import {
@@ -279,6 +280,7 @@ const NewHome = () => {
           </Link>
         </div>
       </Manifesto>
+      <PhotoReel />
       <Problems />
       <Tonight />
       <HowItWorks />

@@ -5,7 +5,8 @@ import { useReducedMotion } from "./motion";
  * The hero ribbon: a blue band with "comediq" printed along it, twisting in
  * 2D canvas (no WebGL, no library). It drifts on its own, follows a drag with
  * a bit of momentum, bulges toward the mouse, and twists further as you
- * scroll. With reduced motion on, it draws one still frame and only moves
+ * scroll. On first view it unrolls in from the left with a big wave that
+ * settles. With reduced motion on, it draws one still frame and only moves
  * while you drag it.
  *
  * Purely decorative, so the canvas is hidden from screen readers; the page
@@ -49,7 +50,9 @@ const RibbonHero = () => {
       visible: true,
       raf: 0,
       prev: 0,
+      intro: reduce ? 1 : 0,
     };
+    const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
     const resize = () => {
       const rect = box.getBoundingClientRect();
@@ -63,7 +66,8 @@ const RibbonHero = () => {
 
     const sample = (): Sample[] => {
       const { w, h } = state;
-      const amp = h * 0.16 * (1 + 0.4 * state.scroll);
+      const settle = 1 - easeOut(state.intro);
+      const amp = h * 0.16 * (1 + 0.4 * state.scroll + 0.9 * settle);
       const wave = Math.max(w * 0.95, 640);
       const twistLen = wave * 1.3;
       const out: Sample[] = [];
@@ -101,6 +105,14 @@ const RibbonHero = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const pts = sample();
+      // Intro: reveal the band left to right, like a ribbon being pulled out.
+      const unroll = easeOut(state.intro);
+      ctx.save();
+      if (unroll < 1) {
+        ctx.beginPath();
+        ctx.rect(0, 0, (w + 40) * unroll, h);
+        ctx.clip();
+      }
       const half = Math.min(Math.max(h * 0.14, 44), 118);
 
       // Band, drawn as thin quads so each slice can face front or back.
@@ -177,14 +189,18 @@ const RibbonHero = () => {
         ctx.fillText(ch, 0, size * 0.04);
         ctx.restore();
       }
+      ctx.restore();
     }
 
     const tick = (now: number) => {
       const dt = Math.min(50, state.prev ? now - state.prev : 16);
       state.prev = now;
+      if (state.intro < 1) state.intro = Math.min(1, state.intro + dt / 1400);
       if (!state.dragging) {
-        state.phase += dt * 0.00032 + state.vel * dt * 0.0022;
-        state.offset += dt * 0.05 + state.vel * dt;
+        // During the intro the word streams faster, then eases to a steady flow.
+        const rush = 1 + 2.5 * (1 - easeOut(state.intro));
+        state.phase += (dt * 0.00048 + state.vel * dt * 0.0022) * rush;
+        state.offset += (dt * 0.085 + state.vel * dt) * rush;
         state.vel *= Math.exp(-dt / 450);
       }
       state.hover += (state.hoverTarget - state.hover) * Math.min(1, dt / 140);

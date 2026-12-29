@@ -5677,3 +5677,9 @@ From Adam's in-person review, phone first. Files: `src/components/MicRowTight.ts
 
 ### Summarize
 - Mic cards are 4 lines with icon-only actions, corner Confirm / Report, swipe to confirm or report, and the full details behind More. City lives in settings. The bottom nav looks like the app's.
+
+## /new: photo reel and ribbon intro (Dec 29, 2026)
+
+- **Photo reel** (`src/components/new/PhotoReel.tsx`): two rows of real Malev & Friends photos slide past on the /new home page, comics on the mic on top and the crowd laughing below, moving in opposite directions. Hover pauses them. With reduced motion they sit still and you can scroll them sideways.
+- The photos live in `public/new/photos/` as `mf-<number>-640.webp` and `mf-<number>-1200.webp`. They were shrunk from the originals in Adam's Dropbox folder "Malev and Friends/best comedy show pics" (the number matches the original file name). To add one, export both sizes and add a line to the `STAGE` or `CROWD` list.
+- **Ribbon intro** (`RibbonHero.tsx`): when the page opens, the blue "comediq" ribbon unrolls from left to right with a big wave that settles over about 1.4 seconds, and the word streams faster at first. After that it flows a little quicker than before. Reduced motion still gets one still frame.
