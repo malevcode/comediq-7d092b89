@@ -11,6 +11,7 @@
    ============================================================================ */
 
 import { ComediqSticker } from "@/components/ComediqSticker";
+import { withCents } from "@/utils/micRowFormat";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
@@ -75,7 +76,7 @@ const isFree = (cost?: string) => /free|no cover|\$0\b/i.test(cost ?? "");
 /** The cost line under "Free to play" is worth showing only when it adds something. */
 const costDetail = (cost?: string) => {
   const raw = (cost ?? "").trim();
-  return !raw || /^free$/i.test(raw) ? undefined : raw;
+  return !raw || /^free$/i.test(raw) ? undefined : withCents(raw);
 };
 
 /** "5" reads as nothing on its own. "5 min sets" reads as a set length. */
@@ -415,7 +416,7 @@ const MicDetailModalClassic = ({ mic, onClose, onAddToSchedule }: MicDetailModal
             <p className="mt-1 pl-[26px] text-sm text-[#07111f]/60 dark:text-white/60">
               {isPerformer
                 ? `${formatStageTime(mic.stageTime)} · ${isFree(mic.cost) ? "free to play" : "paid to play"}`
-                : `${timeRange} · ${isFree(mic.cost) ? "free to watch" : mic.cost}`}
+                : `${timeRange} · ${isFree(mic.cost) ? "free to watch" : withCents(mic.cost ?? "")}`}
             </p>
 
             <div

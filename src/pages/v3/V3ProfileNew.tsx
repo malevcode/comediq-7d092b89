@@ -24,6 +24,7 @@ import {
 import { profileLink, videoLink, videoSource } from '@/utils/socialLinks';
 import { v3colors, V3_DISPLAY_STYLE } from '@/theme/v3';
 import { initialsOf } from '@/utils/venues';
+import { AppearanceSetting } from '@/components/settings/AppearanceSetting';
 
 /**
  * Profile, ported from the phone app's src/components/profile/ProfileScreen.tsx
@@ -52,6 +53,21 @@ function CardLabel({ children }: { children: React.ReactNode }) {
     <div className="mb-3 text-[15px] font-semibold" style={{ color: v3colors.cream }}>
       {children}
     </div>
+  );
+}
+
+/** Small Settings section. The appearance choice is kept on this device, so it shows signed in or not. */
+function SettingsCard() {
+  return (
+    <Card>
+      <h2 className="m-0 mb-3 text-[15px] font-semibold" style={{ color: v3colors.cream }}>
+        Settings
+      </h2>
+      <AppearanceSetting idPrefix="profile-appearance" />
+      <p className="m-0 mt-2 text-[13px]" style={{ color: '#D2DCF0' }}>
+        Saved on this device. Also in the site menu.
+      </p>
+    </Card>
   );
 }
 
@@ -173,6 +189,9 @@ export default function V3ProfileNew() {
               Sign in
             </Link>
           </Card>
+          <div className="mt-4">
+            <SettingsCard />
+          </div>
         </div>
       </div>
     );
@@ -421,6 +440,8 @@ export default function V3ProfileNew() {
             })}
           </div>
         </Card>
+
+        <SettingsCard />
 
         {/* Nothing from the old tabbed profile is lost. */}
         <div className="mt-2">
