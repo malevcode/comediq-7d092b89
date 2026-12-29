@@ -49,7 +49,7 @@ const PageHeader = ({ title, subtitle, children, className = "" }: PageHeaderPro
           {title && title !== 'Comediq' && (
             <span className="ml-2 hidden min-w-0 truncate text-sm text-comediq-cream/70 sm:inline">{title}</span>
           )}
-          {subtitle && <span className="ml-2 hidden min-w-0 truncate text-xs text-comediq-cream/60 md:inline">{subtitle}</span>}
+          {subtitle && <span className="ml-2 hidden min-w-0 truncate text-xs text-comediq-cream/80 md:inline">{subtitle}</span>}
         </div>
 
         {/* Desktop nav, matching Main.dc.html */}

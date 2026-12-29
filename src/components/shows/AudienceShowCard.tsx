@@ -132,7 +132,7 @@ export function AudienceShowCard({ show, onClick }: AudienceShowCardProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="flex items-center gap-1 text-pink-500 hover:underline"
+                  className="flex items-center gap-1 text-pink-300 hover:underline"
                 >
                   <Instagram className="w-3 h-3" />
                   {instagram.display}
@@ -166,6 +166,7 @@ export function AudienceShowCard({ show, onClick }: AudienceShowCardProps) {
                   size="sm" 
                   variant="outline"
                   onClick={handleExternalTickets}
+                aria-label="Tickets"
                   className="text-[10px] h-6 px-1.5"
                 >
                   <ExternalLink className="w-2.5 h-2.5 mr-0.5" />
@@ -180,6 +181,7 @@ export function AudienceShowCard({ show, onClick }: AudienceShowCardProps) {
                   // LaughPass is live: send them to the plans page.
                   navigate("/showtn");
                 }}
+                aria-label="LaughPass"
                 className="text-[10px] h-6 px-1.5 bg-foreground text-background hover:bg-foreground/90"
               >
                 <Ticket className="w-2.5 h-2.5 mr-0.5" />
@@ -191,6 +193,7 @@ export function AudienceShowCard({ show, onClick }: AudienceShowCardProps) {
                 size="sm" 
                 variant="outline"
                 onClick={handleShare}
+                aria-label="Share show"
                 className="text-[10px] h-6 px-1.5"
               >
                 {copied ? (

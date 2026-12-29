@@ -5496,3 +5496,12 @@ The Friday NYCC Midtown "Secret Mic" is a different account (@lucianobunny), so 
 **Session summary:** fixed the spelling and swapped the poster.
 
 - (Dec 28) NYE page links Instagram @adammalev and @dovineuburger. Handles live in `NYE_SHOW` in `src/pages/NYE.tsx`.
+
+## Session: UI cleanup, 2026-12-29 (explained simply)
+We looked at 5 pages on a phone, a tablet and a computer, and ran an automatic reading test (axe).
+- Some blue words sat on a blue background and were hard to read. We made them lighter.
+- Some buttons had only a picture, so screen readers said nothing. We gave them names.
+- Some tap spots were tiny. We made them taller.
+- Buttons now shrink a tiny bit when pressed, so you can feel the tap.
+- The visitor number now says 15,000+ a month.
+Rules for next time live in `docs/ui-guidelines.md`.

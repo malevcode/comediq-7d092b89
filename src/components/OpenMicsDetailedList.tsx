@@ -185,7 +185,7 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
             Sign up on Comediq
           </span>
         )}
-        <div className="mb-0.5 text-xs text-[#07111f]/60 dark:text-white/60">
+        <div className="mb-0.5 text-xs text-[#07111f]/70 dark:text-white/70">
           {isUnconfirmed(mic) ? (
             <span
               className="mx-auto mb-0.5 block w-fit rounded-full bg-gray-500/20 px-2 py-0.5 text-[10px] font-semibold text-gray-300"
@@ -194,7 +194,7 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
               Unconfirmed
             </span>
           ) : formatVerified(mic.lastVerifiedAt) && (
-            <span className="block text-center text-[10px] text-[#07111f]/50 dark:text-white/45">
+            <span className="block text-center text-[10px] text-[#07111f]/70 dark:text-white/70">
               Verified {formatVerified(mic.lastVerifiedAt)}
             </span>
           )}
@@ -204,12 +204,12 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
               href={getMapUrl(mic.location, mic.venueName)}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:underline truncate text-gray-500 dark:text-white/50"
+              className="hover:underline truncate py-1 text-gray-600 dark:text-white/70"
               title={`${mic.venueName}, ${mic.neighborhood}`}
             >
             {mic.venueName}, {mic.neighborhood}
             </a>
-            <Link to={venuePath(mic)} className="ml-1 shrink-0 text-[10px] underline decoration-dotted text-gray-500 hover:text-[#1a5fb4] dark:text-white/50" aria-label={`All mics at ${mic.venueName}`}>venue</Link>
+            <Link to={venuePath(mic)} className="ml-1 inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center text-[10px] underline decoration-dotted text-gray-600 hover:text-[#1a5fb4] dark:text-white/70" aria-label={`All mics at ${mic.venueName}`}>venue</Link>
             {distance && (
               <span className="flex items-center gap-1 ml-1 text-[#8ec5ff]  font-medium">
                 <Navigation className="w-3 h-3" />
@@ -223,13 +223,13 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
             )}
           </span>
           <span className="flex flex-row md:flex-col gap-1.5 md:gap-0 justify-center">
-            <span className="flex items-center gap-1 justify-center text-gray-500 dark:text-white/50">
+            <span className="flex items-center gap-1 justify-center text-gray-600 dark:text-white/70">
               <Calendar className="w-3 h-3 flex-shrink-0 text-gray-400 dark:text-white/50" />
               {mic.frequency === 'weekly' ? '' : `${FREQUENCY_LABELS[mic.frequency]} · `}{mic.day}
             </span>
             <span className="flex items-center gap-1 md:hidden justify-center">
               <CircleUser className="w-3 h-3 flex-shrink-0" />
-              <span className="truncate text-xs text-gray-700 [&_a]:!text-gray-700 [&_a:hover]:!text-gray-950 dark:text-[#bde3ff] dark:[&_a]:!text-[#bde3ff] dark:[&_a:hover]:!text-white">
+              <span className="truncate text-xs text-gray-700 [&_a]:inline-block [&_a]:py-1 [&_a]:!text-gray-700 [&_a:hover]:!text-gray-950 dark:text-[#bde3ff] dark:[&_a]:!text-[#bde3ff] dark:[&_a:hover]:!text-white">
                 {mic.instagramHandle && mic.instagramHandle.trim() ? makeLinksClickable(mic.instagramHandle) : "No host"}
               </span>
             </span>
@@ -239,7 +239,7 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
       {/* Mid: Time, Cost, Stage Time - Clickable to expand */}
       <div className={`flex-1 flex flex-col min-w-0 gap-x-3 text-xs text-gray-700 mb-0 mr-1 ${expanded ? 'justify-center md:justify-start md:pt-1' : 'justify-center'}`}>
         <div 
-          className={`flex min-w-0 flex-row gap-x-3 sm:gap-2 items-center justify-center text-xs text-gray-700 cursor-pointer hover:bg-blue-50 rounded-md px-1 py-0.5 transition-colors dark:text-white/70 dark:hover:bg-white/10 ${expanded ? 'flex-wrap gap-y-1' : 'flex-nowrap'}`}
+          className={`flex min-w-0 flex-row gap-x-3 sm:gap-2 items-center justify-center text-xs text-gray-700 cursor-pointer hover:bg-blue-50 rounded-md px-1 py-0.5 min-h-8 transition-colors dark:text-white/70 dark:hover:bg-white/10 ${expanded ? 'flex-wrap gap-y-1' : 'flex-nowrap'}`}
           onClick={() => setExpanded(e => !e)}
           role="button"
           tabIndex={0}
@@ -272,7 +272,7 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
         {/* Host info - only on desktop, stays outside clickable area */}
         <span className="hidden md:flex items-center gap-1 mt-0.5 justify-center">
           <CircleUser className="w-3 h-3 flex-shrink-0 text-gray-400 dark:text-white/50" />
-          <span className="truncate text-xs text-gray-700 [&_a]:!text-blue-600 [&_a:hover]:!text-blue-900 dark:text-[#8ec5ff] dark:[&_a]:!text-[#8ec5ff] dark:[&_a:hover]:!text-blue-200">
+          <span className="truncate text-xs text-gray-700 [&_a]:inline-block [&_a]:py-1 [&_a]:!text-blue-600 [&_a:hover]:!text-blue-900 dark:text-[#8ec5ff] dark:[&_a]:!text-[#8ec5ff] dark:[&_a:hover]:!text-blue-200">
             {mic.instagramHandle && mic.instagramHandle.trim() ? makeLinksClickable(mic.instagramHandle) : "No host"}
           </span>
         </span>

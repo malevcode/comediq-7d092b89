@@ -48,7 +48,7 @@ export function FeaturedShowHero({ show, onClick }: FeaturedShowHeroProps) {
 
   return (
     <div className="-mx-4 overflow-hidden rounded-none sm:mx-0 sm:rounded-2xl">
-      <button type="button" onClick={onClick} className="block w-full text-left">
+      <button type="button" onClick={onClick} aria-label={`Details for ${show.title}`} className="block w-full text-left">
         <div className="h-[230px] w-full bg-[#173A7A]">
           {show.image_url && (
             <img src={show.image_url} alt={show.title} className="h-full w-full object-cover" />
