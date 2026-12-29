@@ -5683,3 +5683,14 @@ From Adam's in-person review, phone first. Files: `src/components/MicRowTight.ts
 - **Photo reel** (`src/components/new/PhotoReel.tsx`): two rows of real Malev & Friends photos slide past on the /new home page, comics on the mic on top and the crowd laughing below, moving in opposite directions. Hover pauses them. With reduced motion they sit still and you can scroll them sideways.
 - The photos live in `public/new/photos/` as `mf-<number>-640.webp` and `mf-<number>-1200.webp`. They were shrunk from the originals in Adam's Dropbox folder "Malev and Friends/best comedy show pics" (the number matches the original file name). To add one, export both sizes and add a line to the `STAGE` or `CROWD` list.
 - **Ribbon intro** (`RibbonHero.tsx`): when the page opens, the blue "comediq" ribbon unrolls from left to right with a big wave that settles over about 1.4 seconds, and the word streams faster at first. After that it flows a little quicker than before. Reduced motion still gets one still frame.
+
+## One card for every show and mic (Dec 29, 2026)
+
+Every list of mics or shows now uses the same card, colors and button spot, so nothing looks different from page to page.
+
+- **Mics:** Perform, Free mics (`/free-mics`), Beginner mics (`/beginner-friendly`) and neighborhood pages (`/neighborhoods/...`) all use the Perform card (`MicRowTight`) through `src/components/mic/StandardMicList.tsx`. That file has `MicListPageShell` (the sky, light/dark from settings) and `StandardMicCards` (the card list). New mic list pages should use these two.
+- **Shows:** Laugh tab shows (from the database) and pinned shows (NYE, Malev & Friends) use `src/components/shows/ShowRowTight.tsx`, built from the same CSS classes as the mic card: when and price on top (price always with cents), name, venue and @handle, then Share, Map, Instagram, Calendar, More, and the blue main button on the right ("Get tickets", or "Reserve" for free RSVP shows). More opens the details.
+- **Laugh tab** now has the same sky, the same light/dark setting and the same top bar as Perform: search, Map, Filter on one line, then the Find Shows / My Reviews tabs. The + button is gone, like on Perform; adding a show is in the menu ("Create a listing").
+- An empty icon slot (no Instagram, no calendar) keeps its space, so the main button is the same width on every card.
+- Old cards kept, unused: `AudienceShowCardClassic.tsx`, `PinnedShowCardClassic.tsx`.
+- Pinned shows have two new fields in `src/config/pinnedShows.ts`: `whenShort` (top line) and `priceShort`, plus optional `calendar`.

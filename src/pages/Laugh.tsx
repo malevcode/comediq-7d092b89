@@ -10,7 +10,10 @@ import SEO from "@/components/SEO";
 import { AudienceShowFilters } from "@/components/shows/AudienceShowFilters";
 import AudienceShows from "./AudienceShows";
 import MyReviews from "./MyReviews";
-import { List, Map, Plus, Search } from "lucide-react";
+import { Search } from "lucide-react";
+import SkyBackdrop from "@/components/mic/SkyBackdrop";
+import { useMicListTheme } from "@/hooks/useMicListTheme";
+import "@/components/mic/micListTheme.css";
 
 export default function Laugh() {
   const { activeTab, setActiveTab } = useLaughTabContext();
@@ -67,10 +70,14 @@ export default function Laugh() {
   };
 
   const tabTriggerClass =
-    "h-8 whitespace-nowrap rounded-md px-2 text-xs font-medium text-gray-600 data-[state=active]:bg-white/80 data-[state=active]:text-[#1a5fb4] data-[state=active]:shadow-none dark:text-white/60 dark:data-[state=active]:bg-white/10 dark:data-[state=active]:text-white";
+    "h-9 whitespace-nowrap rounded-lg px-2.5 text-[13px] font-semibold text-[color:var(--mq-muted)] data-[state=active]:bg-[color:var(--mq-chip-on)] data-[state=active]:text-[color:var(--mq-chip-on-ink)] data-[state=active]:shadow-none";
+
+  // Same light/dark choice and sky as the Perform tab, so shows match mics.
+  const { theme: listTheme } = useMicListTheme();
 
   return (
-    <div className="bg-transparent">
+    <div className="mq mq-surface max-w-none pb-0" data-mq-theme={listTheme}>
+      <SkyBackdrop />
       <SEO
         title="Comedy Shows Near You: Tickets & Reviews | Comediq"
         description="Find stand-up comedy shows to watch tonight in NYC, the Hudson Valley, Los Angeles and Austin. Browse line-ups, grab tickets, and read comedian reviews."
@@ -80,50 +87,33 @@ export default function Laugh() {
 
       <div className="max-w-4xl mx-auto px-4 page-content-offset-flush pb-6">
         <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-          {/* One row: tabs, search, map toggle, filters. Nothing above it. */}
-          <div className="mb-3 flex items-center gap-1.5 rounded-xl bg-white/60 p-1.5 shadow-[0_12px_38px_rgba(2,10,30,0.12)] backdrop-blur-xl dark:bg-[#102a53]/70 dark:shadow-[0_12px_38px_rgba(2,10,30,0.22)]">
-            <TabsList className="h-8 shrink-0 gap-1 bg-transparent p-0 shadow-none">
-              <TabsTrigger value="find-shows" className={tabTriggerClass}>
-                Find Shows
-              </TabsTrigger>
-              <TabsTrigger value="my-reviews" className={tabTriggerClass}>
-                My Reviews
-              </TabsTrigger>
-            </TabsList>
-
-            {activeTab === 'find-shows' && (
+          {/* Same layout as Perform: search, Map and Filter on one line, tabs under it. */}
+          {activeTab === 'find-shows' && (
+          <div className="mq-panel mb-2 flex items-center gap-2 rounded-2xl p-2">
               <>
                 <div className="relative min-w-0 flex-1">
-                  <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400 dark:text-white/50" />
+                  <Search className="mq-muted pointer-events-none absolute left-2.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2" />
                   <Input
                     placeholder="Search shows..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="h-8 border-0 bg-white/80 pl-7 text-xs text-gray-900 placeholder:text-gray-400 focus-visible:ring-gray-200 dark:bg-white/10 dark:text-white dark:placeholder:text-white/50 dark:focus-visible:ring-[#8ec5ff]/50"
+                    className="mq-search h-11 pl-8 text-base sm:text-sm"
                   />
                 </div>
 
+                <div className="mq-hdr-btns flex flex-none flex-nowrap gap-2">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setViewMode((mode) => (mode === 'list' ? 'map' : 'list'))}
                   aria-pressed={viewMode === 'map'}
                   aria-label={viewMode === 'list' ? 'Switch to map view' : 'Switch to list view'}
-                  className="h-8 w-8 shrink-0 border-0 bg-white/70 p-0 text-gray-700 hover:bg-white/90 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+                  className="mq-btn h-11 flex-none px-3"
                 >
-                  {viewMode === 'list' ? <Map className="h-3.5 w-3.5" /> : <List className="h-3.5 w-3.5" />}
+                  {viewMode === 'list' ? 'Map' : 'List'}
                 </Button>
 
-                {/* Same spot and look as the + on the Perform tab. */}
-                <Button
-                  onClick={() => navigate(user ? '/add-show' : '/auth?redirect=/add-show')}
-                  variant="outline"
-                  size="sm"
-                  aria-label="Add a show"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center border-[#9DBDE8] bg-white px-0 py-1 text-[#1E4894] hover:bg-[#EEF2FA]"
-                >
-                  <Plus className="h-4 w-4" />
-                </Button>
+                {/* No + here, same as Perform: adding a show lives in the menu ("Create a listing"). */}
 
                 <AudienceShowFilters
                   borough={borough}
@@ -131,8 +121,19 @@ export default function Laugh() {
                   showType={showType}
                   onShowTypeChange={setShowType}
                 />
+                </div>
               </>
-            )}
+          </div>
+          )}
+          <div className="mq-panel mb-3 flex rounded-2xl p-1.5">
+            <TabsList className="h-9 w-full shrink-0 justify-start gap-1 bg-transparent p-0 shadow-none">
+              <TabsTrigger value="find-shows" className={tabTriggerClass}>
+                Find Shows
+              </TabsTrigger>
+              <TabsTrigger value="my-reviews" className={tabTriggerClass}>
+                My Reviews
+              </TabsTrigger>
+            </TabsList>
           </div>
 
           <TabsContent value="find-shows" className="mt-0">

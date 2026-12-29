@@ -162,7 +162,7 @@ export default function AudienceShows({ searchTerm, borough, showType, viewMode 
           )}
           {groupByMonth(pinned.length === 0 ? listShows.slice(1) : listShows).map((group) => (
             <div key={group.label}>
-              <h2 className="font-display mb-2 text-xl uppercase tracking-wide text-comediq-cream">
+              <h2 className="mq-month">
                 {group.label}
               </h2>
               <div className="space-y-3">
