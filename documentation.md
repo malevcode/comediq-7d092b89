@@ -5523,3 +5523,34 @@ Now: the Stripe payment form opens right on comediq.com/NYE, under our flyer.
 
 ### Summarize
 - Built the in-page checkout. Price, fee, promo code, door name, receipt and saved card are unchanged.
+
+## The new site at /new (2026-12-29, explained simply)
+
+We built a second version of the website, side by side with the real one. It lives at **comediq.com/new** and nothing on the live pages changed.
+
+**What it is.** The layout copies the shape of a free Framer template called "Kringle": a big moving ribbon at the top, a giant sentence that lights up word by word, a stack of cards, a menu with prices, a pile of cards you can flick, and a footer that shows up like a curtain lifting. Only the shape is borrowed. Every word, number, color and photo is Comediq's.
+
+**The pages.**
+- `/new` home: the ribbon with "comediq" on it (drag it, it pulls), the big sentence, tonight's mics, the four ways to use Comediq, and the Mic of the Month card pile.
+- `/new/work` every mic, by day and city. On a computer, a little card follows your mouse with the time and cost.
+- `/new/work/<mic>` one mic, painted in its own blue. A mic card grows into this page when you click it.
+- `/new/services` prices (only real ones: Basic $0, Full Pass $20 a month, LaughPass $10, $18 or $27 a month, free for hosts), how to get up at a mic in 4 steps, questions and answers.
+- `/new/about` real numbers (counted live from the mic list), values you can drag around, and Adam.
+- `/new/contact` a form where the biggest box comes first and each one after is smaller. It opens your own email app to hello@comediq.us. Nothing is saved anywhere.
+- Anything else under `/new` shows a friendly "This one bombed" page.
+
+**Where the files are.** Pages: `src/pages/new/`. Pieces: `src/components/new/` (the ribbon is `RibbonHero.tsx`, the styles are `newSite.css`, every style starts with `.nq` so it cannot touch other pages). Real quotes for the card pile go in `src/config/newSiteKindWords.ts`. It is empty on purpose: we never make up quotes.
+
+**How the motion works.**
+- Colors never meet with a hard line. A soft fade band (`Blend.tsx`) sits between sections, and the bottom of every page is a rounded curtain over the navy footer.
+- Moving between `/new` pages uses the browser's View Transitions: the old page lifts away, the new one fades up, and a mic card grows into the mic page. Browsers without it get a short fade.
+- Things ease up into place once as you scroll (`data-reveal`), lists ripple in 30ms apart.
+- Everything you can press shrinks a hair (0.97) when pressed.
+- If your phone or computer asks for less motion, the ribbon stands still (you can still drag it), nothing slides, and pages change instantly.
+
+**Small changes outside the new folders.** `src/App.tsx` got the `/new` routes, and the site-wide footer and bottom bar now step aside on `/new` (it has its own). `MicOfTheMonthBar.tsx` hides on `/new` because the card pile shows the winner. The new pages are marked "noindex" so Google keeps ranking the live pages.
+
+**Checked.** Screens at 1280, 820 and 390 wide, axe (WCAG 2.2 AA) with no problems on any new page, no sideways scrolling, and a recording of scrolling and page changes with almost no layout jumping (CLS 0.004 or less).
+
+### Summarize
+- New Kringle-style site at /new, /new/work, /new/work/:slug, /new/services, /new/about, /new/contact and a /new 404. Real Comediq data only; no invented quotes, team or awards. Live pages untouched.

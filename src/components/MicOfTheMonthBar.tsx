@@ -27,6 +27,7 @@ const MicOfTheMonthBar = () => {
   // Same suppressions the ad strip used: never over the auth screens, and never
   // over a signup flow where the bar would compete with the primary action.
   if (location.pathname.startsWith("/auth")) return null;
+  if (location.pathname === "/new" || location.pathname.startsWith("/new/")) return null; // the new site shows Mic of the Month in its own card deck
   if (isMicSignupPath(location.pathname)) return null;
   if (isMalevTicketPath(location.pathname)) return null;
   if (location.pathname === "/setbuild-privacy") return null;
