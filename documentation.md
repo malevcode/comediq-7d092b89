@@ -138,6 +138,33 @@ that exact title and date is touched, so re-running does nothing. Anyone who
 already RSVP'd keeps their RSVP and is not told: the script does not message
 people.
 
+### Pinned shows on the Laugh tab
+
+Two hand-picked cards sit at the very top of `/laugh`, above every show from
+the database: the New Year's Eve show (big card with the flyer, button goes to
+`/nye`) and Malev & Friends every Saturday at the Mush Hut (button opens
+malevandfriends.eventbrite.com in a new tab, with a smaller "Reserve free on
+Comediq" button to `/MalevAndFriends`). They are not database rows. They live in
+one file, `src/config/pinnedShows.ts`, and are drawn by
+`src/components/shows/PinnedShowCard.tsx`.
+
+- **Change a detail:** edit the entry's fields (title, times, venue, prices,
+  buttons). Write prices with cents, like "$40.00".
+- **Take one down:** delete its entry, or set `showUntil` to a past date. The
+  NYE card has `showUntil: "2027-01-01"`, so it disappears by itself on Jan 2,
+  2027 (New York time).
+- **Add one:** copy an entry. Order in the file is order on the page, and the
+  first one gets the big flyer card.
+- **No doubles:** a database show on the same date (or, for a weekly show, the
+  same weekday) at the same venue is left out of the list below. `sameAs` in
+  each entry says what counts as the same event.
+- The pinned cards hide while someone is searching or filtering, and they are
+  not on the map. Their buttons go straight to the show's own page instead of
+  opening the detail popup.
+- The NYE card copies `NYE_SHOW` in `src/pages/NYE.tsx`. If that changes, change
+  this too. The checkout fee and the Premium bonus stay off this card on purpose
+  (they are only shown at checkout).
+
 ### The four ways a show gets added
 
 1. **The public form** at `/add-show` (`src/pages/AddShow.tsx`). Submits with `verified = false`, so an admin still has to approve it by flipping the flag in the database. There is no admin UI for this yet.
