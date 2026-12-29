@@ -107,3 +107,48 @@ export function getMicMapUrl(location: string, venueName: string): string {
     ? `https://maps.apple.com/?q=${searchQuery}`
     : `https://www.google.com/maps/search/?api=1&query=${searchQuery}`;
 }
+
+/* ---------- Card info line (mobile card pass, 2026-12-29) ----------
+ * "TUE · 4:00 to 5:30 PM · 5 min sets". Price sits big on the right.
+ */
+
+/** "Tuesday" -> "TUE". Empty when unknown. */
+export function formatDayShort(day?: string | null): string {
+  return (day ?? "").trim().slice(0, 3).toUpperCase();
+}
+
+/** "4 pm", "4:00 PM", "16:00" -> minutes after midnight. Null when it does not parse. */
+export function parseClock(time?: string | null): number | null {
+  const m = (time ?? "").trim().toLowerCase().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?/);
+  if (!m) return null;
+  let h = Number(m[1]);
+  const min = Number(m[2] ?? 0);
+  if (h > 23 || min > 59) return null;
+  const mer = m[3]?.replace(/\./g, "");
+  if (mer === "pm" && h < 12) h += 12;
+  else if (mer === "am" && h === 12) h = 0;
+  return h * 60 + min;
+}
+
+function clockParts(total: number): { hm: string; mer: "AM" | "PM" } {
+  const t = ((total % 1440) + 1440) % 1440;
+  const h24 = Math.floor(t / 60);
+  const min = t % 60;
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return { hm: `${h12}:${String(min).padStart(2, "0")}`, mer: h24 < 12 ? "AM" : "PM" };
+}
+
+/**
+ * "4:00 PM" + "5:30 PM" -> "4:00 to 5:30 PM"; across noon -> "11:30 AM to 1:00 PM".
+ * No end time: a mic runs 90 minutes (house rule), so the end is start + 90.
+ * Falls back to the start text alone when the start does not parse.
+ */
+export function formatTimeSpan(start?: string | null, end?: string | null): string {
+  const s = parseClock(start);
+  if (s === null) return (start ?? "").trim();
+  const parsedEnd = parseClock(end);
+  const e = parsedEnd ?? s + 90;
+  const a = clockParts(s);
+  const b = clockParts(e);
+  return a.mer === b.mer ? `${a.hm} to ${b.hm} ${b.mer}` : `${a.hm} ${a.mer} to ${b.hm} ${b.mer}`;
+}

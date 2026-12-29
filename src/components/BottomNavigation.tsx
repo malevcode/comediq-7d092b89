@@ -1,174 +1,205 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Home, Eye, User, Book, MicVocal, LayoutDashboard } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAnalytics } from "@/components/AnalyticsProvider";
+import { supabase } from "@/integrations/supabase/client";
+import { useMicListTheme } from "@/hooks/useMicListTheme";
+import "@/components/bottomNav.css";
+
+/**
+ * Floating bottom nav, matching the phone app's tab bar (comediq-app
+ * src/components/navigation/V3TabBar.tsx, 2026-12-29):
+ *   a white glass pill holding the tabs, the active tab a filled royal-blue
+ *   blob with a cream icon, inactive tabs navy line icons, the profile tab as
+ *   the person's headshot (initials, or a person icon when logged out), and a
+ *   separate round white Search button to the right of the pill.
+ * Dark (Appearance setting = dark): navy glass pill, cream blob, navy icon.
+ *
+ * Tabs: Home (/), Map (mic map), Laugh (/laugh), Stats (leaderboard; hosts get
+ * their dashboard, like the app's Manage tab), Profile. The app has no Laugh
+ * tab; the website keeps it in the pill so it stays one tap away.
+ *
+ * The old dark pill is archived in BottomNavigationClassic.tsx.
+ */
 
 const isMicSignupPath = (pathname: string) =>
-  pathname === '/mic-signup' || /^\/mic\/[^/]+\/signup\/?$/.test(pathname);
+  pathname === "/mic-signup" || /^\/mic\/[^/]+\/signup\/?$/.test(pathname);
 
-// The Malev & Friends reserve and ticket pages. On a phone the floating pill
-// landed right on top of the ticket's "Add to calendar" button, so these
-// focused pages go without it, like mic signup. Case-insensitive because the
-// router is.
+// Focused ticket pages go without the nav (it sat on the ticket's buttons).
 const isMalevTicketPath = (pathname: string) =>
   /^\/(malevandfriends|storytime|nye|showtn)\/?$/i.test(pathname) || /^\/t\/[^/]+\/?$/.test(pathname);
 
-function getInitials(user: { user_metadata?: Record<string, unknown>; email?: string | null } | null) {
-  if (!user) return null;
-  const username = typeof user.user_metadata?.username === 'string' ? user.user_metadata.username : null;
-  const source = username || user.email || '';
-  if (!source) return null;
-  const parts = source.replace(/[^a-zA-Z\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+/** The list routes that read ?view= and ?search= (OpenMics). */
+const LIST_PATHS = ["/open-mics", "/perform"];
+
+function getInitials(source: string): string {
+  const parts = source.replace(/[^a-zA-Z\s]/g, " ").trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return source.slice(0, 2).toUpperCase();
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
-/**
- * Floating glass pill bottom nav: Home / Perform / Laugh / Profile in a
- * translucent pill. Admin keeps its own link.
- *
- * The highlight is one "lava lamp" blob that slides to the selected button. It
- * overshoots and squishes as it moves, so switching tabs flows instead of jumping.
- */
+const S = { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", "aria-hidden": true } as const;
+const line = { strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, stroke: "currentColor" };
+
+/* Same paths as the app's glyphs. */
+const HomeGlyph = () => (
+  <svg {...S}><path d="M3 10.5 12 3l9 7.5" {...line} /><path d="M5 9.5V20h5v-6h4v6h5V9.5" {...line} /></svg>
+);
+const MapGlyph = () => (
+  <svg {...S}><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Z" {...line} /><path d="M9 4v13.5M15 6.5V20" {...line} /></svg>
+);
+const StatsGlyph = () => (
+  <svg {...S}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" {...line} /></svg>
+);
+/* Laugh: a ticket, in the same line style (the app's Pass tab used a ticket). */
+const LaughGlyph = () => (
+  <svg {...S}>
+    <path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4V8Z" {...line} />
+    <path d="M14 6v12" {...line} strokeDasharray="2 2.5" />
+  </svg>
+);
+const PersonGlyph = () => (
+  <svg {...S}><circle cx="12" cy="8" r="4" {...line} /><path d="M4 21a8 8 0 0 1 16 0" {...line} /></svg>
+);
+const SearchGlyph = () => (
+  <svg {...S}><circle cx="11" cy="11" r="7" {...line} strokeWidth={2.2} /><path d="m20 20-3.5-3.5" {...line} strokeWidth={2.2} /></svg>
+);
+
+function useHeadshot(userId?: string) {
+  // Same query key as Header.tsx, so the two share the cache. Read only.
+  const { data } = useQuery({
+    queryKey: ["userProfile", userId],
+    queryFn: async () => {
+      const { data } = await supabase.from("profiles").select("username, headshot_url").eq("user_id", userId!).maybeSingle();
+      return (data as { username?: string; headshot_url?: string } | null) ?? null;
+    },
+    enabled: !!userId,
+    staleTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+  return data;
+}
+
 const BottomNavigation = () => {
   const location = useLocation();
-  const { user, isAdmin, role } = useAuth();
+  const navigate = useNavigate();
+  const { user, role } = useAuth();
   const { trackClick } = useAnalytics();
+  const { theme } = useMicListTheme();
+  const profile = useHeadshot(user?.id);
+  const [imgFailed, setImgFailed] = useState(false);
 
-  const isHostOrShowrunner = role === 'host' || role === 'showrunner';
-  const laughOrDashboard = isHostOrShowrunner
-    ? { path: "/host-dashboard", icon: LayoutDashboard, label: "Dashboard" }
-    : { path: "/laugh", icon: Eye, label: "Laugh" };
+  const isHost = role === "host" || role === "showrunner";
+  const path = location.pathname;
+  const onList = LIST_PATHS.includes(path) || path.startsWith("/open-mics/");
+  const viewParam = new URLSearchParams(location.search).get("view");
+  const mapOn = onList && (viewParam === "map" || (viewParam !== "list" && readSavedMap()));
 
-  const isActive = (path: string) => {
-    if (path === "/open-mics") {
-      return (
-        location.pathname === "/open-mics" ||
-        location.pathname === "/track-sets" ||
-        location.pathname === "/shows" ||
-        location.pathname === "/playlists" ||
-        location.pathname === "/growth" ||
-        location.pathname === "/dev-view" ||
-        location.pathname.startsWith("/mic/")
-      );
-    }
-    if (path === "/host-dashboard") {
-      return (
-        location.pathname === "/host-dashboard" ||
-        (location.pathname.startsWith("/mic/") && location.pathname.endsWith("/signup"))
-      );
-    }
-    if (path === "/laugh") {
-      return (
-        location.pathname === "/laugh" ||
-        location.pathname === "/audience-shows" ||
-        location.pathname === "/shows/map"
-      );
-    }
-    return location.pathname === path;
-  };
-
-  const initials = getInitials(user);
-  const items = [
-    { path: "/", icon: Home, label: "Home", track: true },
-    { path: "/open-mics", icon: MicVocal, label: "Perform", track: true },
-    { ...laughOrDashboard, track: true },
-    { path: user ? "/profile" : "/auth", icon: User, label: "Profile", track: false, initials },
-    ...(isAdmin ? [{ path: "/admintest", icon: Book, label: "Admin", track: false }] : []),
-  ].map((item) => ({
-    ...item,
-    active: item.label === "Profile" ? location.pathname === "/profile" : isActive(item.path),
-  }));
-  const activeIndex = items.findIndex((item) => item.active);
+  const tabs = [
+    { key: "home", label: "Home", to: "/", glyph: <HomeGlyph />, active: path === "/" || (onList && !mapOn) },
+    { key: "map", label: "Map", to: "/open-mics?view=map", glyph: <MapGlyph />, active: mapOn || path === "/shows/map" },
+    { key: "laugh", label: "Laugh", to: "/laugh", glyph: <LaughGlyph />, active: path === "/laugh" || path === "/audience-shows" },
+    isHost
+      ? { key: "stats", label: "Dashboard", to: "/host-dashboard", glyph: <StatsGlyph />, active: path === "/host-dashboard" }
+      : { key: "stats", label: "Leaderboard", to: "/leaderboard", glyph: <StatsGlyph />, active: path === "/leaderboard" },
+    { key: "profile", label: "Profile", to: "/profile", glyph: null, active: path === "/profile" },
+  ];
+  const activeIndex = tabs.findIndex((t) => t.active);
 
   const hidden =
-    location.pathname.startsWith("/auth") ||
-    isMicSignupPath(location.pathname) ||
-    isMalevTicketPath(location.pathname) ||
-    location.pathname === "/setbuild-privacy" ||
-    // It comes back as the name field loses focus and eats the first tap.
-    location.pathname === "/adminconfirm" ||
-    location.pathname.startsWith("/confirm");
+    path.startsWith("/auth") ||
+    isMicSignupPath(path) ||
+    isMalevTicketPath(path) ||
+    path === "/setbuild-privacy" ||
+    path === "/adminconfirm" ||
+    path.startsWith("/confirm");
 
-  // Where the lava blob sits: measured from the selected button.
-  const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  // The blob sits under the active tab, measured.
+  const refs = useRef<Array<HTMLAnchorElement | null>>([]);
   const [blob, setBlob] = useState<{ left: number; width: number } | null>(null);
-  const [squishing, setSquishing] = useState(false);
-  const lastIndex = useRef(-1);
-
   useLayoutEffect(() => {
     if (hidden) return undefined;
     const measure = () => {
-      const el = itemRefs.current[activeIndex];
+      const el = refs.current[activeIndex];
       setBlob(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
     };
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [activeIndex, items.length, hidden]);
-
-  useEffect(() => {
-    const moved = lastIndex.current !== -1 && activeIndex !== -1 && activeIndex !== lastIndex.current;
-    lastIndex.current = activeIndex;
-    if (!moved) return undefined;
-    setSquishing(true);
-    const timer = window.setTimeout(() => setSquishing(false), 700);
-    return () => window.clearTimeout(timer);
-  }, [activeIndex]);
+  }, [activeIndex, hidden]);
 
   if (hidden) return null;
 
+  const dark = theme === "dark";
+  const headshot = !imgFailed ? profile?.headshot_url : undefined;
+  const name = profile?.username || user?.email?.split("@")[0] || "";
+
+  const onSearch = () => {
+    trackClick("nav_search", { target: "/open-mics" });
+    // OpenMics focuses its search field whenever ?search changes.
+    const target = onList ? path : "/open-mics";
+    navigate(`${target}?view=list&search=${Date.now()}`);
+  };
+
   return (
-    <div className="keyboard-fixed-hide fixed bottom-0 left-0 right-0 z-50 flex items-center gap-2.5 px-3.5 pb-6 pt-2.5">
-      <nav
-        aria-label="Main"
-        className="relative mx-auto flex max-w-md flex-1 gap-1 rounded-full border border-white/25 bg-[#0C1D3D]/75 p-1.5 shadow-[0_10px_30px_rgba(10,17,40,0.35)] backdrop-blur-xl [backdrop-filter:blur(20px)_saturate(160%)]"
-      >
+    <div
+      className="cq-nav keyboard-fixed-hide pointer-events-none fixed left-4 right-4 z-50 mx-auto flex max-w-[480px] items-center justify-between gap-3"
+      data-theme={dark ? "dark" : "light"}
+      style={{ bottom: "calc(max(env(safe-area-inset-bottom, 0px), 12px) + 14px)" }}
+    >
+      <nav aria-label="Main" className="cq-nav-pill pointer-events-auto relative flex min-w-0 gap-1 p-1.5">
         {blob && (
-          <>
-            {/* The blob: overshoots with a springy curve and squishes while it travels. */}
-            <span
-              aria-hidden="true"
-              className={`pointer-events-none absolute bottom-1.5 top-1.5 rounded-full bg-comediq-cream/92 motion-reduce:transition-none ${squishing ? "lava-squish" : ""}`}
-              style={{
-                left: blob.left,
-                width: blob.width,
-                transition: "left 520ms cubic-bezier(0.34, 1.5, 0.5, 1), width 520ms cubic-bezier(0.34, 1.5, 0.5, 1)",
-              }}
-            />
-          </>
+          <span
+            aria-hidden="true"
+            className="cq-nav-blob pointer-events-none absolute bottom-1.5 top-1.5"
+            style={{ left: blob.left, width: blob.width }}
+          />
         )}
-        {items.map(({ path, icon: Icon, label, track, active, ...rest }, index) => {
-          const itemInitials = "initials" in rest ? (rest.initials as string | null) : null;
-          return (
-            <Link
-              key={label}
-              ref={(el) => {
-                itemRefs.current[index] = el;
-              }}
-              to={path}
-              onClick={track ? () => trackClick(`nav_${label.toLowerCase()}`, { target: path }) : undefined}
-              aria-label={label}
-              aria-current={active ? "page" : undefined}
-              className={`relative z-10 flex h-[52px] flex-1 items-center justify-center rounded-full transition-colors duration-300 ${
-                active ? "text-[#0A1128]" : "text-comediq-cream"
-              }`}
-            >
-              {label === "Profile" && itemInitials ? (
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-comediq-accent text-xs font-bold text-[#0A1128] shadow-[0_0_0_2px_rgba(246,241,228,0.85)]">
-                  {itemInitials}
-                </span>
+        {tabs.map((t, i) => (
+          <Link
+            key={t.key}
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
+            to={t.to}
+            onClick={() => trackClick(`nav_${t.key}`, { target: t.to })}
+            aria-label={t.label}
+            title={t.label}
+            aria-current={t.active ? "page" : undefined}
+            data-active={t.active ? "true" : undefined}
+            className="cq-nav-tab relative z-10 flex items-center justify-center"
+          >
+            {t.key === "profile" ? (
+              user ? (
+                headshot ? (
+                  <img src={headshot} alt="" width={32} height={32} className="cq-nav-avatar" onError={() => setImgFailed(true)} />
+                ) : (
+                  <span className="cq-nav-avatar cq-nav-initials">{getInitials(name || "You")}</span>
+                )
               ) : (
-                <Icon size={label === "Admin" ? 22 : 24} />
-              )}
-            </Link>
-          );
-        })}
+                <PersonGlyph />
+              )
+            ) : (
+              t.glyph
+            )}
+          </Link>
+        ))}
       </nav>
+      <button type="button" onClick={onSearch} aria-label="Search mics" title="Search mics" className="cq-nav-search pointer-events-auto flex shrink-0 items-center justify-center">
+        <SearchGlyph />
+      </button>
     </div>
   );
 };
+
+function readSavedMap(): boolean {
+  try {
+    return localStorage.getItem("comediq.openMics.viewMode") === "map";
+  } catch {
+    return false;
+  }
+}
 
 export default BottomNavigation;

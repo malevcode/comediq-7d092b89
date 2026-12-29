@@ -25,6 +25,7 @@ import { profileLink, videoLink, videoSource } from '@/utils/socialLinks';
 import { v3colors, V3_DISPLAY_STYLE } from '@/theme/v3';
 import { initialsOf } from '@/utils/venues';
 import { AppearanceSetting } from '@/components/settings/AppearanceSetting';
+import { CitySetting } from '@/components/settings/CitySetting';
 
 /**
  * Profile, ported from the phone app's src/components/profile/ProfileScreen.tsx
@@ -63,6 +64,7 @@ function SettingsCard() {
       <h2 className="m-0 mb-3 text-[15px] font-semibold" style={{ color: v3colors.cream }}>
         Settings
       </h2>
+      <CitySetting idPrefix="profile-city" className="mb-4" />
       <AppearanceSetting idPrefix="profile-appearance" />
       <p className="m-0 mt-2 text-[13px]" style={{ color: '#D2DCF0' }}>
         Saved on this device. Also in the site menu.

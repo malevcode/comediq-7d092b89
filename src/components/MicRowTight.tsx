@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ThumbsUp,
   ThumbsDown,
   MapPin,
-  Instagram,
   CalendarPlus,
   CalendarX,
   ChevronDown,
@@ -12,7 +11,16 @@ import {
   ExternalLink,
   UserRoundCheck,
   ClipboardList,
+  Share,
+  Check,
+  Flag,
+  Instagram,
+  MoreHorizontal,
 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useSwipeToAct } from "@/hooks/useSwipeToAct";
+import { InstagramHandleLink } from "@/components/mic/InstagramHandleLink";
+import { parseInstagramHandle, instagramWebUrl, openInstagram } from "@/utils/instagramHandle";
 
 import "@/components/mic/micListTheme.css";
 import { OpenMic, FREQUENCY_LABELS } from "@/types/openMic";
@@ -23,23 +31,22 @@ import { DistanceService } from "@/services/distanceService";
 import { useMicRatings, type SharedMicRatingData } from "@/hooks/useMicRatings";
 import { useMicSkipNight } from "@/hooks/useMicSkipNight";
 import { makeLinksClickable } from "@/utils/makeLinksClickable";
-import { formatTimeCompact, formatTimeRange, formatStageTime, formatCost } from "@/utils/micFormat";
-import { parseMicPrice, formatSets, joinBits, getMicMapUrl } from "@/utils/micRowFormat";
+import { formatTimeRange, formatStageTime, formatCost } from "@/utils/micFormat";
+import { parseMicPrice, formatSets, joinBits, getMicMapUrl, formatDayShort, formatTimeSpan } from "@/utils/micRowFormat";
 import { linkManager } from "@/utils/linkManager";
-import { micPath, venuePath, formatVerified, slugify } from "@/lib/seoShared";
+import { micPath, venuePath, formatVerified } from "@/lib/seoShared";
 import { isComediqSignupMic } from "@/utils/venues";
 import { isUnconfirmed } from "@/utils/micConfirmation";
 import { generateVenueSlug } from "@/utils/slugify";
 import { getBoroughOutline, getBoroughOutlineOnDark } from "@/utils/boroughColors";
 import { getGoogleCalendarUrl, downloadMicIcs } from "@/utils/micCalendar";
-import { extractFirstUrl, getInstagramUrl } from "@/components/mic/MicActionBar";
+import { extractFirstUrl } from "@/components/mic/MicActionBar";
 import { MicConfirmedBy } from "@/components/mic/MicConfirmedBy";
 import { ConfirmWord, ReportWord } from "@/components/mic/ConfirmReportWords";
 import EditMicButton from "@/components/mic/EditMicButton";
 import MicCommentSection from "@/components/mic/MicCommentSection";
 import ClaimMicButton from "@/components/host/ClaimMicButton";
 import { ComediqSticker } from "@/components/ComediqSticker";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -53,8 +60,15 @@ import {
 /**
  * One mic as a tight, left-aligned row (Option C "Tight list", chosen 2026-12-29).
  *
- * Desktop: time | name + "venue, neighborhood · N min sets" | price | icons | Register.
- * Phone: a card with time and price on top, name, venue, then icons and Register.
+ * Card anatomy (mobile card pass, 2026-12-29):
+ *   top line: Confirm (left) and Report (right), small glass buttons; swipe the
+ *             card right / left on touch for the same dialogs.
+ *   info:     "TUE · 4:00 to 5:30 PM · 5 min sets", the mic name in bold, the
+ *             "venue, neighborhood" line that opens the map (pin icon), a small
+ *             Details button, and the host's "@handle" with Copy.
+ *   price:    big on the right ($5.00).
+ *   actions:  Like and Share on the left, Register on the right.
+ * Desktop keeps one row: info | price | Like, Share | Register.
  *
  * Everything the old card did is still here. What does not fit on the row
  * (Confirm, Report, dislike, skip, share, sign-up instructions, host, address,
@@ -132,19 +146,30 @@ export default function MicRowTight({
   const isComediqPartner = mic.signupMethod === "comediq_slots" || mic.slotsEnabled;
   const signupSheetPath = isComediqPartner ? `/mic/${generateVenueSlug(mic)}/signup` : undefined;
   const signUpUrl = extractFirstUrl(mic.signUpInstructions);
-  const instagramUrl = getInstagramUrl(mic.instagramHandle);
   const mapUrl = getMicMapUrl(mic.location, mic.venueName);
   const price = parseMicPrice(mic.cost);
   const sets = formatSets(mic.stageTime);
   const place = [mic.venueName, mic.neighborhood].map((s) => (s || "").trim()).filter(Boolean).join(", ");
-  const venueLine = joinBits(place, sets, distance) || "Details";
-  const venueCut = venueLine.lastIndexOf(" ");
-  const venueHead = venueCut > 0 ? venueLine.slice(0, venueCut + 1) : "";
-  const venueTail = venueCut > 0 ? venueLine.slice(venueCut + 1) : venueLine;
-  const dayLine = `${mic.frequency && mic.frequency !== "weekly" && FREQUENCY_LABELS[mic.frequency] ? `${FREQUENCY_LABELS[mic.frequency]} · ` : ""}${(mic.day || "").slice(0, 3)}`;
   const verified = formatVerified(mic.lastVerifiedAt);
   const unconfirmed = isUnconfirmed(mic);
   const detailsId = `mic-details-${mic.id}`;
+  const igHandle = parseInstagramHandle(mic.instagramHandle);
+  // The small cost note rides on line 1 only when it is short; the full text is in details.
+  const showNote = Boolean(price.note) && (price.fallback ? price.note.length <= 16 : price.note.length <= 12);
+  const flagText = skippedThisWeek ? "Skipping this week" : unconfirmed ? "Unconfirmed" : "";
+  const freq = mic.frequency && mic.frequency !== "weekly" && FREQUENCY_LABELS[mic.frequency] ? FREQUENCY_LABELS[mic.frequency] : "";
+  const whenLine = joinBits(freq, formatDayShort(mic.day), mic.startTime ? formatTimeSpan(mic.startTime, mic.latestEndTime) : "Time TBA", sets);
+
+  // Swipe: right opens Confirm, left opens Report (same dialogs as the buttons).
+  const cardRef = useRef<HTMLDivElement>(null);
+  const swipeLeftRef = useRef<HTMLDivElement>(null);
+  const swipeRightRef = useRef<HTMLDivElement>(null);
+  const [confirmRequest, setConfirmRequest] = useState(0);
+  const [reportRequest, setReportRequest] = useState(0);
+  useSwipeToAct(
+    { card: cardRef, left: swipeLeftRef, right: swipeRightRef },
+    { onSwipeRight: () => setConfirmRequest((n) => n + 1), onSwipeLeft: () => setReportRequest((n) => n + 1) },
+  );
 
   const requireAuth = (action: string): boolean => {
     if (user) return true;
@@ -174,7 +199,7 @@ export default function MicRowTight({
   };
 
   const handleShare = async () => {
-    const url = `https://comediq.com/mic/${slugify(mic.openMic)}`;
+    const url = `${window.location.origin}${micPath(mic)}`;
     if (navigator.share) {
       try {
         await navigator.share({ title: mic.openMic, text: `Check out ${mic.openMic} on Comediq!`, url });
@@ -216,8 +241,20 @@ export default function MicRowTight({
   const hasRegister = Boolean(signupSheetPath || signUpUrl);
 
   return (
+    <div className="mq-swipe" data-testid="mic-swipe">
+      {/* Revealed behind the card while swiping (touch only). Decoration: the real
+          controls are the Confirm and Report buttons on the card's top line. */}
+      <div ref={swipeLeftRef} className="mq-swipe-act mq-swipe-confirm" aria-hidden="true">
+        <span><Check aria-hidden="true" />Confirm</span>
+      </div>
+      <div ref={swipeRightRef} className="mq-swipe-act mq-swipe-report" aria-hidden="true">
+        <span>Report<Flag aria-hidden="true" /></span>
+      </div>
     <div
-      ref={(el) => onRegisterRow?.(mic.uniqueIdentifier, el)}
+      ref={(el) => {
+        (cardRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
+        onRegisterRow?.(mic.uniqueIdentifier, el);
+      }}
       id={mic.id}
       className="mq-row"
       data-testid="mic-row-tight"
@@ -228,45 +265,168 @@ export default function MicRowTight({
         ["--mq-strip-dark" as string]: isComediqPartner ? "#8FC2F5" : getBoroughOutlineOnDark(mic.borough),
       } as React.CSSProperties}
     >
-      <div className="mq-main">
-        <div className="mq-time-cell">
-          <span className="mq-time">{formatTimeCompact(mic.startTime) || "Time TBA"}</span>
-          {dayLine && <span className="mq-day">{dayLine}</span>}
-        </div>
+      {/* Confirm and Report: tiny words in the top corners, no line of their own.
+          Same dialogs as before; swiping the card right / left opens them too. */}
+      <ConfirmWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} variant="tiny" openRequest={confirmRequest} />
+      <ReportWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} variant="tiny" openRequest={reportRequest} />
 
-        <div className="mq-info">
-          <a
-            href={micPath(mic)}
-            className="mq-name"
-            title={mic.openMic}
-            onClick={(e) => {
-              // Real link for crawlers and new tabs; a plain click opens the quick view.
-              if (!onOpenMic || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-              e.preventDefault();
-              onOpenMic(mic);
-            }}
-          >
-            {mic.openMic}
-          </a>
+      {/* At most 4 lines before anything is opened (2026-12-29):
+          1 when · price   2 name   3 where · @handle   4 icons + Register */}
+      <div className="mq-l1">
+        <p className="mq-when">{whenLine}</p>
+        <p className="mq-price" data-fallback={price.fallback ? "true" : undefined} title={formatCost(mic.cost)}>
+          {price.big && <span className="mq-price-big">{price.big}</span>}
+          {showNote && <span className="mq-price-note">{price.note}</span>}
+          {!price.big && !showNote && <span className="mq-price-note">{price.fallback ? "Cost in details" : ""}</span>}
+        </p>
+      </div>
+
+      <a
+        href={micPath(mic)}
+        className="mq-name"
+        title={mic.openMic}
+        onClick={(e) => {
+          // Real link for crawlers and new tabs; a plain click opens the quick view.
+          if (!onOpenMic || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+          e.preventDefault();
+          onOpenMic(mic);
+        }}
+      >
+        {mic.openMic}
+      </a>
+
+      <div className="mq-l3">
+        <a
+          className="mq-where"
+          href={mapUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`${place || "Venue"}: open in maps`}
+          aria-label={`${place || "Venue"}${distance ? `, ${distance}` : ""}, open in maps`}
+        >
+          <MapPin aria-hidden="true" />
+          <span>{joinBits(place || "Open in maps", distance)}</span>
+        </a>
+        {igHandle && (
+          <>
+            <span className="mq-sep" aria-hidden="true">·</span>
+            <a
+              className="mq-handle-link"
+              href={instagramWebUrl(igHandle)}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={`@${igHandle} on Instagram (press and hold to copy)`}
+              aria-label={`@${igHandle} on Instagram`}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                e.preventDefault();
+                openInstagram(igHandle);
+              }}
+            >
+              @{igHandle}
+            </a>
+          </>
+        )}
+        {flagText && <span className="mq-flagword" data-kind={skippedThisWeek ? "skip" : undefined}>{flagText}</span>}
+      </div>
+
+      <div className="mq-acts">
+        {/* One line of icon buttons, Register at the end. Icons only; every one has
+            an aria-label and a tooltip. Like shows its count. */}
+        <div className="mq-icons">
           <button
             type="button"
-            className="mq-venue"
+            className="mq-btn mq-ic2"
+            onClick={() => handleVote("like")}
+            disabled={isRating}
+            aria-pressed={isLiked}
+            title="Like"
+            aria-label={ratingCounts.likes ? `Like, ${ratingCounts.likes} ${ratingCounts.likes === 1 ? "like" : "likes"} so far` : "Like"}
+          >
+            <ThumbsUp className={isLiked ? "fill-current" : undefined} aria-hidden="true" />
+            {ratingCounts.likes > 0 && <span className="mq-ic2-count" aria-hidden="true">{ratingCounts.likes}</span>}
+          </button>
+          <a className="mq-btn mq-ic2" href={mapUrl} target="_blank" rel="noopener noreferrer" title="Map" aria-label={`Map to ${mic.venueName || "the venue"}`}>
+            <MapPin aria-hidden="true" />
+          </a>
+          {igHandle ? (
+            <a
+              className="mq-btn mq-ic2"
+              href={instagramWebUrl(igHandle)}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Instagram"
+              aria-label={`Host Instagram, @${igHandle}`}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                e.preventDefault();
+                openInstagram(igHandle);
+              }}
+            >
+              <Instagram aria-hidden="true" />
+            </a>
+          ) : (
+            <span className="mq-ic2 mq-ic2-blank" aria-hidden="true" />
+          )}
+          <Popover>
+            <PopoverTrigger asChild>
+              <button type="button" className="mq-btn mq-ic2" title="Calendar" aria-label="Add to calendar">
+                <CalendarPlus aria-hidden="true" />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="center" className="w-60 border-[#E3DCCD] bg-white p-2 text-[#0C1D3D]">
+              <a
+                href={getGoogleCalendarUrl(mic)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-[#0C1D3D] hover:bg-[#EEF3FB]"
+              >
+                <CalendarPlus className="h-4 w-4" aria-hidden="true" />Google Calendar
+              </a>
+              <button
+                type="button"
+                onClick={() => downloadMicIcs(mic)}
+                className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold text-[#0C1D3D] hover:bg-[#EEF3FB]"
+              >
+                <CalendarPlus className="h-4 w-4" aria-hidden="true" />Apple Calendar (iCal)
+              </button>
+            </PopoverContent>
+          </Popover>
+          <button
+            type="button"
+            className="mq-btn mq-ic2 mq-more"
+            title={expanded ? "Less" : "More"}
+            aria-label={expanded ? "Hide details" : "More details"}
             aria-expanded={expanded}
             aria-controls={detailsId}
             onClick={() => setExpanded((x) => !x)}
           >
-            <span>
-              {venueHead}
-              {/* Last word and the chevron never split across lines. */}
-              <span style={{ whiteSpace: "nowrap" }}>
-                {venueTail}
-                <ChevronDown aria-hidden="true" />
-              </span>
-              <span className="sr-only">{expanded ? ", hide details" : ", show details"}</span>
-            </span>
+            <MoreHorizontal aria-hidden="true" />
           </button>
-          {(mic.isComediqRun || isComediqSignupMic(mic) || unconfirmed || skippedThisWeek) && (
-            <div className="mq-flags">
+        </div>
+        <div className="mq-reg-cell">
+          {hasRegister ? (
+            <button type="button" className="mq-btn-primary mq-reg" onClick={handleRegister} aria-label={`Register for ${mic.openMic}`}>
+              Register
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="mq-btn mq-reg-quiet"
+              onClick={() => setExpanded((x) => !x)}
+              aria-expanded={expanded}
+              aria-controls={detailsId}
+            >
+              Sign-up info
+            </button>
+          )}
+        </div>
+      </div>
+
+      {expanded && (
+        <div className="mq-expand" id={detailsId}>
+          {(mic.isComediqRun || isComediqSignupMic(mic)) && (
+            <div className="mq-span mq-flags">
               {mic.isComediqRun && <ComediqSticker />}
               {isComediqSignupMic(mic) && (
                 <span className="mq-comediq">
@@ -274,122 +434,15 @@ export default function MicRowTight({
                   Sign up on Comediq
                 </span>
               )}
-              {skippedThisWeek && <span className="mq-skip">Skipping this week</span>}
-              {unconfirmed && (
-                <span title="Nobody has confirmed this mic in over 60 days. Hosts can confirm it from their dashboard.">
-                  Unconfirmed
-                </span>
-              )}
             </div>
           )}
-        </div>
-
-        <div className="mq-price" data-fallback={price.fallback ? "true" : undefined} title={formatCost(mic.cost)}>
-          {price.big && <span className="mq-price-big">{price.big}</span>}
-          {price.note && <span className="mq-price-note">{price.note}</span>}
-        </div>
-
-        <div className="mq-acts">
-          {/* Every action has words, not just an icon (2026-12-29). Phones that are
-              too narrow put the word under the icon instead of dropping it. */}
-          <div className="mq-icons">
-            <button
-              type="button"
-              className="mq-btn mq-act mq-act-like"
-              onClick={() => handleVote("like")}
-              disabled={isRating}
-              aria-pressed={isLiked}
-              // Starts with the visible words ("Like 2") so voice control matches what people see.
-              aria-label={ratingCounts.likes ? `Like ${ratingCounts.likes}, ${ratingCounts.likes} ${ratingCounts.likes === 1 ? "like" : "likes"} so far` : "Like"}
-            >
-              <ThumbsUp className={isLiked ? "fill-current" : undefined} aria-hidden="true" />
-              <span className="mq-act-label" aria-hidden="true">
-                Like{ratingCounts.likes > 0 && <span className="mq-act-count"> {ratingCounts.likes}</span>}
-              </span>
-            </button>
-            <a
-              className="mq-btn mq-act mq-act-map"
-              href={mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Map to ${mic.venueName || "the venue"}`}
-            >
-              <MapPin aria-hidden="true" />
-              <span className="mq-act-label" aria-hidden="true">Map</span>
-            </a>
-            {instagramUrl ? (
-              <a className="mq-btn mq-act mq-act-ig" href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Host Instagram (IG)">
-                <Instagram aria-hidden="true" />
-                <span className="mq-act-label" aria-hidden="true">
-                  <span className="mq-lbl-long">Instagram</span>
-                  <span className="mq-lbl-short">IG</span>
-                </span>
-              </a>
-            ) : (
-              <span className="mq-act mq-act-ig mq-act-blank" aria-hidden="true" />
-            )}
-            <Popover>
-              <PopoverTrigger asChild>
-                <button type="button" className="mq-btn mq-act mq-act-cal" aria-label="Add to calendar">
-                  <CalendarPlus aria-hidden="true" />
-                  <span className="mq-act-label" aria-hidden="true">Calendar</span>
-                </button>
-              </PopoverTrigger>
-              <PopoverContent align="end" className="w-60 border-[#E3DCCD] bg-white p-2 text-[#0C1D3D]">
-                <a
-                  href={getGoogleCalendarUrl(mic)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-[#0C1D3D] hover:bg-[#EEF3FB]"
-                >
-                  <CalendarPlus className="h-4 w-4" aria-hidden="true" />Google Calendar
-                </a>
-                <button
-                  type="button"
-                  onClick={() => downloadMicIcs(mic)}
-                  className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold text-[#0C1D3D] hover:bg-[#EEF3FB]"
-                >
-                  <CalendarPlus className="h-4 w-4" aria-hidden="true" />Apple Calendar (iCal)
-                </button>
-              </PopoverContent>
-            </Popover>
-          </div>
-          <div className="mq-reg-cell">
-            {hasRegister ? (
-              <button type="button" className="mq-btn-primary mq-reg" onClick={handleRegister} aria-label={`Register for ${mic.openMic}`}>
-                Register
-                {!signupSheetPath && <ExternalLink aria-hidden="true" style={{ width: 16, height: 16 }} />}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="mq-btn mq-reg-quiet"
-                onClick={() => setExpanded((x) => !x)}
-                aria-expanded={expanded}
-                aria-controls={detailsId}
-              >
-                How to sign up
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {expanded && (
-        <div className="mq-expand" id={detailsId}>
-          <div className="mq-span mq-row-wrap" style={{ justifyContent: "space-between" }}>
-            <div className="mq-row-wrap">
-              <ConfirmWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} />
-              <ReportWord micUniqueIdentifier={mic.uniqueIdentifier} micName={mic.openMic} />
-            </div>
-            <span className="mq-muted" style={{ fontSize: 13 }}>
-              {unconfirmed
-                ? "Unconfirmed: nobody has confirmed this mic in over 60 days."
-                : verified
-                  ? `Verified ${verified}`
-                  : null}
-            </span>
-          </div>
+          <p className="mq-span mq-muted" style={{ fontSize: 13 }}>
+            {unconfirmed
+              ? "Unconfirmed: nobody has confirmed this mic in over 60 days."
+              : verified
+                ? `Verified ${verified}`
+                : "Swipe right to confirm, left to report. Or use the buttons up top."}
+          </p>
 
           <div>
             <h4>When</h4>
@@ -405,7 +458,9 @@ export default function MicRowTight({
             <p>{formatStageTime(mic.stageTime)}</p>
             <h4 style={{ marginTop: 10 }}>Host</h4>
             <p className="mq-handle" style={{ overflowWrap: "anywhere" }}>
-              {mic.instagramHandle && mic.instagramHandle.trim() ? makeLinksClickable(mic.instagramHandle) : "No host listed"}
+              {igHandle
+                ? <InstagramHandleLink raw={mic.instagramHandle} />
+                : mic.instagramHandle && mic.instagramHandle.trim() ? makeLinksClickable(mic.instagramHandle) : "No host listed"}
             </p>
             {mic.legacyTag && <p className="mq-muted" style={{ marginTop: 10, fontSize: 13 }}>{mic.legacyTag}</p>}
           </div>
@@ -511,6 +566,7 @@ export default function MicRowTight({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
     </div>
   );
 }
