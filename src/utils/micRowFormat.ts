@@ -5,10 +5,38 @@
  * under it ("+ 1 drink"), and the set length as "5 min sets". Anything that
  * does not parse falls back to the raw text, so nothing is ever hidden; the
  * full wording is always in the expanded details too.
+ *
+ * Money rule (2026-12-29): every dollar amount shows cents. "$5" -> "$5.00",
+ * "$5.9" -> "$5.90". "Free" stays "Free", unknown stays "Cost not listed".
+ * Use formatMoney for one amount and formatCostText for a whole cost line.
  */
 
+/** "5" or "5.9" or "$5" -> "$5.00" / "$5.90". Returns "" for anything that is not a number. */
+export function formatMoney(amount: string | number): string {
+  const n = typeof amount === "number" ? amount : Number(String(amount).replace(/[$,\s]/g, ""));
+  if (!Number.isFinite(n)) return "";
+  return `$${n.toFixed(2)}`;
+}
+
+/** Every "$5" or "$5.9" inside a line of text becomes "$5.00" / "$5.90". */
+export function withCents(text: string): string {
+  return text.replace(/\$\s?(\d+(?:,\d{3})*)(?:\.(\d{1,2}))?(?!\d)/g, (_m, whole: string, cents?: string) =>
+    formatMoney(`${whole.replace(/,/g, "")}.${cents ?? "0"}`),
+  );
+}
+
+/**
+ * A whole cost line for display: "$5 + 1 drink" -> "$5.00 + 1 drink",
+ * "5" -> "$5.00", "" -> "Cost not listed", "Free" -> "Free".
+ */
+export function formatCostText(cost?: string | null): string {
+  const p = parseMicPrice(cost);
+  if (p.fallback) return withCents(p.note);
+  return p.note ? `${p.big} ${p.note}` : p.big;
+}
+
 export interface MicPrice {
-  /** The big part: "Free", "$5", "$5.90". Empty when the text did not parse. */
+  /** The big part: "Free", "$5.00", "$5.90". Empty when the text did not parse. */
   big: string;
   /** The small part under it: "+ 1 drink", "includes a free drink". */
   note: string;
@@ -29,10 +57,10 @@ function cleanNote(rest: string): string {
 }
 
 /**
- * "$5 + 1 drink" -> { big: "$5", note: "+ 1 drink" }
- * "$10 (includes a free drink)" -> { big: "$10", note: "includes a free drink" }
+ * "$5 + 1 drink" -> { big: "$5.00", note: "+ 1 drink" }
+ * "$10 (includes a free drink)" -> { big: "$10.00", note: "includes a free drink" }
  * "Free" -> { big: "Free", note: "" }
- * "5" -> { big: "$5", note: "" }
+ * "5" -> { big: "$5.00", note: "" }
  * "" or "Not specified" -> { big: "", note: "Cost not listed", fallback: true }
  * "Buy a drink" -> { big: "", note: "Buy a drink", fallback: true }
  */
@@ -43,18 +71,18 @@ export function parseMicPrice(cost?: string | null): MicPrice {
     return { big: "", note: "Cost not listed", fallback: true };
   }
   if (/^free\b/i.test(text)) {
-    return { big: "Free", note: cleanNote(text.slice(4)), fallback: false };
+    return { big: "Free", note: withCents(cleanNote(text.slice(4))), fallback: false };
   }
-  const dollar = text.match(/^\$\s?(\d+(?:\.\d{2})?)/);
+  const dollar = text.match(/^\$\s?(\d+(?:\.\d{1,2})?)(?!\d)/);
   if (dollar) {
-    return { big: `$${dollar[1]}`, note: cleanNote(text.slice(dollar[0].length)), fallback: false };
+    return { big: formatMoney(dollar[1]), note: withCents(cleanNote(text.slice(dollar[0].length))), fallback: false };
   }
   // A bare number is a dollar amount in this data ("5" means $5).
-  const bare = text.match(/^(\d+(?:\.\d{2})?)(?=\s*$|\s*(?:cash|dollars?|bucks|\+|plus|\(|,|\/))/i);
+  const bare = text.match(/^(\d+(?:\.\d{1,2})?)(?=\s*$|\s*(?:cash|dollars?|bucks|\+|plus|\(|,|\/))/i);
   if (bare) {
-    return { big: `$${bare[1]}`, note: cleanNote(text.slice(bare[0].length)), fallback: false };
+    return { big: formatMoney(bare[1]), note: withCents(cleanNote(text.slice(bare[0].length))), fallback: false };
   }
-  return { big: "", note: text, fallback: true };
+  return { big: "", note: withCents(text), fallback: true };
 }
 
 /** "5 minutes" -> "5 min sets", "5" -> "5 min sets", "5-7 min" -> "5-7 min sets". Empty when unknown. */

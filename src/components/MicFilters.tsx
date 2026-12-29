@@ -25,6 +25,12 @@ interface MicFiltersProps {
   /** Built from the mics actually in scope, so no option returns nothing. */
   neighborhoods: string[];
   cities: string[];
+  /**
+   * When set, the trigger uses these classes (the mic list's glass button
+   * system) instead of its own colours, and shows "Filters on" in the on
+   * state rather than a red dot.
+   */
+  triggerClassName?: string;
 }
 
 const STATUS_OPTIONS: { value: MicStatus | 'all'; label: string }[] = [
@@ -38,7 +44,7 @@ const FREQUENCY_OPTIONS: { value: MicFrequency | 'all'; label: string }[] = [
   ...Object.entries(FREQUENCY_LABELS).map(([value, label]) => ({ value: value as MicFrequency, label })),
 ];
 
-export default function MicFilters({ filters, onFiltersChange, maxCost, boroughs, neighborhoods, cities }: MicFiltersProps) {
+export default function MicFilters({ filters, onFiltersChange, maxCost, boroughs, neighborhoods, cities, triggerClassName }: MicFiltersProps) {
   const [showFilters, setShowFilters] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
 
@@ -94,6 +100,18 @@ export default function MicFilters({ filters, onFiltersChange, maxCost, boroughs
 
   return (
     <div className="relative" ref={filterRef}>
+      {triggerClassName ? (
+        <button
+          type="button"
+          onClick={() => setShowFilters(!showFilters)}
+          className={triggerClassName}
+          aria-expanded={showFilters}
+          data-on={hasActiveFilters ? "true" : undefined}
+        >
+          <Filter aria-hidden="true" />
+          <span>{hasActiveFilters ? "Filters on" : "Filter"}</span>
+        </button>
+      ) : (
       <Button
         onClick={() => setShowFilters(!showFilters)}
         variant="outline"
@@ -111,6 +129,7 @@ export default function MicFilters({ filters, onFiltersChange, maxCost, boroughs
           </Badge>
         )}
       </Button>
+      )}
 
       {showFilters && (
         <>

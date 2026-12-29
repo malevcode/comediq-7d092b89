@@ -30,7 +30,7 @@ import { micPath, venuePath, formatVerified, slugify } from "@/lib/seoShared";
 import { isComediqSignupMic } from "@/utils/venues";
 import { isUnconfirmed } from "@/utils/micConfirmation";
 import { generateVenueSlug } from "@/utils/slugify";
-import { getBoroughOutline } from "@/utils/boroughColors";
+import { getBoroughOutline, getBoroughOutlineOnDark } from "@/utils/boroughColors";
 import { getGoogleCalendarUrl, downloadMicIcs } from "@/utils/micCalendar";
 import { extractFirstUrl, getInstagramUrl } from "@/components/mic/MicActionBar";
 import { MicConfirmedBy } from "@/components/mic/MicConfirmedBy";
@@ -223,7 +223,10 @@ export default function MicRowTight({
       data-testid="mic-row-tight"
       data-flash={flash ? "true" : undefined}
       data-finished={finishedToday(mic) ? "true" : undefined}
-      style={{ borderLeftColor: isComediqPartner ? "#8FC2F5" : getBoroughOutline(mic.borough), ["--mq-strip" as string]: isComediqPartner ? "#8FC2F5" : getBoroughOutline(mic.borough) } as React.CSSProperties}
+      style={{
+        ["--mq-strip" as string]: isComediqPartner ? "#8FC2F5" : getBoroughOutline(mic.borough),
+        ["--mq-strip-dark" as string]: isComediqPartner ? "#8FC2F5" : getBoroughOutlineOnDark(mic.borough),
+      } as React.CSSProperties}
     >
       <div className="mq-main">
         <div className="mq-time-cell">
@@ -287,32 +290,49 @@ export default function MicRowTight({
         </div>
 
         <div className="mq-acts">
+          {/* Every action has words, not just an icon (2026-12-29). Phones that are
+              too narrow put the word under the icon instead of dropping it. */}
           <div className="mq-icons">
             <button
               type="button"
-              className="mq-ic"
+              className="mq-btn mq-act mq-act-like"
               onClick={() => handleVote("like")}
               disabled={isRating}
               aria-pressed={isLiked}
-              aria-label={ratingCounts.likes ? `Like, ${ratingCounts.likes} ${ratingCounts.likes === 1 ? "like" : "likes"}` : "Like"}
+              // Starts with the visible words ("Like 2") so voice control matches what people see.
+              aria-label={ratingCounts.likes ? `Like ${ratingCounts.likes}, ${ratingCounts.likes} ${ratingCounts.likes === 1 ? "like" : "likes"} so far` : "Like"}
             >
               <ThumbsUp className={isLiked ? "fill-current" : undefined} aria-hidden="true" />
-              {ratingCounts.likes > 0 && <span aria-hidden="true">{ratingCounts.likes}</span>}
+              <span className="mq-act-label" aria-hidden="true">
+                Like{ratingCounts.likes > 0 && <span className="mq-act-count"> {ratingCounts.likes}</span>}
+              </span>
             </button>
-            <a className="mq-ic" href={mapUrl} target="_blank" rel="noopener noreferrer" aria-label={`Map to ${mic.venueName || "the venue"}`}>
+            <a
+              className="mq-btn mq-act mq-act-map"
+              href={mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Map to ${mic.venueName || "the venue"}`}
+            >
               <MapPin aria-hidden="true" />
+              <span className="mq-act-label" aria-hidden="true">Map</span>
             </a>
             {instagramUrl ? (
-              <a className="mq-ic" href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Host Instagram">
+              <a className="mq-btn mq-act mq-act-ig" href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Host Instagram (IG)">
                 <Instagram aria-hidden="true" />
+                <span className="mq-act-label" aria-hidden="true">
+                  <span className="mq-lbl-long">Instagram</span>
+                  <span className="mq-lbl-short">IG</span>
+                </span>
               </a>
             ) : (
-              <span className="mq-ic-blank" aria-hidden="true" />
+              <span className="mq-act mq-act-ig mq-act-blank" aria-hidden="true" />
             )}
             <Popover>
               <PopoverTrigger asChild>
-                <button type="button" className="mq-ic" aria-label="Add to calendar">
+                <button type="button" className="mq-btn mq-act mq-act-cal" aria-label="Add to calendar">
                   <CalendarPlus aria-hidden="true" />
+                  <span className="mq-act-label" aria-hidden="true">Calendar</span>
                 </button>
               </PopoverTrigger>
               <PopoverContent align="end" className="w-60 border-[#E3DCCD] bg-white p-2 text-[#0C1D3D]">
@@ -336,14 +356,14 @@ export default function MicRowTight({
           </div>
           <div className="mq-reg-cell">
             {hasRegister ? (
-              <button type="button" className="mq-reg" onClick={handleRegister} aria-label={`Register for ${mic.openMic}`}>
+              <button type="button" className="mq-btn-primary mq-reg" onClick={handleRegister} aria-label={`Register for ${mic.openMic}`}>
                 Register
                 {!signupSheetPath && <ExternalLink aria-hidden="true" style={{ width: 16, height: 16 }} />}
               </button>
             ) : (
               <button
                 type="button"
-                className="mq-reg mq-reg-quiet"
+                className="mq-btn mq-reg-quiet"
                 onClick={() => setExpanded((x) => !x)}
                 aria-expanded={expanded}
                 aria-controls={detailsId}

@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import SkyBackdrop from "@/components/mic/SkyBackdrop";
 import { comediqSignupFirst } from "@/utils/venues";
 import { confirmedFirst } from "@/utils/micConfirmation";
-import { Search, HelpCircle, LogIn, Plus, Map, List } from "lucide-react";
+import { Search, HelpCircle, LogIn, Plus, Map, List, ChevronDown } from "lucide-react";
 import SEO from "@/components/SEO";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,6 @@ import { PAGE_SIZE, resolveFilter, listingMeta, filterMics, summaryText, itemLis
 import NotFound from "./NotFound";
 import OpenMicsDetailedList from "@/components/OpenMicsDetailedList";
 import { useMicListTheme } from "@/hooks/useMicListTheme";
-import { MicListThemeToggle } from "@/components/mic/MicListThemeToggle";
 import "@/components/mic/micListTheme.css";
 import { canonicalNeighborhood } from "@/utils/micFormat";
 import { MicRequestFormData } from "@/components/host/AddMicRequestForm";
@@ -520,7 +519,8 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
 
     return (
       <>
-        {/* Count line, with the list's Light / Dark switch beside it (2026-12-29). */}
+        {/* Count line. The Light / Dark choice moved to settings (site menu and
+            /profile) on 2026-12-29; MicListThemeToggle is kept but not shown here. */}
         <div className="mq-panel mb-4 flex items-center justify-between gap-3 rounded-xl px-3 py-2">
           <p className="mq-muted text-sm">
             Showing {Math.min(visibleCount, micsToShow.length)} of {micsToShow.length}
@@ -529,7 +529,6 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
             {tabName !== "next" && tabName !== "liked" && tabName !== "new" ? ` on ${tabName}` : ""}
             {tabName === "new" ? " added in the last 30 days" : ""}
           </p>
-          <MicListThemeToggle theme={listTheme} onChange={setListTheme} className="shrink-0" />
         </div>
 
         <OpenMicsDetailedList
@@ -706,7 +705,7 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
     : "grid grid-cols-9";
   const loggedOutMobileTabClass = "";
 
-  const { theme: listTheme, setTheme: setListTheme } = useMicListTheme();
+  const { theme: listTheme } = useMicListTheme();
 
   const tabTriggerClass = `text-xs py-1 px-1 data-[state=active]:bg-white/80 data-[state=active]:text-[#1a5fb4] data-[state=active]:shadow-none dark:data-[state=active]:bg-white/10 dark:data-[state=active]:text-white ${loggedOutMobileTabClass}`;
 
@@ -791,23 +790,23 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
                     <p className="text-xs text-white/70 mb-2 font-medium">Left border = Borough:</p>
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div className="flex items-center gap-1">
-                        <div className="w-2 h-3 bg-cyan-500 rounded-sm flex-shrink-0"></div>
+                        <div className="w-2 h-3 rounded-sm flex-shrink-0" style={{ background: "#1E4894" }}></div>
                         <span>Manhattan (M)</span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <div className="w-2 h-3 bg-blue-800 rounded-sm flex-shrink-0"></div>
+                        <div className="w-2 h-3 rounded-sm flex-shrink-0" style={{ background: "#0C1D3D" }}></div>
                         <span>Brooklyn (B)</span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <div className="w-2 h-3 bg-purple-600 rounded-sm flex-shrink-0"></div>
+                        <div className="w-2 h-3 rounded-sm flex-shrink-0" style={{ background: "#5B8BD0" }}></div>
                         <span>Queens (Q)</span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <div className="w-2 h-3 bg-orange-600 rounded-sm flex-shrink-0"></div>
+                        <div className="w-2 h-3 rounded-sm flex-shrink-0" style={{ background: "#173A7A" }}></div>
                         <span>Bronx (X)</span>
                       </div>
                       <div className="flex items-center gap-1 col-span-2">
-                        <div className="w-2 h-3 bg-gray-500 rounded-sm flex-shrink-0"></div>
+                        <div className="w-2 h-3 rounded-sm flex-shrink-0" style={{ background: "#8A97B1" }}></div>
                         <span>Staten Island (S)</span>
                       </div>
                     </div>
@@ -851,45 +850,58 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
       <div className="max-w-7xl mx-auto px-4 py-0">
         {/* Search and Filters */}
         <div className="mq-panel relative z-[90] rounded-xl p-3 mb-3 block">
-          <div className="flex flex-row gap-3 items-center">
-            <div className="flex-1 relative">
-              <Search className="mq-muted absolute left-2 top-3 h-4 w-4" />
+          {/* Phones: search on its own line, then the buttons, so every button keeps its words. */}
+          <div className="flex flex-wrap gap-2 items-center sm:flex-nowrap sm:gap-3">
+            <div className="relative min-w-0 basis-full sm:basis-auto sm:flex-1">
+              <Search className="mq-muted pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2" aria-hidden="true" />
               <Input
                 placeholder="Search venues..."
                 aria-label="Search venues"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-8 py-2 text-sm border-0 bg-white/10 text-gray-900 placeholder:text-gray-400 focus-visible:ring-gray-200 shadow-[0_12px_38px_rgba(2,10,30,0.10)] backdrop-blur-xl dark:bg-[#102a53]/20 dark:text-white dark:placeholder:text-white/50 dark:focus-visible:ring-[#8ec5ff]/50 dark:shadow-[0_12px_38px_rgba(2,10,30,0.24)]"
+                className="mq-search pl-9 text-base sm:text-sm"
               />
             </div>
 
-            <div className="flex gap-1.5">
-              {viewToggleButton}
-              <div className="relative">
+            <div className="mq-hdr-btns flex flex-1 flex-wrap gap-2 sm:flex-none sm:flex-nowrap">
+              <button
+                type="button"
+                onClick={() =>
+                  setViewMode((mode) => {
+                    const next = mode === 'list' ? 'map' : 'list';
+                    saveViewMode(next);
+                    return next;
+                  })
+                }
+                aria-label="Map, switch to map view"
+                className="mq-btn"
+              >
+                <Map aria-hidden="true" />
+                <span>Map</span>
+              </button>
+              <div className="mq-select-wrap">
                 <select
                   value={filters.city}
                   onChange={(e) => setFilters({ ...filters, city: e.target.value })}
-                  className="force-white-text appearance-none pl-1.5 pr-4 py-1 h-7 w-14 text-[11px] font-bold rounded-md bg-blue-600 border border-blue-400 shadow-sm hover:bg-blue-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400 transition-colors"
+                  className="mq-btn mq-select"
                   aria-label="Select city"
                 >
                   {cities.map((city) => (
-                    <option key={city.value} value={city.value} className="bg-white text-gray-900">{city.label}</option>
+                    <option key={city.value} value={city.value}>{city.label}</option>
                   ))}
                 </select>
-                <svg className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 h-3 w-3 text-white" fill="none" stroke="white" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-                </svg>
+                <ChevronDown className="mq-select-chev" aria-hidden="true" />
               </div>
-              <Button
+              <button
+                type="button"
                 onClick={() => { setShowInlineCard(true); setActiveTab('next'); }}
-                variant="outline"
-                size="sm"
                 aria-label="Add new open mic"
-                className="flex items-center justify-center px-0 py-1 h-7 w-8 bg-comediq-accent border-transparent text-[#0A1128] hover:bg-comediq-accent/80 hover:text-[#0A1128]"
+                className="mq-btn"
               >
-                <Plus className="h-4 w-4" />
-              </Button>
-              <MicFilters filters={filters} onFiltersChange={handleFiltersChange} maxCost={maxCost} boroughs={boroughs} neighborhoods={neighborhoods} cities={cities.map(c => c.value)}/>
+                <Plus aria-hidden="true" />
+                <span>Add mic</span>
+              </button>
+              <MicFilters filters={filters} onFiltersChange={handleFiltersChange} maxCost={maxCost} boroughs={boroughs} neighborhoods={neighborhoods} cities={cities.map(c => c.value)} triggerClassName="mq-btn" />
             </div>
           </div>
         </div>

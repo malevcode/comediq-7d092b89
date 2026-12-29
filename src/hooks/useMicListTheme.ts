@@ -5,21 +5,36 @@ import { useCallback, useEffect, useState } from "react";
  * dark to read small text like the location).
  *
  * The rest of the site stays forced dark by ThemeProvider in App.tsx. This is
- * a separate, scoped switch: it starts from the phone or computer's own
- * setting and remembers a choice once someone taps the toggle. Every list on
- * the page shares it, through a window event.
+ * a separate, scoped switch.
+ *
+ * Two values:
+ *   setting: what the person picked, "light", "dark" or "system"
+ *            ("Match my device", the default).
+ *   theme:   what the list actually shows, always "light" or "dark".
+ *
+ * The picker lives in settings (the site menu and /profile), not in the list.
+ * Every place shares one stored value and updates live: a window event for
+ * this tab, the storage event for other tabs, and the device setting when
+ * "Match my device" is on.
  */
 export type MicListTheme = "light" | "dark";
+export type MicListThemeSetting = MicListTheme | "system";
+
+export const MIC_LIST_THEME_OPTIONS: Array<{ value: MicListThemeSetting; label: string }> = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "Match my device" },
+];
 
 const STORAGE_KEY = "comediq-mic-list-theme";
 const EVENT_NAME = "comediq:mic-list-theme";
 
-function readStored(): MicListTheme | null {
+function readSetting(): MicListThemeSetting {
   try {
     const v = window.localStorage.getItem(STORAGE_KEY);
-    return v === "light" || v === "dark" ? v : null;
+    return v === "light" || v === "dark" || v === "system" ? v : "system";
   } catch {
-    return null;
+    return "system";
   }
 }
 
@@ -31,31 +46,33 @@ function readSystem(): MicListTheme {
   }
 }
 
-function initialTheme(): MicListTheme {
-  if (typeof window === "undefined") return "light";
-  return readStored() ?? readSystem();
+function resolve(setting: MicListThemeSetting): MicListTheme {
+  return setting === "system" ? readSystem() : setting;
 }
 
 export function useMicListTheme() {
-  const [theme, setThemeState] = useState<MicListTheme>(initialTheme);
+  const [setting, setSettingState] = useState<MicListThemeSetting>(() =>
+    typeof window === "undefined" ? "system" : readSetting(),
+  );
+  const [theme, setThemeState] = useState<MicListTheme>(() =>
+    typeof window === "undefined" ? "light" : resolve(readSetting()),
+  );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const onPick = (e: Event) => {
-      const next = (e as CustomEvent<MicListTheme>).detail;
-      if (next === "light" || next === "dark") setThemeState(next);
+    const sync = () => {
+      const s = readSetting();
+      setSettingState(s);
+      setThemeState(resolve(s));
     };
+    const onPick = () => sync();
     const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) setThemeState(readStored() ?? readSystem());
+      if (e.key === STORAGE_KEY || e.key === null) sync();
     };
-    // Follow the device setting live, until someone picks one themselves.
     let mq: MediaQueryList | null = null;
-    const onSystem = () => {
-      if (!readStored()) setThemeState(readSystem());
-    };
     try {
       mq = window.matchMedia("(prefers-color-scheme: dark)");
-      mq.addEventListener?.("change", onSystem);
+      mq.addEventListener?.("change", sync);
     } catch {
       mq = null;
     }
@@ -64,23 +81,27 @@ export function useMicListTheme() {
     return () => {
       window.removeEventListener(EVENT_NAME, onPick);
       window.removeEventListener("storage", onStorage);
-      mq?.removeEventListener?.("change", onSystem);
+      mq?.removeEventListener?.("change", sync);
     };
   }, []);
 
-  const setTheme = useCallback((next: MicListTheme) => {
+  const setSetting = useCallback((next: MicListThemeSetting) => {
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
       // Private mode or storage off: the choice still holds for this visit.
     }
-    setThemeState(next);
+    setSettingState(next);
+    setThemeState(resolve(next));
     try {
       window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: next }));
     } catch {
-      // Very old browsers without CustomEvent: only this list changes.
+      // Very old browsers without CustomEvent: only this place changes.
     }
   }, []);
 
-  return { theme, setTheme };
+  /** Kept for older callers (MicListThemeToggle): picks light or dark directly. */
+  const setTheme = useCallback((next: MicListTheme) => setSetting(next), [setSetting]);
+
+  return { theme, setting, setSetting, setTheme };
 }

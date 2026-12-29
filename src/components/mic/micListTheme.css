@@ -466,3 +466,235 @@
   .mq .mq-row, .mq[data-mq-theme] .mq-panel { background: var(--mq-card); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--mq-line); }
   .mq-sky-cloud { display: none; }
 }
+
+/* ---------- Glass button system (2026-12-29) ----------
+ * One recipe for every button in the mic list. The phone app and /new use the
+ * same numbers (see docs/ui-guidelines.md, "Buttons").
+ *
+ *   Primary (Register): blue glass, cream text, the one solid action.
+ *   Secondary (.mq-btn): clear glass with a defined edge, navy text.
+ *   On / pressed (aria-pressed="true" or data-on): blue fill, white text.
+ *
+ * Palette only: #1E4894, #173A7A, #0C1D3D, #F4EDE1, #8FC2F5, white.
+ */
+.mq {
+  --mq-p-fill: linear-gradient(135deg, rgba(30, 72, 148, 0.92), rgba(23, 58, 122, 0.88));
+  --mq-p-fill-hover: linear-gradient(135deg, rgba(30, 72, 148, 1), rgba(23, 58, 122, 0.97));
+  --mq-p-edge: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(143, 194, 245, 0.35));
+  --mq-p-ink: #f4ede1;
+  --mq-p-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(30, 72, 148, 0.28);
+  --mq-p-solid: #1e4894;
+
+  --mq-s-fill: rgba(255, 255, 255, 0.55);
+  --mq-s-fill-hover: rgba(255, 255, 255, 0.8);
+  --mq-s-edge: rgba(30, 72, 148, 0.22);
+  --mq-s-ink: #0c1d3d;
+  --mq-s-solid: #ffffff;
+  --mq-on-fill: #1e4894;
+  --mq-on-ink: #ffffff;
+  --mq-on-edge: #1e4894;
+  --mq-strip-use: var(--mq-strip);
+}
+.mq[data-mq-theme="dark"] {
+  --mq-p-fill: linear-gradient(135deg, rgba(244, 237, 225, 0.92), rgba(244, 237, 225, 0.86));
+  --mq-p-fill-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.97), rgba(244, 237, 225, 0.95));
+  --mq-p-edge: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(143, 194, 245, 0.45));
+  --mq-p-ink: #0c1d3d;
+  --mq-p-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 20px rgba(4, 12, 30, 0.35);
+  --mq-p-solid: #f4ede1;
+
+  --mq-s-fill: rgba(255, 255, 255, 0.1);
+  --mq-s-fill-hover: rgba(255, 255, 255, 0.2);
+  --mq-s-edge: rgba(255, 255, 255, 0.28);
+  --mq-s-ink: #ffffff;
+  --mq-s-solid: #173a7a;
+  /* Royal on a royal card would vanish, so "on" goes navy with a sky edge. */
+  --mq-on-fill: #0c1d3d;
+  --mq-on-ink: #ffffff;
+  --mq-on-edge: #8fc2f5;
+  --mq-strip-use: var(--mq-strip-dark, var(--mq-strip));
+}
+.mq .mq-row::before { background: var(--mq-strip-use, var(--mq-accent)); }
+
+/* Primary */
+.mq .mq-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--mq-p-fill) padding-box, var(--mq-p-edge) border-box;
+  color: var(--mq-p-ink);
+  box-shadow: var(--mq-p-shadow);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font: 700 17px/1 "Instrument Sans", "Helvetica Neue", sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mq .mq-btn-primary:hover { background: var(--mq-p-fill-hover) padding-box, var(--mq-p-edge) border-box; }
+
+/* Secondary */
+.mq .mq-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--mq-s-edge);
+  border-radius: 12px;
+  background: var(--mq-s-fill);
+  color: var(--mq-s-ink);
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font: 600 14px/1.1 "Instrument Sans", "Helvetica Neue", sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mq .mq-btn:hover { background: var(--mq-s-fill-hover); }
+.mq .mq-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+.mq .mq-btn:is([aria-pressed="true"], [data-on="true"]) {
+  background: var(--mq-on-fill);
+  border-color: var(--mq-on-edge);
+  color: var(--mq-on-ink);
+}
+.mq .mq-btn:disabled { cursor: default; opacity: 0.6; }
+
+/* Focus, press, motion, all buttons */
+.mq :is(.mq-btn, .mq-btn-primary):focus-visible {
+  outline: 3px solid var(--mq-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mq :is(.mq-btn, .mq-btn-primary) {
+    transition: background-color 150ms var(--mq-ease-out), background 150ms var(--mq-ease-out), scale 150ms var(--mq-ease-out);
+  }
+  .mq :is(.mq-btn, .mq-btn-primary):active:not(:disabled) { scale: 0.97; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mq :is(.mq-btn, .mq-btn-primary) { transition: none; }
+  .mq :is(.mq-btn, .mq-btn-primary):active { scale: 1; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .mq .mq-btn-primary { background: var(--mq-p-solid); border-color: var(--mq-p-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .mq .mq-btn { background: var(--mq-s-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .mq .mq-btn:is([aria-pressed="true"], [data-on="true"]) { background: var(--mq-on-fill); }
+}
+
+/* "How to sign up" (no link): a secondary button, same height as Register. */
+.mq .mq-btn.mq-reg-quiet { min-height: 52px; border-radius: 14px; font-size: 15px; font-weight: 700; padding: 0 16px; }
+
+/* Details buttons follow the secondary recipe too. */
+.mq .mq-expand .mq-linkbtn {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--mq-s-edge);
+  background: var(--mq-s-fill);
+  color: var(--mq-s-ink);
+}
+.mq .mq-expand .mq-linkbtn:hover { background: var(--mq-s-fill-hover); }
+
+/* List header: search field, Map, city, Add mic, Filter */
+.mq[data-mq-theme] .mq-panel input.mq-search {
+  min-height: 44px;
+  border: 1px solid var(--mq-s-edge);
+  border-radius: 12px;
+  background: var(--mq-s-fill);
+  color: var(--mq-s-ink);
+  box-shadow: none;
+}
+.mq[data-mq-theme] .mq-panel input.mq-search::placeholder { color: var(--mq-muted); opacity: 1; }
+.mq[data-mq-theme] .mq-panel input.mq-search:focus-visible { outline: 3px solid var(--mq-focus); outline-offset: 1px; box-shadow: none; }
+.mq[data-mq-theme] .mq-panel .mq-btn { min-height: 44px; flex: 1 1 auto; }
+@media (min-width: 640px) { .mq[data-mq-theme] .mq-panel .mq-btn { flex: 0 0 auto; } }
+.mq-select-wrap { position: relative; display: flex; flex: 1 1 auto; }
+@media (min-width: 640px) { .mq-select-wrap { flex: 0 0 auto; } }
+.mq .mq-btn.mq-select { appearance: none; -webkit-appearance: none; width: 100%; min-width: 76px; padding-right: 30px; text-align: left; }
+.mq .mq-btn.mq-select option { background: #ffffff; color: #0c1d3d; }
+.mq-select-chev { position: absolute; right: 10px; top: 50%; translate: 0 -50%; width: 16px; height: 16px; pointer-events: none; color: var(--mq-s-ink); }
+.mq-panel .relative:has(> .mq-btn) { display: flex; flex: 1 1 auto; }
+.mq-panel .relative:has(> .mq-btn) > .mq-btn { width: 100%; }
+@media (min-width: 640px) { .mq-panel .relative:has(> .mq-btn) { flex: 0 0 auto; } }
+
+/* ---------- Row actions with words ---------- */
+.mq .mq-icons { display: flex; align-items: stretch; gap: 8px; }
+.mq .mq-act { min-width: 44px; }
+.mq .mq-act-blank { display: none; }
+.mq .mq-act-count { font-variant-numeric: tabular-nums; }
+.mq .mq-lbl-long { display: none; }
+.mq .mq-lbl-short { display: inline; }
+
+/* Phones: one row of four equal actions, then Register full width under them. */
+@media (max-width: 767.98px) {
+  .mq .mq-acts { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+  .mq .mq-icons { width: 100%; }
+  .mq .mq-act { flex: 1 1 0; padding: 0 6px; }
+  .mq .mq-reg-cell, .mq .mq-reg-cell > * { width: 100%; }
+}
+/* Wide phones have room for "Instagram" beside the icon. */
+@media (min-width: 600px) and (max-width: 767.98px) {
+  .mq .mq-lbl-long { display: inline; }
+  .mq .mq-lbl-short { display: none; }
+}
+/* Too narrow for words beside icons: put the word under the icon (11px), never drop it.
+   Stacked, "Instagram" fits again, down to 360px wide. */
+@media (max-width: 429.98px) {
+  .mq .mq-act { flex-direction: column; gap: 3px; min-height: 52px; padding: 6px 4px; font-size: 11px; line-height: 1.1; }
+  .mq .mq-lbl-long { display: inline; }
+  .mq .mq-lbl-short { display: none; }
+}
+
+/* Tablet: time, name, venue on the left, price on the right; actions and Register on one line below. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .mq .mq-main {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "time price"
+      "info price"
+      "acts acts";
+    align-items: start;
+  }
+  .mq .mq-price { text-align: right; }
+  .mq .mq-price-note { margin-left: auto; }
+  .mq .mq-acts { margin-top: 10px; flex-wrap: nowrap; }
+  .mq .mq-icons { width: auto; }
+  .mq .mq-reg-cell { width: 200px; }
+  .mq .mq-reg-cell > * { width: 100%; }
+  .mq .mq-lbl-long { display: inline; }
+  .mq .mq-lbl-short { display: none; }
+}
+
+/* Desktop: one row. Fixed action widths so every row lines up, blank slot when there is no Instagram. */
+@media (min-width: 1024px) {
+  .mq .mq-main { grid-template-columns: 88px minmax(0, 1fr) 128px auto 150px; column-gap: 18px; }
+  .mq .mq-icons { grid-column: 4; }
+  .mq .mq-act-blank { display: block; }
+  /* 1024 to 1279: word under the icon keeps the name column wide enough. */
+  .mq .mq-act { flex-direction: column; gap: 3px; min-height: 52px; width: 64px; padding: 6px 4px; font-size: 12px; }
+}
+@media (min-width: 1280px) {
+  .mq .mq-act { flex-direction: row; gap: 6px; min-height: 44px; padding: 0 10px; font-size: 14px; }
+  .mq .mq-act-like { width: 92px; }
+  .mq .mq-act-map { width: 76px; }
+  .mq .mq-act-ig { width: 64px; }
+  .mq .mq-act-cal { width: 112px; }
+}
+@media (min-width: 1440px) {
+  .mq .mq-act-ig { width: 118px; }
+  .mq .mq-lbl-long { display: inline; }
+  .mq .mq-lbl-short { display: none; }
+}
+
+/* Small phones: header buttons drop their icons (words stay), so all four fit on one line. */
+@media (max-width: 399.98px) {
+  .mq .mq-hdr-btns .mq-btn { padding: 0 10px; }
+  .mq .mq-hdr-btns .mq-btn > svg { display: none; }
+}
