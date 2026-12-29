@@ -5652,3 +5652,28 @@ The new site at `/new` now looks like the same family as the mic list. Nothing o
 
 ### Summarize
 - Prices show cents everywhere, buttons follow one glass system with words on every action, list colours are palette only, and Light / Dark / Match my device lives in the menu and on /profile.
+
+## Session: compact mic cards, swipe, City in settings, app-style bottom nav, 2026-12-29 (explained simply)
+From Adam's in-person review, phone first. Files: `src/components/MicRowTight.tsx`, `src/components/mic/micListTheme.css` (bottom section), `src/hooks/useSwipeToAct.ts`, `src/utils/instagramHandle.ts`, `src/components/mic/InstagramHandleLink.tsx`, `src/hooks/useMicListCity.ts`, `src/components/settings/CitySetting.tsx`, `src/components/BottomNavigation.tsx` + `bottomNav.css`.
+
+- **Each mic is at most 4 lines until you open it.**
+  1. "TUE · 4:00 to 5:30 PM · 5 min sets" on the left, the price big on the right ($5.00). A short note like "+ 1 drink" rides along only if it fits; the full cost is always in the details.
+  2. The mic name, bold, one line.
+  3. A pin with "venue, neighborhood" (tap it to open maps) and the host's "@handle" (tap it to open Instagram).
+  4. One row of small icon buttons: Like (with its count), Map, Instagram, Calendar, More, then Register on the right.
+  No words under the icons any more; every icon has a name for screen readers and a tooltip on hover.
+- **Confirm and Report** are tiny words in the top-left and top-right corners of each card. Same dialogs as before.
+- **Swipe (phones):** drag a card right to Confirm, left to Report. A blue (Confirm) or navy (Report) panel shows behind it; once you drag far enough it lights up, and letting go opens the normal "are you sure" dialog. Drag back, or tap Cancel, to back out. Scrolling up and down still works: the card only moves sideways after a clear sideways drag. No vibration. If your phone asks for less motion, the card does not slide but the swipe still works. Keyboard and mouse use the corner words.
+- **More (the ... button)** opens the full details like before: when (full day), full cost, stage time, host with a Copy button, sign-up instructions, address and "All mics at this venue", house rules, who confirmed it and when, Google / Apple calendar, Sign up for spots, Add to my schedule, Dislike, Skipping this week, Share, Edit and Claim. The "Comediq run" sticker and "Sign up on Comediq" moved in here too.
+- **Instagram handles** follow one rule everywhere (`src/utils/instagramHandle.ts`): on a phone, tapping tries the Instagram app (`instagram://user?username=...`) and opens instagram.com if the app does not take over within 0.9 seconds; on a computer it opens instagram.com in a new tab. The link is the web address, so press-and-hold copy and "open in new tab" work. Copy (in the details) copies "@handle" and says "Copied".
+- **Share** uses the phone's share sheet, or copies the mic page link if there is none.
+- **Search row** is one line: the search box, Map and Filter. "Add mic" left this row; adding a mic is still in the menu ("Create a listing") and at `/open-mics?addMic=true`.
+- **City moved to settings**, next to Appearance: phone menu (Settings section), the computer's top bar button (now called "Settings") and /profile. It is saved on this device (default New York, then whatever you last picked) and the list changes right away. Picking a city in the map view or in Filters also saves it.
+- **Mic of the Day:** the button just says "Submit your bid" (the second line is gone). Bid amounts now show cents.
+- **Sky** is lighter and airier (more white and cream, softer clouds); dark mode is a softer night with brighter clouds, so the cards float as separate glass pieces.
+- **Bottom nav now matches the app:** a white glass pill with Home, Map, Laugh, Stats and your profile picture (initials, or a person icon when logged out), the active tab a royal blue blob, and a round white Search button on the right. Dark appearance: navy pill, cream blob. Map opens the mic map (`/open-mics?view=map`), Search opens the list and puts the cursor in the search box, Stats goes to the leaderboard (hosts: their dashboard, like the app's Manage tab), Profile goes to /profile. The app has no Laugh tab; the website keeps Laugh in the pill so it stays one tap away. The old nav is kept, not shown, in `BottomNavigationClassic.tsx`. The "Vote!" strip now sits just above the nav instead of under it, and the list has room at the bottom so the nav never covers a Register button.
+- **Fit on screen (390 x 844 phone):** 2 cards fully visible before, 4 after. 360 x 780: 2 before, 3 after. 1280 desktop: 6 before and after.
+- **Checked:** typecheck and build pass; screens at 390, 360, 820 and 1280, light and dark; a simulated swipe (mid-swipe and the dialog), Copy, Share fallback, map and Instagram links, the City setting, the nav's Map and Search; axe (WCAG 2.2 AA) with no problems on /perform light and dark at 390 and 1280. Contact sheet: `/home/claude/mobilecard-shots/contact-sheet.png`.
+
+### Summarize
+- Mic cards are 4 lines with icon-only actions, corner Confirm / Report, swipe to confirm or report, and the full details behind More. City lives in settings. The bottom nav looks like the app's.

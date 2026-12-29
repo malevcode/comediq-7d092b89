@@ -21,6 +21,7 @@ import { PAGE_SIZE, resolveFilter, listingMeta, filterMics, summaryText, itemLis
 import NotFound from "./NotFound";
 import OpenMicsDetailedList from "@/components/OpenMicsDetailedList";
 import { useMicListTheme } from "@/hooks/useMicListTheme";
+import { useMicListCity, readMicListCity } from "@/hooks/useMicListCity";
 import "@/components/mic/micListTheme.css";
 import { canonicalNeighborhood } from "@/utils/micFormat";
 import { MicRequestFormData } from "@/components/host/AddMicRequestForm";
@@ -108,6 +109,30 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
   const navigate = useNavigate();
   const hasScrolled = useRef(false);
 
+  // The bottom nav's Map tab links ?view=map, its Search button ?view=list&search=<time>
+  // (2026-12-29, nav matches the app). Apply them, remember the view, then tidy the URL.
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const viewParamNow = searchParams.get('view');
+  const searchParamNow = searchParams.get('search');
+  useEffect(() => {
+    if (viewParamNow === 'map' || viewParamNow === 'list') {
+      setViewMode(viewParamNow);
+      saveViewMode(viewParamNow);
+    }
+    if (searchParamNow) {
+      window.setTimeout(() => {
+        const el = searchInputRef.current;
+        if (!el) return;
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        el.focus({ preventScroll: true });
+      }, 60);
+      const next = new URLSearchParams(searchParams);
+      next.delete('search');
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewParamNow, searchParamNow]);
+
   // Auto-open inline add card when ?addMic=true is in URL (from marquee banner link)
   useEffect(() => {
     if (searchParams.get('addMic') === 'true') {
@@ -155,10 +180,17 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
     timeOfDay: [],
     borough: "All",
     neighborhood: "All",
-    city: "New York",
+    // The city comes from settings (menu, /profile), saved on this device.
+    city: typeof window === "undefined" ? "New York" : readMicListCity(),
     frequency: 'all',
     micStatus: 'all',
   });
+
+  // City lives in settings now (2026-12-29). When it changes there, the list follows live.
+  const { city: settingsCity, setCity: setSettingsCity } = useMicListCity();
+  useEffect(() => {
+    setFilters((prev) => (prev.city === settingsCity ? prev : { ...prev, city: settingsCity, borough: "All", neighborhood: "All" }));
+  }, [settingsCity]);
 
   // Neighbourhood options come from the mics on screen, narrowed by the city
   // and borough already chosen, so the list never offers something that
@@ -232,6 +264,7 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
         ? { ...next, neighborhood: "All" }
         : next;
     setFilters(resolved);
+    if (next.city !== filters.city) setSettingsCity(next.city);
     if (!boroughChanged) return;
     if (next.borough && next.borough !== "All") goToFilter(seoSlugify(next.borough));
     else if (pathFilter?.kind === "borough") goToFilter(null);
@@ -713,13 +746,14 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
   // floating bar, so the two cannot drift apart.
   const viewToggleButton = (
     <Button
-      onClick={() =>
-        setViewMode((mode) => {
-          const next = mode === 'list' ? 'map' : 'list';
-          saveViewMode(next);
-          return next;
-        })
-      }
+      onClick={() => {
+        const next = viewMode === 'list' ? 'map' : 'list';
+        saveViewMode(next);
+        setViewMode(next);
+        const params = new URLSearchParams(searchParams);
+        params.set('view', next);
+        setSearchParams(params, { replace: true });
+      }}
       variant="outline"
       size="sm"
       aria-pressed={viewMode === 'map'}
@@ -845,62 +879,43 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
       {/* The list area has its own Light / Dark theme (default light, follows the
           device, remembered). Scoped here: the header and the rest of the site
           stay as they are. See src/components/mic/micListTheme.css. */}
-      <div className="mq mq-surface pt-3 pb-8" data-mq-theme={listTheme}>
+      <div className="mq mq-surface mq-list-surface pt-3 pb-8" data-mq-theme={listTheme}>
         <SkyBackdrop />
       <div className="max-w-7xl mx-auto px-4 py-0">
         {/* Search and Filters */}
-        <div className="mq-panel relative z-[90] rounded-xl p-3 mb-3 block">
-          {/* Phones: search on its own line, then the buttons, so every button keeps its words. */}
-          <div className="flex flex-wrap gap-2 items-center sm:flex-nowrap sm:gap-3">
-            <div className="relative min-w-0 basis-full sm:basis-auto sm:flex-1">
+        <div className="mq-panel mq-searchbar relative z-[90] rounded-2xl p-2 mb-3 block">
+          {/* One row on every width (2026-12-29): the search grows, Map and Filter stay compact. */}
+          <div className="flex flex-nowrap gap-2 items-center">
+            <div className="relative min-w-0 flex-1">
               <Search className="mq-muted pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2" aria-hidden="true" />
               <Input
                 placeholder="Search venues..."
                 aria-label="Search venues"
+                ref={searchInputRef}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="mq-search pl-9 text-base sm:text-sm"
               />
             </div>
 
-            <div className="mq-hdr-btns flex flex-1 flex-wrap gap-2 sm:flex-none sm:flex-nowrap">
+            <div className="mq-hdr-btns flex flex-none flex-nowrap gap-2">
               <button
                 type="button"
-                onClick={() =>
-                  setViewMode((mode) => {
-                    const next = mode === 'list' ? 'map' : 'list';
-                    saveViewMode(next);
-                    return next;
-                  })
-                }
+                onClick={() => {
+                  saveViewMode('map');
+                  setViewMode('map');
+                  const next = new URLSearchParams(searchParams);
+                  next.set('view', 'map');
+                  setSearchParams(next, { replace: true });
+                }}
                 aria-label="Map, switch to map view"
                 className="mq-btn"
               >
                 <Map aria-hidden="true" />
                 <span>Map</span>
               </button>
-              <div className="mq-select-wrap">
-                <select
-                  value={filters.city}
-                  onChange={(e) => setFilters({ ...filters, city: e.target.value })}
-                  className="mq-btn mq-select"
-                  aria-label="Select city"
-                >
-                  {cities.map((city) => (
-                    <option key={city.value} value={city.value}>{city.label}</option>
-                  ))}
-                </select>
-                <ChevronDown className="mq-select-chev" aria-hidden="true" />
-              </div>
-              <button
-                type="button"
-                onClick={() => { setShowInlineCard(true); setActiveTab('next'); }}
-                aria-label="Add new open mic"
-                className="mq-btn"
-              >
-                <Plus aria-hidden="true" />
-                <span>Add mic</span>
-              </button>
+              {/* City moved to settings and "Add mic" left this row (2026-12-29). Adding a mic is
+                  still reachable: the menu's "Create a listing" and /open-mics?addMic=true. */}
               <MicFilters filters={filters} onFiltersChange={handleFiltersChange} maxCost={maxCost} boroughs={boroughs} neighborhoods={neighborhoods} cities={cities.map(c => c.value)} triggerClassName="mq-btn" />
             </div>
           </div>
@@ -1041,7 +1056,7 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
                       <div className="relative">
                         <select
                           value={filters.city}
-                          onChange={(e) => setFilters({ ...filters, city: e.target.value })}
+                          onChange={(e) => { setFilters({ ...filters, city: e.target.value }); setSettingsCity(e.target.value); }}
                           className="appearance-none pl-1.5 pr-4 py-1 h-7 w-14 text-[11px] font-bold rounded-md bg-blue-600 text-white border border-blue-700 shadow-sm hover:bg-blue-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400 transition-colors"
                           aria-label="Select city"
                         >

@@ -33,14 +33,18 @@ const MicOfTheMonthBar = () => {
   if (location.pathname === "/setbuild-privacy") return null;
   if (location.pathname === "/adminconfirm" || location.pathname.startsWith("/confirm")) return null; // it ate the first tap on Save
 
-  // BottomNavigation only renders in the native app (see BottomNavigation.tsx),
-  // so only there does this bar need to clear the floating glass pill nav +
-  // its own padding (pb-6 + pt-2.5 + the 52px pill = ~6.125rem). On the
-  // website there's nothing below it, so it sits flush at the bottom.
-  const bottomOffset = Capacitor.isNativePlatform() ? "bottom-[6.125rem]" : "bottom-0";
+  // The bottom nav (BottomNavigation.tsx, matches the app since 2026-12-29)
+  // floats on every page except /v3, /manage/*, /sets/* and /new. Where it
+  // shows, this bar sits just above it instead of under it, so the two never
+  // overlap: nav offset (max(safe area, 12px) + 14px) + 62px tall + 8px gap.
+  const p = location.pathname;
+  const navHidden = p === "/v3" || p.startsWith("/v3/") || p.startsWith("/manage/") || p.startsWith("/sets/");
+  const bottomOffset = navHidden && !Capacitor.isNativePlatform()
+    ? "bottom-0"
+    : "bottom-[calc(max(env(safe-area-inset-bottom),12px)+84px)]";
   const className =
     `keyboard-fixed-hide fixed ${bottomOffset} left-0 right-0 z-[50] flex h-8 items-center justify-center gap-2 ` +
-    "bg-contest-live px-4 text-[11px] font-bold leading-none text-contest-live-foreground shadow-lg";
+    "bg-contest-live px-4 text-[12px] font-bold leading-none text-contest-live-foreground shadow-lg";
 
   return <div className={className}>Vote! by hitting like on good mics {"\u{1F44D}"}</div>;
 };

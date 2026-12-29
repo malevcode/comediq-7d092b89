@@ -18,8 +18,8 @@ export type MotdConfig = typeof MOTD_FALLBACK_CONFIG;
 export const MOTD_HOST_PITCH =
   "Hosts: claim your mic to be the pinned Mic of the Day for everyone to find first";
 
-/** 1500 -> "$15" */
-export const motdDollars = (cents: number) => `$${Math.round(cents / 100)}`;
+/** 1500 -> "$15.00" (money always shows cents, 2026-12-29). */
+export const motdDollars = (cents: number) => `$${(Math.round(cents) / 100).toFixed(2)}`;
 
 /** The small line on the claim button. priceCents is what it costs to take the day now. */
 export const motdPriceLine = (priceCents: number, taking: boolean) =>
