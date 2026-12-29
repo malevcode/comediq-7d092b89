@@ -5506,6 +5506,24 @@ We looked at 5 pages on a phone, a tablet and a computer, and ran an automatic r
 - The visitor number now says 15,000+ a month.
 Rules for next time live in `docs/ui-guidelines.md`.
 
+## Session: NYE checkout inside the page, 2026-12-29 (explained simply)
+Before: tapping a ticket button sent you away to Stripe's website.
+Now: the Stripe payment form opens right on comediq.com/NYE, under our flyer.
+
+1. You tap a ticket button.
+2. The page asks `nye-checkout` (with `&embed=1`) for a one-time pass called a "client secret".
+3. `NyeCheckout.tsx` loads Stripe's script and draws Stripe's form in a box on our page. Card numbers go to Stripe, never to us.
+4. After paying you land on `/NYE?paid=...`, same as before.
+
+**Safety net:** if the form cannot load, you are sent to Stripe's own page like before. There is also a "Pay on Stripe's page" link under the form.
+
+**Switch:** `STRIPE_PUBLISHABLE_KEY` in `src/pages/NYE.tsx`. Empty means the old behaviour. Paste the `pk_live_...` key to turn the new one on.
+
+**Apple Pay:** inside our page it only shows once comediq.com is added under Stripe's payment method domains.
+
+### Summarize
+- Built the in-page checkout. Price, fee, promo code, door name, receipt and saved card are unchanged.
+
 ## The new site at /new (2026-12-29, explained simply)
 
 We built a second version of the website, side by side with the real one. It lives at **comediq.com/new** and nothing on the live pages changed.
