@@ -98,7 +98,7 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
   const [selectedMicId, setSelectedMicId] = useState<string | null>(null);
   const [sheetExpanded, setSheetExpanded] = useState(false);
 
-  const { data: openMics = [], isLoading, error } = useOpenMics();
+  const { data: openMics = [], isPending: isLoading, error } = useOpenMics();
   const queryClient = useQueryClient();
   const { user, signOut } = useAuth();
   const { data: likedMics = [] } = useUserLikedMics();
@@ -509,6 +509,9 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
   };
 
   const renderMicContent = (filteredMics: OpenMic[], tabName: string) => {
+    if (isLoading) {
+      return <OpenMicsLoadingScreen showFeatured={tabName === 'next' || daysOfWeek.includes(tabName)} />;
+    }
     const micsToShow = filteredMics;
 
     return (
@@ -654,10 +657,6 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
     setActiveTab('new');
     setShowInlineCard(false);
   };
-
-  if (isLoading) {
-    return <OpenMicsLoadingScreen />;
-  }
 
   if (error && openMics.length === 0) {
     return (

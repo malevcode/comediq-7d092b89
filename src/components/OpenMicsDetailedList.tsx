@@ -559,7 +559,9 @@ export default function OpenMicsDetailedList({
 
   return (
     <div className="flex flex-col gap-3">
-      {(showSponsor || showMicOfDay) && (() => {
+      {/* Keep the list still while the featured mic or sponsor request resolves.
+          Long content remains scrollable rather than expanding the reserved spot. */}
+      {(showSponsor || showMicOfDay) && <div data-testid="featured-mic-slot" className="h-[160px] md:h-[144px] shrink-0 overflow-y-auto">{(() => {
         const sponsor = showSponsor ? (
           <SponsorCard placement="mic_list" className="border-white/10 bg-white/10 text-white shadow-[0_30px_100px_rgba(2,10,30,0.44),0_10px_32px_rgba(2,10,30,0.28)] backdrop-blur-2xl" />
         ) : null;
@@ -575,7 +577,7 @@ export default function OpenMicsDetailedList({
             }}
           />
         ) : sponsor;
-      })()}
+      })()}</div>}
       {validMics.slice(0, visibleCount).map((mic) => (
         <OpenMicDetailedCard
           key={mic.id}
