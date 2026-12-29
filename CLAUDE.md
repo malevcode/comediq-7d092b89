@@ -26,3 +26,7 @@
   `active = false`) and **leave them there**.
 - Migrations are add-only too: no dropped columns, no renames, no edits to an
   existing function or policy. Add a new version beside the old one.
+
+## UI work
+
+- Read `docs/ui-guidelines.md` before changing anything people see.

@@ -1,6 +1,6 @@
 // Numbers shown on /list-your-show. Edit here and the page updates.
 export const LIST_YOUR_SHOW_STATS = [
-  { value: "2,000+", label: "weekly visitors on Comediq.com" },
+  { value: "15,000+", label: "monthly visitors on Comediq.com" },
   { value: "400+", label: "NYC open mics and shows tracked" },
   { value: "$0", label: "to list through 2026. Keep 100% of your ticket sales on your platform." },
 ] as const;

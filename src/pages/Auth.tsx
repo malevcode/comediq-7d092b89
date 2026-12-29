@@ -813,7 +813,7 @@ const Auth = () => {
             </button>
           </p>
 
-          <p className="mt-2 text-center text-xs text-white/50 dark:text-white/35">
+          <p className="mt-2 text-center text-xs text-white/70 dark:text-white/70">
             <button
               type="button"
               onClick={() => navigate(`/auth?next=${encodeURIComponent(postAuthPath)}&plans=true`)}
@@ -1104,8 +1104,8 @@ const Auth = () => {
           <div className="relative z-10" />
           <div className="relative z-10 grid grid-cols-2 gap-4 pt-4 border-t border-white/25">
             <div>
-              <p className="text-[32px] text-white" style={AUTH_HEADING}>2,000+</p>
-              <p className="text-sm text-white/80">comedians per week</p>
+              <p className="text-[32px] text-white" style={AUTH_HEADING}>15,000+</p>
+              <p className="text-sm text-white/80">visitors a month</p>
             </div>
             <div>
               <p className="text-[32px] text-white" style={AUTH_HEADING}>300+</p>
