@@ -34,6 +34,12 @@ export interface PinnedShow {
   kicker: string;
   /** Date and times, already worded the way people should read them. */
   when: string;
+  /** Top line of the card, same shape as a mic card: "THU · Dec 31 · 7:00 PM". */
+  whenShort: string;
+  /** Price on the card's top right, with cents. Leave out when unknown. */
+  priceShort?: string;
+  /** YYYY-MM-DD and start time, for the Calendar button. One-off shows only. */
+  calendar?: { date: string; time: string };
   venueName: string;
   address?: string;
   /** Tapping the venue opens this map link. */
@@ -69,6 +75,9 @@ export const PINNED_SHOWS: PinnedShow[] = [
     title: "Neuburger, Malev, & Friends Comedy Show",
     kicker: "New Year's Eve",
     when: "Thu, Dec 31 · Doors 6:30 PM · Show 7:00 to 8:30 PM",
+    whenShort: "THU · Dec 31 · 7:00 PM",
+    priceShort: "$40.00",
+    calendar: { date: "2026-12-31", time: "7:00 PM" },
     venueName: "The Grisly Pear Midtown",
     address: "243 W 54th St",
     mapUrl: "https://maps.google.com/?q=Grisly+Pear+Midtown+243+W+54th+St+New+York",
@@ -95,11 +104,12 @@ export const PINNED_SHOWS: PinnedShow[] = [
     title: "Malev & Friends Comedy Show",
     kicker: "Every Saturday",
     when: "Doors 8:30 PM · Show 9:00 PM",
+    whenShort: "SAT · Every week · 9:00 PM",
     venueName: "The Mush Hut",
     address: "223 W 16th St",
     mapUrl: "https://maps.google.com/?q=The+Mush+Hut+223+W+16th+St+New+York",
     details: ["Six comics, one tight hour, cheap drinks"],
-    primary: { label: "Tickets on Eventbrite", href: "https://malevandfriends.eventbrite.com", external: true },
+    primary: { label: "Get tickets", href: "https://malevandfriends.eventbrite.com", external: true },
     secondary: { label: "Reserve free on Comediq", href: "/MalevAndFriends" },
     sameAs: { weekday: 6, venues: ["Mush Hut"] },
   },

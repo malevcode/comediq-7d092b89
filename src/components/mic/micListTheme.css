@@ -908,3 +908,20 @@
 .mq .mq-expand .mq-ig-link:hover .mq-ig-text { text-decoration: underline; }
 .mq .mq-ig-copy { flex: 0 0 auto; min-width: 60px; }
 .mq .mq-expand { margin-top: 10px; }
+
+/* ---------- Show cards (ShowRowTight), 2026-12-29: same card as a mic. */
+.mq .mq-show-row { display: block; }
+.mq .mq-show-poster {
+  display: block; max-width: none; width: calc(100% + 26px); margin: -12px -12px 10px -14px;
+  max-height: 260px; object-fit: cover; object-position: top;
+  border-radius: 16px 16px 0 0;
+}
+@media (min-width: 1024px) { .mq .mq-show-poster { width: calc(100% + 36px); margin: -14px -18px 12px; max-height: 320px; } }
+.mq .mq-name-btn { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.mq .mq-show-tier { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--mq-line); padding-top: 6px; }
+.mq .mq-month { margin: 8px 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.02em; color: var(--mq-ink); }
+/* An empty icon slot keeps its 40px, so Register sits at the same width on every card. */
+.mq .mq-ic2-blank { display: inline-flex; flex: 0 0 auto; width: 40px; height: 40px; visibility: hidden; }
+/* A solid base colour under the sky. The sky still paints on top (it sits at
+   z-index -1 inside this isolated box), and text checks see a real colour. */
+.mq.mq-surface { background-color: var(--mq-bg); }
