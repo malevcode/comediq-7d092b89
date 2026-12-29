@@ -10,6 +10,8 @@
  * detail is worth the space.
  */
 
+import { formatCostText } from './micRowFormat';
+
 /** "5:00 PM" -> "5 PM", and uppercases the meridiem. */
 export function formatTimeCompact(time: string): string {
   if (!time) return '';
@@ -38,8 +40,12 @@ export function formatStageTime(stageTime: string): string {
   return formatted;
 }
 
+/**
+ * The full cost line, with cents on every dollar amount ("$5 + 1 drink" ->
+ * "$5.00 + 1 drink"). Empty reads "Cost not listed". Rule lives in micRowFormat.
+ */
 export function formatCost(cost?: string | null): string {
-  return cost?.trim() || 'Not specified';
+  return formatCostText(cost);
 }
 
 /**

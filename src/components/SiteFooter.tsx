@@ -22,7 +22,8 @@ const SiteFooter = () => {
   const scrollTopButton = (
     <button
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className={`fixed bottom-32 right-11 z-50 rounded-full bg-orange-500 p-2 text-white shadow-lg transition duration-300 hover:bg-orange-600 ${
+      // Palette only (2026-12-29): royal glass with a cream arrow, no orange.
+      className={`fixed bottom-32 right-11 z-50 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/50 bg-[#1E4894]/90 text-[#F4EDE1] shadow-[0_8px_20px_rgba(30,72,148,0.28)] backdrop-blur-md transition duration-300 hover:bg-[#173A7A] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#8FC2F5] ${
         showScrollTop ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-full opacity-0'
       } keyboard-fixed-hide`}
       aria-label="Scroll to top"
