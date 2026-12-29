@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowRight, Hand } from "lucide-react";
+import { ArrowDown, ArrowRight, CalendarClock, Hand, NotebookPen, Ticket } from "lucide-react";
 import SEO from "@/components/SEO";
 import NewLayout from "@/components/new/NewLayout";
 import RibbonHero from "@/components/new/RibbonHero";
@@ -9,9 +9,16 @@ import KindWords from "@/components/new/KindWords";
 import Starburst from "@/components/new/Starburst";
 import TonightChooser from "@/components/new/TonightChooser";
 import Blend, { C } from "@/components/new/Blend";
+import StageScene from "@/components/new/StageScene";
+import GridRipple from "@/components/new/GridRipple";
+import Counter from "@/components/new/Counter";
+import VenueTicker from "@/components/new/VenueTicker";
+import MicProgress from "@/components/new/MicProgress";
+import FaqList from "@/components/new/FaqList";
+import { MicGlyph, SectionLabel } from "@/components/new/MicGlyph";
+import { costText, leadPrice, money } from "@/components/new/money";
 import {
   cleanName,
-  costLabel,
   isTonight,
   micColour,
   nyNow,
@@ -28,11 +35,21 @@ const pad = (top: number, bottom: number) =>
 
 const Hero = () => (
   <section className="nq-hero nq-paper" aria-labelledby="nq-hero-title">
-    <h1 id="nq-hero-title" className="nq-sr">
-      Comediq: find a comedy open mic or show tonight
-    </h1>
-    {/* 2026-12-29: the question comes first, with Perform and Laugh as the two main actions. */}
-    <TonightChooser />
+    <div className="nq-hero-grid">
+      <div className="nq-hero-copy">
+        <SectionLabel>Open mics and comedy shows</SectionLabel>
+        <h1 id="nq-hero-title" className="nq-sr">
+          Comediq: find a comedy open mic or show tonight
+        </h1>
+        {/* 2026-12-29: the question comes first, with Perform and Laugh as the two main actions. */}
+        <TonightChooser />
+        <p className="nq-bl" style={{ maxWidth: 560 }}>
+          NYC, the Hudson Valley, LA and Austin. Built by a working comic, checked by the hosts and comics who use it.
+        </p>
+      </div>
+      {/* Fluence's hero visual, swapped for an original comedy-club stage. */}
+      <StageScene />
+    </div>
     <div className="nq-ribbon-wrap">
       <RibbonHero />
       <Starburst className="nq-burst-badge" fill="#8FC2F5" ink="#0C1D3D" size="clamp(0.85rem, 1.2vw, 1.05rem)">
@@ -41,18 +58,9 @@ const Hero = () => (
       </Starburst>
     </div>
     <div className="nq-hero-foot">
-      <div style={{ display: "grid", gap: 20, maxWidth: 620 }}>
-        <p className="nq-bl">
-          Open mics and comedy shows in NYC, the Hudson Valley, LA and Austin. Built by a working comic, checked by the hosts and comics who use it.
-        </p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center" }}>
-          {/* The "Find a mic tonight" button moved up: Perform in the chooser
-              is the main action now, one main button per screen. */}
-          <a href="#tonight" className="nq-link">
-            See tonight's picks
-          </a>
-        </div>
-      </div>
+      <a href="#tonight" className="nq-link">
+        See tonight's picks
+      </a>
       <p className="nq-label nq-muted" style={{ display: "flex", gap: 8, alignItems: "center" }}>
         <Hand size={16} aria-hidden="true" /> Drag to pull the ribbon
       </p>
@@ -63,6 +71,117 @@ const Hero = () => (
   </section>
 );
 
+/* "The problem", Fluence style: three true things that make finding stage time hard. */
+const PROBLEMS = [
+  {
+    icon: CalendarClock,
+    title: "Which mic is on tonight?",
+    body: "Rooms change nights, skip weeks and move start times. Comediq keeps one list by day, checked by the hosts and comics who use it.",
+  },
+  {
+    icon: Ticket,
+    title: "What does it cost to get up?",
+    body: "Cover, drink minimums and sign-up rules are scattered across posts. Each mic here shows the price, the set length and how to sign up.",
+  },
+  {
+    icon: NotebookPen,
+    title: "Where did that set go?",
+    body: "Sets blur together after a few nights out. The set tracker keeps a log of where you went up and what you did.",
+  },
+];
+
+const Problems = () => (
+  <section className="nq-paper" aria-labelledby="nq-problem" style={{ padding: pad(40, 140) }}>
+    <div className="nq-wrap" style={{ padding: 0, display: "grid", gap: "clamp(32px, 4vw, 48px)" }}>
+      <div style={{ display: "grid", gap: 14 }}>
+        <SectionLabel>The problem</SectionLabel>
+        <h2 id="nq-problem" className="nq-dl" data-reveal="head">Getting up should be the hard part.</h2>
+      </div>
+      <div className="nq-problems" data-stagger>
+        {PROBLEMS.map(({ icon: Icon, title, body }) => (
+          <article key={title} className="nq-problem nq-glass" data-reveal="card">
+            <span className="nq-problem-icon">
+              <Icon size={22} aria-hidden="true" />
+            </span>
+            <h3 className="nq-ts">{title}</h3>
+            <p className="nq-b nq-muted">{body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+const HOW = [
+  { title: "Pick", body: "Choose a night, a neighborhood or a price. Free and beginner friendly rooms are a tap away." },
+  { title: "Check", body: "See the cost, the set length and how the room takes names before you leave home." },
+  { title: "Get up", body: "Show up, get on the list, do your time. Then log the set and pick the next one." },
+];
+
+const HowItWorks = () => (
+  <section className="nq-paper nq-how" aria-labelledby="nq-how" style={{ padding: pad(80, 120) }}>
+    <GridRipple />
+    <div className="nq-wrap" style={{ padding: 0, display: "grid", gap: "clamp(32px, 4vw, 48px)", position: "relative" }}>
+      <div className="nq-head">
+        <div style={{ display: "grid", gap: 14 }}>
+          <SectionLabel>How it works</SectionLabel>
+          <h2 id="nq-how" className="nq-dl" data-reveal="head">Tonight's set in three steps.</h2>
+        </div>
+        <Link to="/perform" className="nq-btn" style={{ justifySelf: "start" }}>
+          Find a mic tonight <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+      </div>
+      <MicProgress steps={HOW.map((h) => h.title)} />
+      <ol className="nq-how-steps" data-stagger>
+        {HOW.map((h, i) => (
+          <li key={h.title} className="nq-glass" data-reveal="card">
+            <span className="nq-step-mark">
+              <MicGlyph size={18} /> <span className="nq-num">Step {i + 1}</span>
+            </span>
+            <h3 className="nq-dm">{h.title}</h3>
+            <p className="nq-b nq-muted">{h.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+);
+
+const Numbers = () => {
+  const { mics, stats, isLoading } = useNewSiteMics();
+  return (
+    <section className="nq-paper" aria-labelledby="nq-numbers-home" style={{ padding: pad(60, 100) }}>
+      <div className="nq-wrap" style={{ padding: 0, display: "grid", gap: "clamp(28px, 4vw, 44px)" }}>
+        <div style={{ display: "grid", gap: 14 }}>
+          <SectionLabel>By the numbers</SectionLabel>
+          <h2 id="nq-numbers-home" className="nq-dl" data-reveal="head">Counted, not guessed.</h2>
+        </div>
+        <dl className="nq-counters" data-stagger>
+          <div className="nq-glass-blue" data-reveal="card">
+            <dt className="nq-b">visitors a month</dt>
+            <dd><Counter value={15000} suffix="+" className="nq-counter" /></dd>
+          </div>
+          <div className="nq-glass" data-reveal="card">
+            <dt className="nq-b nq-muted">mics on the list right now</dt>
+            <dd>{isLoading ? <span className="nq-counter nq-num">…</span> : <Counter value={stats.mics} className="nq-counter" />}</dd>
+          </div>
+          <div className="nq-glass" data-reveal="card">
+            <dt className="nq-b nq-muted">different rooms</dt>
+            <dd>{isLoading ? <span className="nq-counter nq-num">…</span> : <Counter value={stats.venues} className="nq-counter" />}</dd>
+          </div>
+          <div className="nq-glass" data-reveal="card">
+            <dt className="nq-b nq-muted">scenes: NYC, Hudson Valley, LA, Austin</dt>
+            <dd><Counter value={4} className="nq-counter" /></dd>
+          </div>
+        </dl>
+      </div>
+      <div style={{ marginTop: "clamp(36px, 5vw, 56px)" }}>
+        <VenueTicker mics={mics} />
+      </div>
+    </section>
+  );
+};
+
 const Tonight = () => {
   const { mics, isLoading } = useNewSiteMics();
   const picks = pickTonight(mics, 4);
@@ -71,41 +190,65 @@ const Tonight = () => {
     <section id="tonight" className="nq-paper" aria-labelledby="nq-tonight" style={{ padding: pad(40, 180) }}>
       <div className="nq-wrap" style={{ padding: 0, display: "grid", gap: "clamp(40px, 5vw, 64px)" }}>
         <div className="nq-head">
-          <h2 id="nq-tonight" className="nq-dxl" data-reveal="head">Tonight.</h2>
+          <div style={{ display: "grid", gap: 14 }}>
+            <SectionLabel>Tonight in New York</SectionLabel>
+            <h2 id="nq-tonight" className="nq-dxl" data-reveal="head">Tonight.</h2>
+          </div>
           <div style={{ display: "grid", gap: 12, justifyItems: "start" }} data-reveal>
             <p className="nq-b">The next New York mics on the list, starting this {dayName}. Tap one for the room, the cost and how to sign up.</p>
-            <Link to="/new/work" className="nq-link nq-label">
-              All mics <ArrowRight size={16} aria-hidden="true" />
+            <Link to="/new/work" className="nq-btn nq-btn-2">
+              See all mics <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
         </div>
         <div className="nq-stack">
           {isLoading
-            ? [0, 1].map((i) => <div key={i} className="nq-skeleton" aria-hidden="true" />)
+            ? [0, 1].map((i) => (
+                <div key={i} className="nq-skeleton" aria-hidden="true">
+                  <MicGlyph size={40} className="nq-skeleton-mic" />
+                </div>
+              ))
             : picks.map((mic, i) => {
                 const colour = micColour(mic);
                 const tonight = isTonight(mic);
+                const lead = leadPrice(mic);
+                const accent = colour.bg === "#FFFFFF" || colour.bg === "#8FC2F5" ? "#8FC2F5" : "#1E4894";
+                const stage = stageLabel(mic);
                 return (
                   <Link
                     key={mic.uniqueIdentifier}
                     to={`/new/work/${mic.slug}`}
-                    className="nq-stack-card"
+                    className="nq-stack-card nq-glass"
                     data-vt="mic"
-                    style={{ background: colour.bg, color: colour.ink, top: `calc(96px + ${i * 22}px)` }}
+                    style={{ top: `calc(96px + ${i * 22}px)`, "--nq-accent": accent } as React.CSSProperties}
                   >
-                    <div className="nq-row">
-                      <p className="nq-label nq-num">
-                        {tonight ? "Tonight" : mic.day} at {shortTime(mic.startTime)}
-                      </p>
-                      <p className="nq-ts nq-num">0{i + 1}</p>
+                    {/* Key numbers first: when it starts and what it costs. */}
+                    <div className="nq-keyrow">
+                      <div style={{ display: "grid", gap: 4 }}>
+                        <p className="nq-keyday">{tonight ? "Tonight" : mic.day}</p>
+                        <p className="nq-keytime">{shortTime(mic.startTime)}</p>
+                      </div>
+                      <div className="nq-keyprice">
+                        {lead ? (
+                          <>
+                            <b>{lead.price}</b>
+                            {lead.rest ? <span>{money(lead.rest)}</span> : <span>to get up</span>}
+                          </>
+                        ) : (
+                          <span>{costText(mic)}</span>
+                        )}
+                      </div>
                     </div>
                     <h3 className="nq-dl" data-vt-title>{cleanName(mic.openMic)}</h3>
                     <div className="nq-stack-foot">
                       <p className="nq-b" style={{ maxWidth: 560 }}>
-                        {whereLabel(mic)}. {costLabel(mic) === "Not listed" ? "Cost not listed" : costLabel(mic)}
-                        {stageLabel(mic) ? `, ${stageLabel(mic)} sets` : ""}.
+                        {whereLabel(mic)}
+                        {stage ? ` · ${stage} sets` : ""}
+                        <span className="nq-muted">{` · ${mic.borough || sceneOf(mic)}`}</span>
                       </p>
-                      <p className="nq-small">{mic.borough || sceneOf(mic)}</p>
+                      <span className="nq-cardcta">
+                        See the mic <ArrowRight size={16} aria-hidden="true" />
+                      </span>
                     </div>
                   </Link>
                 );
@@ -136,11 +279,17 @@ const NewHome = () => {
           </Link>
         </div>
       </Manifesto>
+      <Problems />
       <Tonight />
+      <HowItWorks />
+      <Numbers />
       <section className="nq-paper" aria-labelledby="nq-ways" style={{ padding: pad(60, 180) }}>
         <div className="nq-wrap" style={{ padding: 0, display: "grid", gap: "clamp(36px, 4.4vw, 56px)" }}>
           <div className="nq-head">
-            <h2 id="nq-ways" className="nq-dxl" data-reveal="head">Four ways in.</h2>
+            <div style={{ display: "grid", gap: 14 }}>
+              <SectionLabel>What Comediq does</SectionLabel>
+              <h2 id="nq-ways" className="nq-dxl" data-reveal="head">Four ways in.</h2>
+            </div>
             <p className="nq-b" data-reveal>Get up, go watch, run a room, or let us hand you the tickets. Same list, same people, one place.</p>
           </div>
           <WaysIn />
@@ -150,12 +299,28 @@ const NewHome = () => {
       <section className="nq-paper-2" aria-labelledby="nq-kind" style={{ padding: pad(80, 120) }}>
         <div className="nq-wrap nq-deck-grid" style={{ padding: 0 }}>
           <div style={{ display: "grid", gap: 20 }}>
+            <SectionLabel>Mic of the Month</SectionLabel>
             <h2 id="nq-kind" className="nq-dl" data-reveal="head">Votes, counted loudly.</h2>
             <p className="nq-bl" data-reveal>
               Every month the comics pick their favorite mic, and the winner gets the front page. Flick a card off the pile to see the next.
             </p>
           </div>
           <KindWords mics={mics} />
+        </div>
+      </section>
+      <Blend from={C.paper2} to={C.paper} />
+      <section className="nq-paper" aria-labelledby="nq-faq-home" style={{ padding: pad(40, 140) }}>
+        <div className="nq-wrap nq-head" style={{ padding: 0, alignItems: "end" }}>
+          <div style={{ display: "grid", gap: 14 }}>
+            <SectionLabel>Questions</SectionLabel>
+            <h2 id="nq-faq-home" className="nq-dl" data-reveal="head">Asked at the bar, answered here.</h2>
+          </div>
+          <Link to="/new/services" className="nq-btn nq-btn-2" style={{ justifySelf: "start" }}>
+            All questions and prices <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="nq-wrap" style={{ padding: 0, marginTop: 32 }}>
+          <FaqList limit={4} />
         </div>
       </section>
     </NewLayout>

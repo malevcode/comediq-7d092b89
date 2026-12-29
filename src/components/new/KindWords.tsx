@@ -18,11 +18,11 @@ const KindWords = ({ mics }: { mics: OpenMic[] }) => {
   const vote = votingHref();
   const VoteLink = ({ children }: { children: React.ReactNode }) =>
     isExternalVotingLink() ? (
-      <a href={vote} target="_blank" rel="noopener noreferrer" className="nq-btn nq-btn-light">
+      <a href={vote} target="_blank" rel="noopener noreferrer" className="nq-btn">
         {children}
       </a>
     ) : (
-      <Link to={vote} className="nq-btn nq-btn-light">
+      <Link to={vote} className="nq-btn">
         {children}
       </Link>
     );

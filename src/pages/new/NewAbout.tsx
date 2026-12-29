@@ -9,6 +9,8 @@ import Blend, { C } from "@/components/new/Blend";
 import { useFinePointer } from "@/components/new/motion";
 import { INSTAGRAM_MALEV, useNewSiteMics } from "@/components/new/micData";
 import { MIC_OF_THE_MONTH_WINNER } from "@/config/micOfTheMonth";
+import { SectionLabel } from "@/components/new/MicGlyph";
+import Counter from "@/components/new/Counter";
 
 const PHOTOS = [
   { src: "/landing/proof-2.jpg", alt: "A comedian mid-set in front of neon letters" },
@@ -49,7 +51,7 @@ const PhotoDeck = () => {
         </figure>
       ))}
       {!fine ? (
-        <button type="button" className="nq-btn nq-btn-ghost nq-photo-spread" aria-pressed={spread} onClick={() => setSpread((s) => !s)}>
+        <button type="button" className="nq-btn nq-btn-2 nq-photo-spread" aria-pressed={spread} onClick={() => setSpread((s) => !s)}>
           {spread ? "Stack them" : "Spread them out"}
         </button>
       ) : (
@@ -69,7 +71,6 @@ const VALUES = [
 
 const NewAbout = () => {
   const { stats, isLoading } = useNewSiteMics();
-  const count = (n: number) => (isLoading ? "…" : n.toLocaleString("en-US"));
   return (
     <NewLayout>
       <SEO
@@ -79,6 +80,7 @@ const NewAbout = () => {
       />
       <section className="nq-paper" style={{ padding: "clamp(120px, 12.5vw, 160px) var(--nq-pad-x) clamp(32px, 4.7vw, 60px)" }}>
         <div className="nq-wrap" style={{ padding: 0, display: "grid", gap: 28 }}>
+          <SectionLabel>About Comediq</SectionLabel>
           <h1 className="nq-dxl" style={{ maxWidth: 1100 }}>Built by a comic who is out every night.</h1>
           <p className="nq-bl" style={{ maxWidth: 700 }} data-reveal>
             Comediq started in June 2024 as a Google Sheet of where to get up in New York. Adam Malev, a working NYC comedian, kept it. It grew into the place comics find mics and audiences find shows, with 15,000+ visitors a month.
@@ -109,9 +111,12 @@ const NewAbout = () => {
 
       <section className="nq-paper" aria-labelledby="nq-numbers" style={{ padding: "clamp(24px, 3vw, 40px) var(--nq-pad-x) clamp(72px, 9.4vw, 120px)" }}>
         <div className="nq-wrap" style={{ padding: 0, display: "grid", gap: 40 }}>
-          <h2 id="nq-numbers" className="nq-dl" data-reveal="head">Comediq, by numbers.</h2>
+          <div style={{ display: "grid", gap: 14 }}>
+            <SectionLabel>By the numbers</SectionLabel>
+            <h2 id="nq-numbers" className="nq-dl" data-reveal="head">Comediq, by numbers.</h2>
+          </div>
           <div className="nq-bento" data-stagger>
-            <div data-reveal="card" className="nq-span2 nq-rows2" style={{ background: "var(--nq-blue)", color: "#fff" }}>
+            <div data-reveal="card" className="nq-span2 nq-rows2 nq-glass-blue">
               <p className="nq-ts">the year it started, as a Google Sheet</p>
               <p className="nq-dxl nq-display nq-num">2024</p>
               <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
@@ -119,28 +124,28 @@ const NewAbout = () => {
                 <li className="nq-small">Now · four scenes, 15,000+ visitors a month</li>
               </ul>
             </div>
-            <div data-reveal="card" className="nq-span2">
-              <p className="nq-dxl nq-display nq-num">15,000+</p>
+            <div data-reveal="card" className="nq-span2 nq-glass">
+              <p className="nq-dxl nq-display nq-num" style={{ color: "var(--nq-blue)" }}><Counter value={15000} suffix="+" /></p>
               <p className="nq-b">visitors a month</p>
             </div>
-            <div data-reveal="card">
-              <p className="nq-dl nq-display nq-num">{count(stats.mics)}</p>
+            <div data-reveal="card" className="nq-glass">
+              <p className="nq-dl nq-display nq-num">{isLoading ? "…" : <Counter value={stats.mics} />}</p>
               <p className="nq-b">mics on the list right now</p>
             </div>
-            <div data-reveal="card">
-              <p className="nq-dl nq-display nq-num">{count(stats.venues)}</p>
+            <div data-reveal="card" className="nq-glass">
+              <p className="nq-dl nq-display nq-num">{isLoading ? "…" : <Counter value={stats.venues} />}</p>
               <p className="nq-b">different rooms</p>
             </div>
-            <div data-reveal="card" style={{ background: "var(--nq-sky)" }}>
+            <div data-reveal="card" className="nq-glass-sky">
               <p className="nq-dl nq-display">4 to 5</p>
               <p className="nq-b">nights a week the founder is on stage</p>
             </div>
-            <div data-reveal="card" className="nq-span2" style={{ background: "var(--nq-paper-2)" }}>
+            <div data-reveal="card" className="nq-span2 nq-glass">
               <p className="nq-dl nq-display">NYC, Hudson Valley, LA, Austin</p>
               <p className="nq-b">the scenes Comediq covers</p>
             </div>
             {MIC_OF_THE_MONTH_WINNER ? (
-              <div data-reveal="card">
+              <div data-reveal="card" className="nq-glass">
                 <p className="nq-dl nq-display nq-num">{MIC_OF_THE_MONTH_WINNER.votes}</p>
                 <p className="nq-b">votes for {MIC_OF_THE_MONTH_WINNER.month}'s Mic of the Month</p>
               </div>
@@ -153,7 +158,10 @@ const NewAbout = () => {
       <section className="nq-inkbg nq-on-dark" aria-labelledby="nq-values" style={{ padding: "clamp(32px, 4vw, 56px) var(--nq-pad-x) clamp(40px, 5vw, 64px)" }}>
         <div className="nq-wrap" style={{ padding: 0, display: "grid", gap: 32 }}>
           <div className="nq-head">
-            <h2 id="nq-values" className="nq-dl" data-reveal="head">What we believe.</h2>
+            <div style={{ display: "grid", gap: 14 }}>
+              <SectionLabel tone="dark">Values</SectionLabel>
+              <h2 id="nq-values" className="nq-dl" data-reveal="head">What we believe.</h2>
+            </div>
             <p className="nq-bl" style={{ color: "rgba(255,255,255,0.86)" }}>Go on, drag them around.</p>
           </div>
           <StickerBoard stickers={VALUES} />
@@ -164,7 +172,10 @@ const NewAbout = () => {
       <section id="founder" className="nq-paper" aria-labelledby="nq-founder" style={{ padding: "clamp(32px, 4vw, 56px) var(--nq-pad-x) clamp(72px, 9.4vw, 120px)" }}>
         <div className="nq-wrap" style={{ padding: 0, display: "grid", gap: 40 }}>
           <div className="nq-head">
-            <h2 id="nq-founder" className="nq-dl" data-reveal="head">The founder.</h2>
+            <div style={{ display: "grid", gap: 14 }}>
+              <SectionLabel>Who builds it</SectionLabel>
+              <h2 id="nq-founder" className="nq-dl" data-reveal="head">The founder.</h2>
+            </div>
             <p className="nq-bl">One comic builds Comediq. The hosts and comics who send fixes keep it honest.</p>
           </div>
           <div className="nq-founder" data-reveal="card">
