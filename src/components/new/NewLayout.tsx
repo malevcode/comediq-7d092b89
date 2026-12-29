@@ -6,6 +6,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowUp, Menu, X } from "lucide-react";
 import { CONTACT_EMAIL, INSTAGRAM_APP, INSTAGRAM_MALEV } from "./micData";
 import { Spark } from "./Starburst";
+import NewSky from "./NewSky";
+import { MicGlyph } from "./MicGlyph";
 import { useFinePointer, useReducedMotion } from "./motion";
 import "./newSite.css";
 
@@ -66,7 +68,7 @@ const Nav = () => {
                 ))}
               </nav>
               <div style={{ marginTop: "auto", paddingTop: 32, display: "grid", gap: 12 }}>
-                <Link to="/open-mics" className="nq-btn nq-btn-light" onClick={() => setOpen(false)}>
+                <Link to="/open-mics" className="nq-btn" onClick={() => setOpen(false)}>
                   Find a mic tonight
                 </Link>
                 <a className="nq-link" href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#fff" }}>
@@ -168,8 +170,10 @@ const Footer = () => {
       <div className="nq-trail" ref={layerRef} aria-hidden="true" />
       <div className="nq-footer-inner nq-footer-rise">
         <div className="nq-footer-top">
-          <div style={{ display: "grid", gap: 10 }}>
-            <p className="nq-small" style={{ color: "rgba(255,255,255,0.8)" }}>Got a mic we are missing?</p>
+          <div style={{ display: "grid", gap: 14 }}>
+            <span className="nq-footer-mic"><MicGlyph size={22} /></span>
+            <h2 className="nq-dl" style={{ maxWidth: 760 }}>Your next five minutes start tonight.</h2>
+            <p className="nq-small" style={{ color: "rgba(255,255,255,0.8)", marginTop: 8 }}>Got a mic we are missing?</p>
             <a href={`mailto:${CONTACT_EMAIL}`} className="nq-dm nq-display" style={{ overflowWrap: "anywhere" }}>
               {CONTACT_EMAIL}
             </a>
@@ -363,7 +367,7 @@ function usePageTransitions(reduce: boolean) {
         if (!url.hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
         // Wait for the lazy page to mount before the new snapshot is taken.
         const started = performance.now();
-        while (!document.querySelector(`.nq[data-path="${CSS.escape(url.pathname)}"] .nq-main > *`) && performance.now() - started < 600) {
+        while (!document.querySelector(`.nq[data-path="${CSS.escape(url.pathname)}"] .nq-main > :not(.nq-sky)`) && performance.now() - started < 600) {
           // setTimeout, not requestAnimationFrame: rendering is paused while
           // this callback runs, so a frame callback would never come.
           await new Promise((r) => window.setTimeout(r, 16));
@@ -425,6 +429,7 @@ const NewLayout = ({ children }: { children: ReactNode }) => {
     <a href="#nq-main" className="nq-skip">Skip to content</a>
     <Nav />
     <main id="nq-main" className="nq-main" tabIndex={-1} style={{ outline: "none" }}>
+      <NewSky />
       {children}
     </main>
     <Footer />

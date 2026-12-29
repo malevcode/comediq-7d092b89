@@ -33,7 +33,7 @@ export const WAYS = [
   {
     n: "04",
     title: "LaughPass",
-    body: "A monthly pass to pro NYC comedy shows. Tickets you can roll over or give to a friend, from $10 a month.",
+    body: "A monthly pass to pro NYC comedy shows. Tickets you can roll over or give to a friend, from $10.00 a month.",
     tags: ["Pro shows", "Roll over", "Share with friends"],
     links: [{ to: "/showtn", label: "See LaughPass" }],
   },
@@ -76,9 +76,9 @@ const WaysIn = () => {
                         </span>
                       ))}
                     </div>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0 24px" }}>
-                      {way.links.map((link) => (
-                        <Link key={link.to} to={link.to} className="nq-link">
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "12px 24px", alignItems: "center" }}>
+                      {way.links.map((link, j) => (
+                        <Link key={link.to} to={link.to} className={j === 0 ? "nq-btn nq-btn-2" : "nq-link"}>
                           {link.label} <ArrowRight size={18} aria-hidden="true" />
                         </Link>
                       ))}

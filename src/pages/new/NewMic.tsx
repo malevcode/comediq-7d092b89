@@ -6,6 +6,8 @@ import NewLayout from "@/components/new/NewLayout";
 import { NotFoundBody } from "@/pages/new/NewNotFound";
 import Blend, { C } from "@/components/new/Blend";
 import { MIC_OF_THE_MONTH_WINNER } from "@/config/micOfTheMonth";
+import { leadPrice, money } from "@/components/new/money";
+import { SectionLabel } from "@/components/new/MicGlyph";
 import {
   DAYS,
   byStart,
@@ -84,7 +86,7 @@ const NewMic = () => {
   const stats = [
     { v: shortTime(mic.startTime), label: "start time" },
     { v: stage || "Ask", label: "on stage" },
-    { v: costLabel(mic) === "Not listed" ? "Ask" : costLabel(mic), label: "to get up" },
+    { v: costLabel(mic) === "Not listed" ? "Ask" : money(costLabel(mic)), label: "to get up" },
   ];
 
   return (
@@ -102,9 +104,16 @@ const NewMic = () => {
           <Link to="/new/work" className="nq-link nq-label" style={{ justifySelf: "start" }}>
             <ArrowLeft size={16} aria-hidden="true" /> All mics
           </Link>
+          <SectionLabel tone={colour.ink === "#FFFFFF" ? "dark" : "light"}>{sceneOf(mic)} open mic</SectionLabel>
           {isWinner ? <p className="nq-label">{MIC_OF_THE_MONTH_WINNER?.month} Mic of the Month, {MIC_OF_THE_MONTH_WINNER?.votes} votes</p> : null}
           <h1 className="nq-dxl" style={{ overflowWrap: "anywhere", viewTransitionName: "nq-mic-title" } as React.CSSProperties}>{name}</h1>
-          <p className="nq-dm nq-display" style={{ maxWidth: 980 }}>
+          {/* Key numbers first: when it starts and what it costs. */}
+          <div className="nq-mic-keys">
+            <p><span className="nq-small">Starts</span><b className="nq-num">{shortTime(mic.startTime)}</b></p>
+            <p><span className="nq-small">To get up</span><b className="nq-num">{leadPrice(mic)?.price ?? (costLabel(mic) === "Not listed" ? "Ask" : money(costLabel(mic)))}</b></p>
+            {stage ? <p><span className="nq-small">On stage</span><b className="nq-num">{stage}</b></p> : null}
+          </div>
+          <p className="nq-ts" style={{ maxWidth: 980 }}>
             {FREQUENCY[mic.frequency] ?? "Every week"} on {mic.day} at {shortTime(mic.startTime)}, {whereLabel(mic)}.
           </p>
           <dl className="nq-meta-grid" style={{ margin: 0 }} data-reveal="fade">
@@ -161,10 +170,10 @@ const NewMic = () => {
             ))}
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center" }}>
-            <Link to={`/mic/${mic.slug}`} className={colour.ink === "#FFFFFF" ? "nq-btn nq-btn-light" : "nq-btn"}>
+            <Link to={`/mic/${mic.slug}`} className="nq-btn">
               Full mic page and sign-up
             </Link>
-            <Link to="/new/contact" className="nq-link">
+            <Link to="/new/contact" className="nq-btn nq-btn-2">
               Report a change
             </Link>
           </div>

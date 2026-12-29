@@ -583,3 +583,510 @@
 /* The 15k+ sticker rides on the ribbon now, so it never covers the chooser. */
 .nq-ribbon-wrap { position: relative; flex: 1 1 auto; display: flex; flex-direction: column; }
 .nq-ribbon-wrap > .nq-burst.nq-burst-badge { top: clamp(4px, 1.5vw, 20px); }
+
+/* ======================================================================
+   Polish pass, 2026-12-29: sky, glass and one shared button system.
+   Same family as the mic list (src/components/mic/micListTheme.css):
+   a chill sky behind everything, frosted glass cards, blue glass for the
+   one main action, clear glass for everything else. Palette only:
+   #1E4894, #173A7A, #0C1D3D, #F4EDE1, #8FC2F5, white.
+   ====================================================================== */
+
+.nq {
+  /* See-through paper, so the sky tints through each cream section. */
+  --nq-wash: rgba(244, 237, 225, 0.58);
+  --nq-wash-2: rgba(234, 224, 205, 0.74);
+  --sky-top: #a9d2f7; --sky-mid: #d6eafc; --sky-low: #eef6fd; --sky-floor: #f7f1e6;
+  --cloud: rgba(255, 255, 255, 0.78); --cloud-blue: rgba(143, 194, 245, 0.45);
+
+  /* Glass surfaces (cards). Fills stay opaque enough for 4.5:1 text. */
+  --nq-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.93), rgba(255, 255, 255, 0.82));
+  --nq-glass-edge: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(143, 194, 245, 0.55) 55%, rgba(30, 72, 148, 0.28));
+  --nq-glass-shadow: 0 1px 2px rgba(12, 29, 61, 0.06), 0 12px 32px rgba(12, 29, 61, 0.10);
+  --nq-glass-blue: linear-gradient(135deg, rgba(30, 72, 148, 0.95), rgba(23, 58, 122, 0.92));
+  --nq-glass-blue-edge: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(143, 194, 245, 0.28) 55%, rgba(255, 255, 255, 0.08));
+  --nq-glass-sky: linear-gradient(135deg, rgba(196, 223, 250, 0.95), rgba(143, 194, 245, 0.9));
+
+  /* Buttons. */
+  --nq-p-fill: linear-gradient(135deg, rgba(30, 72, 148, 0.92), rgba(23, 58, 122, 0.88));
+  --nq-p-fill-hover: linear-gradient(135deg, rgba(30, 72, 148, 0.98), rgba(23, 58, 122, 0.96));
+  --nq-p-edge: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(143, 194, 245, 0.35));
+  --nq-p-ink: #F4EDE1;
+  --nq-p-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(30, 72, 148, 0.28);
+  --nq-s-fill: rgba(255, 255, 255, 0.55);
+  --nq-s-fill-hover: rgba(255, 255, 255, 0.82);
+  --nq-s-edge: rgba(30, 72, 148, 0.22);
+  --nq-s-ink: #0C1D3D;
+}
+/* Dark sections flip the system: cream glass main button, clear white glass second. */
+.nq-on-dark {
+  --nq-p-fill: linear-gradient(135deg, rgba(244, 237, 225, 0.94), rgba(244, 237, 225, 0.88));
+  --nq-p-fill-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(244, 237, 225, 0.96));
+  --nq-p-edge: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(143, 194, 245, 0.5));
+  --nq-p-ink: #0C1D3D;
+  --nq-p-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 20px rgba(4, 12, 28, 0.35);
+  --nq-s-fill: rgba(255, 255, 255, 0.10);
+  --nq-s-fill-hover: rgba(255, 255, 255, 0.20);
+  --nq-s-edge: rgba(255, 255, 255, 0.28);
+  --nq-s-ink: #FFFFFF;
+}
+/* A light card inside a dark section goes back to the light system. */
+.nq-on-light {
+  --nq-p-fill: linear-gradient(135deg, rgba(30, 72, 148, 0.92), rgba(23, 58, 122, 0.88));
+  --nq-p-fill-hover: linear-gradient(135deg, rgba(30, 72, 148, 0.98), rgba(23, 58, 122, 0.96));
+  --nq-p-edge: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(143, 194, 245, 0.35));
+  --nq-p-ink: #F4EDE1;
+  --nq-p-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(30, 72, 148, 0.28);
+  --nq-s-fill: rgba(255, 255, 255, 0.55);
+  --nq-s-fill-hover: rgba(255, 255, 255, 0.82);
+  --nq-s-edge: rgba(30, 72, 148, 0.22);
+  --nq-s-ink: #0C1D3D;
+}
+
+/* ---------- Sky (NewSky.tsx) */
+.nq-main { isolation: isolate; }
+.nq-sky {
+  position: sticky; top: 0; z-index: -1;
+  height: 100vh; margin-bottom: -100vh;
+  pointer-events: none; overflow: hidden;
+  --sky-x: 0; --sky-y: 0; --sky-s: 0;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 36%, var(--sky-low) 70%, var(--sky-floor) 100%);
+}
+.nq-sky-cloud {
+  position: absolute; border-radius: 50%; filter: blur(40px); will-change: transform;
+  background: radial-gradient(closest-side, var(--cloud), transparent);
+}
+.nq-sky-cloud-a { width: 60vmax; height: 26vmax; left: -12vmax; top: 4vh;
+  transform: translate3d(calc(var(--sky-x) * 40px), calc(var(--sky-y) * 24px + var(--sky-s) * -60px), 0); }
+.nq-sky-cloud-b { width: 48vmax; height: 22vmax; right: -14vmax; top: 30vh;
+  background: radial-gradient(closest-side, var(--cloud-blue), transparent);
+  transform: translate3d(calc(var(--sky-x) * -56px), calc(var(--sky-y) * -30px + var(--sky-s) * -120px), 0); }
+.nq-sky-cloud-c { width: 70vmax; height: 30vmax; left: 10vmax; bottom: -14vmax;
+  transform: translate3d(calc(var(--sky-x) * 28px), calc(var(--sky-y) * 16px + var(--sky-s) * -40px), 0); }
+@media (prefers-reduced-motion: no-preference) {
+  .nq-sky-cloud { animation: nq-drift 38s ease-in-out infinite alternate; }
+  .nq-sky-cloud-b { animation-duration: 46s; animation-delay: -12s; }
+  .nq-sky-cloud-c { animation-duration: 54s; animation-delay: -24s; }
+}
+@keyframes nq-drift { from { translate: -3vw 0; } to { translate: 3vw -1.5vh; } }
+
+/* Cream sections are washes over the sky; the first one on a page opens
+   straight onto the sky and fades into the wash, so there is no top seam. */
+.nq-paper { background: var(--nq-wash); }
+.nq-paper-2 { background: var(--nq-wash-2); }
+.nq-main > .nq-sky + section.nq-paper,
+.nq-main > .nq-sky + section.nq-hero {
+  background: linear-gradient(to bottom, rgba(244, 237, 225, 0) 0%, rgba(244, 237, 225, 0) 45%, var(--nq-wash) 100%);
+}
+/* Contact and other pages that open on the sky with a glass card. */
+.nq-main > .nq-sky + section.nq-skytop { background: linear-gradient(to bottom, rgba(244, 237, 225, 0) 0%, rgba(244, 237, 225, 0) 60%, var(--nq-wash-2) 100%); }
+.nq-main { background: var(--nq-paper); }
+
+/* ---------- Glass cards */
+.nq-glass {
+  background: var(--nq-glass) padding-box, var(--nq-glass-edge) border-box;
+  border: 1px solid transparent;
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: var(--nq-glass-shadow);
+  color: var(--nq-ink);
+}
+.nq-glass-blue {
+  background: var(--nq-glass-blue) padding-box, var(--nq-glass-blue-edge) border-box;
+  border: 1px solid transparent;
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 14px 34px rgba(12, 29, 61, 0.24);
+  color: var(--nq-white);
+}
+.nq-glass-sky {
+  background: var(--nq-glass-sky) padding-box, var(--nq-glass-edge) border-box;
+  border: 1px solid transparent;
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: var(--nq-glass-shadow);
+  color: var(--nq-ink);
+}
+
+/* ---------- Buttons: one system everywhere on /new */
+:is(.nq, .nq-menu-panel) .nq-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 24px;
+  border-radius: 14px; border: 1px solid transparent;
+  background: var(--nq-p-fill) padding-box, var(--nq-p-edge) border-box;
+  color: var(--nq-p-ink) !important;
+  font-weight: 700; font-size: 1rem; line-height: 1.2; text-align: center;
+  box-shadow: var(--nq-p-shadow);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  cursor: pointer; text-decoration: none;
+  transition: transform 160ms var(--ease-out), scale 160ms var(--ease-out), box-shadow 200ms var(--ease-out), background 200ms ease;
+}
+/* Secondary: clear glass. (.nq-btn-ghost is the old name, kept working.) */
+:is(.nq, .nq-menu-panel) .nq-btn.nq-btn-2,
+:is(.nq, .nq-menu-panel) .nq-btn.nq-btn-ghost,
+:is(.nq, .nq-menu-panel) .nq-btn2 {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 18px;
+  border-radius: 12px; border: 1px solid var(--nq-s-edge);
+  background: var(--nq-s-fill);
+  color: var(--nq-s-ink) !important;
+  font: inherit; font-weight: 600; font-size: 0.9375rem; line-height: 1.2;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  cursor: pointer; text-decoration: none;
+  transition: scale 160ms var(--ease-out), background-color 200ms ease, border-color 200ms ease;
+}
+/* .nq-btn-light was "white button on a dark section": now it is simply the
+   main button, which turns cream glass on dark sections by itself. */
+@media (hover: hover) and (pointer: fine) {
+  :is(.nq, .nq-menu-panel) .nq-btn:hover { transform: translateY(-1px); background: var(--nq-p-fill-hover) padding-box, var(--nq-p-edge) border-box; box-shadow: var(--nq-p-shadow), 0 12px 26px rgba(30, 72, 148, 0.2); }
+  .nq-on-dark .nq-btn:hover { box-shadow: var(--nq-p-shadow), 0 12px 26px rgba(4, 12, 28, 0.3); }
+  :is(.nq, .nq-menu-panel) .nq-btn.nq-btn-2:hover, :is(.nq, .nq-menu-panel) .nq-btn.nq-btn-ghost:hover, :is(.nq, .nq-menu-panel) .nq-btn2:hover { transform: none; background: var(--nq-s-fill-hover); border-color: rgba(30, 72, 148, 0.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+  .nq-on-dark .nq-btn.nq-btn-2:hover, .nq-on-dark .nq-btn.nq-btn-ghost:hover, .nq-on-dark .nq-btn2:hover { border-color: rgba(255, 255, 255, 0.5); }
+  .nq-on-light .nq-btn.nq-btn-2:hover, .nq-on-light .nq-btn2:hover { border-color: rgba(30, 72, 148, 0.4); }
+}
+:is(.nq, .nq-menu-panel) .nq-btn:active, :is(.nq, .nq-menu-panel) .nq-btn2:active { transform: none; scale: 0.97; }
+:is(.nq, .nq-menu-panel) .nq-btn:focus-visible, :is(.nq, .nq-menu-panel) .nq-btn2:focus-visible { outline: 3px solid var(--nq-blue); outline-offset: 3px; border-radius: 14px; }
+.nq-on-dark .nq-btn:focus-visible, .nq-on-dark .nq-btn2:focus-visible { outline-color: var(--nq-sky); }
+.nq-on-light .nq-btn:focus-visible, .nq-on-light .nq-btn2:focus-visible { outline-color: var(--nq-blue); }
+
+/* Selected state for toggles (day filters): the blue glass fill. */
+:is(.nq, .nq-menu-panel) .nq-btn2[aria-pressed="true"] {
+  background: var(--nq-glass-blue) padding-box, var(--nq-p-edge) border-box;
+  border-color: transparent; color: #F4EDE1 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 14px rgba(30, 72, 148, 0.22);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.nq, .nq-menu-panel) .nq-btn2[aria-pressed="true"]:hover { background: var(--nq-p-fill-hover) padding-box, var(--nq-p-edge) border-box; border-color: transparent; }
+}
+
+/* The select on /new/work matches the clear glass. */
+.nq select.nq-select {
+  min-height: 44px; border-radius: 12px; border: 1px solid var(--nq-s-edge);
+  background-color: rgba(255, 255, 255, 0.7); color: var(--nq-ink);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+
+/* Round-square toggles on the FAQ and "Four ways in": clear glass, blue glass when open. */
+.nq .nq-way-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  border: 1px solid var(--nq-s-edge); background: rgba(255, 255, 255, 0.6);
+  color: var(--nq-ink);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.nq .nq-way-btn[aria-expanded="true"] .nq-way-icon,
+.nq .nq-faq details[open] summary .nq-way-icon {
+  background: var(--nq-glass-blue) padding-box, var(--nq-p-edge) border-box;
+  border-color: transparent; color: #F4EDE1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 14px rgba(30, 72, 148, 0.22);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nq .nq-way-btn:hover .nq-way-icon, .nq .nq-faq summary:hover .nq-way-icon { border-color: rgba(30, 72, 148, 0.45); }
+}
+.nq .nq-faq summary:focus-visible { outline: 3px solid var(--nq-blue); outline-offset: 4px; border-radius: 10px; }
+
+/* ---------- Nav: frosted glass bar */
+.nq .nq-nav-bar {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.58)) padding-box, var(--nq-glass-edge) border-box;
+  border: 1px solid transparent;
+  -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: 0 1px 2px rgba(12, 29, 61, 0.06), 0 10px 28px rgba(12, 29, 61, 0.10);
+}
+.nq .nq-nav .nq-btn { min-height: 44px; padding: 0 18px; border-radius: 11px; font-size: 0.9375rem; }
+.nq .nq-nav-links a { color: var(--nq-ink); }
+.nq .nq-menu-btn { border: 1px solid var(--nq-s-edge); background: rgba(255, 255, 255, 0.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.nq-menu-panel { border: 1px solid rgba(255, 255, 255, 0.3) !important; background: linear-gradient(160deg, #1E4894, #173A7A) !important; box-shadow: 0 30px 60px rgba(4, 12, 28, 0.45); }
+.nq-menu-close { border: 1px solid rgba(255, 255, 255, 0.28) !important; background: rgba(255, 255, 255, 0.10) !important; }
+
+/* ---------- Hero chooser: two big glass doors */
+.nq .nq-choice {
+  border: 1px solid transparent; border-radius: 22px;
+  min-height: clamp(104px, 10vw, 148px);
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  transition: transform 200ms var(--ease-out), scale 160ms var(--ease-out), box-shadow 200ms var(--ease-out), background 200ms ease;
+}
+.nq .nq-choice-perform {
+  background: linear-gradient(135deg, rgba(30, 72, 148, 0.94), rgba(23, 58, 122, 0.9)) padding-box, var(--nq-p-edge) border-box;
+  color: #F4EDE1 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 14px 32px rgba(30, 72, 148, 0.3);
+}
+.nq .nq-choice-laugh {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(196, 223, 250, 0.86)) padding-box, linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(30, 72, 148, 0.35)) border-box;
+  color: var(--nq-ink) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 14px 32px rgba(12, 29, 61, 0.14);
+}
+.nq .nq-choice-laugh .nq-choice-icon, .nq .nq-choice-laugh .nq-choice-arrow { color: var(--nq-blue); }
+.nq .nq-choice-arrow {
+  width: 48px; height: 48px; padding: 12px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.nq .nq-choice-laugh .nq-choice-arrow { background: rgba(30, 72, 148, 0.08); border-color: rgba(30, 72, 148, 0.22); }
+.nq .nq-choice-sub { font-size: clamp(1rem, 1.35vw, 1.1875rem); font-weight: 500; opacity: 1; }
+.nq .nq-choice-perform .nq-choice-sub { color: rgba(244, 237, 225, 0.92); }
+.nq .nq-choice-laugh .nq-choice-sub { color: #26365A; }
+.nq .nq-choice:focus-visible { outline: 3px solid var(--nq-blue); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .nq .nq-choice:hover { transform: translateY(-3px); }
+  .nq .nq-choice-perform:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 20px 40px rgba(30, 72, 148, 0.36); }
+  .nq .nq-choice-laugh:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 20px 40px rgba(12, 29, 61, 0.2); }
+}
+.nq .nq-choice:active { transform: none; scale: 0.97; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 14px rgba(12, 29, 61, 0.18); }
+@media (prefers-reduced-motion: reduce) {
+  .nq .nq-choice:hover, .nq .nq-choice:active { transform: none; scale: none; }
+}
+
+/* ---------- Tonight stack: glass cards, key numbers first */
+.nq .nq-stack-card {
+  border-radius: 26px;
+  min-height: clamp(300px, 46vh, 440px);
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+}
+.nq .nq-stack-card::before {
+  /* The mic's own colour, as a soft glow in the corner, so each card keeps its identity. */
+  content: ""; position: absolute; right: -12%; top: -30%; width: 55%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--nq-accent, rgba(143, 194, 245, 0.6)), transparent);
+  opacity: 0.35; pointer-events: none;
+}
+.nq .nq-stack-card > * { position: relative; }
+.nq-keyrow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+.nq-keytime { font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; letter-spacing: -0.03em; font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1; color: var(--nq-blue); font-variant-numeric: tabular-nums; }
+.nq-keyprice { display: grid; justify-items: end; gap: 2px; text-align: right; }
+.nq-keyprice b { font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.nq-keyprice span { font-size: 0.9375rem; color: var(--nq-muted); font-weight: 500; }
+.nq-keyday { font-size: 0.9375rem; font-weight: 600; color: var(--nq-muted); }
+.nq-cardcta {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border-radius: 12px; border: 1px solid var(--nq-s-edge); background: rgba(255, 255, 255, 0.6);
+  font-weight: 600; font-size: 0.9375rem; color: var(--nq-ink); white-space: nowrap; justify-self: start; align-self: flex-start;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  a:hover > * > .nq-cardcta, a:hover .nq-cardcta { background: rgba(255, 255, 255, 0.92); border-color: rgba(30, 72, 148, 0.4); }
+}
+.nq .nq-skeleton { background: var(--nq-glass) padding-box, var(--nq-glass-edge) border-box; border: 1px solid transparent; min-height: clamp(300px, 46vh, 440px); border-radius: 26px; }
+
+/* ---------- Up close (/new/work wall) */
+.nq .nq-wall-card { border-radius: 24px; position: relative; overflow: hidden; }
+.nq .nq-wall-card::before {
+  content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 5px; border-radius: 0 5px 5px 0;
+  background: var(--nq-accent, var(--nq-blue));
+}
+
+/* ---------- Plans */
+.nq .nq-plan { border-radius: 24px; gap: 20px; }
+.nq .nq-plan.nq-glass { background: var(--nq-glass) padding-box, var(--nq-glass-edge) border-box; }
+.nq-plan-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.nq-plan-price b { font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; letter-spacing: -0.03em; font-size: clamp(2.5rem, 4vw, 3.25rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.nq-plan-price span { font-size: 1rem; font-weight: 500; }
+.nq-plan-flag { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9375rem; font-weight: 600; color: #F4EDE1; }
+.nq .nq-plan-featured { color: var(--nq-white); }
+.nq .nq-plan-featured li svg { color: var(--nq-sky); }
+.nq .nq-plan-featured .nq-plan-price span, .nq .nq-plan-featured .nq-b { color: rgba(255, 255, 255, 0.9); }
+@media (min-width: 900px) { .nq .nq-plan-featured { transform: translateY(-12px); } }
+
+/* ---------- Bento numbers (/new/about) */
+.nq .nq-bento > div { border-radius: 24px; }
+.nq .nq-bento > div.nq-glass,
+.nq .nq-bento > div.nq-glass-blue,
+.nq .nq-bento > div.nq-glass-sky { border: 1px solid transparent; }
+.nq .nq-bento > div.nq-glass { background: var(--nq-glass) padding-box, var(--nq-glass-edge) border-box; }
+.nq .nq-bento > div.nq-glass-blue { background: var(--nq-glass-blue) padding-box, var(--nq-glass-blue-edge) border-box; }
+.nq .nq-bento > div.nq-glass-sky { background: var(--nq-glass-sky) padding-box, var(--nq-glass-edge) border-box; }
+
+/* ---------- Other cards that were hard-edged: soft glass edges */
+.nq .nq-ways-in > a { border: 1px solid transparent; background: var(--nq-glass) padding-box, var(--nq-glass-edge) border-box; box-shadow: var(--nq-glass-shadow); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 24px; }
+.nq .nq-order { border: 1px solid transparent; background: var(--nq-glass) padding-box, var(--nq-glass-edge) border-box; box-shadow: 0 1px 2px rgba(12, 29, 61, 0.06), 0 20px 48px rgba(12, 29, 61, 0.14); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 26px; }
+.nq .nq-deck-card { border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 26px; box-shadow: 0 2px 4px rgba(12, 29, 61, 0.08), 0 20px 44px rgba(12, 29, 61, 0.18); }
+.nq .nq-peek { border: 1px solid rgba(255, 255, 255, 0.55); }
+.nq .nq-sticker { border: 1px solid rgba(255, 255, 255, 0.5); }
+.nq .nq-tag { background: rgba(255, 255, 255, 0.7); border: 1px solid var(--nq-s-edge); }
+.nq .nq-field input, .nq .nq-field textarea, .nq .nq-field select { border: 1px solid rgba(12, 29, 61, 0.35) !important; }
+.nq .nq-field input:focus-visible, .nq .nq-field textarea:focus-visible, .nq .nq-field select:focus-visible { outline: 3px solid var(--nq-blue); outline-offset: 2px; border-color: var(--nq-blue) !important; }
+
+/* Index rows on /new/work: a quiet glass highlight under the pointer. */
+@media (hover: hover) and (pointer: fine) {
+  .nq .nq-index-row:hover { background: rgba(255, 255, 255, 0.45); }
+}
+.nq-index-row .nq-index-cost { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- Readable small text */
+.nq .nq-small { font-size: 0.875rem; }
+.nq .nq-label { font-size: 0.9375rem; }
+
+/* ---------- Fallbacks */
+@media (prefers-reduced-transparency: reduce) {
+  .nq-sky-cloud { display: none; }
+  .nq-paper, .nq-main > .nq-sky + section.nq-paper, .nq-main > .nq-sky + section.nq-hero { background: var(--nq-paper); }
+  .nq-paper-2, .nq-main > .nq-sky + section.nq-skytop { background: var(--nq-paper-2); }
+  .nq .nq-glass, .nq .nq-order, .nq .nq-ways-in > a, .nq .nq-plan.nq-glass, .nq .nq-bento > div.nq-glass { background: #FFFFFF; border-color: rgba(12, 29, 61, 0.18); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nq .nq-glass-blue, .nq .nq-bento > div.nq-glass-blue, .nq .nq-choice-perform { background: #1E4894; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nq .nq-glass-sky, .nq .nq-bento > div.nq-glass-sky, .nq .nq-choice-laugh { background: #CFE4FA; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :is(.nq, .nq-menu-panel) .nq-btn { background: #1E4894; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nq-on-dark .nq-btn { background: #F4EDE1; }
+  .nq-on-light .nq-btn { background: #1E4894; }
+  :is(.nq, .nq-menu-panel) .nq-btn.nq-btn-2, :is(.nq, .nq-menu-panel) .nq-btn.nq-btn-ghost, :is(.nq, .nq-menu-panel) .nq-btn2 { background: #FFFFFF; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nq-on-dark .nq-btn.nq-btn-2, .nq-on-dark .nq-btn.nq-btn-ghost, .nq-on-dark .nq-btn2 { background: #173A7A; }
+  :is(.nq, .nq-menu-panel) .nq-btn2[aria-pressed="true"] { background: #1E4894; }
+  .nq .nq-nav-bar { background: #FFFFFF; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: rgba(12, 29, 61, 0.18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.nq, .nq-menu-panel) .nq-btn, :is(.nq, .nq-menu-panel) .nq-btn2, .nq .nq-choice { transition: none; }
+  :is(.nq, .nq-menu-panel) .nq-btn:hover { transform: none; }
+  .nq .nq-plan-featured { transform: none; }
+}
+
+/* The mobile menu is portalled outside .nq, so it carries the tokens it needs. */
+.nq-menu-panel {
+  --nq-blue: #1E4894; --nq-deep: #173A7A; --nq-ink: #0C1D3D; --nq-sky: #8FC2F5; --nq-white: #FFFFFF; --nq-paper: #F4EDE1;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --nq-glass-blue: linear-gradient(135deg, rgba(30, 72, 148, 0.95), rgba(23, 58, 122, 0.92));
+}
+
+/* ======================================================================
+   Fluence layer, 2026-12-29: stage hero, mic motif, problem cards, how it
+   works with the mic progress bar, dot ripple, counters, venue ticker.
+   Comediq colours only (the template's orange and black are replaced).
+   ====================================================================== */
+
+/* ---------- Mic glyph and section labels */
+.nq-mic { flex: none; display: inline-block; vertical-align: middle; }
+.nq-section-label {
+  display: inline-flex; align-items: center; gap: 10px; justify-self: start;
+  font-size: 0.9375rem; font-weight: 600; line-height: 1.2; color: var(--nq-blue); letter-spacing: 0;
+}
+.nq-section-label-mark {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(196, 223, 250, 0.75));
+  border: 1px solid rgba(30, 72, 148, 0.22); color: var(--nq-blue);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.nq-on-dark .nq-section-label, .nq-section-label-dark { color: var(--nq-sky); }
+.nq-on-dark .nq-section-label-mark, .nq-section-label-dark .nq-section-label-mark { background: rgba(255, 255, 255, 0.10); border-color: rgba(255, 255, 255, 0.28); color: var(--nq-sky); box-shadow: none; }
+
+/* ---------- Hero: chooser beside the stage */
+.nq .nq-hero { min-height: 0; padding-top: 92px; gap: 0; }
+.nq-hero-grid { position: relative; z-index: 3; display: grid; gap: clamp(24px, 3vw, 40px); align-items: center; }
+.nq-hero-copy { display: grid; gap: clamp(16px, 2vw, 24px); align-content: center; min-width: 0; }
+.nq-hero-copy .nq-choose { padding-top: 0; }
+@media (min-width: 1000px) {
+  .nq-hero-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+  .nq-hero-copy .nq-choose-grid { grid-template-columns: 1fr; }
+}
+@media (min-width: 1400px) { .nq-hero-copy .nq-choose-grid { grid-template-columns: 1fr 1fr; } }
+.nq-hero-copy .nq-choose-q { font-size: clamp(2rem, 3.7vw, 3.5rem); }
+.nq .nq-ribbon-wrap { min-height: clamp(220px, 30vh, 320px); margin-top: clamp(8px, 2vw, 24px); }
+.nq .nq-ribbon-wrap .nq-ribbon-box { min-height: clamp(220px, 30vh, 320px); }
+.nq .nq-hero-foot { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; }
+.nq .nq-hero-foot > :first-child { margin-right: auto; }
+
+/* ---------- Stage scene */
+.nq-stage {
+  position: relative; aspect-ratio: 8 / 7; width: 100%; max-height: 560px; border-radius: 28px; overflow: hidden;
+  border: 1px solid transparent;
+  background: linear-gradient(#0C1D3D, #0C1D3D) padding-box, linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(143, 194, 245, 0.6) 50%, rgba(30, 72, 148, 0.5)) border-box;
+  box-shadow: 0 2px 4px rgba(12, 29, 61, 0.12), 0 30px 60px rgba(12, 29, 61, 0.28);
+  isolation: isolate;
+}
+.nq-stage-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.nq-stage-dust { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nq-stage-bricks rect { fill: #1E4894; opacity: 0.34; }
+@media (prefers-reduced-motion: no-preference) {
+  .nq-stage-light { animation: nq-breathe 7s ease-in-out infinite; transform-origin: 50% 0; }
+  .nq-stage-wallglow { animation: nq-breathe-glow 7s ease-in-out infinite; }
+}
+@keyframes nq-breathe { 0%, 100% { opacity: 0.92; } 50% { opacity: 1; transform: scaleX(1.03); } }
+@keyframes nq-breathe-glow { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@media (max-width: 999px) { .nq-stage { aspect-ratio: 16 / 11; } }
+
+/* ---------- Problem cards */
+.nq-problems { display: grid; gap: 16px; }
+@media (min-width: 820px) { .nq-problems { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
+.nq-problem { display: grid; gap: 12px; align-content: start; padding: clamp(22px, 2.4vw, 30px); border-radius: 24px; }
+.nq-problem-icon { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; color: #F4EDE1; background: var(--nq-glass-blue) padding-box, var(--nq-p-edge) border-box; border: 1px solid transparent; margin-bottom: 6px; }
+
+/* ---------- How it works */
+.nq-how { position: relative; overflow: hidden; }
+.nq-grid-ripple { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, transparent 78%); mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, transparent 78%); }
+.nq-how-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+@media (min-width: 820px) { .nq-how-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
+.nq-how-steps > li { display: grid; gap: 10px; align-content: start; padding: clamp(22px, 2.4vw, 30px); border-radius: 24px; }
+.nq-step-mark { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.9375rem; color: var(--nq-blue); }
+
+.nq-progress { display: grid; gap: 14px; }
+.nq-progress-track { position: relative; height: 10px; border-radius: 999px; background: rgba(30, 72, 148, 0.14); margin: 0 14px; }
+.nq-progress-fill { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #8FC2F5, #1E4894); transform-origin: 0 50%; }
+.nq-progress-mic {
+  position: absolute; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+  color: #F4EDE1; background: var(--nq-glass-blue) padding-box, var(--nq-p-edge) border-box; border: 1px solid transparent;
+  box-shadow: 0 6px 14px rgba(30, 72, 148, 0.3);
+}
+.nq-progress-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); font-weight: 600; font-size: 0.9375rem; color: var(--nq-muted); }
+.nq-progress-steps li { display: flex; align-items: center; gap: 8px; transition: color 200ms ease; }
+.nq-progress-steps li:nth-child(2) { justify-content: center; }
+.nq-progress-steps li:last-child { justify-content: flex-end; }
+.nq-progress-steps li span { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; border: 1px solid rgba(30, 72, 148, 0.3); font-size: 0.8125rem; }
+.nq-progress-steps li[data-on="true"] { color: var(--nq-blue); }
+.nq-progress-steps li[data-on="true"] span { background: #1E4894; color: #F4EDE1; border-color: transparent; }
+
+/* ---------- Counters */
+.nq-counters { margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 1000px) { .nq-counters { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
+.nq-counters > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; padding: clamp(18px, 2.2vw, 28px); border-radius: 24px; min-height: 150px; }
+.nq-counters dd { margin: 0; }
+.nq-counter { font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; letter-spacing: -0.03em; font-size: clamp(2.25rem, 4.4vw, 3.75rem); line-height: 1; }
+.nq-counters .nq-glass .nq-counter { color: var(--nq-blue); }
+.nq-counters .nq-glass-blue dt { color: rgba(255, 255, 255, 0.9); }
+@media (max-width: 519px) { .nq-counters > div:first-child { grid-column: 1 / -1; } }
+
+/* ---------- Venue ticker */
+.nq-ticker { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.nq-ticker-track { display: flex; width: max-content; }
+.nq-ticker-row { display: flex; gap: 12px; padding: 0 6px; margin: 0; list-style: none; }
+.nq-ticker-row li {
+  display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; min-height: 52px; padding: 0 20px; border-radius: 14px;
+  font-weight: 600; font-size: 1rem; color: var(--nq-ink);
+  background: var(--nq-glass) padding-box, var(--nq-glass-edge) border-box; border: 1px solid transparent;
+  box-shadow: 0 1px 2px rgba(12, 29, 61, 0.05);
+}
+.nq-ticker-row li .nq-mic { color: var(--nq-blue); }
+@media (prefers-reduced-motion: no-preference) {
+  .nq-ticker-track { animation: nq-marquee 60s linear infinite; }
+  .nq-ticker:hover .nq-ticker-track { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nq-ticker { overflow-x: auto; }
+  .nq-ticker-row[aria-hidden] { display: none; }
+}
+
+/* ---------- FAQ rows with the mic */
+.nq-faq-q { display: inline-flex; align-items: center; gap: 14px; min-width: 0; }
+.nq-faq-mic { color: var(--nq-blue); }
+.nq-faq details[open] .nq-faq-mic { color: var(--nq-deep); }
+
+/* ---------- Skeleton with the mic */
+.nq .nq-skeleton { display: grid; place-items: center; }
+.nq-skeleton-mic { color: rgba(30, 72, 148, 0.35); }
+@media (prefers-reduced-motion: no-preference) {
+  .nq-skeleton-mic { animation: nq-pulse 1.4s ease-in-out infinite; }
+}
+@keyframes nq-pulse { 50% { opacity: 0.4; } }
+
+/* ---------- Manifesto: unblur word by word */
+@media (prefers-reduced-motion: no-preference) {
+  .nq .nq-word { transition: color 240ms ease, filter 320ms ease; }
+  .nq .nq-word[data-lit="false"] { filter: blur(2px); }
+}
+
+/* ---------- 404 and footer mic */
+.nq-404-mic { color: var(--nq-blue); }
+.nq-footer-mic { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.08); color: var(--nq-sky); }
+
+/* Mic page: the key numbers sit right under the name. */
+.nq-mic-keys { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+.nq-mic-keys p { display: grid; gap: 4px; min-width: 140px; padding: 14px 18px; border-radius: 18px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.3); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.nq-mic-keys b { font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1; }
+section:not(.nq-on-dark) > .nq-wrap > .nq-mic-keys p { background: rgba(255, 255, 255, 0.7); border-color: rgba(30, 72, 148, 0.22); }
+section:not(.nq-on-dark) > .nq-wrap > .nq-mic-keys b { color: #1E4894; }

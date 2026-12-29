@@ -10,7 +10,9 @@ type Props = {
 
 /**
  * A big statement that lights up one word at a time as it scrolls through
- * the screen. Screen readers get the sentence once, as plain text. With
+ * the screen. Polish pass: words also come into focus (Fluence's
+ * StickyBlurReveal idea); words at rest stay in the muted ink, which still
+ * reads at over 4.5:1, and only carry a light 3px blur. Screen readers get the sentence once, as plain text. With
  * reduced motion every word is lit from the start.
  */
 const Manifesto = ({ text, children, id }: Props) => {

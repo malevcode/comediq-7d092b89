@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import SEO from "@/components/SEO";
 import NewLayout from "@/components/new/NewLayout";
 import { CONTACT_EMAIL, INSTAGRAM_APP } from "@/components/new/micData";
-import Blend, { C } from "@/components/new/Blend";
+import { SectionLabel } from "@/components/new/MicGlyph";
 
 const TOPICS = [
   "Adding or fixing a mic",
@@ -90,35 +90,36 @@ const NewContact = () => (
       description="Add or fix a mic, ask about hosting, Full Pass or LaughPass, or just say hi. Email hello@comediq.us or DM @comediqapp."
       noindex
     />
-    <section className="nq-bluebg nq-on-dark" style={{ padding: "clamp(120px, 12.5vw, 160px) var(--nq-pad-x) clamp(72px, 9.4vw, 120px)" }}>
+    <section className="nq-skytop" style={{ padding: "clamp(120px, 12.5vw, 160px) var(--nq-pad-x) clamp(72px, 9.4vw, 120px)" }}>
       <div className="nq-wrap" style={{ padding: 0, display: "grid", gap: "clamp(32px, 4vw, 48px)" }}>
         <div style={{ display: "grid", gap: 16 }}>
+          <SectionLabel>Contact</SectionLabel>
           <h1 className="nq-dxl">Let us talk.</h1>
-          <p className="nq-bl" style={{ maxWidth: 620, color: "rgba(255,255,255,0.9)" }}>
+          <p className="nq-bl" style={{ maxWidth: 620 }}>
             New mic, new time, new cover? A show you want listed? Tell us and we will update it, so comics stop asking you.
           </p>
         </div>
         <div className="nq-contact-grid">
-          <div className="nq-order" data-reveal="card">
+          <div className="nq-order nq-on-light" data-reveal="card">
             <h2 className="nq-ts" style={{ marginBottom: 4 }}>Your note</h2>
             <p className="nq-b nq-muted" style={{ marginBottom: 20 }}>Start with the big stuff. The rest is quick.</p>
             <ContactForm />
           </div>
           <dl style={{ margin: 0, display: "grid", gap: 24, alignContent: "start" }}>
             <div>
-              <dt className="nq-small" style={{ color: "rgba(255,255,255,0.85)" }}>Email</dt>
+              <dt className="nq-small nq-muted">Email</dt>
               <dd style={{ margin: 0 }}>
                 <a className="nq-link nq-ts" href={`mailto:${CONTACT_EMAIL}`} style={{ overflowWrap: "anywhere" }}>{CONTACT_EMAIL}</a>
               </dd>
             </div>
             <div>
-              <dt className="nq-small" style={{ color: "rgba(255,255,255,0.85)" }}>Instagram</dt>
+              <dt className="nq-small nq-muted">Instagram</dt>
               <dd style={{ margin: 0 }}>
                 <a className="nq-link nq-ts" href={INSTAGRAM_APP} target="_blank" rel="noopener noreferrer">@comediqapp</a>
               </dd>
             </div>
             <div>
-              <dt className="nq-small" style={{ color: "rgba(255,255,255,0.85)" }}>Based in</dt>
+              <dt className="nq-small nq-muted">Based in</dt>
               <dd className="nq-ts" style={{ margin: 0 }}>New York City</dd>
             </div>
           </dl>
@@ -126,10 +127,12 @@ const NewContact = () => (
       </div>
     </section>
 
-    <Blend from={C.blue} to={C.paper2} />
     <section className="nq-paper-2" aria-labelledby="nq-other" style={{ padding: "clamp(32px, 4vw, 56px) var(--nq-pad-x) clamp(88px, 11vw, 140px)" }}>
       <div className="nq-wrap" style={{ padding: 0, display: "grid", gap: 40 }}>
-        <h2 id="nq-other" className="nq-dl" data-reveal="head">Other ways in.</h2>
+        <div style={{ display: "grid", gap: 14 }}>
+          <SectionLabel>More ways to help</SectionLabel>
+          <h2 id="nq-other" className="nq-dl" data-reveal="head">Other ways in.</h2>
+        </div>
         <div className="nq-ways-in" data-stagger>
           <Link to="/v3/listing" data-reveal="card">
             <h3 className="nq-dm">Add a mic</h3>
