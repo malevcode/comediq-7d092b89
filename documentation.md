@@ -5897,3 +5897,25 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 - Bios are 3-4 sentences written from public bios and press (checked Dec 30, 2026), each with an Instagram link: @lizglazer, @eitanthegoalie, @malevcomedy, @dovineuburger. Ari Shield's bio is short and has no Instagram yet: only his podcast (The Ari Shield Show) and producing turned up publicly. Edit `PAGES` in the file to change any of it.
 - The ad: fill in `AD` at the top of `Playbill.tsx` (sponsor, tagline, body, button text, link). Until then the page reads "Ad space, reserved for tonight's sponsor, a local kosher business."
 - Links to it: the lineup card on /nye ("Read the playbill"), the Stripe checkout text under the pay button and the Stripe receipt line (nye-checkout v11), and the confirmation email plus its Stripe-receipt fallback (nye-confirm-emails v9). Buyers who already got their email were not re-sent anything.
+
+## Fancy listing: /fancy (2026-12-30, explained simply)
+
+A mic page that works like an invite page (the kind Partiful makes). The first one is "so chill mic".
+
+**What it is today: a preview.** Think of a play kitchen. Every button works, but no real food gets cooked. What you type stays in your own browser. Nothing goes to Supabase and no texts are sent.
+
+**Where the pieces are.**
+- `src/config/fancyListings.ts`: the facts about each mic (name, time, spots, flyer). Add a mic here and it gets `/fancy/<name>`.
+- `src/pages/Fancy.tsx`: the page and all its buttons.
+- `src/pages/fancy.css`: the colors and the floating lights.
+- `src/App.tsx`: the two addresses, with the site's menu and footer hidden on them.
+
+**What you can try.** RSVP (Going, Can't go, Maybe), pick a spot number, waitlist, comments, hearts, replies, photos, reminders, share. "Host view" (top right) changes the theme, spots, privacy, password, questions, polls and sends a pretend text blast. "Reset preview" starts over.
+
+**Not real yet.** Signups shared between people, text messages (they cost money per text) and phone login.
+
+**Rules.** No real guest names or faces. The page is hidden from Google (noindex) and nothing links to it. The flyer is loaded from the host's own public listing; take it down if the host asks.
+
+### Summarize Section: 2026-12-30 (/fancy)
+- Read the live Partiful listing for "so chill mic" and built the same page at /fancy as a preview, plus a pick-your-spot lineup.
+- Next step: show the host. If she says yes, make signups real with new (add-only) Supabase tables.

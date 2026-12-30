@@ -76,6 +76,8 @@ const MicChanges = lazy(() => import("./pages/MicChanges"));
 const V3ManageHome = lazy(() => import("./pages/v3/manage/V3ManageHome"));
 const V3ManageListing = lazy(() => import("./pages/v3/manage/V3ManageListing"));
 const Listing = lazy(() => import("./pages/Listing"));
+// Event-page style mic listing, preview only (2026-12-30).
+const Fancy = lazy(() => import("./pages/Fancy"));
 const Search = lazy(() => import("./pages/Search"));
 import SiteFooter from "./components/SiteFooter";
 import SubscriptionSuccessBanner from "./components/SubscriptionSuccessBanner";
@@ -265,8 +267,12 @@ function GlassHeaderForBarePages() {
   );
 }
 
+/** /fancy is a full-screen event page with no site chrome. */
+const isFancyPath = (pathname: string) => /^\/fancy(\/|$)/i.test(pathname);
+
 function BottomNavigationWrapper() {
   const location = useLocation();
+  if (isFancyPath(location.pathname)) return null;
   if (isV3Path(location.pathname)) return null;
   // The glassy pages keep the app-style bottom bar on phones only; the glass top bar covers computers.
   if (isNewSitePath(location.pathname)) return <div className="cq-nav-phone-only"><BottomNavigation /></div>;
@@ -278,6 +284,7 @@ function SiteFooterWrapper() {
 
   if (isV3Path(location.pathname)) return null;
   if (isNewSitePath(location.pathname)) return null; // the new site has its own nav and footer
+  if (isFancyPath(location.pathname)) return null;
   if (isMicSignupPath(location.pathname)) return null;
   if (HIDDEN_PLAIN_PAGES.includes(location.pathname)) return null;
   // The NYE ticket page is a single-purpose landing page: no footer links.
@@ -382,6 +389,8 @@ function AppShell() {
             <Route path="/" element={<NewHome />} />
             <Route path="/home-classic" element={<Index />} />
             <Route path="/new" element={<NewHome />} />
+            <Route path="/fancy" element={<Fancy />} />
+            <Route path="/fancy/:slug" element={<Fancy />} />
             <Route path="/new/work" element={<NewWork />} />
             <Route path="/new/work/:slug" element={<NewMic />} />
             <Route path="/new/services" element={<NewServices />} />
