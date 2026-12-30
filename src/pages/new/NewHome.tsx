@@ -7,6 +7,7 @@ import Manifesto from "@/components/new/Manifesto";
 import WaysIn from "@/components/new/WaysIn";
 import KindWords from "@/components/new/KindWords";
 import Starburst from "@/components/new/Starburst";
+import LogoBadge from "@/components/new/LogoBadge";
 import TonightChooser from "@/components/new/TonightChooser";
 import Blend, { C } from "@/components/new/Blend";
 import StageScene from "@/components/new/StageScene";
@@ -46,22 +47,26 @@ const Hero = () => (
         </h1>
         {/* 2026-12-29: the question comes first, with Perform and Laugh as the two main actions. */}
         <TonightChooser />
-        <p className="nq-bl nq-hero-note" style={{ maxWidth: 560 }}>
-          Built for NYC by a working comedian,{" "}
-          <a href="https://instagram.com/malevcomedy" target="_blank" rel="noopener noreferrer">Adam Malev (@malevcomedy)</a>, and expanding to
-          other comedy cities. Any questions? DM{" "}
-          <a href="https://instagram.com/comediqapp" target="_blank" rel="noopener noreferrer">@comediqapp</a> or email{" "}
-          <a href="mailto:bookings@comediq.com">bookings@comediq.com</a>.
+        {/* On phones each part is its own line; on computers it flows as one line. No periods (Adam, Dec 30, 2026). */}
+        <p className="nq-bl nq-hero-note">
+          <span>Built for NYC by a working comedian</span>{" "}
+          <span>
+            <a href="https://instagram.com/malevcomedy" target="_blank" rel="noopener noreferrer">Adam Malev (@malevcomedy)</a>
+          </span>{" "}
+          <span>and expanding to other comedy cities</span>
+          <span className="nq-hero-dot" aria-hidden="true"> · </span>
+          <span>
+            DM Questions to <a href="https://instagram.com/comediqapp" target="_blank" rel="noopener noreferrer">@comediqapp</a> or email{" "}
+            <a href="mailto:bookings@comediq.com">bookings@comediq.com</a>
+          </span>
         </p>
       </div>
       {/* The stage picture (StageScene) is hidden, not deleted (Dec 30, 2026). Put it back here to show it again. */}
     </div>
     <div className="nq-ribbon-wrap">
       <RibbonHero />
-      <Starburst className="nq-burst-badge" fill="#8FC2F5" ink="#0C1D3D" size="clamp(0.85rem, 1.2vw, 1.05rem)">
-        <span className="nq-num" style={{ display: "block", fontSize: "1.6em" }}>15k+</span>
-        visitors a month
-      </Starburst>
+      {/* The starburst badge is kept in Starburst.tsx; this is the Q-logo version (Dec 30, 2026). */}
+      <LogoBadge />
     </div>
     <div className="nq-hero-foot">
       <a href="#tonight" className="nq-link">
