@@ -5831,3 +5831,9 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 - **Ticker:** no mic icon on each chip. It is a real scroll box now: swipe or scroll it yourself. A small loop in `TonightTicker.tsx` keeps it drifting and pauses while you touch, hover or focus it, plus a couple of seconds after.
 - **Hero copy:** "What are you going to do tonight?", Laugh says "Find a comedy show", and on phones "or email bookings@comediq.com" is its own line.
 - **Badge:** the Q-logo badge has no black outline, just white with a soft shadow.
+
+### Speed fix: still sky + pages load on demand (Dec 30, 2026)
+- **Why it was slow:** the sky behind the glassy pages had three huge, blurred clouds drifting all the time. Every frame the browser re-blurred the whole screen, and every glass panel had to re-blur on top of that. The home page ran at about 22 frames a second on a computer.
+- **Fix 1:** the clouds now hold still and skip the blur filter (they are soft gradients already, so it looks the same). The home page now runs at a smooth 60.
+- **Fix 2:** the site used to download the code for all 43 pages up front (4.6 MB of script). Now each page's code loads only when someone opens that page (`lazy()` in `App.tsx`), so the home page downloads about 1 MB.
+- **Supabase:** the mic list comes from `mics.json` on the website host, not Supabase. Supabase data per page view measured at: home 7 KB, Perform 28 KB, Open mics 19 KB, Laugh 5 KB, Historical mics 207 KB (the one heavy page).

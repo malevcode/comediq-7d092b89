@@ -14,7 +14,9 @@ const SkyBackdrop = () => {
     const el = ref.current;
     if (!el) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
+    // Dec 30, 2026: the sky holds still for speed, so the follow loop is off.
+    const holdStill = true;
+    if (reduce || holdStill) return;
     let raf = 0;
     let tx = 0, ty = 0, cx = 0, cy = 0;
     const tick = () => {

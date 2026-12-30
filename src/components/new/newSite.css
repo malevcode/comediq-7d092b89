@@ -1193,3 +1193,9 @@ section:not(.nq-on-dark) > .nq-wrap > .nq-mic-keys b { color: #1E4894; }
 /* Headlines on glassy pages use the Comediq wordmark font: Archivo 800, wide. */
 .nq h1, .nq h2, .nq .nq-display, .nq .nq-manifesto-words { font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; font-weight: 800; font-stretch: 110%; }
 .nq h3 { font-weight: 700; font-stretch: 105%; }
+
+/* Speed (Dec 30, 2026): the drifting, blurred clouds re-painted the whole
+   screen every frame and made every glass panel re-blur with them. The sky
+   now holds still and the clouds skip the blur filter (their radial
+   gradients are already soft), so it looks the same and costs almost nothing. */
+.nq-sky-cloud, .mq-sky-cloud { animation: none !important; filter: none !important; will-change: auto !important; transform: none !important; }
