@@ -45,7 +45,16 @@ const NYE_SHOW = {
   /** Instagram handles without the @. A blank one shows the name with no link. */
   adamInstagram: 'adammalev',
   doviInstagram: 'dovineuburger',
-  details: ['Doors 6:30 PM', 'Show 7:00 PM to 8:30 PM', '2 drink minimum'],
+  details: [
+    'Doors 6:30 PM',
+    'Show 7:00 PM to 8:30 PM at the Grisly Pear MIDTOWN',
+    '21+ only',
+    '2 drink/item minimum per guest',
+    'Arrive 15 minutes early or you may lose your seats with no refund',
+    'No refunds or exchanges',
+    'The show goes on in bad weather unless it is dangerous',
+    'Lineup subject to change',
+  ],
   tickets: [
     {
       label: 'General admission',

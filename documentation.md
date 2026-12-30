@@ -5765,3 +5765,9 @@ comediq.com/admin/tickets shows Comediq sales only. NiceStrangers has its own pa
 - **"Get the app"** on /new opens the beta sign-up form at `/new/beta` (also `/beta`) until the app is live on the App Store. At launch, change `GetTheApp` in `src/components/new/NewLayout.tsx` back to `APP_STORE_URL` from `micData.ts`.
 - **The form** (`src/pages/new/NewBeta.tsx`) asks, biggest field first: email, phone, years doing stand-up, times on stage a week, and money spent on open mics a week (a dropdown switches it to "earned"; spent is the default). Money is typed with cents and saved in cents. After sending, it says we will email a beta link and they get to give feedback directly to Adam.
 - **Where it goes:** new table `public.app_beta_signups` (migration `20261230170000_app_beta_signups.sql`, add-only). Visitors can only add rows; only admins can read them. To see sign-ups: `select * from app_beta_signups order by created_at desc;` in Supabase.
+
+## Summarize Section: 2026-12-30 (NYE venue rules)
+
+The Grisly Pear asked for their house rules on our ticket page. They are now in `NYE_SHOW.details` in `src/pages/NYE.tsx`. Goes live when Publish is clicked in Lovable.
+
+Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get only Stripe's plain receipt, not our email.
