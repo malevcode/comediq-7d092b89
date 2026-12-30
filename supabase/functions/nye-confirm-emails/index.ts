@@ -14,6 +14,9 @@ import Stripe from 'npm:stripe@17.7.0'
  * (receipt_email on the payment), so a buyer always gets something.
  *
  * GET ?dry=1 lists who would be emailed (no emails sent).
+ * GET ?rules=1 emails every buyer who has not had the version with the Grisly
+ * Pear house rules. Resend only (no Stripe receipt fallback), marked
+ * `rules_email_sent`.
  * GET ?resend=1 sends once more to buyers who never got the version with the
  * show details (time, 21+, drink minimum). Marked `details_email_sent`.
  */
@@ -42,12 +45,20 @@ function emailHtml(o: { name: string; tier: string; qty: number; total: string; 
   <table style="font-size:16px;line-height:1.6;border-collapse:collapse">
     <tr><td style="padding-right:16px;color:#555">When</td><td>New Year's Eve, Thursday, Dec 31, 2026, 7 PM (arrive by 6:45 PM)</td></tr>
     <tr><td style="padding-right:16px;color:#555">Where</td><td>The Grisly Pear Midtown, 243 W 54th St, New York</td></tr>
-    <tr><td style="padding-right:16px;color:#555">Good to know</td><td>21+. 2 drink/item minimum per guest.</td></tr>
+    <tr><td style="padding-right:16px;color:#555">Good to know</td><td>21+ only. 2 drink/item minimum per guest.</td></tr>
     <tr><td style="padding-right:16px;color:#555">Name on the list</td><td>${esc(o.name)}</td></tr>
     <tr><td style="padding-right:16px;color:#555">Tickets</td><td>${o.qty} x ${esc(o.tier)}</td></tr>
     <tr><td style="padding-right:16px;color:#555">Paid</td><td>${esc(o.total)}</td></tr>
   </table>
   <p style="font-size:16px;line-height:1.5;margin:16px 0">Just give your name at the door. No printout needed.</p>
+  <p style="font-size:16px;line-height:1.5;margin:16px 0 4px"><b>House rules from the Grisly Pear</b></p>
+  <ul style="font-size:15px;line-height:1.6;margin:0;padding-left:20px">
+    <li>The show is at the Grisly Pear <b>MIDTOWN</b>.</li>
+    <li>Arrive 15 minutes before show time or you risk losing your seats with no refund. Weekend shows typically sell out.</li>
+    <li>No refunds or exchanges.</li>
+    <li>The show goes on in bad weather unless it is dangerous to do so.</li>
+    <li>Lineup subject to change without notice.</li>
+  </ul>
   <p style="font-size:16px;line-height:1.5;margin:16px 0"><b>Bonus:</b> your ticket comes with 2 free months of Comediq Audience Premium, free tickets to independently produced comedy shows all over NYC. <a href="${o.link}">Turn it on here</a>.</p>
   <p style="font-size:14px;color:#555;margin-top:24px">Questions? Just reply to this email. See you on New Year's Eve!<br/>Comediq</p>
 </div>`
@@ -57,6 +68,7 @@ Deno.serve(async (req) => {
   const params = new URL(req.url).searchParams
   const dry = params.get('dry') === '1'
   const resend = params.get('resend') === '1'
+  const rules = params.get('rules') === '1'
   const since = Math.floor(Date.UTC(2026, 11, 20) / 1000) // tickets went on sale 12/24
   const results: Array<{ session: string; status: string }> = []
 
@@ -70,7 +82,8 @@ Deno.serve(async (req) => {
         continue
       }
       const pi = await stripe.paymentIntents.retrieve(piId)
-      if (resend ? pi.metadata?.details_email_sent : pi.metadata?.confirm_email_sent) {
+      const sentKey = rules ? 'rules_email_sent' : resend ? 'details_email_sent' : 'confirm_email_sent'
+      if (pi.metadata?.[sentKey]) {
         results.push({ session: s.id, status: 'already sent' })
         continue
       }
@@ -101,6 +114,12 @@ Deno.serve(async (req) => {
         }),
       })
       let method = 'resend'
+      if (!res.ok && rules) {
+        const why = `${res.status} ${await res.text()}`
+        console.error('rules email not sent', s.id, why)
+        results.push({ session: s.id, status: `not sent: ${why}` })
+        continue
+      }
       if (!res.ok) {
         // Resend not working (e.g. bad key): fall back to Stripe's own receipt.
         // Setting receipt_email on a live payment makes Stripe email a receipt
@@ -122,6 +141,8 @@ Deno.serve(async (req) => {
           ...pi.metadata,
           confirm_email_sent: pi.metadata?.confirm_email_sent || stamp,
           details_email_sent: stamp,
+          // Only the branded email carries the house rules.
+          ...(method === 'resend' ? { rules_email_sent: stamp } : {}),
         },
       })
       results.push({ session: s.id, status: `sent (${method})` })
