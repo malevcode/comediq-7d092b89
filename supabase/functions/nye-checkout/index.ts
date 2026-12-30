@@ -92,7 +92,7 @@ Deno.serve(async (req) => {
         },
       ],
       custom_text: {
-        submit: { message: 'Your name goes on the list at the door.' },
+        submit: { message: 'Your name goes on the list at the door. See the lineup at comediq.com/playbill' },
       },
       metadata: { event: EVENT, tier: tierKey },
       // Save the card on a Stripe customer so the post-checkout Audience
@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
       customer_creation: 'always',
       payment_intent_data: {
         setup_future_usage: 'off_session',
-        description: `${tier.name}. ${WHERE}`, // shows on the Stripe receipt
+        description: `${tier.name}. ${WHERE} Lineup: comediq.com/playbill`, // shows on the Stripe receipt
         metadata: { event: EVENT, tier: tierKey },
       },
       ...(embed
