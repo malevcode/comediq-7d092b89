@@ -472,3 +472,30 @@ form :where(
 .cq-skip-more { flex: none; min-height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #c9d3e6; background: #fff; color: #1e4894; font-size: 12px; font-weight: 700; cursor: pointer; }
 .cq-skip-more[aria-expanded="true"] { background: #eef3fb; }
 .cq-skip-more { min-height: 36px; min-width: 64px; }
+
+/* Dropdown arrows get breathing room (Dec 30, 2026). The browser's own
+   arrow sits flush against the right edge, which reads as AI slop. Every
+   plain <select> draws its own chevron 14px in from the edge, with room for
+   it on the right, so the arrow never touches the border. Selects that
+   already draw their own chevron (.appearance-none, .mq-select) keep theirs. */
+select:not([multiple]):not([size]):not(.appearance-none):not(.mq-select) {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  padding-right: 2.5rem !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230c1d3d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 14px center !important;
+  background-size: 16px 16px !important;
+}
+/* Light chevron on dark surfaces. */
+.mq[data-mq-theme="dark"] select:not([multiple]):not([size]):not(.appearance-none):not(.mq-select),
+.nq-on-dark select:not([multiple]):not([size]):not(.appearance-none):not(.mq-select),
+.lf-root:not(.lf-light) select:not([multiple]):not([size]):not(.appearance-none):not(.mq-select),
+select.select-on-dark {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f4ede1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+}
+/* Historical mics filters: the three dropdowns and the Map/List button are
+   one size (two per row on phones, one even row on wider screens). */
+.cq-filter-box { flex: 1 1 calc(50% - 4px); min-width: 0; height: 44px; }
+@media (min-width: 768px) { .cq-filter-box { flex: 1 1 0; } }
+@media (min-width: 768px) { .cq-filter-box { flex: 0 0 180px; width: 180px; } }

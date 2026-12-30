@@ -475,7 +475,7 @@ export default function HistoricalMics() {
               value={filters.borough}
               onChange={(event) => set("borough", event.target.value)}
               aria-label="Borough"
-              className={`${SELECT_CLASS} w-[150px]`}
+              className={`${SELECT_CLASS} cq-filter-box`}
               style={selectStyle(fieldStyle)}
             >
               <option value="">All boroughs</option>
@@ -490,10 +490,10 @@ export default function HistoricalMics() {
               value={filters.running}
               onChange={(event) => set("running", event.target.value as VenueFilters["running"])}
               aria-label="Running now or not"
-              className={`${SELECT_CLASS} w-[200px]`}
+              className={`${SELECT_CLASS} cq-filter-box`}
               style={selectStyle(fieldStyle)}
             >
-              <option value="all">Running now and past</option>
+              <option value="all">Now and past</option>
               <option value="running">Running now</option>
               <option value="not-running">Not running</option>
             </select>
@@ -505,7 +505,7 @@ export default function HistoricalMics() {
                 setSort(event.target.value as VenueSort);
               }}
               aria-label="Sort"
-              className={`${SELECT_CLASS} w-[180px]`}
+              className={`${SELECT_CLASS} cq-filter-box`}
               style={selectStyle(fieldStyle)}
             >
               <option value="most-mics">Most mics run</option>
@@ -518,7 +518,7 @@ export default function HistoricalMics() {
               onClick={toggleView}
               aria-pressed={viewMode === "map"}
               aria-label={viewMode === "list" ? "Switch to map view" : "Switch to list view"}
-              className="flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold"
+              className="cq-filter-box flex h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold"
               style={{ background: v3colors.royal, color: v3colors.white }}
             >
               {viewMode === "list" ? (

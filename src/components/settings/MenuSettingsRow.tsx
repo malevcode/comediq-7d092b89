@@ -12,9 +12,9 @@ export function MenuSettingsRow() {
   const { city, setCity } = useMicListCity();
   const { setting, setSetting } = useMicListTheme();
   const selectClass =
-    "h-9 w-full appearance-none rounded-lg border border-white/30 bg-white/10 pl-2.5 pr-7 text-[13px] font-semibold text-comediq-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-comediq-cream";
+    "h-9 w-full appearance-none rounded-lg border border-white/30 bg-white/10 pl-2.5 pr-9 text-[13px] font-semibold text-comediq-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-comediq-cream";
   const chevron = (
-    <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-comediq-cream" aria-hidden="true" />
+    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-comediq-cream" aria-hidden="true" />
   );
   return (
     <div className="flex items-center gap-2">

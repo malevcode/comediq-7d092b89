@@ -37,3 +37,11 @@
   stealing width). Mismatched boxes are the fastest way to make Comediq look
   like AI slop instead of professional software, so check every row of
   boxes on a 390px phone screenshot before shipping.
+- **IMPORTANT: dropdown arrows never touch the edge of the box.** Adam
+  really dislikes the default look where a dropdown's arrow sits flush
+  against the right border; it reads as AI slop. Every dropdown needs real
+  space on the right: the arrow sits about 14px in from the edge and the box
+  has about 40px of right padding so the text never runs under it. A global
+  rule in `src/index.css` does this for every plain `<select>`; if you build
+  a custom dropdown or use `appearance-none`, give its chevron the same
+  breathing room.
