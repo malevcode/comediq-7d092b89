@@ -499,3 +499,4 @@ select.select-on-dark {
 .cq-filter-box { flex: 1 1 calc(50% - 4px); min-width: 0; height: 44px; }
 @media (min-width: 768px) { .cq-filter-box { flex: 1 1 0; } }
 @media (min-width: 768px) { .cq-filter-box { flex: 0 0 180px; width: 180px; } }
+.cq-door-input { border: 1px solid #b8bfcc !important; box-shadow: none !important; }

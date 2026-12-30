@@ -56,6 +56,14 @@ const NYE_SHOW = {
     'The show goes on in bad weather unless it is dangerous',
     'Lineup subject to change',
   ],
+  /** Dec 30, 2026: the night's lineup, shown to everyone on this page. */
+  lineup: [
+    { role: 'Host', name: 'Ari Shield', instagram: '' },
+    { role: 'Comedian', name: 'Liz Glazer', instagram: '' },
+    { role: 'Comedian', name: 'Eitan Levine', instagram: '' },
+    { role: 'Comedian', name: 'Adam Malev', instagram: 'adammalev' },
+    { role: 'Comedian', name: 'Dovi Neuburger', instagram: 'dovineuburger' },
+  ],
   tickets: [
     {
       label: 'General admission',
@@ -184,9 +192,24 @@ export default function NYE() {
         a professional photographer will be there, so meet &amp; greet ticket holders can get pictures
         with Dovi and Adam after the show!
       </p>
-      <a href="/s/nye" className="mt-4 inline-block font-bold underline" style={{ color: '#0C1D3D' }}>
-        See the lineup
-      </a>
+      {/* The lineup, open to everyone (Dec 30, 2026). The signed-in producer
+          tools stay on /s/nye. */}
+      <section id="lineup" aria-labelledby="nye-lineup" className="mt-6 rounded-3xl bg-white p-5" style={{ border: '1px solid rgba(12,29,61,.12)' }}>
+        <h2 id="nye-lineup" className="text-2xl font-bold" style={{ color: '#0C1D3D' }}>
+          The lineup
+        </h2>
+        <ul className="mt-3 divide-y" style={{ borderColor: 'rgba(12,29,61,.1)' }}>
+          {NYE_SHOW.lineup.map((act) => (
+            <li key={act.name} className="flex items-baseline justify-between gap-3 py-2.5">
+              <span className="text-lg" style={{ color: '#0C1D3D' }}>
+                <InstagramName name={act.name} handle={act.instagram} />
+              </span>
+              <span className="text-sm" style={{ color: '#4A5878' }}>{act.role}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-sm" style={{ color: '#5B6680' }}>Lineup subject to change.</p>
+      </section>
 
       {buying && (
         <NyeCheckout

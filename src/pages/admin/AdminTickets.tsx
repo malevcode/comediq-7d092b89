@@ -4,8 +4,13 @@ import { useQuery } from '@tanstack/react-query';
 import SEO from '@/components/SEO';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import TicketDoorList from './TicketDoorList';
 
-/** Comediq ticket sales from Stripe. Data comes from the ticket-sales edge function. */
+/**
+ * Comediq ticket sales from Stripe. Data comes from the ticket-sales edge function.
+ * Dec 30, 2026: anyone who is not an admin gets the password-protected door
+ * list (TicketDoorList, password NYE) instead of "Not authorized".
+ */
 
 interface Order {
   id: string;
@@ -72,7 +77,7 @@ function Breakdown({ title, rows, group }: { title: string; rows: Order[]; group
 }
 
 export default function AdminTickets() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, loading } = useAuth();
   const [event, setEvent] = useState('all');
 
   const { data, isLoading, error } = useQuery({
@@ -85,7 +90,8 @@ export default function AdminTickets() {
     },
   });
 
-  if (!isAdmin) return <div className="p-8">Not authorized. You are not an admin.</div>;
+  if (loading) return <div className="p-8">Loading...</div>;
+  if (!isAdmin) return <TicketDoorList />;
 
   const all = data?.orders ?? [];
   const events = [...new Set(all.map((o) => o.event))];
