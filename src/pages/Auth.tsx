@@ -26,11 +26,11 @@ const STRIPE_PAID_LINK = getValidStripePaymentLink(
  * of inheriting the light-theme defaults.
  */
 const AUTH_INK = "#08142B";        // page background
-const AUTH_FIELD = "#0F1E3D";      // input fill
-const AUTH_FIELD_BORDER = "#2B56A6";
-const AUTH_FIELD_FOCUS = "#8FC2F5";
+const AUTH_FIELD = "#FFFFFF";      // input fill
+const AUTH_FIELD_BORDER = "#D9D4CA";
+const AUTH_FIELD_FOCUS = "#1E4894";
 const AUTH_PRIMARY = "#1E4894";    // primary button
-const AUTH_LINK = "#8FC2F5";
+const AUTH_LINK = "#1E4894";
 
 /**
  * Headings use Archivo at weight 800 and 112% width. That is already a token
@@ -42,7 +42,7 @@ const AUTH_LINK = "#8FC2F5";
 const AUTH_HEADING = { ...V3_DISPLAY_STYLE, lineHeight: 0.95 } as const;
 
 const AUTH_INPUT_CLASS =
-  "h-12 rounded-xl border-[1.5px] px-3 py-3 text-sm border-[#2B56A6] bg-[#0F1E3D] text-white placeholder:text-white/45 focus-visible:border-[#8FC2F5] focus-visible:ring-2 focus-visible:ring-[#8FC2F5]/40 focus-visible:ring-offset-0 dark:border-[#2B56A6] dark:bg-[#0F1E3D] dark:text-white dark:placeholder:text-white/45";
+  "h-12 rounded-xl border-[1.5px] px-3 py-3 text-sm border-[#D9D4CA] bg-white text-[#0C1D3D] placeholder:text-[#7A8399] focus-visible:border-[#1E4894] focus-visible:ring-0 focus-visible:ring-offset-0 dark:border-[#D9D4CA] dark:bg-white dark:text-[#0C1D3D] dark:placeholder:text-[#7A8399]";
 const AUTH_PASSWORD_INPUT_CLASS = `${AUTH_INPUT_CLASS} pr-10`;
 
 /** Primary action: Comediq royal, white text, half opacity when disabled. */
@@ -51,7 +51,7 @@ const AUTH_PRIMARY_BUTTON_CLASS =
 
 /** Secondary action on the navy: outlined, not a white slab. */
 const AUTH_SECONDARY_BUTTON_CLASS =
-  "w-full rounded-xl border-[1.5px] border-[#2B56A6] bg-[#0F1E3D] px-4 py-3 text-sm font-semibold text-white transition-colors hover:border-[#8FC2F5] disabled:opacity-50";
+  "w-full rounded-xl border-[1.5px] border-[#D9D4CA] bg-white px-4 py-3 text-sm font-semibold text-[#0C1D3D] transition-colors hover:border-[#1E4894] disabled:opacity-50";
 
 const getErrorMessage = (error: unknown, fallback: string) => {
   if (error instanceof Error) return error.message;
@@ -129,11 +129,11 @@ const GoogleIcon = () => (
 
 
 const FIELD_WRAP_CLASS =
-  'relative overflow-hidden rounded-xl border-[1.5px] border-[#2B56A6] bg-[#0F1E3D] focus-within:border-[#8FC2F5] focus-within:ring-2 focus-within:ring-[#8FC2F5]/40';
+  'relative overflow-hidden rounded-xl border-[1.5px] border-[#D9D4CA] bg-white focus-within:border-[#1E4894]';
 const FIELD_ICON_CLASS =
-  'pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-white/50';
+  'pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-[#5B6680]';
 const BARE_INPUT_CLASS =
-  'w-full bg-transparent py-3 pl-10 pr-3 text-sm text-white outline-none placeholder-white/45';
+  'w-full bg-transparent py-3 pl-10 pr-3 text-sm text-[#0C1D3D] outline-none placeholder-[#7A8399]';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -599,23 +599,23 @@ const Auth = () => {
   const Divider = ({ label = 'or' }: { label?: string }) => (
     <div className="relative my-5">
       <div className="absolute inset-0 flex items-center">
-        <span className="w-full border-t border-white/15" />
+        <span className="w-full border-t border-[#0C1D3D]/10" />
       </div>
       <div className="relative flex justify-center">
-        <span className="px-3 text-xs tracking-wide text-white/55">{label}</span>
+        <span className="px-3 text-xs tracking-wide text-[#5B6680]">{label}</span>
       </div>
     </div>
   );
 
   const TierComparison = () => (
     <div className="grid gap-3 sm:grid-cols-[1.18fr_0.82fr]">
-      <div className="relative rounded-2xl border-[1.5px] border-[#2B56A6] bg-[#0F1E3D] p-4 shadow-[0_12px_38px_rgba(2,10,30,0.12)] backdrop-blur-xl">
+      <div className="relative rounded-2xl border-[1.5px] border-[#D9D4CA] bg-white p-4 shadow-[0_12px_38px_rgba(2,10,30,0.12)] backdrop-blur-xl">
         <div className="absolute right-3 top-3 rounded-full bg-[#1E4894] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#fff]">
           Best value
         </div>
-        <p className="text-xs font-semibold tracking-wide text-blue-400">Paid tier</p>
-        <h2 className="mt-1 text-xl font-semibold text-white">Full Pass</h2>
-        <h2 className="mt-1 text-2xl font-bold text-white">$20<span className="ml-1 text-base font-normal text-white/70">/month</span></h2>
+        <p className="text-xs font-semibold tracking-wide text-[#1E4894]">Paid tier</p>
+        <h2 className="mt-1 text-xl font-semibold text-[#0C1D3D]">Full Pass</h2>
+        <h2 className="mt-1 text-2xl font-bold text-[#0C1D3D]">$20<span className="ml-1 text-base font-normal text-[#4A5878]">/month</span></h2>
         <button
           type="button"
           onClick={handleSubscribe}
@@ -624,8 +624,8 @@ const Auth = () => {
         >
           {loading ? 'Opening checkout...' : 'Subscribe'}
         </button>
-        <p className="mt-4 space-y-2 text-sm text-white/70">Everything in Basic, plus:</p>
-        <ul className="mt-4 space-y-2 text-sm text-white/70">
+        <p className="mt-4 space-y-2 text-sm text-[#4A5878]">Everything in Basic, plus:</p>
+        <ul className="mt-4 space-y-2 text-sm text-[#4A5878]">
           {[
             'No ads',
             '1st access to the newest features',
@@ -633,17 +633,17 @@ const Auth = () => {
             'Show you support the best database of NYC open mic data and want to contribute to maintaining and growing comedy digital infrastructure',
           ].map((feature) => (
             <li key={feature} className="flex gap-2">
-              <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" />
+              <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#1E4894]" />
               <span className="whitespace-pre-wrap">{feature}</span>
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="rounded-2xl border-[1.5px] border-[#2B56A6] bg-[#0F1E3D] p-4 shadow-[0_12px_38px_rgba(2,10,30,0.10)] backdrop-blur-xl">
-        <p className="text-xs font-semibold tracking-wide text-white/55">Free tier</p>
-        <h2 className="mt-1 text-xl font-semibold text-white">Basic</h2>
-        <h2 className="mt-1 text-2xl font-bold text-white">$0<span className="ml-1 text-base font-normal text-white/70">/month and pay per mic</span></h2>
+      <div className="rounded-2xl border-[1.5px] border-[#D9D4CA] bg-white p-4 shadow-[0_12px_38px_rgba(2,10,30,0.10)] backdrop-blur-xl">
+        <p className="text-xs font-semibold tracking-wide text-[#5B6680]">Free tier</p>
+        <h2 className="mt-1 text-xl font-semibold text-[#0C1D3D]">Basic</h2>
+        <h2 className="mt-1 text-2xl font-bold text-[#0C1D3D]">$0<span className="ml-1 text-base font-normal text-[#4A5878]">/month and pay per mic</span></h2>
         <button
           type="button"
           onClick={() => navigate(basicCreateAccountPath)}
@@ -651,9 +651,9 @@ const Auth = () => {
         >
           Create an Account
         </button>
-        <p className="mt-4 space-y-2 text-sm text-white/70 dark:text-white/72">Basic Features:</p>
+        <p className="mt-4 space-y-2 text-sm text-[#4A5878] dark:text-[#4A5878]">Basic Features:</p>
 
-        <ul className="mt-4 space-y-2 text-sm text-white/70 dark:text-white/64">
+        <ul className="mt-4 space-y-2 text-sm text-[#4A5878] dark:text-[#4A5878]">
           {[
             'Browse open mics',
             'Save your favorite mics',
@@ -661,7 +661,7 @@ const Auth = () => {
             'Community mic updates',
           ].map((feature) => (
             <li key={feature} className="flex gap-2">
-              <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-white/50" />
+              <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#5B6680]" />
               <span>{feature}</span>
             </li>
           ))}
@@ -689,8 +689,8 @@ const Auth = () => {
       <Divider label="or get a code emailed to you" />
 
       <form onSubmit={handleSendEmailCode} className="space-y-3">
-        <div className="flex overflow-hidden rounded-xl border-[1.5px] border-[#2B56A6] bg-[#0F1E3D] focus-within:border-[#8FC2F5] focus-within:ring-2 focus-within:ring-[#8FC2F5]/40">
-          <span className="flex items-center pl-3.5 pr-2 text-white/50">
+        <div className="flex overflow-hidden rounded-xl border-[1.5px] border-[#D9D4CA] bg-white focus-within:border-[#1E4894]">
+          <span className="flex items-center pl-3.5 pr-2 text-[#5B6680]">
             <Mail className="w-4 h-4 mr-1" />
           </span>
           <input
@@ -699,7 +699,7 @@ const Auth = () => {
             placeholder="you@example.com"
             value={otpEmail}
             onChange={e => setOtpEmail(e.target.value)}
-            className="flex-1 bg-transparent py-3 pl-2 pr-3 text-sm text-white outline-none placeholder-white/45"
+            className="flex-1 bg-transparent py-3 pl-2 pr-3 text-sm text-[#0C1D3D] outline-none placeholder-[#7A8399]"
             required
             autoComplete="email"
             autoFocus
@@ -739,14 +739,14 @@ const Auth = () => {
       <button
         type="button"
         onClick={() => navigate('/')}
-        className="mb-6 flex items-center gap-1.5 text-sm text-white/70 hover:text-white"
+        className="mb-6 flex items-center gap-1.5 text-sm text-[#4A5878] hover:text-[#0C1D3D]"
       >
         <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
       </button>
 
       {shouldShowPlans ? (
         <>
-          <h1 className="mb-4 text-[30px] text-white" style={AUTH_HEADING}>Choose your plan</h1>
+          <h1 className="mb-4 text-[30px] text-[#0C1D3D]" style={AUTH_HEADING}>Choose your plan</h1>
           <div className="mb-8">
             <TierComparison />
           </div>
@@ -762,8 +762,8 @@ const Auth = () => {
         </>
       ) : (
         <>
-          <h1 className="mb-1 text-[30px] text-white" style={AUTH_HEADING}>Make your free account</h1>
-          <p className="mb-6 text-sm text-white/70">
+          <h1 className="mb-1 text-[30px] text-[#0C1D3D]" style={AUTH_HEADING}>Make your free account</h1>
+          <p className="mb-6 text-sm text-[#4A5878]">
             No card, no password to invent.
           </p>
 
@@ -803,18 +803,18 @@ const Auth = () => {
             </button>
           </form>
 
-          <p className="mt-5 text-center text-sm text-white/70">
+          <p className="mt-5 text-center text-sm text-[#4A5878]">
             Already have an account?{' '}
             <button
               type="button"
               onClick={() => navigate(signInOptionsPath)}
-              className="font-semibold underline underline-offset-2 hover:text-white"
+              className="font-semibold underline underline-offset-2 hover:text-[#0C1D3D]"
             >
               Sign in
             </button>
           </p>
 
-          <p className="mt-2 text-center text-xs text-white/70 dark:text-white/70">
+          <p className="mt-2 text-center text-xs text-[#4A5878] dark:text-[#4A5878]">
             <button
               type="button"
               onClick={() => navigate(`/auth?next=${encodeURIComponent(postAuthPath)}&plans=true`)}
@@ -833,7 +833,7 @@ const Auth = () => {
       <button
         type="button"
         onClick={() => navigate(authLandingPath)}
-        className="mb-6 flex items-center gap-1.5 text-sm text-white/70 hover:text-white"
+        className="mb-6 flex items-center gap-1.5 text-sm text-[#4A5878] hover:text-[#0C1D3D]"
       >
         <ArrowLeft className="w-3.5 h-3.5" /> Back
       </button>
@@ -841,7 +841,7 @@ const Auth = () => {
       <h1
         ref={signInHeadingRef}
         tabIndex={-1}
-        className="mb-7 text-[30px] text-white focus:outline-none"
+        className="mb-7 text-[30px] text-[#0C1D3D] focus:outline-none"
         style={AUTH_HEADING}
       >
         Sign in to Comediq
@@ -867,17 +867,17 @@ const Auth = () => {
             setStep('sign_in_options');
           }
         }}
-        className="mb-6 flex items-center gap-1.5 text-sm text-white/70 hover:text-white"
+        className="mb-6 flex items-center gap-1.5 text-sm text-[#4A5878] hover:text-[#0C1D3D]"
       >
         <ArrowLeft className="w-3.5 h-3.5" /> Back
       </button>
 
-      <h1 className="mb-1 text-[30px] text-white" style={AUTH_HEADING}>
+      <h1 className="mb-1 text-[30px] text-[#0C1D3D]" style={AUTH_HEADING}>
         {isCreatingAccount ? 'Create your account' : 'Check your email'}
       </h1>
-      <p className="text-sm text-white/70 mb-8">
+      <p className="text-sm text-[#4A5878] mb-8">
         {isCreatingAccount ? 'Enter the verification code sent to ' : 'We sent a 6-digit code to '}
-        <span className="font-medium text-white/70">{otpEmail}</span>
+        <span className="font-medium text-[#4A5878]">{otpEmail}</span>
       </p>
 
       <div className="flex gap-2.5 mb-6 justify-center">
@@ -892,7 +892,7 @@ const Auth = () => {
             onChange={e => handleOtpChange(i, e.target.value)}
             onKeyDown={e => handleOtpKeyDown(i, e)}
             onFocus={e => e.target.select()}
-            className="h-14 w-11 rounded-xl border-[1.5px] border-[#2B56A6] bg-[#0F1E3D] text-center text-xl font-semibold text-white outline-none transition-colors focus:border-[#8FC2F5] focus:ring-2 focus:ring-[#8FC2F5]/40"
+            className="h-14 w-11 rounded-xl border-[1.5px] border-[#D9D4CA] bg-white text-center text-xl font-semibold text-[#0C1D3D] outline-none transition-colors focus:border-[#1E4894]"
             aria-label={`Digit ${i + 1}`}
           />
         ))}
@@ -908,7 +908,7 @@ const Auth = () => {
         {loading ? 'Verifying…' : 'Verify code'}
       </button>
 
-      <p className="text-center text-sm text-white/70 dark:text-white/70">
+      <p className="text-center text-sm text-[#4A5878] dark:text-[#4A5878]">
         Didn't get it?{' '}
         <button
           type="button"
@@ -932,24 +932,24 @@ const Auth = () => {
           navigate(signInOptionsPath);
           setStep('sign_in_options');
         }}
-        className="mb-6 flex items-center gap-1.5 text-sm text-white/70 hover:text-white"
+        className="mb-6 flex items-center gap-1.5 text-sm text-[#4A5878] hover:text-[#0C1D3D]"
       >
         <ArrowLeft className="w-3.5 h-3.5" /> Back
       </button>
 
-      <h1 className="mb-1 text-[30px] text-white" style={AUTH_HEADING}>Sign in with email</h1>
-      <p className="mb-7 text-[30px] text-white" style={AUTH_HEADING}>Welcome back</p>
+      <h1 className="mb-1 text-[30px] text-[#0C1D3D]" style={AUTH_HEADING}>Sign in with email</h1>
+      <p className="mb-7 text-[30px] text-[#0C1D3D]" style={AUTH_HEADING}>Welcome back</p>
 
       <form onSubmit={handleEmailAuth} className="space-y-3">
         <Input type="email" placeholder="Email address" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" className={AUTH_INPUT_CLASS} />
         <div className="relative">
           <Input type={showPassword ? 'text' : 'password'} placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} className={AUTH_PASSWORD_INPUT_CLASS} autoComplete="current-password" />
-          <button type="button" onClick={() => setShowPassword(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white/70" tabIndex={-1}>
+          <button type="button" onClick={() => setShowPassword(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4A5878] hover:text-[#0C1D3D]" tabIndex={-1}>
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
         <div className="text-right">
-          <button type="button" onClick={() => setStep('forgot_password')} className="text-xs text-white/70 hover:text-white">Forgot password?</button>
+          <button type="button" onClick={() => setStep('forgot_password')} className="text-xs text-[#4A5878] hover:text-[#0C1D3D]">Forgot password?</button>
         </div>
         <button type="submit" disabled={loading} className={AUTH_PRIMARY_BUTTON_CLASS} style={{ background: BRAND_BLUE }}>
           {loading ? 'Signing in…' : 'Sign in'}
@@ -963,13 +963,13 @@ const Auth = () => {
       <button
         type="button"
         onClick={() => navigate(authLandingPath)}
-        className="mb-6 flex items-center gap-1.5 text-sm text-white/70 hover:text-white"
+        className="mb-6 flex items-center gap-1.5 text-sm text-[#4A5878] hover:text-[#0C1D3D]"
       >
         <ArrowLeft className="w-3.5 h-3.5" /> Back
       </button>
 
-      <h1 className="mb-1 text-[30px] text-white" style={AUTH_HEADING}>Create your account</h1>
-      <p className="text-sm text-white/70 mb-7">Welcome to Comediq.</p>
+      <h1 className="mb-1 text-[30px] text-[#0C1D3D]" style={AUTH_HEADING}>Create your account</h1>
+      <p className="text-sm text-[#4A5878] mb-7">Welcome to Comediq.</p>
 
       {subscribeIntent && (
         <div className="mb-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
@@ -983,7 +983,7 @@ const Auth = () => {
               navigate(signInOptionsPath);
               setStep('sign_in_options');
             }}
-            className="mt-3 text-sm font-semibold text-[#8FC2F5] hover:underline"
+            className="mt-3 text-sm font-semibold text-[#1E4894] hover:underline"
           >
             Sign in instead
           </button>
@@ -1005,7 +1005,7 @@ const Auth = () => {
         <Input type="email" placeholder="Email address" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" className={AUTH_INPUT_CLASS} />
         <div className="relative">
           <Input type={showPassword ? 'text' : 'password'} placeholder="Password (6+ characters)" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} className={AUTH_PASSWORD_INPUT_CLASS} autoComplete="new-password" />
-          <button type="button" onClick={() => setShowPassword(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white/70" tabIndex={-1}>
+          <button type="button" onClick={() => setShowPassword(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4A5878] hover:text-[#0C1D3D]" tabIndex={-1}>
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
@@ -1013,8 +1013,8 @@ const Auth = () => {
           {loading ? 'Creating account…' : 'Create account'}
         </button>
       </form>
-      <p className="mt-4 text-xs text-white/50 text-center leading-relaxed">
-        By signing up you agree to our <a href="/terms" className="underline hover:text-white/70">Terms of Service</a> and <a href="/privacy" className="underline hover:text-white/70">Privacy Policy</a>.
+      <p className="mt-4 text-xs text-[#5B6680] text-center leading-relaxed">
+        By signing up you agree to our <a href="/terms" className="underline hover:text-[#0C1D3D]">Terms of Service</a> and <a href="/privacy" className="underline hover:text-[#0C1D3D]">Privacy Policy</a>.
       </p>
     </>
   );
@@ -1024,13 +1024,13 @@ const Auth = () => {
       <button
         type="button"
         onClick={() => setStep('email_auth')}
-        className="mb-6 flex items-center gap-1.5 text-sm text-white/70 hover:text-white"
+        className="mb-6 flex items-center gap-1.5 text-sm text-[#4A5878] hover:text-[#0C1D3D]"
       >
         <ArrowLeft className="w-3.5 h-3.5" /> Back
       </button>
 
-      <h1 className="mb-1 text-[30px] text-white" style={AUTH_HEADING}>Reset password</h1>
-      <p className="text-sm text-white/70 mb-7">We'll email you a link to reset it.</p>
+      <h1 className="mb-1 text-[30px] text-[#0C1D3D]" style={AUTH_HEADING}>Reset password</h1>
+      <p className="text-sm text-[#4A5878] mb-7">We'll email you a link to reset it.</p>
       <form onSubmit={handleForgotPassword} className="space-y-3">
         <Input type="email" placeholder="Email address" value={resetEmail} onChange={e => setResetEmail(e.target.value)} required className={AUTH_INPUT_CLASS} />
         <button type="submit" className={AUTH_PRIMARY_BUTTON_CLASS} style={{ background: BRAND_BLUE }}>Send reset link</button>
@@ -1040,12 +1040,12 @@ const Auth = () => {
 
   const renderResetPassword = () => (
     <>
-      <h1 className="mb-1 text-[30px] text-white" style={AUTH_HEADING}>Set new password</h1>
-      <p className="text-sm text-white/70 mb-7">Choose a strong password for your account.</p>
+      <h1 className="mb-1 text-[30px] text-[#0C1D3D]" style={AUTH_HEADING}>Set new password</h1>
+      <p className="text-sm text-[#4A5878] mb-7">Choose a strong password for your account.</p>
       <form onSubmit={handlePasswordReset} className="space-y-3">
         <div className="relative">
           <Input type={showPassword ? 'text' : 'password'} placeholder="New password" value={resetPassword} onChange={e => setResetPassword(e.target.value)} required minLength={6} className={AUTH_PASSWORD_INPUT_CLASS} />
-          <button type="button" onClick={() => setShowPassword(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white/70" tabIndex={-1}>
+          <button type="button" onClick={() => setShowPassword(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4A5878] hover:text-[#0C1D3D]" tabIndex={-1}>
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
@@ -1079,15 +1079,15 @@ const Auth = () => {
   return (
     <>
       <SEO title={seoTitle} description="Sign in or create a free Comediq account to save open mics, track your comedy journey, and connect with the NYC comedy community." url="https://comediq.com/auth" noindex={true} />
-      <div className="cq-auth min-h-screen flex font-dmsans" style={{ background: AUTH_INK }}>
+      <div className="cq-auth min-h-screen flex font-dmsans" style={{ background: "linear-gradient(180deg, #a9d2f7 0%, #d6eafc 30%, #eef6fd 62%, #f7f1e6 100%)" }}>
         {/* Dec 30, 2026: one of the three login looks, a different one each visit. The old map panel is kept in AuthClassic.tsx. */}
         <LoginArtPanel art={loginArt} />
-        <div className="flex-1 flex min-h-screen flex-col items-center justify-start overflow-y-auto px-6 py-12 lg:justify-center">
+        <div className="flex-1 flex min-h-screen flex-col items-center justify-start overflow-y-auto px-4 pb-12 pt-0 lg:justify-center lg:px-8 lg:py-8">
           {/* The left panel is hidden below lg, so the phone gets the wordmark
               as a short header instead. */}
           <LoginArtBanner art={loginArt} />
           <div
-            className={`${step === 'main' ? (shouldShowPlans ? 'w-full max-w-2xl' : 'w-full max-w-lg') : 'w-full max-w-sm'} [&_h1]:text-white [&_h2]:text-white [&_p]:text-white/70 [&_label]:text-white/80 [&_a]:text-[#8FC2F5]`}
+            className={`${step === 'main' ? (shouldShowPlans ? 'w-full max-w-2xl' : 'w-full max-w-lg') : 'w-full max-w-md'} relative z-10 rounded-[24px] bg-[#F7F4EE] p-6 shadow-[0_1px_2px_rgba(12,29,61,0.06),0_16px_40px_rgba(12,29,61,0.14)] sm:p-8 [&_h1]:text-[#0C1D3D] [&_h2]:text-[#0C1D3D] [&_p]:text-[#4A5878] [&_label]:text-[#4A5878] [&_a]:text-[#1E4894]`}
           >
             {stepContent}
           </div>

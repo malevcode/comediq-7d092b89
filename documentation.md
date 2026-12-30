@@ -5783,3 +5783,9 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 
 - `nye-confirm-emails` now includes the Grisly Pear house rules. `?rules=1` sends that version once to everyone, only through Resend.
 - The Resend key is still rejected, so nothing was sent by that test. Plan: send from bookings@comediq.com instead.
+
+## Light login card (Dec 30, 2026)
+
+- The sign-in page form is now a cream card on the light sky backdrop: white fields with a thin warm-grey edge, a plain blue edge on focus (no glow), dark navy text and the solid blue main button. The art panel (one of three looks per visit) now shows the real Comediq logo and uses the brand font, Bricolage Grotesque.
+- Bricolage Grotesque now loads on every page (`index.html`), so the glass top bar shows the real font everywhere, not just on the glassy pages.
+- Light field colours live at the bottom of `src/pages/auth.css`; the dark rules above them are kept.

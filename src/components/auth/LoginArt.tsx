@@ -31,13 +31,22 @@ export function useRotatingLoginArt(): LoginArt {
   return art;
 }
 
+/** Same display font and logo as the glass top bar and the home page. */
 const HEAD: React.CSSProperties = {
-  fontFamily: "Archivo, 'Bricolage Grotesque', sans-serif",
+  fontFamily: "'Bricolage Grotesque', Archivo, sans-serif",
   fontWeight: 800,
   letterSpacing: "-0.03em",
-  textTransform: "uppercase",
-  lineHeight: 0.95,
+  lineHeight: 1,
 };
+
+const Logo = ({ size = 30 }: { size?: number }) => (
+  <span className="inline-flex items-center gap-2 text-[#F4EDE1]" style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: size * 0.75, letterSpacing: "-0.04em" }}>
+    <img src="/brand/comediq-q-logo.png" alt="" width={size} height={size} className="rounded-lg bg-white p-0.5" />
+    <span>
+      comediq<sup aria-hidden="true" style={{ fontSize: "0.55em", fontWeight: 600, marginLeft: 1 }}>®</sup>
+    </span>
+  </span>
+);
 
 /** Big panel for computers (left side of the page). */
 export function LoginArtPanel({ art }: { art: LoginArt }) {
@@ -48,7 +57,7 @@ export function LoginArtPanel({ art }: { art: LoginArt }) {
         className="absolute inset-0"
         style={{ background: "linear-gradient(to bottom, rgba(8,20,43,0.25), rgba(8,20,43,0) 35%, rgba(8,20,43,0.75))" }}
       />
-      <p className="relative z-10 text-[20px] font-bold text-[#F4EDE1]">Comediq</p>
+      <p className="relative z-10"><Logo size={34} /></p>
       <div className="relative z-10">
         <p className="text-[clamp(2.25rem,4vw,3.5rem)] text-[#F4EDE1]" style={HEAD}>
           {art.head}
@@ -62,14 +71,14 @@ export function LoginArtPanel({ art }: { art: LoginArt }) {
 /** Banner on top for phones and tablets. */
 export function LoginArtBanner({ art }: { art: LoginArt }) {
   return (
-    <div className="relative -mx-6 -mt-12 mb-6 h-[300px] w-[calc(100%+3rem)] overflow-hidden lg:hidden">
+    <div className="relative -mx-4 -mb-6 h-[320px] w-[calc(100%+2rem)] overflow-hidden lg:hidden">
       <img className="absolute inset-0 h-full w-full object-cover" src={`/login/${art.key}-720.webp`} alt="" />
       <div
         className="absolute inset-0"
         style={{ background: "linear-gradient(to bottom, rgba(8,20,43,0.2), rgba(8,20,43,0.05) 40%, rgba(8,20,43,0.85))" }}
       />
-      <p className="absolute left-5 top-5 text-[17px] font-bold text-[#F4EDE1]">Comediq</p>
-      <div className="absolute bottom-5 left-5 right-5">
+      <p className="absolute left-5 top-5"><Logo size={28} /></p>
+      <div className="absolute bottom-11 left-5 right-5">
         <p className="text-[30px] text-[#F4EDE1]" style={HEAD}>
           {art.head}
         </p>
