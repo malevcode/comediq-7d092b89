@@ -1312,3 +1312,19 @@ html.cq-has-fb .nq-fb-spacer { height: 60px; }
 @media (max-width: 479.98px) { .nq-beta-favs { grid-template-columns: 1fr; } }
 .nq .nq-beta-favs input { width: 100%; }
 .nq-field .nq-beta-hint { font-weight: 400; }
+
+/* Equal boxes (Dec 30, 2026): fields side by side are the same width and
+   height. The $ sits inside the box instead of taking width beside it, and
+   paired fields line up their boxes at the bottom even when one label wraps. */
+.nq-beta-pair { align-items: end; }
+.nq-beta-pair > .nq-field { grid-template-rows: auto auto; align-content: end; }
+.nq-beta-money { position: relative; gap: 8px; }
+.nq-beta-money .nq-beta-dollar { position: absolute; left: 14px; top: 0; bottom: 0; z-index: 1; pointer-events: none; font-weight: 600; font-size: 1rem; color: var(--nq-ink); }
+.nq .nq-beta-money input { padding-left: 30px; }
+.nq .nq-beta-form .nq-field input,
+.nq .nq-beta-form .nq-field select,
+.nq .nq-beta-favs input { min-height: 52px; height: 52px; font-size: 1rem; }
+.nq .nq-beta-form .nq-f1 input { min-height: 56px; height: 56px; font-size: 1.125rem; }
+.nq .nq-beta-money select { height: 52px; min-height: 52px; }
+/* Every checkbox chip in a group is the same size, whatever its label length. */
+.nq-beta-check-grid, .nq-beta-role-row { grid-auto-rows: 1fr; }
