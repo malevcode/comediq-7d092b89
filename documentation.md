@@ -5771,3 +5771,8 @@ comediq.com/admin/tickets shows Comediq sales only. NiceStrangers has its own pa
 The Grisly Pear asked for their house rules on our ticket page. They are now in `NYE_SHOW.details` in `src/pages/NYE.tsx`. Goes live when Publish is clicked in Lovable.
 
 Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get only Stripe's plain receipt, not our email.
+
+## Summarize Section: 2026-12-30 (NYE confirmation email)
+
+- `nye-confirm-emails` now includes the Grisly Pear house rules. `?rules=1` sends that version once to everyone, only through Resend.
+- The Resend key is still rejected, so nothing was sent by that test. Plan: send from bookings@comediq.com instead.
