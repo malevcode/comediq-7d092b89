@@ -4,7 +4,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowUp, Menu, X } from "lucide-react";
-import { CONTACT_EMAIL, INSTAGRAM_APP, INSTAGRAM_MALEV } from "./micData";
+import { APP_STORE_URL, CONTACT_EMAIL, INSTAGRAM_APP, INSTAGRAM_MALEV } from "./micData";
 import { Spark } from "./Starburst";
 import NewSky from "./NewSky";
 import { MicGlyph } from "./MicGlyph";
@@ -14,12 +14,27 @@ import "./newSite.css";
 const FONTS =
   "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400;500;600&display=swap";
 
+/** Top nav: the same four tabs as the Comediq app's bottom bar. */
 export const NAV_ITEMS = [
+  { to: "/perform", label: "Perform", note: "Find a mic" },
+  { to: "/open-mics?view=map", label: "Map", note: "Mics near you" },
+  { to: "/laugh", label: "Laugh", note: "Find a show" },
+  { to: "/profile", label: "Profile", note: "Your sets and saves" },
+];
+
+/** The new site's own pages, kept in the footer. */
+export const SITE_PAGES = [
   { to: "/new/work", label: "Mics", note: "Every room on the list" },
   { to: "/new/services", label: "Plans", note: "What it costs" },
   { to: "/new/about", label: "About", note: "Why Comediq exists" },
   { to: "/new/contact", label: "Contact", note: "Say hi" },
 ];
+
+const GetTheApp = ({ className = "nq-btn nq-nav-cta", onClick }: { className?: string; onClick?: () => void }) => (
+  <a href={APP_STORE_URL} className={className} target="_blank" rel="noopener noreferrer" onClick={onClick}>
+    Get the app
+  </a>
+);
 
 const Brand = () => (
   <Link to="/new" className="nq-brand" aria-label="Comediq, new site home">
@@ -43,9 +58,7 @@ const Nav = () => {
             </NavLink>
           ))}
         </nav>
-        <Link to="/open-mics" className="nq-btn nq-nav-cta">
-          Find a mic tonight
-        </Link>
+        <GetTheApp />
         <Dialog.Root open={open} onOpenChange={setOpen}>
           <Dialog.Trigger className="nq-menu-btn" aria-label="Open menu">
             <Menu size={20} aria-hidden="true" /> Menu
@@ -68,9 +81,7 @@ const Nav = () => {
                 ))}
               </nav>
               <div style={{ marginTop: "auto", paddingTop: 32, display: "grid", gap: 12 }}>
-                <Link to="/open-mics" className="nq-btn" onClick={() => setOpen(false)}>
-                  Find a mic tonight
-                </Link>
+                <GetTheApp className="nq-btn" onClick={() => setOpen(false)} />
                 <a className="nq-link" href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#fff" }}>
                   {CONTACT_EMAIL}
                 </a>
@@ -206,7 +217,7 @@ const Footer = () => {
         <div className="nq-footer-bottom nq-small">
           <span>© {year} Comediq LLC</span>
           <nav aria-label="Footer">
-            {NAV_ITEMS.map((item) => (
+            {SITE_PAGES.map((item) => (
               <Link key={item.to} className="nq-foot-link" to={item.to}>
                 {item.label}
               </Link>

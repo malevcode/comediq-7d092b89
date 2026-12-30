@@ -5746,3 +5746,11 @@ The code change: `viewMode` in `src/pages/OpenMics.tsx` starts at `'list'`.
 
 ### Summarize
 - Perform opens the list, the map looks like the app, the nav lost the leaderboard, and the Vote strip and the big Mic of the Day button are gone.
+
+## /new: app tabs in the top bar (Dec 30, 2026)
+
+- The glass top bar on /new now shows the same four tabs as the Comediq app: Perform (`/perform`), Map (`/open-mics?view=map`), Laugh (`/laugh`), Profile (`/profile`). They live in `NAV_ITEMS` in `src/components/new/NewLayout.tsx`, and the phone menu uses the same list.
+- The button on the right is one "Get the app" button that opens the App Store. The link is `APP_STORE_URL` in `src/components/new/micData.ts`, built from the App Store Connect app id in comediq-app's `eas.json` (6815501519). Apple shows "page not found" there until the app is approved and released.
+- The old new-site pages (Mics, Plans, About, Contact) moved to `SITE_PAGES`, which the footer still links to.
+- The "Real rooms, real laughs" label above the photo reel is gone.
+- The "Skip to content" link is fully hidden until someone reaches it with the keyboard, so it can never show above the top bar.

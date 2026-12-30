@@ -1,5 +1,3 @@
-import { MicGlyph } from "./MicGlyph";
-
 /**
  * Two rows of real photos from Malev & Friends shows, sliding past in
  * opposite directions: comics on the mic on top, the crowd laughing below.
@@ -59,9 +57,6 @@ const Track = ({ photos, reverse }: { photos: Photo[]; reverse?: boolean }) => {
 const PhotoReel = ({ title = "This is what tonight looks like." }: { title?: string }) => (
   <section className="nq-paper nq-reel-section" aria-labelledby="nq-reel-title">
     <div className="nq-wrap nq-reel-head">
-      <span className="nq-reel-label">
-        <MicGlyph size={18} /> Real rooms, real laughs
-      </span>
       <h2 id="nq-reel-title" className="nq-dl" data-reveal="head">{title}</h2>
       <p className="nq-b nq-muted">Photos from Malev &amp; Friends, our own Saturday show.</p>
     </div>

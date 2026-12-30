@@ -14,6 +14,8 @@ export const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Fr
 /** The real contact address the rest of the site already uses. */
 export const CONTACT_EMAIL = "hello@comediq.us";
 export const INSTAGRAM_APP = "https://instagram.com/comediqapp";
+/** Comediq on the App Store (App Store Connect app id 6815501519, from comediq-app/eas.json). */
+export const APP_STORE_URL = "https://apps.apple.com/us/app/id6815501519";
 export const INSTAGRAM_MALEV = "https://instagram.com/malevcomedy";
 
 /** Brand colour pairs a mic page can take. Blue family only, never green. */
