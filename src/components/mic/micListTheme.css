@@ -938,3 +938,9 @@
 .mq .mq-where, .mq .mq-handle-link, .mq .mq-flagword { font-weight: 400; }
 .mq .mq-reg { font-weight: 600; font-size: 15px; }
 @media (min-width: 1024px) { .mq .mq-price-big { font-size: 20px; } }
+
+/* Speed (Dec 30, 2026): the drifting, blurred clouds re-painted the whole
+   screen every frame and made every glass panel re-blur with them. The sky
+   now holds still and the clouds skip the blur filter (their radial
+   gradients are already soft), so it looks the same and costs almost nothing. */
+.nq-sky-cloud, .mq-sky-cloud { animation: none !important; filter: none !important; will-change: auto !important; transform: none !important; }
