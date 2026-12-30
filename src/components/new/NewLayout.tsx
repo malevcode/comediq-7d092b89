@@ -7,6 +7,7 @@ import { ArrowUp, Menu, X } from "lucide-react";
 import { CONTACT_EMAIL, INSTAGRAM_APP, INSTAGRAM_MALEV } from "./micData";
 import { Spark } from "./Starburst";
 import NewSky from "./NewSky";
+import FeedbackBar from "./FeedbackBar";
 import { MicGlyph } from "./MicGlyph";
 import { useFinePointer, useReducedMotion } from "./motion";
 import "./newSite.css";
@@ -75,9 +76,9 @@ const Nav = () => {
                 <Link className="nq-menu-link" to="/" onClick={() => setOpen(false)}>
                   Home
                 </Link>
-                {NAV_ITEMS.map((item, i) => (
+                {NAV_ITEMS.map((item) => (
                   <Link key={item.to} to={item.to} className="nq-menu-link" onClick={() => setOpen(false)}>
-                    {item.label} <span>0{i + 1}</span>
+                    {item.label}
                   </Link>
                 ))}
               </nav>
@@ -442,6 +443,7 @@ const NewLayout = ({ children }: { children: ReactNode }) => {
     <Nav />
     <main id="nq-main" className="nq-main" tabIndex={-1} style={{ outline: "none" }}>
       <NewSky />
+      <FeedbackBar />
       {children}
     </main>
     <Footer />

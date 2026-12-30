@@ -22,3 +22,23 @@ export function useMicCounts() {
     },
   });
 }
+
+export interface MicCountsV2 extends MicCounts {
+  active_cities: number;
+  city_names: string[] | null;
+}
+
+/** v2 adds the real number of cities with active mics and their names (mic_list_counts_v2). */
+export function useMicCountsV2() {
+  return useQuery({
+    queryKey: ["mic_list_counts_v2"],
+    staleTime: 10 * 60 * 1000,
+    queryFn: async (): Promise<MicCountsV2 | null> => {
+      const { data, error } = await supabase.rpc("mic_list_counts_v2" as never);
+      if (error) return null;
+      const rows = data as unknown;
+      const row = Array.isArray(rows) ? rows[0] : rows;
+      return (row as MicCountsV2) ?? null;
+    },
+  });
+}
