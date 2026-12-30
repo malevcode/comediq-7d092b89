@@ -1302,3 +1302,13 @@ html.cq-has-fb .nq-fb-spacer { height: 60px; }
 .nq-beta-role[data-on] { border-color: #1e4894; background: #eef3fb; color: #1e4894; }
 .nq-beta-role:focus-within { outline: 2px solid #1e4894; outline-offset: 2px; }
 .nq-beta-role input { color-scheme: light; }
+
+/* Beta form v3 (Dec 30, 2026): one block of questions per role. */
+.nq-beta-block { display: grid; gap: 14px; padding-top: 18px; border-top: 1px solid #d9d4ca; }
+.nq-beta-block-title { font-family: "Archivo", sans-serif; font-weight: 800; font-stretch: 110%; font-size: 1.25rem; margin: 0; color: var(--nq-ink); }
+.nq-beta-check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.nq-beta-checks .nq-beta-role { min-height: 44px; font-size: 0.9375rem; }
+.nq-beta-favs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 479.98px) { .nq-beta-favs { grid-template-columns: 1fr; } }
+.nq .nq-beta-favs input { width: 100%; }
+.nq-field .nq-beta-hint { font-weight: 400; }

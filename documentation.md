@@ -5865,3 +5865,13 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 ### Beta form for fans and producers too (Dec 30, 2026)
 - `/new/beta` (Get the app) now starts with "I am a..." checkboxes: Comedian, Comedy fan, Comedy producer (pick any mix). Everyone gives email and phone. Comedians also get the stand-up questions (years, sets a week, money spent or earned), fans get "comedy shows you go to a month", producers get "your show's name or Instagram". Those extra questions only show when that box is ticked.
 - New sign-ups go to `app_beta_signups_v2` (new table beside the old one, which keeps its comedian-only rows). Migration `20261230240000_app_beta_signups_v2.sql`. To read: `select created_at, roles, email, phone, years_standup, sets_per_week, shows_per_month, producer_show from app_beta_signups_v2 order by created_at desc;`
+
+### Beta form v3: questions per role (Dec 30, 2026)
+- `/new/beta` asks everyone for **name, email, phone**, then shows a block of questions for each box ticked:
+  - **Comedians:** years doing stand-up, times on stage a week, money spent or earned on mics a week.
+  - **Comedy fans:** 3 favorite comedians, shows in the past year, money spent on shows in the past year, where they have seen comedy (comedy club, bar, theater, arena or stadium, Instagram, YouTube, TikTok, other social media, other venue), and an optional favorite comedy memory.
+  - **Producers:** shows a year and ticketing site are required (Ticketmaster, SeatEngine, Eventbrite, Posh, Partiful, or other with a name box). Optional: fees, yearly revenue, yearly costs, your profit, other digital tools, audience demographic, biggest complaint.
+- Ticking a known ticketing site fills in its fees (the producer can edit them). The fee notes live in `src/pages/new/betaQuestions.ts` with where each came from, checked Dec 30, 2026: Eventbrite US 3.7% + $1.79 per ticket plus 2.9% processing per order; Posh 10% + $0.99 per ticket; Partiful depends on event size and price and is not published as one rate; Ticketmaster and SeatEngine are set per venue. Update them there if the sites change prices.
+- Saves to `app_beta_signups_v3` (name, email, phone, roles, plus an `answers` column with each role's answers). Migration `20261230250000_app_beta_signups_v3.sql`. To read:
+  `select created_at, roles, name, email, phone, answers from app_beta_signups_v3 order by created_at desc;`
+- The previous version of the page is kept as `NewBetaRolesClassic.tsx` (not routed). Rows from earlier versions stay in v1 and v2.
