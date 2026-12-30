@@ -5726,3 +5726,7 @@ The code change: `viewMode` in `src/pages/OpenMics.tsx` starts at `'list'`.
 
 ### Summarize
 - Perform opens the list, the map is one tap away, and the menu settings take up a single line.
+
+## NiceStrangers sales function (Dec 30, 2026)
+
+`nice-sales` hands NiceStrangers ticket orders to nicestrangers.com/sales. No login: you need the secret link. Only a scrambled copy (hash) of the secret is in the code.
