@@ -5838,3 +5838,9 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 - **Where it lives.** `src/components/new/MicHero.tsx` puts it on the page. `src/components/new/micEngine.ts` does the drawing and the wobble math (plain canvas, no library). It sits in the same spot as the ribbon, in `src/pages/new/NewHome.tsx`.
 - **Less motion.** If your phone or computer asks for less motion, the mic stands still and only bends while you drag it.
 - **To bring the ribbon back.** `RibbonHero.tsx` is kept, just not used. Swap `<MicHero />` for `<RibbonHero />` in `NewHome.tsx`.
+
+### Speed fix: still sky + pages load on demand (Dec 30, 2026)
+- **Why it was slow:** the sky behind the glassy pages had three huge, blurred clouds drifting all the time. Every frame the browser re-blurred the whole screen, and every glass panel had to re-blur on top of that. The home page ran at about 22 frames a second on a computer.
+- **Fix 1:** the clouds now hold still and skip the blur filter (they are soft gradients already, so it looks the same). The home page now runs at a smooth 60.
+- **Fix 2:** the site used to download the code for all 43 pages up front (4.6 MB of script). Now each page's code loads only when someone opens that page (`lazy()` in `App.tsx`), so the home page downloads about 1 MB.
+- **Supabase:** the mic list comes from `mics.json` on the website host, not Supabase. Supabase data per page view measured at: home 7 KB, Perform 28 KB, Open mics 19 KB, Laugh 5 KB, Historical mics 207 KB (the one heavy page).

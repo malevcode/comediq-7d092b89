@@ -76,7 +76,7 @@ export function mountMic(box: HTMLElement, canvas: HTMLCanvasElement, reduce: bo
     const em = ctx.measureText(WORD).width / 100;
     // Everything is a multiple of `half`: head and collar 4, word 1.42em, room for the switch 3.
     const units = 4 + 1.42 * em + 3;
-    half = Math.min((w - 34) / units, h * 0.215, 64);
+    half = Math.min((w - 34) / units, h * 0.2, 64);
     R = half * 1.75;
     size = half * 1.42;
     total = half * units;
@@ -339,7 +339,7 @@ export function mountMic(box: HTMLElement, canvas: HTMLCanvasElement, reduce: bo
   const onMove = (e: PointerEvent) => {
     const p = spot(e);
     if (drag && e.pointerId === drag.id) {
-      pullY = rubber(drag.from + p.y - drag.y, h * 0.34);
+      pullY = rubber(drag.from + p.y - drag.y, h * 0.24);
       pullX = rubber(drag.slide + p.x - drag.x, w * 0.3);
       if (reduce) {
         for (let i = 0; i < N; i += 1) bend[i] = pullY * Math.exp(-(((i - drag.node) / 11) ** 2));
