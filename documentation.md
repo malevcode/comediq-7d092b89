@@ -5754,3 +5754,7 @@ The code change: `viewMode` in `src/pages/OpenMics.tsx` starts at `'list'`.
 - The old new-site pages (Mics, Plans, About, Contact) moved to `SITE_PAGES`, which the footer still links to.
 - The "Real rooms, real laughs" label above the photo reel is gone.
 - The "Skip to content" link is fully hidden until someone reaches it with the keyboard, so it can never show above the top bar.
+
+## Summarize: Ticket page is Comediq only (Dec 30, 2026)
+
+comediq.com/admin/tickets shows Comediq sales only. NiceStrangers has its own page at nicestrangers.com/admin/tickets and uses no Supabase. The `nice-sales` function is retired (kept in `supabase/functions/_archive`).

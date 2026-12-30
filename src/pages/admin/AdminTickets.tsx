@@ -5,11 +5,10 @@ import SEO from '@/components/SEO';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 
-/** Ticket sales from both Stripe accounts. Data comes from the ticket-sales edge function. */
+/** Comediq ticket sales from Stripe. Data comes from the ticket-sales edge function. */
 
 interface Order {
   id: string;
-  brand: string;
   created: number;
   event: string;
   name: string;
@@ -24,9 +23,9 @@ interface Order {
 const day = (o: Order) =>
   new Date(o.created * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 const money = (n: number) => `$${n.toFixed(2)}`;
-const COLUMNS = ['Day', 'Brand', 'Event', 'Name', 'Email', 'Tickets', 'Paid', 'Status', 'Promo', 'Found us'];
+const COLUMNS = ['Day', 'Event', 'Name', 'Email', 'Tickets', 'Paid', 'Status', 'Promo', 'Found us'];
 const cells = (o: Order) => [
-  day(o), o.brand, o.event, o.name, o.email, o.tickets, money(o.paid), o.status, o.promo, o.found,
+  day(o), o.event, o.name, o.email, o.tickets, money(o.paid), o.status, o.promo, o.found,
 ];
 
 // A leading = + - @ would run as a formula when the file is opened in a spreadsheet.
@@ -89,9 +88,8 @@ export default function AdminTickets() {
   if (!isAdmin) return <div className="p-8">Not authorized. You are not an admin.</div>;
 
   const all = data?.orders ?? [];
-  const label = (o: Order) => `${o.brand}: ${o.event}`;
-  const events = [...new Set(all.map(label))];
-  const visible = all.filter((o) => event === 'all' || label(o) === event);
+  const events = [...new Set(all.map((o) => o.event))];
+  const visible = all.filter((o) => event === 'all' || o.event === event);
   // Holds, releases and refunds are not sales, so only these are counted.
   const sold = visible.filter((o) => o.status === 'paid' || o.status === 'free');
 
