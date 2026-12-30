@@ -2,10 +2,9 @@ import Stripe from 'npm:stripe@17.7.0'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 /**
- * Every Stripe ticket order, for the admin page at /admin/tickets. Read only.
+ * Every Comediq Stripe ticket order, for the admin page at /admin/tickets. Read only.
  *
  * STRIPE_SECRET_KEY        Comediq's account (already set)
- * STRIPE_KEY_NICESTRANGERS NiceStrangers' account (optional, a read-only restricted key)
  *
  * Admins only: the caller needs the admin role in user_roles. profiles.isadmin is
  * not trusted here, because a user can currently edit their own profile row.
@@ -17,10 +16,7 @@ const cors = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-const ACCOUNTS = [
-  { brand: 'Comediq', secret: 'STRIPE_SECRET_KEY' },
-  { brand: 'NiceStrangers', secret: 'STRIPE_KEY_NICESTRANGERS' },
-]
+const ACCOUNTS = [{ brand: 'Comediq', secret: 'STRIPE_SECRET_KEY' }]
 
 async function orders(brand: string, key: string) {
   const stripe = new Stripe(key)
