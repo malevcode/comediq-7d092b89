@@ -12,7 +12,7 @@ import type { OpenMic } from "@/types/openMic";
 export const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 /** The real contact address the rest of the site already uses. */
-export const CONTACT_EMAIL = "hello@comediq.us";
+export const CONTACT_EMAIL = "bookings@comediq.com";
 export const INSTAGRAM_APP = "https://instagram.com/comediqapp";
 /** Comediq on the App Store (App Store Connect app id 6815501519, from comediq-app/eas.json). */
 export const APP_STORE_URL = "https://apps.apple.com/us/app/id6815501519";

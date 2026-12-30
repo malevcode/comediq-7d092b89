@@ -4,7 +4,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowUp, Menu, X } from "lucide-react";
-import { APP_STORE_URL, CONTACT_EMAIL, INSTAGRAM_APP, INSTAGRAM_MALEV } from "./micData";
+import { CONTACT_EMAIL, INSTAGRAM_APP, INSTAGRAM_MALEV } from "./micData";
 import { Spark } from "./Starburst";
 import NewSky from "./NewSky";
 import { MicGlyph } from "./MicGlyph";
@@ -30,10 +30,11 @@ export const SITE_PAGES = [
   { to: "/new/contact", label: "Contact", note: "Say hi" },
 ];
 
+/** Until the app is live on the App Store, "Get the app" opens the beta sign-up form. Swap to APP_STORE_URL at launch. */
 const GetTheApp = ({ className = "nq-btn nq-nav-cta", onClick }: { className?: string; onClick?: () => void }) => (
-  <a href={APP_STORE_URL} className={className} target="_blank" rel="noopener noreferrer" onClick={onClick}>
+  <Link to="/new/beta" className={className} onClick={onClick}>
     Get the app
-  </a>
+  </Link>
 );
 
 const Brand = () => (

@@ -7,12 +7,12 @@ const faqs = [
   {
     question: "How do I delete my account?",
     answer:
-      "In the Comediq app, go to Profile, then Delete My Account. You can also email hello@comediq.us from your account's email address and we'll delete it for you. This removes your account and the personal data tied to it, including any saved sets and transcripts.",
+      "In the Comediq app, go to Profile, then Delete My Account. You can also email bookings@comediq.com from your account's email address and we'll delete it for you. This removes your account and the personal data tied to it, including any saved sets and transcripts.",
   },
   {
     question: "How do I report a mic that's wrong or inactive?",
     answer:
-      "Open the mic's page and use the Report option on the mic details. If you don't see that yet in the app, email hello@comediq.us with the mic name, venue, and what's wrong, and we'll fix it.",
+      "Open the mic's page and use the Report option on the mic details. If you don't see that yet in the app, email bookings@comediq.com with the mic name, venue, and what's wrong, and we'll fix it.",
   },
   {
     question: "How do I cancel my Full Pass subscription?",
@@ -60,8 +60,8 @@ const Support = () => {
             <h2 className="text-2xl font-bold text-gray-900 mb-4">Contact us</h2>
             <p className="text-sm leading-relaxed text-gray-700">
               Email{" "}
-              <a href="mailto:hello@comediq.us" className="text-orange-600 hover:text-orange-700">
-                hello@comediq.us
+              <a href="mailto:bookings@comediq.com" className="text-orange-600 hover:text-orange-700">
+                bookings@comediq.com
               </a>{" "}
               and we'll get back to you. This is the fastest way to reach us for account issues, bug
               reports, or anything else.

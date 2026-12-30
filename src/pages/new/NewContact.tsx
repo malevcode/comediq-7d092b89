@@ -87,7 +87,7 @@ const NewContact = () => (
   <NewLayout>
     <SEO
       title="Contact Comediq"
-      description="Add or fix a mic, ask about hosting, Full Pass or LaughPass, or just say hi. Email hello@comediq.us or DM @comediqapp."
+      description="Add or fix a mic, ask about hosting, Full Pass or LaughPass, or just say hi. Email bookings@comediq.com or DM @comediqapp."
       noindex
     />
     <section className="nq-skytop" style={{ padding: "clamp(120px, 12.5vw, 160px) var(--nq-pad-x) clamp(72px, 9.4vw, 120px)" }}>

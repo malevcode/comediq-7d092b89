@@ -107,8 +107,8 @@ const PrivacyPolicy = () => {
                   You may access or update your account information at any time through your profile
                   settings. You can delete your account and the personal data tied to it, in the
                   Comediq app under Profile &gt; Delete My Account, or by emailing{" "}
-                  <a href="mailto:hello@comediq.us" className="text-orange-600 hover:text-orange-700">
-                    hello@comediq.us
+                  <a href="mailto:bookings@comediq.com" className="text-orange-600 hover:text-orange-700">
+                    bookings@comediq.com
                   </a>
                   . See our{" "}
                   <Link to="/support" className="text-orange-600 hover:text-orange-700">
@@ -254,7 +254,7 @@ const PrivacyPolicy = () => {
               <div>
                 <h3 className="font-semibold text-gray-900 mb-2">Contact</h3>
                 <p className="text-sm leading-relaxed">
-                  Questions about these terms? Contact us at hello@comediq.us
+                  Questions about these terms? Contact us at bookings@comediq.com
                 </p>
               </div>
             </div>

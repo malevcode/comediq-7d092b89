@@ -40,7 +40,7 @@ const SECTIONS: { heading: string; paragraphs?: string[]; bullets?: string[] }[]
   {
     heading: "HOW LONG WE KEEP IT",
     paragraphs: [
-      "We keep your data until you delete it. You can ask us to delete your sets and all data tied to your device by emailing hello@comediq.us. When we delete it, it is removed from our server.",
+      "We keep your data until you delete it. You can ask us to delete your sets and all data tied to your device by emailing bookings@comediq.com. When we delete it, it is removed from our server.",
     ],
   },
   {
@@ -62,7 +62,7 @@ const SECTIONS: { heading: string; paragraphs?: string[]; bullets?: string[] }[]
   {
     heading: "CONTACT",
     paragraphs: [
-      "Questions or requests, including deletion requests: hello@comediq.us",
+      "Questions or requests, including deletion requests: bookings@comediq.com",
     ],
   },
 ];

@@ -13,7 +13,7 @@ export const FAQ = [
   },
   {
     q: "How do I add or fix a mic?",
-    a: "Use Add a mic to put a new one on the list. If a listing is wrong, open the mic's page and use Report, or email hello@comediq.us with the mic, the venue and what changed.",
+    a: "Use Add a mic to put a new one on the list. If a listing is wrong, open the mic's page and use Report, or email bookings@comediq.com with the mic, the venue and what changed.",
   },
   {
     q: "I host a mic. What does Comediq cost me?",
