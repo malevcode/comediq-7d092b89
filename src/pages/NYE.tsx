@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 
 import NyeCheckout from '@/components/NyeCheckout';
 import NyePremiumOptIn from '@/components/NyePremiumOptIn';
+import { useLightPage } from '@/hooks/useLightPage';
 import SEO from '@/components/SEO';
 import { v3colors } from '@/theme/v3';
 
@@ -58,12 +59,12 @@ const NYE_SHOW = {
   tickets: [
     {
       label: 'General admission',
-      price: '$40',
+      price: '$40.00',
       url: `${CHECKOUT_BASE}?tier=ga`,
     },
     {
       label: 'Ticket + meet & greet',
-      price: '$65',
+      price: '$65.00',
       url: `${CHECKOUT_BASE}?tier=mg`,
     },
   ],
@@ -77,7 +78,7 @@ function InstagramName({ name, handle }: { name: string; handle: string }) {
       target="_blank"
       rel="noreferrer"
       className="font-bold underline"
-      style={{ color: v3colors.white }}
+      style={{ color: '#0C1D3D' }}
     >
       {name} (@{handle})
     </a>
@@ -90,8 +91,11 @@ export default function NYE() {
   const sessionId = params.get('session_id');
   const [buying, setBuying] = useState<(typeof NYE_SHOW.tickets)[number] | null>(null);
 
+  useLightPage();
+
   return (
-    <div className="mx-auto max-w-xl px-5 pb-16 pt-8 font-dmsans">
+    <div className="cq-sky-page">
+    <div className="mx-auto max-w-xl px-5 pb-28 pt-8 font-dmsans">
       <SEO
         title="NYE Comedy Show: Neuburger, Malev, & Friends | Comediq"
         description="New Year's Eve stand-up with Dovi Neuburger, Adam Malev, & friends at the Grisly Pear Midtown. Tickets from $40."
@@ -110,22 +114,22 @@ export default function NYE() {
         <div
           className="mt-6 rounded-3xl p-5"
           role="status"
-          style={{ background: 'rgba(143,194,245,.12)', border: `1px solid ${v3colors.sky}` }}
+          style={{ background: 'rgba(255,255,255,.85)', border: '1px solid rgba(30,72,148,.2)' }}
         >
-          <p className="text-2xl font-bold" style={{ color: v3colors.white }}>
+          <p className="text-2xl font-bold" style={{ color: '#0C1D3D' }}>
             You're on the list!
           </p>
-          <p className="mt-1.5 text-base" style={{ color: '#DCE3F2' }}>
+          <p className="mt-1.5 text-base" style={{ color: '#4A5878' }}>
             {paid === 'mg' ? 'Show + meet & greet. ' : ''}Give your name at the door on New Year's Eve.
             Your receipt is in your email.
           </p>
           {sessionId && <NyePremiumOptIn sessionId={sessionId} />}
 
-          <div className="mt-6 border-t pt-4" style={{ borderColor: 'rgba(255,255,255,.15)' }}>
-            <p className="text-lg font-bold" style={{ color: v3colors.white }}>
+          <div className="mt-6 border-t pt-4" style={{ borderColor: 'rgba(12,29,61,.12)' }}>
+            <p className="text-lg font-bold" style={{ color: '#0C1D3D' }}>
               Get the Comediq app
             </p>
-            <p className="mt-1 text-base" style={{ color: '#DCE3F2' }}>
+            <p className="mt-1 text-base" style={{ color: '#4A5878' }}>
               Be one of our first beta testers on iPhone. Find shows on the map, use your credits, and
               keep your tickets in one place.
             </p>
@@ -144,10 +148,10 @@ export default function NYE() {
         </div>
       )}
 
-      <h1 className="mt-6 text-3xl font-bold" style={{ color: v3colors.white }}>
+      <h1 className="mt-6 text-3xl font-bold" style={{ color: '#0C1D3D' }}>
         {NYE_SHOW.title}
       </h1>
-      <p className="mt-2 text-lg" style={{ color: v3colors.sky }}>
+      <p className="mt-2 text-lg" style={{ color: '#1E4894' }}>
         {NYE_SHOW.when}
       </p>
       <a
@@ -155,11 +159,11 @@ export default function NYE() {
         target="_blank"
         rel="noreferrer"
         className="mt-1 block text-base underline"
-        style={{ color: '#DCE3F2' }}
+        style={{ color: '#4A5878' }}
       >
         {NYE_SHOW.where}
       </a>
-      <p className="mt-3 text-base" style={{ color: '#DCE3F2' }}>
+      <p className="mt-3 text-base" style={{ color: '#4A5878' }}>
         Spend the last night of 2026 laughing steps from Times Square, then walk out with time to spare
         before the ball drops.{' '}
         <InstagramName name="Dovi Neuburger" handle={NYE_SHOW.doviInstagram} /> and{' '}
@@ -168,19 +172,19 @@ export default function NYE() {
         your seats early.
       </p>
 
-      <ul className="mt-4 space-y-1.5 text-base" style={{ color: '#DCE3F2' }}>
+      <ul className="mt-4 space-y-1.5 text-base" style={{ color: '#4A5878' }}>
         {NYE_SHOW.details.map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
-      <p className="mt-4 text-base" style={{ color: '#DCE3F2' }}>
-        <span className="font-bold" style={{ color: v3colors.white }}>
+      <p className="mt-4 text-base" style={{ color: '#4A5878' }}>
+        <span className="font-bold" style={{ color: '#0C1D3D' }}>
           Meet &amp; greet:
         </span>{' '}
         a professional photographer will be there, so meet &amp; greet ticket holders can get pictures
         with Dovi and Adam after the show!
       </p>
-      <a href="/s/nye" className="mt-4 inline-block font-bold underline" style={{ color: v3colors.white }}>
+      <a href="/s/nye" className="mt-4 inline-block font-bold underline" style={{ color: '#0C1D3D' }}>
         See the lineup
       </a>
 
@@ -204,16 +208,17 @@ export default function NYE() {
               setBuying(ticket);
             }}
             className="flex h-16 items-center justify-between gap-3 whitespace-nowrap rounded-full px-6 text-lg font-bold"
-            style={{ background: v3colors.white, color: v3colors.royal }}
+            style={{ background: v3colors.royal, color: '#FFFFFF' }}
           >
             <span>{ticket.label}</span>
             <span>{ticket.price}</span>
           </a>
         ))}
       </div>
-      <p className="mt-3 text-sm" style={{ color: '#AEB9D6' }}>
+      <p className="mt-3 text-sm" style={{ color: '#5B6680' }}>
         Your name goes on the list at the door.
       </p>
+    </div>
     </div>
   );
 }

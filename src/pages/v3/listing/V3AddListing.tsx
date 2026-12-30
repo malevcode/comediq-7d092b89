@@ -33,6 +33,7 @@ import {
 } from "@/utils/listingSchedule";
 import { initialsOf } from "@/utils/venues";
 import { paletteFor } from "@/components/v3/V3Primitives";
+import { useLightPage } from "@/hooks/useLightPage";
 import ListingCalendar from "./ListingCalendar";
 import { useVenueSearch } from "./useVenueSearch";
 import "./listing.css";
@@ -131,6 +132,7 @@ function ChipGroup({
 }
 
 export default function V3AddListing() {
+  useLightPage();
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
   const { user, loading: authLoading } = useAuth();
@@ -240,7 +242,7 @@ export default function V3AddListing() {
 
   if (step === "chooser") {
     return (
-      <div className={`lf-root ${isDesktop ? "min-h-screen" : "min-h-screen"}`}>
+      <div className={`lf-root lf-light ${isDesktop ? "min-h-screen" : "min-h-screen"}`}>
         <SEO
           title="Add a listing | Comediq"
           description="List an open mic or a show on Comediq. It takes about a minute."
@@ -249,7 +251,7 @@ export default function V3AddListing() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <h1 className="m-0 text-3xl font-bold leading-tight">What are you listing?</h1>
-              <p className="mt-2 text-[15px]" style={{ color: "#E2E8F5" }}>
+              <p className="mt-2 text-[15px]" style={{ color: "#4A5878" }}>
                 Pick one. It takes about a minute.
               </p>
             </div>
@@ -302,11 +304,11 @@ export default function V3AddListing() {
                     </svg>
                   )}
                 </span>
-                <span className="text-[15px] font-semibold" style={{ color: "#8FC2F5" }}>
+                <span className="text-[15px] font-semibold" style={{ color: "#1E4894" }}>
                   {choice.audience}
                 </span>
                 <span className="text-2xl font-bold">{choice.title}</span>
-                <span className="pr-7 text-[15px] leading-snug" style={{ color: "#C9D3EA" }}>
+                <span className="pr-7 text-[15px] leading-snug" style={{ color: "#4A5878" }}>
                   {choice.body}
                 </span>
               </button>
@@ -334,7 +336,7 @@ export default function V3AddListing() {
         : `${formatIsoDate(form.date)} · ${formatClock(form.start)}`;
 
     return (
-      <div className="lf-root min-h-screen">
+      <div className="lf-root lf-light min-h-screen">
         <SEO title="Listing published | Comediq" description="Your listing is live on Comediq." />
         <div className={isDesktop ? "mx-auto max-w-xl px-6 py-14" : "px-5 pb-10 pt-13"}>
           <div className="flex justify-end">
@@ -359,7 +361,7 @@ export default function V3AddListing() {
             <h1 className="mb-1.5 mt-4 text-[28px] font-bold">
               {kind === "mic" ? "Your mic is live" : "Your show is live"}
             </h1>
-            <p className="m-0 max-w-[300px] text-[15px]" style={{ color: "#C9D3EA" }}>
+            <p className="m-0 max-w-[300px] text-[15px]" style={{ color: "#4A5878" }}>
               {kind === "show"
                 ? "It is on the Laugh tab now, with no approval needed."
                 : "Comics can find it now. It shows as new until an admin verifies it."}
@@ -444,7 +446,7 @@ export default function V3AddListing() {
   const skippedUpcoming = form.skips.filter((date) => date >= today).sort();
 
   return (
-    <div className="lf-root min-h-screen">
+    <div className="lf-root lf-light min-h-screen">
       <SEO
         title="Add a listing | Comediq"
         description="List an open mic or a show on Comediq. It takes about a minute."
@@ -490,7 +492,7 @@ export default function V3AddListing() {
         </h1>
 
         {!isPreview && user && (
-          <div className="mb-3 flex items-center gap-2.5 text-[13px]" style={{ color: "#DCE3F2" }}>
+          <div className="mb-3 flex items-center gap-2.5 text-[13px]" style={{ color: "#4A5878" }}>
             <span
               className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold"
               style={{ background: "#8FC2F5", color: "#08142B" }}
@@ -499,7 +501,7 @@ export default function V3AddListing() {
             </span>
             <span>
               Listing as{" "}
-              <strong style={{ color: "#F4EDE1", fontWeight: 600 }}>
+              <strong style={{ color: "#0C1D3D", fontWeight: 600 }}>
                 {user.email?.split("@")[0]}
               </strong>
               . Only you can edit or cancel dates.
@@ -601,10 +603,10 @@ export default function V3AddListing() {
                     className="flex h-11 items-center gap-2.5 rounded-xl pl-3 pr-1.5"
                     style={{ background: "#2B56A6" }}
                   >
-                    <MapPin className="h-4 w-4 shrink-0" style={{ color: "#8FC2F5" }} aria-hidden="true" />
+                    <MapPin className="h-4 w-4 shrink-0" style={{ color: "#1E4894" }} aria-hidden="true" />
                     <div className="min-w-0 flex-1 truncate text-[15px]">
                       <strong style={{ fontWeight: 600 }}>{form.venue?.name}</strong>{" "}
-                      <span style={{ color: "#C9D3EA", fontSize: 13 }}>{form.venue?.address}</span>
+                      <span style={{ color: "#4A5878", fontSize: 13 }}>{form.venue?.address}</span>
                     </div>
                     <button
                       type="button"
@@ -623,7 +625,7 @@ export default function V3AddListing() {
                     <div className="relative">
                       <Search
                         className="absolute left-3 top-3 h-4 w-4"
-                        style={{ color: "#C9D3EA" }}
+                        style={{ color: "#4A5878" }}
                         aria-hidden="true"
                       />
                       <input
@@ -654,9 +656,9 @@ export default function V3AddListing() {
                               set("venueQuery", result.name);
                             }}
                           >
-                            <MapPin className="h-4 w-4 shrink-0" style={{ color: "#8FC2F5" }} aria-hidden="true" />
+                            <MapPin className="h-4 w-4 shrink-0" style={{ color: "#1E4894" }} aria-hidden="true" />
                             <span className="text-[15px] font-semibold">{result.name}</span>
-                            <span className="text-[13px]" style={{ color: "#C9D3EA" }}>
+                            <span className="text-[13px]" style={{ color: "#4A5878" }}>
                               {result.address}
                             </span>
                           </button>
@@ -669,7 +671,7 @@ export default function V3AddListing() {
                         className="flex items-center justify-between gap-2.5 rounded-xl py-2 pl-3 pr-2"
                         style={{ background: "#173A7A" }}
                       >
-                        <span className="text-[13px]" style={{ color: "#DCE3F2" }}>
+                        <span className="text-[13px]" style={{ color: "#4A5878" }}>
                           No venue matches "{form.venueQuery}"
                         </span>
                         <button
@@ -700,9 +702,9 @@ export default function V3AddListing() {
                   onClick={() => setCalOpen((open) => !open)}
                   aria-expanded={calOpen}
                 >
-                  <Calendar className="h-4 w-4 shrink-0" style={{ color: "#8FC2F5" }} aria-hidden="true" />
+                  <Calendar className="h-4 w-4 shrink-0" style={{ color: "#1E4894" }} aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate">{summarizeDates(form.dates)}</span>
-                  <ChevronDown className="h-4 w-4 shrink-0" style={{ color: "#C9D3EA" }} aria-hidden="true" />
+                  <ChevronDown className="h-4 w-4 shrink-0" style={{ color: "#4A5878" }} aria-hidden="true" />
                 </button>
                 {calOpen && (
                   <ListingCalendar
@@ -714,9 +716,9 @@ export default function V3AddListing() {
                   />
                 )}
                 {form.autoNote && (
-                  <p className="field-hint flex items-center gap-1.5" style={{ color: "#DCE3F2" }}>
+                  <p className="field-hint flex items-center gap-1.5" style={{ color: "#4A5878" }}>
                     {/* Board draws this tick green; sky blue here. */}
-                    <Check className="h-3.5 w-3.5" strokeWidth={3} style={{ color: "#8FC2F5" }} aria-hidden="true" />
+                    <Check className="h-3.5 w-3.5" strokeWidth={3} style={{ color: "#1E4894" }} aria-hidden="true" />
                     {form.autoNote}
                   </p>
                 )}
@@ -782,7 +784,7 @@ export default function V3AddListing() {
                     onPick={(next) => set("freq", next as Frequency)}
                   />
                   {upcoming.length > 0 && (
-                    <p className="field-hint" style={{ color: "#DCE3F2" }}>
+                    <p className="field-hint" style={{ color: "#4A5878" }}>
                       Next: {upcoming.map((date) => formatIsoDate(date)).join(", ")}
                     </p>
                   )}
@@ -910,13 +912,13 @@ export default function V3AddListing() {
                       <span className="block text-sm font-semibold">
                         I'll verify this mic is still active
                       </span>
-                      <span className="block text-xs" style={{ color: "#C9D3EA" }}>
+                      <span className="block text-xs" style={{ color: "#4A5878" }}>
                         Confirm it's running at least once a month
                       </span>
                     </span>
                     <span className={`switch${form.verify ? " switch--on" : ""}`} aria-hidden="true" />
                   </button>
-                  <div style={{ height: 1, background: "rgba(255,255,255,.1)", margin: "0 12px" }} />
+                  <div style={{ height: 1, background: "rgba(12,29,61,.08)", margin: "0 12px" }} />
                   <button
                     type="button"
                     className="checkbox-card"
@@ -1044,7 +1046,7 @@ export default function V3AddListing() {
         {/* ------------------------------ preview ------------------------------ */}
         {isPreview && (
           <>
-            <p className="mb-4 text-[15px]" style={{ color: "#C9D3EA" }}>
+            <p className="mb-4 text-[15px]" style={{ color: "#4A5878" }}>
               This is the page comics will see.
             </p>
             <article
@@ -1175,7 +1177,7 @@ export default function V3AddListing() {
       >
         <div className={isDesktop ? "mx-auto max-w-[560px]" : ""}>
           {isPreview && (
-            <p className="mb-2.5 text-center text-sm" style={{ color: "#C9D3EA" }}>
+            <p className="mb-2.5 text-center text-sm" style={{ color: "#4A5878" }}>
               Your listing goes live right away. Please double-check the details.
             </p>
           )}

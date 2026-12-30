@@ -5789,3 +5789,12 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 - The sign-in page form is now a cream card on the light sky backdrop: white fields with a thin warm-grey edge, a plain blue edge on focus (no glow), dark navy text and the solid blue main button. The art panel (one of three looks per visit) now shows the real Comediq logo and uses the brand font, Bricolage Grotesque.
 - Bricolage Grotesque now loads on every page (`index.html`), so the glass top bar shows the real font everywhere, not just on the glassy pages.
 - Light field colours live at the bottom of `src/pages/auth.css`; the dark rules above them are kept.
+
+## Light sky backdrop on Track sets, LaughPass, NYE, Add a listing (Dec 30, 2026)
+
+- These pages now use the same light blue-to-cream sky as the glassy pages, with navy text and royal blue buttons (`.cq-sky-page` in `src/index.css`). Inside a sky page, the shared component colours (cards, muted text, borders) switch to light versions, so cards are white instead of blue.
+- `useLightPage()` (`src/hooks/useLightPage.ts`) turns the site's dark mode off while one of these pages is open and puts it back when you leave.
+- LaughPass: the yellow buttons are now royal blue (blue and white only), and the white logo is the real Q logo.
+- NYE: ticket buttons are royal blue with white text, and prices show cents ($40.00, $65.00).
+- Track sets: the orange Add Performance button is royal blue.
+- Add a listing: light versions of its form styles are at the bottom of `src/pages/v3/listing/listing.css` (class `lf-light`); the dark rules are kept.

@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { useLightPage } from '@/hooks/useLightPage';
 import { ArrowRight, Check, ChevronDown, Instagram, Loader2 } from 'lucide-react';
 
 import SEO from '@/components/SEO';
@@ -56,22 +57,23 @@ const FAQ: Array<{ q: string; a: ReactNode }> = [
 ];
 
 const inputCls =
-  'rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-white/40 px-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-white/30';
+  'rounded-xl bg-white border border-[#D9D4CA] text-[#0C1D3D] placeholder:text-[#7A8399] px-4 py-3.5 text-sm focus:outline-none focus:border-[#1E4894]';
 
 function Expand({ title, children }: { title: ReactNode; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <div>
-      <button onClick={() => setOpen(!open)} className="inline-flex items-baseline gap-1 text-left hover:text-white">
+      <button onClick={() => setOpen(!open)} className="inline-flex items-baseline gap-1 text-left hover:text-[#0C1D3D]">
         <span>{title}</span>
         <ChevronDown className={`h-3.5 w-3.5 shrink-0 self-center transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && <p className="mt-1 text-xs text-white/70">{children}</p>}
+      {open && <p className="mt-1 text-xs text-[#4A5878]">{children}</p>}
     </div>
   );
 }
 
 const ShowTN = () => {
+  useLightPage();
   const [mode, setMode] = useState<'free' | 'paid' | null>(null);
   const [email, setEmail] = useState('');
   const [zip, setZip] = useState('');
@@ -125,12 +127,12 @@ const ShowTN = () => {
     <div className="flex flex-col items-center gap-2 py-4">
       <Check className="h-8 w-8" />
       <p className="font-semibold">{title}</p>
-      <p className="text-sm text-white/60">{sub}</p>
+      <p className="text-sm text-[#5B6680]">{sub}</p>
     </div>
   );
 
   return (
-    <main className="min-h-screen flex flex-col bg-gradient-to-br from-[#1b2f8f] via-[#1e40d0] to-[#2b7fd9] text-white">
+    <main className="cq-sky-page flex flex-col">
       <SEO
         title="LaughPass: Find a Show Tonight in NYC"
         description="LaughPass: Find a show tonight in NYC. Your monthly pass to the best stand-up comedy. Free weeknight shows, half-off weekends, and a community of comedy lovers."
@@ -138,90 +140,90 @@ const ShowTN = () => {
       <div className="flex-1 flex flex-col items-center justify-center px-5 pt-16 pb-12">
         <div className="max-w-md w-full mx-auto text-center flex flex-col items-center gap-6">
           <div className="flex flex-col items-center gap-3">
-            <img src="/comediq_white.png" alt="Comediq" className="h-10 w-10 object-contain" />
-            <h1 className="text-4xl font-bold">ShowTonight</h1>
+            <img src="/brand/comediq-q-logo.png" alt="Comediq" className="h-11 w-11 rounded-xl object-contain" />
+            <h1 className="text-4xl font-bold" style={{ fontFamily: "'Bricolage Grotesque', sans-serif", letterSpacing: "-0.03em" }}>ShowTonight</h1>
             <p className="text-lg font-medium">Your Laugh Pass to a Comedy Show TN</p>
           </div>
 
-          <div className="flex flex-col gap-2 text-sm text-white/80">
+          <div className="flex flex-col gap-2 text-sm text-[#4A5878]">
             <p>
               New NYC comedy tix for you each month
               <br />
               emailed to your inbox from Comediq
             </p>
-            <Expand title={<><strong className="text-white">Free tier:</strong> top open mics, shows in your zip code.</>}>
+            <Expand title={<><strong className="text-[#0C1D3D]">Free tier:</strong> top open mics, shows in your zip code.</>}>
               Bar open mics like One and One (LES), Gutter Bar (Williamsburg), Judy Z's (West Village), KGB Bar (East Village), and many more.
             </Expand>
-            <Expand title={<><strong className="text-white">Paid tier:</strong> provides you real tickets to pro shows at top clubs, bar popups, and underground venues.</>}>
+            <Expand title={<><strong className="text-[#0C1D3D]">Paid tier:</strong> provides you real tickets to pro shows at top clubs, bar popups, and underground venues.</>}>
               Clubs like High Line Comedy Club (Chelsea), The Stand (Gramercy), Brooklyn Art Haus (Williamsburg), The LIC Local Hostel (Queens), and dozens more.
             </Expand>
           </div>
 
           <div className="w-full flex flex-col gap-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-white/60">How do you want in?</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#5B6680]">How do you want in?</p>
 
             <button onClick={() => setMode(mode === 'free' ? null : 'free')}
-              className="w-full rounded-xl border-2 border-white/70 py-3.5 text-sm font-semibold hover:bg-white/10">
+              className="w-full rounded-xl border border-[#1E4894]/30 bg-white/80 py-3.5 text-sm font-semibold text-[#1E4894] hover:bg-white">
               Join Free: Get Monthly Open Mic Picks
             </button>
             {mode === 'free' && (done === 'free' ? success("You're in!", 'Free show picks coming your way.') : (
               <form onSubmit={(e) => submit(e, 'free')} className="flex flex-col gap-3 pt-1">
                 {emailRow}
                 <button type="submit" disabled={busy}
-                  className="rounded-xl bg-white text-[#1e40d0] font-semibold py-3.5 text-sm flex items-center justify-center gap-2 disabled:opacity-70">
+                  className="rounded-xl bg-[#1E4894] text-white font-semibold py-3.5 text-sm flex items-center justify-center gap-2 disabled:opacity-70">
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Send Me Free Shows <ArrowRight className="h-4 w-4" /></>}
                 </button>
               </form>
             ))}
 
             <button onClick={() => setMode(mode === 'paid' ? null : 'paid')}
-              className="w-full rounded-xl bg-yellow-200 text-gray-900 py-3.5 text-sm font-semibold hover:opacity-90">
+              className="w-full rounded-xl bg-[#1E4894] text-white py-3.5 text-sm font-semibold hover:bg-[#173A7A]">
               Get Tickets: Starting at $18/month for 2 Shows
             </button>
             {mode === 'paid' && (done === 'paid'
               ? success("You're on the list!", `We'll reach out about your ${PLANS[plan].tickets}-ticket plan.`)
               : (
                 <form onSubmit={(e) => submit(e, 'paid')} className="flex flex-col gap-3 pt-1">
-                  <p className="text-sm text-white/80">{PLANS[plan].label}</p>
+                  <p className="text-sm text-[#4A5878]">{PLANS[plan].label}</p>
                   <div className="grid grid-cols-3 gap-2">
                     {PLANS.map((p, i) => (
                       <button type="button" key={p.price} onClick={() => setPlan(i)}
-                        className={`rounded-xl py-2.5 text-sm font-semibold border ${i === plan ? 'bg-yellow-200 text-gray-900 border-yellow-200' : 'border-white/30 hover:bg-white/10'}`}>
+                        className={`rounded-xl py-2.5 text-sm font-semibold border ${i === plan ? 'bg-[#1E4894] text-white border-[#1E4894]' : 'border-[#0C1D3D]/15 hover:bg-[#1E4894]/[0.06]'}`}>
                         ${p.price}
                       </button>
                     ))}
                   </div>
                   {emailRow}
                   <button type="submit" disabled={busy}
-                    className="rounded-xl bg-yellow-300 text-gray-900 font-semibold py-3.5 text-sm flex items-center justify-center gap-2 disabled:opacity-70">
+                    className="rounded-xl bg-[#1E4894] text-white font-semibold py-3.5 text-sm flex items-center justify-center gap-2 disabled:opacity-70">
                     {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Start My LaughPass <ArrowRight className="h-4 w-4" /></>}
                   </button>
                 </form>
               ))}
-            {error && <p className="text-sm text-red-200">{error}</p>}
+            {error && <p className="text-sm text-red-700">{error}</p>}
           </div>
 
           <div className="w-full">
             <button onClick={() => setFaqOpen(!faqOpen)}
-              className="w-full flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/60 hover:text-white">
+              className="w-full flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#5B6680] hover:text-[#0C1D3D]">
               FAQ <ChevronDown className={`h-3.5 w-3.5 transition-transform ${faqOpen ? 'rotate-180' : ''}`} />
             </button>
             {faqOpen && (
               <div className="space-y-2 mt-3 text-left">
                 {FAQ.map((f) => (
-                  <details key={f.q} className="rounded-xl border border-white/10 px-4 py-3">
+                  <details key={f.q} className="rounded-xl border border-[#0C1D3D]/15 px-4 py-3">
                     <summary className="cursor-pointer text-sm font-medium">{f.q}</summary>
-                    <p className="mt-2 text-sm text-white/70">{f.a}</p>
+                    <p className="mt-2 text-sm text-[#4A5878]">{f.a}</p>
                   </details>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-4 text-xs text-white/50">
-            <a href="mailto:bookings@comediq.com" className="hover:text-white">bookings@comediq.com</a>
+          <div className="flex items-center gap-4 text-xs text-[#5B6680]">
+            <a href="mailto:bookings@comediq.com" className="hover:text-[#0C1D3D]">bookings@comediq.com</a>
             <span>·</span>
-            <a href={IG_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-white">
+            <a href={IG_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-[#0C1D3D]">
               <Instagram className="h-3.5 w-3.5" /> @comediqapp
             </a>
           </div>
