@@ -94,3 +94,44 @@
 .cq-auth a {
   color: var(--cq-auth-focus);
 }
+
+/*
+ * Dec 30, 2026: light login. The form sits in a cream card on the sky
+ * backdrop, so fields are white with a thin warm-grey edge and a plain blue
+ * edge on focus, no glow. Headings use the brand font (Bricolage Grotesque),
+ * same as the glass top bar and the home page.
+ */
+.cq-auth.cq-auth {
+  --cq-auth-ink: #f7f1e6;
+  --cq-auth-field: #ffffff;
+  --cq-auth-border: #d9d4ca;
+  --cq-auth-focus: #1e4894;
+}
+.cq-auth.cq-auth form :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    textarea,
+    select,
+    button[role="combobox"]
+  ) {
+  color: #0c1d3d !important;
+}
+.cq-auth.cq-auth form :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    textarea
+  )::placeholder {
+  color: #7a8399 !important;
+}
+.cq-auth.cq-auth form :where(input, textarea, select):focus,
+.cq-auth.cq-auth form :where(input, textarea, select):focus-visible {
+  box-shadow: none !important;
+}
+/* An input inside a bordered wrapper (the email row) has no box of its own. */
+.cq-auth.cq-auth form input.bg-transparent {
+  border-color: transparent !important;
+  background-color: transparent !important;
+}
+.cq-auth.cq-auth :where(h1, h2) {
+  font-family: "Bricolage Grotesque", Archivo, sans-serif;
+  font-stretch: normal;
+  letter-spacing: -0.03em;
+}
