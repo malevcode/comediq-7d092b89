@@ -1194,6 +1194,10 @@ section:not(.nq-on-dark) > .nq-wrap > .nq-mic-keys b { color: #1E4894; }
 .nq h1, .nq h2, .nq .nq-display, .nq .nq-manifesto-words { font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; font-weight: 800; font-stretch: 110%; }
 .nq h3 { font-weight: 700; font-stretch: 105%; }
 
+/* Hero mic (MicHero.tsx): the canvas is taller than its box so a hard pull is not cut off.
+   Keep it at 40px: more overlaps the glass tiles, which must then re-blur every frame (slow). */
+.nq-mic-box canvas { inset: -40px 0; height: calc(100% + 80px); }
+
 /* Speed (Dec 30, 2026): the drifting, blurred clouds re-painted the whole
    screen every frame and made every glass panel re-blur with them. The sky
    now holds still and the clouds skip the blur filter (their radial

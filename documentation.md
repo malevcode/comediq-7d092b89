@@ -5832,6 +5832,13 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 - **Hero copy:** "What are you going to do tonight?", Laugh says "Find a comedy show", and on phones "or email bookings@comediq.com" is its own line.
 - **Badge:** the Q-logo badge has no black outline, just white with a soft shadow.
 
+### The wavy microphone replaces the ribbon (Dec 30, 2026)
+- **What it is.** The big moving thing on the home page is now a floppy blue microphone with "Comediq" written down the handle. Its cable runs off the right side of the screen.
+- **How it moves.** Think of a pool noodle on a string. A slow wave rolls through it all the time. Drag it anywhere and it bends, let go and it wobbles back. Tap it and a bump runs down the handle. On first view it gets tossed in from the right.
+- **Where it lives.** `src/components/new/MicHero.tsx` puts it on the page. `src/components/new/micEngine.ts` does the drawing and the wobble math (plain canvas, no library). It sits in the same spot as the ribbon, in `src/pages/new/NewHome.tsx`.
+- **Less motion.** If your phone or computer asks for less motion, the mic stands still and only bends while you drag it.
+- **To bring the ribbon back.** `RibbonHero.tsx` is kept, just not used. Swap `<MicHero />` for `<RibbonHero />` in `NewHome.tsx`.
+
 ### Speed fix: still sky + pages load on demand (Dec 30, 2026)
 - **Why it was slow:** the sky behind the glassy pages had three huge, blurred clouds drifting all the time. Every frame the browser re-blurred the whole screen, and every glass panel had to re-blur on top of that. The home page ran at about 22 frames a second on a computer.
 - **Fix 1:** the clouds now hold still and skip the blur filter (they are soft gradients already, so it looks the same). The home page now runs at a smooth 60.
