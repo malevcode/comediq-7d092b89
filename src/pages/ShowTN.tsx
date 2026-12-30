@@ -141,7 +141,7 @@ const ShowTN = () => {
         <div className="max-w-md w-full mx-auto text-center flex flex-col items-center gap-6">
           <div className="flex flex-col items-center gap-3">
             <img src="/brand/comediq-q-logo.png" alt="Comediq" className="h-11 w-11 rounded-xl object-contain" />
-            <h1 className="text-4xl font-bold" style={{ fontFamily: "'Bricolage Grotesque', sans-serif", letterSpacing: "-0.03em" }}>ShowTonight</h1>
+            <h1 className="text-4xl font-bold" style={{ fontFamily: "'Archivo', sans-serif", letterSpacing: "-0.03em" }}>ShowTonight</h1>
             <p className="text-lg font-medium">Your Laugh Pass to a Comedy Show TN</p>
           </div>
 

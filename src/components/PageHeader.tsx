@@ -52,7 +52,7 @@ const PageHeader = ({ title, subtitle, children, className = "" }: PageHeaderPro
           <Link to="/" className="cq-glass-brand" aria-label="Comediq home">
             <img src="/brand/comediq-q-logo.png" alt="" width={30} height={30} />
             <span>
-              comediq<sup aria-hidden="true">®</sup>
+              Comediq
             </span>
           </Link>
           {label && <span className="cq-glass-sub">{label}</span>}

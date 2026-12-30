@@ -120,8 +120,14 @@ export default function HistoricalVenueMap({
       const map = mapRef.current;
       if (!map || plottable.length === 0) return;
 
+      // The tombstone opens on the New York scene (Dec 30, 2026): fit to the
+      // NYC rooms when there are any; rooms elsewhere are still on the map.
+      const inNyc = (v: (typeof plottable)[number]) =>
+        (v.latitude as number) > 40.45 && (v.latitude as number) < 41.0 && (v.longitude as number) > -74.3 && (v.longitude as number) < -73.65;
+      const nyc = shape === "tombstone" ? plottable.filter(inNyc) : [];
+      const focus = nyc.length > 0 ? nyc : plottable;
       const bounds = new mapboxgl.LngLatBounds();
-      for (const venue of plottable) {
+      for (const venue of focus) {
         bounds.extend([venue.longitude as number, venue.latitude as number]);
       }
       map.fitBounds(bounds, {

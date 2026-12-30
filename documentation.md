@@ -5798,3 +5798,11 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 - NYE: ticket buttons are royal blue with white text, and prices show cents ($40.00, $65.00).
 - Track sets: the orange Add Performance button is royal blue.
 - Add a listing: light versions of its form styles are at the bottom of `src/pages/v3/listing/listing.css` (class `lf-light`); the dark rules are kept.
+
+## Historical mics Part 2, wordmark and fonts (Dec 30, 2026)
+
+- **/historical-mics** now starts with everything from /cancelled ("Is that mic still on?": skipping this week, unconfirmed, ended, cancelled with when and why, where they were, what changed), then "Every venue that has had comedy" with the filters, list and tombstone map. The sections are one shared component, `MicStatusSections` in `src/pages/MicChanges.tsx`; /cancelled still works and shows the same thing.
+- **Tombstone map** opens on the New York scene: it fits to the NYC rooms when there are any; rooms in other cities are still on the map (`HistoricalVenueMap.tsx`).
+- **Wordmark** everywhere is "Comediq" with a capital C and no ® (it is not a registered mark), in the wordmark font: Archivo ExtraBold at 110% width. On blue, the logo is the cream Q with no box (`/landing/logo-mark.png`).
+- **Display font** on the glassy pages, the login page and LaughPass is Archivo (slightly wide, 105%) instead of Bricolage Grotesque. Body text stays DM Sans / Geist.
+- The small mic tile in front of section labels is gone.

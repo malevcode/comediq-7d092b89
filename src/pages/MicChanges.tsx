@@ -132,7 +132,12 @@ function OlderMics() {
   );
 }
 
-const MicChanges = () => {
+/**
+ * Everything on /cancelled below the title: skipping this week, unconfirmed,
+ * ended, cancelled (with when and why), where they were, and what changed.
+ * Also shown on /historical-mics (Dec 30, 2026).
+ */
+export const MicStatusSections = () => {
   const { isAdmin } = useAuth();
   const { isMicSaved } = useSavedMics();
   const { data: board, isError } = useQuery({ queryKey: ["micStatus", "board"], queryFn: fetchStatusBoard });
@@ -174,16 +179,6 @@ const MicChanges = () => {
 
   return (
     <>
-      <SEO
-        title="Cancelled and Skipping Open Mics in NYC | Comediq"
-        description="Check which NYC comedy open mics are skipping this week, unconfirmed or cancelled before you head out."
-        url="https://comediq.com/cancelled"
-      />
-      <div className="min-h-screen pb-24">
-        <div className="container mx-auto max-w-2xl px-4 py-8">
-          <h1 className="mb-2 text-3xl font-bold">Is that mic still on?</h1>
-          <p className="mb-10 text-[17px] opacity-75">Check here before you head out.</p>
-
           {isError && <p>We could not load this. Refresh to try again.</p>}
           {!board && !isError && <p>Loading…</p>}
 
@@ -249,6 +244,23 @@ const MicChanges = () => {
               )}
             </>
           )}
+    </>
+  );
+};
+
+const MicChanges = () => {
+  return (
+    <>
+      <SEO
+        title="Cancelled and Skipping Open Mics in NYC | Comediq"
+        description="Check which NYC comedy open mics are skipping this week, unconfirmed or cancelled before you head out."
+        url="https://comediq.com/cancelled"
+      />
+      <div className="min-h-screen pb-24">
+        <div className="container mx-auto max-w-2xl px-4 py-8">
+          <h1 className="mb-2 text-3xl font-bold">Is that mic still on?</h1>
+          <p className="mb-10 text-[17px] opacity-75">Check here before you head out.</p>
+          <MicStatusSections />
         </div>
       </div>
     </>

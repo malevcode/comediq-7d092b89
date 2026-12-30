@@ -33,17 +33,19 @@ export function useRotatingLoginArt(): LoginArt {
 
 /** Same display font and logo as the glass top bar and the home page. */
 const HEAD: React.CSSProperties = {
-  fontFamily: "'Bricolage Grotesque', Archivo, sans-serif",
+  fontFamily: "'Archivo', sans-serif",
   fontWeight: 800,
-  letterSpacing: "-0.03em",
+  fontStretch: "105%",
+  letterSpacing: "-0.02em",
   lineHeight: 1,
 };
 
 const Logo = ({ size = 30 }: { size?: number }) => (
-  <span className="inline-flex items-center gap-2 text-[#F4EDE1]" style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: size * 0.75, letterSpacing: "-0.04em" }}>
-    <img src="/brand/comediq-q-logo.png" alt="" width={size} height={size} className="rounded-lg bg-white p-0.5" />
-    <span>
-      comediq<sup aria-hidden="true" style={{ fontSize: "0.55em", fontWeight: 600, marginLeft: 1 }}>®</sup>
+  <span className="inline-flex items-center gap-2.5 text-[#F6F1E4]">
+    {/* Cream Q on blue, no box: same mark as the site's Wordmark. */}
+    <img src="/landing/logo-mark.png" alt="" style={{ height: size, width: "auto" }} />
+    <span style={{ fontFamily: "'Archivo', sans-serif", fontWeight: 800, fontStretch: "110%", letterSpacing: "-0.02em", fontSize: size * 0.78 }}>
+      Comediq
     </span>
   </span>
 );
