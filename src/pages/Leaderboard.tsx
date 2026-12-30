@@ -116,7 +116,7 @@ function MicRow({
 
 /** Archivo 800, the brand's heading face, for the two stat numbers. */
 const statNumberStyle: React.CSSProperties = {
-  fontFamily: "Archivo, 'DM Sans', system-ui, sans-serif",
+  fontFamily: "Archivo, 'Instrument Sans', system-ui, sans-serif",
   fontStretch: "112%",
   fontWeight: 800,
   letterSpacing: "-0.03em",
@@ -167,7 +167,7 @@ export default function Leaderboard() {
             <h1
               className="mb-2 text-[40px] leading-[0.95] text-comediq-cream sm:text-5xl"
               style={{
-                fontFamily: "Archivo, 'DM Sans', system-ui, sans-serif",
+                fontFamily: "Archivo, 'Instrument Sans', system-ui, sans-serif",
                 fontStretch: "112%",
                 fontWeight: 800,
                 letterSpacing: "-0.03em",

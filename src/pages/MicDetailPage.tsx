@@ -101,7 +101,7 @@ const MicDetailPage = () => {
     "rounded-2xl border border-[#07111f]/10 bg-white/25 p-5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#102a53]/20 md:p-6";
   const linkClass = "text-[#1a5fb4] hover:underline dark:text-[#8ec5ff]";
   const headingStyle: React.CSSProperties = {
-    fontFamily: "Archivo, 'DM Sans', system-ui, sans-serif",
+    fontFamily: "Archivo, 'Instrument Sans', system-ui, sans-serif",
     fontStretch: "112%",
     fontWeight: 800,
     letterSpacing: "-0.03em",

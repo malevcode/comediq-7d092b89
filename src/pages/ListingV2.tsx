@@ -170,10 +170,10 @@ function validate(path: string, f: any) {
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
-.lv2{font-family:'DM Sans',system-ui,sans-serif;color:#F4EDE1;background:#1E4894;min-height:100vh}
+.lv2{font-family:'Instrument Sans',system-ui,sans-serif;color:#F4EDE1;background:#1E4894;min-height:100vh}
 .lv2 *{box-sizing:border-box}
 .lv2 .wrap{max-width:520px;margin:0 auto;min-height:100vh;position:relative;padding:20px 16px 120px}
-.lv2 .logo-font{font-family:Archivo,'DM Sans',sans-serif;font-stretch:112%;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.lv2 .logo-font{font-family:Archivo,'Instrument Sans',sans-serif;font-stretch:112%;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .lv2 .icon-button{width:44px;height:44px;border-radius:50%;border:1px solid transparent;background:none;color:#F4EDE1;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .lv2 .icon-button--ring{border-color:rgba(255,255,255,.35)}
 .lv2 .step-dots{display:flex;gap:6px;align-items:center}

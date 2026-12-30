@@ -22,7 +22,7 @@
 .lf-root {
   background: #1e4894;
   color: #f4ede1;
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Instrument Sans", system-ui, sans-serif;
 }
 
 .lf-root a {
@@ -378,7 +378,7 @@
 
 /* Archivo, for the wordmark and venue names only. */
 .lf-root .logo-font {
-  font-family: Archivo, "DM Sans", sans-serif;
+  font-family: Archivo, "Instrument Sans", sans-serif;
   font-stretch: 112%;
   font-weight: 800;
   letter-spacing: -0.03em;

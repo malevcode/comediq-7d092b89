@@ -77,7 +77,7 @@
  * font request is needed.
  */
 .cq-auth :where(h1, h2) {
-  font-family: Archivo, "DM Sans", sans-serif;
+  font-family: Archivo, "Instrument Sans", sans-serif;
   font-stretch: 112%;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -88,7 +88,7 @@
 /* Everything that is not a heading is DM Sans. */
 .cq-auth,
 .cq-auth :where(p, label, button, input, a, span, li, div) {
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Instrument Sans", system-ui, sans-serif;
 }
 
 .cq-auth a {

@@ -56,8 +56,10 @@ const Hero = () => (
           <span>and expanding to other comedy cities</span>
           <span className="nq-hero-dot" aria-hidden="true"> · </span>
           <span>
-            DM Questions to <a href="https://instagram.com/comediqapp" target="_blank" rel="noopener noreferrer">@comediqapp</a> or email{" "}
-            <a href="mailto:bookings@comediq.com">bookings@comediq.com</a>
+            DM Questions to <a href="https://instagram.com/comediqapp" target="_blank" rel="noopener noreferrer">@comediqapp</a>
+          </span>{" "}
+          <span>
+            or email <a href="mailto:bookings@comediq.com">bookings@comediq.com</a>
           </span>
         </p>
       </div>
