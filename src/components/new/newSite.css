@@ -1193,3 +1193,6 @@ section:not(.nq-on-dark) > .nq-wrap > .nq-mic-keys b { color: #1E4894; }
 /* Headlines on glassy pages use the Comediq wordmark font: Archivo 800, wide. */
 .nq h1, .nq h2, .nq .nq-display, .nq .nq-manifesto-words { font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; font-weight: 800; font-stretch: 110%; }
 .nq h3 { font-weight: 700; font-stretch: 105%; }
+
+/* Hero mic (MicHero.tsx): the canvas is taller than its box so a hard pull is not cut off. */
+.nq-mic-box canvas { inset: -70px 0; height: calc(100% + 140px); }

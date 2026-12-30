@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowDown, ArrowRight, CalendarClock, Hand, NotebookPen, Ticket } from "lucide-react";
 import SEO from "@/components/SEO";
 import NewLayout from "@/components/new/NewLayout";
-import RibbonHero from "@/components/new/RibbonHero";
+import MicHero from "@/components/new/MicHero";
 import Manifesto from "@/components/new/Manifesto";
 import WaysIn from "@/components/new/WaysIn";
 import KindWords from "@/components/new/KindWords";
@@ -66,7 +66,8 @@ const Hero = () => (
       {/* The stage picture (StageScene) is hidden, not deleted (Dec 30, 2026). Put it back here to show it again. */}
     </div>
     <div className="nq-ribbon-wrap">
-      <RibbonHero />
+      {/* RibbonHero.tsx is kept, unused; the wavy mic took its place (Dec 30, 2026). */}
+      <MicHero />
       {/* The starburst badge is kept in Starburst.tsx; this is the Q-logo version (Dec 30, 2026). */}
       <LogoBadge />
     </div>
@@ -75,7 +76,7 @@ const Hero = () => (
         See tonight's picks
       </a>
       <p className="nq-label nq-muted" style={{ display: "flex", gap: 8, alignItems: "center" }}>
-        <Hand size={16} aria-hidden="true" /> Drag to pull the ribbon
+        <Hand size={16} aria-hidden="true" /> Drag the mic
       </p>
       <p className="nq-label nq-muted" style={{ display: "flex", gap: 8, alignItems: "center" }}>
         <ArrowDown size={16} aria-hidden="true" /> Scroll to explore
