@@ -1159,3 +1159,26 @@ section:not(.nq-on-dark) > .nq-wrap > .nq-mic-keys b { color: #1E4894; }
 /* With the stage picture hidden, the hero copy takes the full width. */
 .nq-hero-grid { grid-template-columns: minmax(0, 1fr) !important; }
 .nq-hero-copy { max-width: 760px; }
+
+/* Home hero, Dec 30, 2026: centered on computers, one flowing note line;
+   on phones the note breaks into its four parts. */
+.nq-hero-note span { display: inline; }
+@media (max-width: 719.98px) {
+  .nq-hero-note > span { display: block; }
+  .nq-hero-dot { display: none !important; }
+}
+@media (min-width: 720px) {
+  .nq-hero-copy { max-width: 1100px; margin: 0 auto; justify-items: center; text-align: center; }
+  .nq-hero-copy .nq-choose { justify-items: center; width: 100%; }
+  .nq-hero-copy .nq-choose-grid { grid-template-columns: 1fr 1fr !important; width: 100%; max-width: 960px; }
+  .nq-hero-copy .nq-choice-text { text-align: left; }
+  .nq-hero-note { max-width: none !important; }
+}
+
+/* Q-logo visitors badge (replaces the starburst on the home page). */
+.nq-logo-badge { position: absolute; right: clamp(12px, 4vw, 64px); top: clamp(4px, 1.5vw, 20px); width: clamp(92px, 11vw, 140px); z-index: 2; filter: drop-shadow(0 6px 14px rgba(12, 29, 61, 0.18)); }
+.nq-logo-badge svg { display: block; width: 100%; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .nq-logo-badge svg { transition: transform 300ms var(--ease-out); }
+  .nq-logo-badge:hover svg { transform: rotate(-6deg); }
+}

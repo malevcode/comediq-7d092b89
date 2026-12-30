@@ -5820,3 +5820,8 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 ## Mic of the Day bar, one line (Dec 30, 2026)
 
 - The open Mic of the Day bar on Perform has the title and the "Submit your bid" button on one row, then one line under it: "Hosts: Get your mic pinned to let everyone find yours 1st" (`MOTD_HOST_PITCH` in `src/config/micOfTheDay.ts`). The small corner word "Mic of the Day" was dropped since the title says it.
+
+### Home hero: centered on computers, line breaks on phones, Q badge (Dec 30, 2026)
+- On computers (720px and up) the hero is centered: the question, the two Perform/Laugh cards side by side, and the note below all line up in the middle. The note is one flowing paragraph that only wraps when it runs out of room.
+- On phones the note splits into four lines with no periods: "Built for NYC by a working comedian", "Adam Malev (@malevcomedy)" (Instagram link), "and expanding to other comedy cities", "DM Questions to @comediqapp or email bookings@comediq.com".
+- The "15k+ visitors a month" badge is now the Comediq Q logo shape, filled white with a black outline (`src/components/new/LogoBadge.tsx`). The old starburst is still in `Starburst.tsx`, just not used here.
