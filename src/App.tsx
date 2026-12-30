@@ -67,6 +67,7 @@ const NewMic = lazy(() => import("./pages/new/NewMic"));
 const NewServices = lazy(() => import("./pages/new/NewServices"));
 const NewAbout = lazy(() => import("./pages/new/NewAbout"));
 const NewContact = lazy(() => import("./pages/new/NewContact"));
+const NewBeta = lazy(() => import("./pages/new/NewBeta"));
 const NewNotFound = lazy(() => import("./pages/new/NewNotFound"));
 const HistoricalMics = lazy(() => import("./pages/HistoricalMics"));
 const MicChanges = lazy(() => import("./pages/MicChanges"));
@@ -361,6 +362,8 @@ function AppShell() {
             <Route path="/new/services" element={<NewServices />} />
             <Route path="/new/about" element={<NewAbout />} />
             <Route path="/new/contact" element={<NewContact />} />
+            <Route path="/new/beta" element={<NewBeta />} />
+            <Route path="/beta" element={<NewBeta />} />
             <Route path="/new/*" element={<NewNotFound />} />
             <Route path="/perform" element={<TabProvider><Perform /></TabProvider>} />
             <Route path="/profile" element={<V3ProfileNew />} />

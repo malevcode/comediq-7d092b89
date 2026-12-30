@@ -172,8 +172,8 @@ const Terms = () => {
                 <p className="text-sm leading-relaxed">
                   You can delete your account in the Comediq app under Profile &gt; Delete My
                   Account, or by emailing{" "}
-                  <a href="mailto:hello@comediq.us" className="text-orange-600 hover:text-orange-700">
-                    hello@comediq.us
+                  <a href="mailto:bookings@comediq.com" className="text-orange-600 hover:text-orange-700">
+                    bookings@comediq.com
                   </a>{" "}
                   from your account's email address. Deletion is permanent: it removes your account
                   and the personal data tied to it, including saved sets and transcripts, and we
@@ -228,8 +228,8 @@ const Terms = () => {
                 </p>
                 <p className="text-sm leading-relaxed mt-2">
                   Comediq is operated by Comediq LLC. Questions about these terms go to{" "}
-                  <a href="mailto:hello@comediq.us" className="text-orange-600 hover:text-orange-700">
-                    hello@comediq.us
+                  <a href="mailto:bookings@comediq.com" className="text-orange-600 hover:text-orange-700">
+                    bookings@comediq.com
                   </a>
                   , or see our{" "}
                   <Link to="/support" className="text-orange-600 hover:text-orange-700">

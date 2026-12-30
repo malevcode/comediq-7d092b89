@@ -1120,3 +1120,17 @@ section:not(.nq-on-dark) > .nq-wrap > .nq-mic-keys b { color: #1E4894; }
   .nq-reel-row[aria-hidden] { display: none; }
 }
 @media (min-width: 1024px) { .nq-reel-card { width: 420px; } }
+
+/* ---------- Beta sign-up (/new/beta). Inverse pyramid like Contact. */
+.nq-f1 input { font-size: clamp(1.25rem, 2vw, 1.5rem); min-height: 64px; padding: 14px 18px; border-radius: 18px; }
+.nq-f2 input { font-size: 1.125rem; min-height: 58px; }
+.nq-beta-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.nq-beta-pair label { font-size: 0.9375rem; }
+.nq-beta-money { display: flex; align-items: stretch; gap: 8px; }
+.nq-beta-money .nq-beta-dollar { display: inline-flex; align-items: center; font-weight: 700; font-size: 1.125rem; }
+.nq .nq-beta-money input { flex: 1 1 auto; min-width: 0; }
+.nq .nq-beta-money select { flex: 0 0 auto; width: auto; min-height: 48px; font-weight: 600; }
+.nq-beta-note { margin: 6px 0 0; color: var(--nq-ink); }
+.nq-beta-card { background: rgba(255, 255, 255, 0.72); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); }
+.nq-beta-done { display: grid; gap: 12px; justify-items: start; }
+.nq-beta-check { display: inline-flex; width: 52px; height: 52px; align-items: center; justify-content: center; border-radius: 16px; background: var(--nq-blue); color: #fff; }

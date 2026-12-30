@@ -42,8 +42,8 @@ const FAQ: Array<{ q: string; a: ReactNode }> = [
           Instagram @comediqapp
         </a>{' '}
         or email us at{' '}
-        <a href="mailto:hello@comediq.us" className="underline">
-          hello@comediq.us
+        <a href="mailto:bookings@comediq.com" className="underline">
+          bookings@comediq.com
         </a>
         .
       </>
@@ -219,7 +219,7 @@ const ShowTN = () => {
           </div>
 
           <div className="flex items-center gap-4 text-xs text-white/50">
-            <a href="mailto:hello@comediq.us" className="hover:text-white">hello@comediq.us</a>
+            <a href="mailto:bookings@comediq.com" className="hover:text-white">bookings@comediq.com</a>
             <span>·</span>
             <a href={IG_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-white">
               <Instagram className="h-3.5 w-3.5" /> @comediqapp
