@@ -41,18 +41,20 @@ const Hero = () => (
   <section className="nq-hero nq-paper" aria-labelledby="nq-hero-title">
     <div className="nq-hero-grid">
       <div className="nq-hero-copy">
-        <SectionLabel>Open mics and comedy shows</SectionLabel>
         <h1 id="nq-hero-title" className="nq-sr">
           Comediq: find a comedy open mic or show tonight
         </h1>
         {/* 2026-12-29: the question comes first, with Perform and Laugh as the two main actions. */}
         <TonightChooser />
-        <p className="nq-bl" style={{ maxWidth: 560 }}>
-          NYC, the Hudson Valley, LA and Austin. Built by a working comic, checked by the hosts and comics who use it.
+        <p className="nq-bl nq-hero-note" style={{ maxWidth: 560 }}>
+          Built for NYC by a working comedian,{" "}
+          <a href="https://instagram.com/malevcomedy" target="_blank" rel="noopener noreferrer">Adam Malev (@malevcomedy)</a>, and expanding to
+          other comedy cities. Any questions? DM{" "}
+          <a href="https://instagram.com/comediqapp" target="_blank" rel="noopener noreferrer">@comediqapp</a> or email{" "}
+          <a href="mailto:bookings@comediq.com">bookings@comediq.com</a>.
         </p>
       </div>
-      {/* Fluence's hero visual, swapped for an original comedy-club stage. */}
-      <StageScene />
+      {/* The stage picture (StageScene) is hidden, not deleted (Dec 30, 2026). Put it back here to show it again. */}
     </div>
     <div className="nq-ribbon-wrap">
       <RibbonHero />

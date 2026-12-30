@@ -5810,3 +5810,9 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 ## Mic and show cards: only the name is bold (Dec 30, 2026)
 
 - On every mic and show card, the name is the only bold text. Time, price, venue, @handle and the tiny Confirm/Report are regular weight and a size smaller (overrides at the bottom of `src/components/mic/micListTheme.css`). The app card got the same change (comediq-app `MicListView.tsx`).
+
+## Home hero trimmed (Dec 30, 2026)
+
+- The hero is just "What are you doing tonight?", the Perform card ("Find an open mic") and the Laugh card ("Find a show"), with no icons, then one note: built for NYC by Adam Malev (@malevcomedy, links to Instagram), expanding to other comedy cities, questions to @comediqapp or bookings@comediq.com (all links).
+- The "Open mics and comedy shows" label is gone.
+- The stage picture (`StageScene.tsx`) is hidden, not deleted: the file and its import stay, so it can go back in `NewHome.tsx` or be used elsewhere.
