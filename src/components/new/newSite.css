@@ -1154,3 +1154,8 @@ section:not(.nq-on-dark) > .nq-wrap > .nq-mic-keys b { color: #1E4894; }
 /* Dec 30, 2026: display type is Archivo (the Comediq wordmark font), a touch
    wide. index.css condenses every h1-h3 to 68%, so restate the width here. */
 .nq :is(h1, h2, h3, h4, .nq-dxl, .nq-dl, .nq-dm, .nq-ts, .nq-display, .nq-counter, .nq-burst > span, .nq-menu-link) { font-stretch: 105%; letter-spacing: -0.02em; }
+/* Hero note links (Dec 30, 2026). */
+.nq-hero-note a { color: var(--nq-blue); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+/* With the stage picture hidden, the hero copy takes the full width. */
+.nq-hero-grid { grid-template-columns: minmax(0, 1fr) !important; }
+.nq-hero-copy { max-width: 760px; }
