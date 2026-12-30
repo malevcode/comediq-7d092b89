@@ -150,22 +150,19 @@ export function MicOfTheDaySlot({
   const when = isToday ? "Today's" : isTomorrow ? "Tomorrow's" : `${motdShortDate(day.date)}:`;
   return (
     <div className={panelClass}>
-      <ComediqSticker label="Mic of the Day" tone="blue" className="absolute right-2 top-2" />
-      <p className="pr-28 text-sm font-bold leading-snug">{when} Mic of the Day is open</p>
-      <p className="mt-1 text-xs text-white/75">{MOTD_HOST_PITCH}</p>
-      <Button
-        onClick={() => openClaim(day.date)}
-        size="sm"
-        className="mt-2 flex h-auto min-h-11 flex-col items-start justify-center gap-0 bg-white px-3 py-1.5 text-left text-[#1a5fb4] hover:bg-blue-50"
-      >
-        <span className="text-sm font-bold">
-          {day.price_cents! > 0
-            ? 'Submit your bid'
-            : isToday ? 'Claim your mic for today' : isTomorrow ? 'Claim your mic for tomorrow' : 'Claim Mic of the Day'}
-        </span>
-        {/* One line when bidding (2026-12-29): "Submit your bid" alone, no "Be the pinned Mic of the Day". */}
-        {day.price_cents! === 0 && <span className="text-[11px] font-medium">{motdPriceLine(day.price_cents!, false)}</span>}
-      </Button>
+      {/* Small corner word like a card's Confirm / Report, not a slanted sticker (Adam, 2026-12-30). */}
+      <span className="absolute right-3 top-2 text-[11px] font-semibold text-white/80">Mic of the Day</span>
+      <p className="pr-24 text-sm font-bold leading-snug">{when} Mic of the Day is open</p>
+      <div className="mt-1 flex items-end gap-3">
+        <p className="min-w-0 flex-1 text-xs text-white/75">
+          {MOTD_HOST_PITCH}
+          {day.price_cents! === 0 && <span className="block">{motdPriceLine(day.price_cents!, false)}</span>}
+        </p>
+        {/* Same size and place as a mic card's Register button. */}
+        <button type="button" className="mq-btn-primary mq-reg shrink-0" onClick={() => openClaim(day.date)}>
+          {day.price_cents! > 0 ? 'Submit your bid' : 'Claim it'}
+        </button>
+      </div>
       {outbidNote}
       {dialog}
     </div>

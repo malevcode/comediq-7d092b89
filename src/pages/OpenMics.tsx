@@ -1023,49 +1023,36 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
                 }}
               />
 
-              {/* Floating search/filter bar over the map */}
-              <div className="absolute top-3 inset-x-3 z-10">
-                <div className="bg-white/90 text-gray-700 backdrop-blur rounded-xl shadow-lg p-2.5 dark:bg-[#102a53]/90 dark:text-white">
-                  <div className="flex flex-row gap-3 items-center">
-                    <div className="flex-1 relative">
-                      <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-400 dark:text-white/40" />
-                      <Input
-                        placeholder="Search venues..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-8 py-2 text-sm bg-white text-gray-900 placeholder:text-gray-400 dark:bg-[#102a53]/20 dark:text-white dark:placeholder:text-white/50"
-                      />
-                    </div>
-
-                    <div className="flex gap-1.5">
-                      {viewToggleButton}
-                      <div className="relative">
-                        <select
-                          value={filters.city}
-                          onChange={(e) => { setFilters({ ...filters, city: e.target.value }); setSettingsCity(e.target.value); }}
-                          className="appearance-none pl-1.5 pr-4 py-1 h-7 w-14 text-[11px] font-bold rounded-md bg-blue-600 text-white border border-blue-700 shadow-sm hover:bg-blue-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400 transition-colors"
-                          aria-label="Select city"
-                        >
-                          {cities.map((city) => (
-                            <option key={city.value} value={city.value} className="bg-white text-gray-900">{city.label}</option>
-                          ))}
-                        </select>
-                        <svg className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 h-3 w-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-                        </svg>
-                      </div>
-                      <Button
-                        onClick={() => { setShowInlineCard(true); setActiveTab('next'); setSheetExpanded(true); }}
-                        variant="outline"
-                        size="sm"
-                        aria-label="Add new open mic"
-                        className="flex items-center justify-center px-0 py-1 h-7 w-8 bg-comediq-accent border-transparent text-[#0A1128] hover:bg-comediq-accent/80 hover:text-[#0A1128]"
-                      >
-                        <Plus className="h-4 w-4" />
-                      </Button>
-                      <MicFilters filters={filters} onFiltersChange={handleFiltersChange} maxCost={maxCost} boroughs={boroughs} neighborhoods={neighborhoods} cities={cities.map(c => c.value)}/>
-                    </div>
-                  </div>
+              {/* App-style controls over the map (Adam, 2026-12-30): a Filter
+                  pill and a Map / List switch. City and Add a mic live in the
+                  menu, and Search is the bottom nav's round button. */}
+              <div className="absolute inset-x-3 top-3 z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                <div className="justify-self-start">
+                <MicFilters
+                  filters={filters}
+                  onFiltersChange={handleFiltersChange}
+                  maxCost={maxCost}
+                  boroughs={boroughs}
+                  neighborhoods={neighborhoods}
+                  cities={cities.map(c => c.value)}
+                  triggerClassName="inline-flex h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-bold text-[#0C1D3D] shadow-[0_6px_20px_rgba(8,20,43,0.18)] data-[on=true]:bg-[#1E4894] data-[on=true]:text-white [&_svg]:h-4 [&_svg]:w-4"
+                />
+                </div>
+                <div className="flex rounded-full bg-white p-1 shadow-[0_6px_20px_rgba(8,20,43,0.18)]" role="group" aria-label="Map or list">
+                  <span className="inline-flex h-9 items-center rounded-full bg-[#1E4894] px-5 text-sm font-bold text-white" aria-current="true">Map</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      saveViewMode('list');
+                      setViewMode('list');
+                      const params = new URLSearchParams(searchParams);
+                      params.set('view', 'list');
+                      setSearchParams(params, { replace: true });
+                    }}
+                    className="inline-flex h-9 items-center rounded-full px-5 text-sm font-bold text-[#0C1D3D]"
+                  >
+                    List
+                  </button>
                 </div>
               </div>
             </div>

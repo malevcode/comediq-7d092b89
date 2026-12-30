@@ -5726,3 +5726,20 @@ The code change: `viewMode` in `src/pages/OpenMics.tsx` starts at `'list'`.
 
 ### Summarize
 - Perform opens the list, the map is one tap away, and the menu settings take up a single line.
+
+## 2026-12-30: Perform tab, app-style map, no Vote strip, smaller Mic of the Day
+
+- **Vote strip removed.** "Vote! by hitting like on good mics" (`MicOfTheMonthBar`) is no longer rendered in `src/App.tsx`. The file is still there in case the contest comes back.
+- **Bottom nav changes** (`src/components/BottomNavigation.tsx`):
+  - The map icon tab is now **Perform**. It opens `/open-mics?view=list` and stays lit on both the list and the map. Home is lit only on `/`.
+  - The Mic of the Month (Leaderboard) tab is gone. Hosts still get their Dashboard tab.
+- **Phone map view** (`src/pages/OpenMics.tsx`):
+  - The search box, the NY dropdown and the + button are gone (City and Add a mic are in the menu, and Search is the nav's round button).
+  - In their place: a white Filter pill on the left and a Map / List switch in the middle, like the app.
+  - The map uses the plain light streets map (`USE_GAME_MAP = false` in `OpenMicsMapRefactored.tsx`), like the app.
+- **Mic of the Day "open" card** (`src/components/MicOfTheDaySlot.tsx`):
+  - The slanted sticker is replaced by a small "Mic of the Day" word in the top-right corner, like Confirm / Report.
+  - "Submit your bid" is a Register-size button on the right (`mq-btn-primary mq-reg`).
+
+### Summarize
+- Perform opens the list, the map looks like the app, the nav lost the leaderboard, and the Vote strip and the big Mic of the Day button are gone.
