@@ -91,3 +91,5 @@
 @media (max-width: 359.98px) {
   .cq-nav-search { width: 54px; height: 54px; }
 }
+/* On the glassy pages the bottom bar is for phones and tablets only. */
+@media (min-width: 1024px) { .cq-nav-phone-only { display: none; } }

@@ -1,11 +1,9 @@
-import { useNavigate, Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
+import { ReactNode, useLayoutEffect, useRef } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import HamburgerMenu from "@/components/HamburgerMenu";
-import { DesktopAppearanceMenu } from "@/components/settings/DesktopAppearanceMenu";
-import Wordmark from "@/components/Wordmark";
 import { TopAdBar } from "@/components/TopAdBar";
-import { ReactNode, useLayoutEffect, useRef } from "react";
-import { MIC_OF_THE_MONTH_LABEL } from "@/config/micOfTheMonth";
+import "@/components/glassHeader.css";
 
 interface PageHeaderProps {
   title?: string;
@@ -14,79 +12,67 @@ interface PageHeaderProps {
   className?: string;
 }
 
-const desktopNavLinkClass = "px-0 py-3 text-[15px] font-medium text-comediq-cream hover:text-comediq-accent";
+/** Same four tabs as the app's bottom bar and the home page's glass bar. */
+const TABS = [
+  { to: "/perform", label: "Perform" },
+  { to: "/open-mics?view=map", label: "Map" },
+  { to: "/laugh", label: "Laugh" },
+  { to: "/profile", label: "Profile" },
+];
 
 /**
- * Comedy club redesign (Oct 2026). Mobile keeps this to the wordmark and a
- * hamburger, per the handoff. Desktop adds the inline nav and the
- * Create a listing / Log in pills, matching Main.dc.html. Any title or
- * subtitle a page still passes in shows as a small secondary line next to
- * the wordmark rather than disappearing, since plenty of pages rely on it
- * as their only on-screen heading and auditing every one of them was out
- * of scope for this pass.
+ * The glass top bar, on every page (Dec 30, 2026). Matches the home page's
+ * bar: Comediq on the left, Perform / Map / Laugh / Profile, and one
+ * "Get the app" button (the beta form until the app is on the App Store).
+ * On phones it is the logo and the menu; the app-style bottom bar does the
+ * rest. Settings, admin and sign out stay in the menu. The old navy bar is
+ * kept, unused, in PageHeaderClassic.tsx.
  */
 const PageHeader = ({ title, subtitle, children, className = "" }: PageHeaderProps) => {
-  const navigate = useNavigate();
-  const { user, isAdmin, signOut } = useAuth();
-
+  const { isAdmin } = useAuth();
   const navRef = useRef<HTMLElement | null>(null);
+
+  // Pages offset their content by --nav-height, so keep publishing it.
   useLayoutEffect(() => {
     const el = navRef.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const publish = () => {
-      document.documentElement.style.setProperty('--nav-height', `${el.getBoundingClientRect().height}px`);
-    };
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const publish = () => document.documentElement.style.setProperty("--nav-height", `${el.getBoundingClientRect().height}px`);
     publish();
     const ro = new ResizeObserver(publish);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
+  const label = title && title !== "Comediq" ? title : subtitle;
+
   return (
-    <nav ref={navRef} className="fixed top-0 left-0 right-0 z-[100] bg-comediq-blue text-comediq-cream">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6 lg:px-10">
-        <div className="flex min-w-0 items-center gap-1">
-          <Wordmark />
-          {title && title !== 'Comediq' && (
-            <span className="ml-2 hidden min-w-0 truncate text-sm text-comediq-cream/70 sm:inline">{title}</span>
-          )}
-          {subtitle && <span className="ml-2 hidden min-w-0 truncate text-xs text-comediq-cream/80 md:inline">{subtitle}</span>}
-        </div>
-
-        {/* Desktop nav, matching Main.dc.html */}
-        <div className="hidden items-center gap-6 lg:flex">
-          <Link to="/open-mics" className={desktopNavLinkClass}>Perform</Link>
-          <Link to="/laugh" className={desktopNavLinkClass}>Laugh</Link>
-          <Link to="/leaderboard" className={desktopNavLinkClass}>{MIC_OF_THE_MONTH_LABEL}</Link>
-          <a href="https://instagram.com/comediqapp" className={desktopNavLinkClass}>For hosts</a>
-          <DesktopAppearanceMenu />
-          <Link
-            to="/listing"
-            className="inline-flex items-center gap-1.5 rounded-full bg-comediq-accent px-5 py-2.5 text-[15px] font-semibold text-[#0A1128]"
-          >
-            + Listing
+    <nav ref={navRef} className="cq-glass-header" aria-label="Site">
+      <div className="cq-glass-bar">
+        <div className="flex min-w-0 items-center">
+          <Link to="/" className="cq-glass-brand" aria-label="Comediq home">
+            <img src="/brand/comediq-q-logo.png" alt="" width={30} height={30} />
+            <span>
+              comediq<sup aria-hidden="true">®</sup>
+            </span>
           </Link>
-          {user ? (
-            <button
-              onClick={async () => { await signOut(); navigate('/'); }}
-              className="rounded-full border border-white/40 px-5 py-2.5 text-[15px] text-comediq-cream hover:bg-white/10"
-            >
-              Sign out
-            </button>
-          ) : (
-            <Link to="/auth" className="rounded-full border border-white/40 px-5 py-2.5 text-[15px] text-comediq-cream hover:bg-white/10">
-              Log in
-            </Link>
-          )}
-          {/* Not in the handoff, kept so admins do not lose desktop access. */}
-          {isAdmin && <HamburgerMenu />}
+          {label && <span className="cq-glass-sub">{label}</span>}
         </div>
-
-        {children}
-
-        {/* Mobile: just the hamburger. */}
-        <div className={`flex items-center lg:hidden ${className}`}>
-          <HamburgerMenu />
+        <div className="cq-glass-links">
+          {TABS.map((t) => (
+            <NavLink key={t.to} to={t.to}>
+              {t.label}
+            </NavLink>
+          ))}
+        </div>
+        <div className="cq-glass-right">
+          {children}
+          <Link to="/new/beta" className="cq-glass-cta">
+            Get the app
+          </Link>
+          {/* Menu: always on phones, kept on computers for admins. */}
+          <div className={`cq-glass-menu ${isAdmin ? "" : "cq-hide-desktop"} ${className}`}>
+            <HamburgerMenu />
+          </div>
         </div>
       </div>
       <TopAdBar />

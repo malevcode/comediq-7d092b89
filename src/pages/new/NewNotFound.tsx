@@ -17,7 +17,7 @@ export const NotFoundBody = () => (
         The page you are after is not on the lineup anymore. Let us get you back to a room that is open.
       </p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center" }}>
-        <Link to="/new" className="nq-btn">
+        <Link to="/" className="nq-btn">
           Back to the homepage <ArrowRight size={18} aria-hidden="true" />
         </Link>
         <Link to="/new/work" className="nq-link">

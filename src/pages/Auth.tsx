@@ -4,6 +4,7 @@ import './auth.css';
 import { COMEDIQ_Q_LOGO } from '@/lib/brand';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { LoginArtBanner, LoginArtPanel, useRotatingLoginArt } from "@/components/auth/LoginArt";
 import SEO from '@/components/SEO';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -1064,6 +1065,8 @@ const Auth = () => {
     reset_password: renderResetPassword,
   }[step]();
 
+  const loginArt = useRotatingLoginArt();
+
   const seoTitle = {
     main: 'Sign In | Comediq',
     sign_in_options: 'Sign In | Comediq',
@@ -1077,51 +1080,12 @@ const Auth = () => {
     <>
       <SEO title={seoTitle} description="Sign in or create a free Comediq account to save open mics, track your comedy journey, and connect with the NYC comedy community." url="https://comediq.com/auth" noindex={true} />
       <div className="cq-auth min-h-screen flex font-dmsans" style={{ background: AUTH_INK }}>
-        <div className="relative hidden overflow-hidden lg:flex lg:w-[36%] xl:w-[34%] flex-col justify-between p-12 text-white">
-          {/* The map of the mics, rather than the old looping video. The video
-              file is kept in public/videos and simply no longer used. */}
-          <img
-            className="absolute inset-0 h-full w-full"
-            style={{ objectFit: "cover", objectPosition: "center top" }}
-            src="/brand/signin-map.jpg"
-            alt=""
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to bottom, rgba(8,20,43,0.55), rgba(8,20,43,0.25) 40%, rgba(8,20,43,0.85))",
-            }}
-          />
-          <div className="relative z-10 flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white">
-              <img src={COMEDIQ_Q_LOGO} alt="" className="h-7 w-7 object-contain" />
-            </span>
-            <span className="text-[28px] text-white" style={AUTH_HEADING}>
-              Comediq
-            </span>
-          </div>
-          <div className="relative z-10" />
-          <div className="relative z-10 grid grid-cols-2 gap-4 pt-4 border-t border-white/25">
-            <div>
-              <p className="text-[32px] text-white" style={AUTH_HEADING}>15,000+</p>
-              <p className="text-sm text-white/80">visitors a month</p>
-            </div>
-            <div>
-              <p className="text-[32px] text-white" style={AUTH_HEADING}>300+</p>
-              <p className="text-sm text-white/80">active open mics tracked</p>
-            </div>
-          </div>
-        </div>
-        <div className="flex-1 flex min-h-screen flex-col items-center justify-center overflow-y-auto px-6 py-12">
+        {/* Dec 30, 2026: one of the three login looks, a different one each visit. The old map panel is kept in AuthClassic.tsx. */}
+        <LoginArtPanel art={loginArt} />
+        <div className="flex-1 flex min-h-screen flex-col items-center justify-start overflow-y-auto px-6 py-12 lg:justify-center">
           {/* The left panel is hidden below lg, so the phone gets the wordmark
               as a short header instead. */}
-          <div className="lg:hidden mb-8 flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white">
-              <img src={COMEDIQ_Q_LOGO} alt="" className="h-6 w-6 object-contain" />
-            </span>
-            <span className="text-[24px] text-white" style={AUTH_HEADING}>Comediq</span>
-          </div>
+          <LoginArtBanner art={loginArt} />
           <div
             className={`${step === 'main' ? (shouldShowPlans ? 'w-full max-w-2xl' : 'w-full max-w-lg') : 'w-full max-w-sm'} [&_h1]:text-white [&_h2]:text-white [&_p]:text-white/70 [&_label]:text-white/80 [&_a]:text-[#8FC2F5]`}
           >
