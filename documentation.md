@@ -5912,6 +5912,8 @@ A mic page that works like an invite page (the kind Partiful makes). The first o
 
 **What you can try.** RSVP (Going, Can't go, Maybe), pick a spot number, waitlist, comments, hearts, replies, photos, reminders, share. "Host view" (top right) changes the theme, spots, privacy, password, questions, polls and sends a pretend text blast. "Reset preview" starts over.
 
+Host view can also edit the title, time, description, host name, links, music link and background color, turn RSVPs off, mark the mic weekly, and export the guest list as a spreadsheet file.
+
 **Not real yet.** Signups shared between people, text messages (they cost money per text) and phone login.
 
 **Rules.** No real guest names or faces. The page is hidden from Google (noindex) and nothing links to it. The flyer is loaded from the host's own public listing; take it down if the host asks.

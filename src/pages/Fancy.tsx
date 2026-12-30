@@ -31,6 +31,15 @@ type State = {
   password: string;
   poll: string[];
   votes: number[];
+  title: string;
+  description: string;
+  start: string;
+  link: string;
+  music: string;
+  rsvps: boolean;
+  weekly: boolean;
+  color: string;
+  hostName: string;
 };
 
 const initial = (l: FancyListing): State => ({
@@ -54,10 +63,32 @@ const initial = (l: FancyListing): State => ({
   password: '',
   poll: [],
   votes: [],
+  title: l.title,
+  description: l.description,
+  start: l.start,
+  link: '',
+  music: '',
+  rsvps: true,
+  weekly: false,
+  color: '',
+  hostName: '',
 });
 
 const clock = (d: Date) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
 const icsTime = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+
+/** Only real web links are ever turned into an href. */
+const webLink = (v: string) => (/^https?:\/\//i.test(v.trim()) ? v.trim() : '');
+
+function downloadCsv(name: string, rows: string[][]) {
+  // Quote every cell and defuse spreadsheet formulas.
+  const csv = rows.map((r) => r.map((c) => `"${c.replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 
 function downloadInvite(l: FancyListing) {
   const start = new Date(l.start);
@@ -104,7 +135,9 @@ function FancyPage({ listing }: { listing: FancyListing }) {
   const [guess, setGuess] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
 
-  const start = new Date(listing.start);
+  const parsed = new Date(s.start);
+  const start = Number.isNaN(parsed.getTime()) ? new Date(listing.start) : parsed;
+  const current = { ...listing, title: s.title, start: start.toISOString() };
   const { me } = s;
   const inRoom = me?.status === 'going' && (!s.approval || me.approved);
   const going = listing.going + (inRoom ? me!.party : 0);
@@ -161,7 +194,7 @@ function FancyPage({ listing }: { listing: FancyListing }) {
     reader.readAsDataURL(file);
   };
 
-  const check = (label: string, k: 'lights' | 'waitlist' | 'allowMaybe' | 'showGuests' | 'showCount' | 'approval') => (
+  const check = (label: string, k: 'rsvps' | 'weekly' | 'lights' | 'waitlist' | 'allowMaybe' | 'showGuests' | 'showCount' | 'approval') => (
     <label className="fz-check">
       <input type="checkbox" checked={s[k]} onChange={(e) => set({ [k]: e.target.checked } as Partial<State>)} />
       {label}
@@ -187,9 +220,9 @@ function FancyPage({ listing }: { listing: FancyListing }) {
   }
 
   return (
-    <div className={shell}>
+    <div className={shell} style={s.color ? { background: s.color } : undefined}>
       <Helmet>
-        <title>{`${listing.title} | Comediq`}</title>
+        <title>{`${s.title} | Comediq`}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       {s.lights && (
@@ -206,22 +239,23 @@ function FancyPage({ listing }: { listing: FancyListing }) {
         </div>
         <p className="fz-note">Preview. Nothing you type here is sent anywhere.</p>
 
-        <h1>{listing.title}</h1>
+        <h1>{s.title}</h1>
         {listing.poster && <img className="fz-poster" src={listing.poster} alt={`Flyer for ${listing.title}`} />}
 
         <section>
           <h2>{start.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'America/New_York' })}</h2>
           <p className="fz-soft">{clock(start)} to {clock(new Date(start.getTime() + listing.minutes * 60000))}</p>
+          {s.weekly && <p className="fz-soft">Repeats every {start.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/New_York' })}</p>}
         </section>
 
         <div className="fz-row">
-          <button className="fz-btn" onClick={() => { downloadInvite(listing); setNotice('Open the file to add it with a 2 hour reminder.'); }}>Remind me</button>
+          <button className="fz-btn" onClick={() => { downloadInvite(current); setNotice('Open the file to add it with a 2 hour reminder.'); }}>Remind me</button>
           <button className="fz-btn" onClick={share}>Copy link</button>
           <button className="fz-btn" aria-expanded={more} onClick={() => setMore(!more)}>More</button>
         </div>
         {more && (
           <div className="fz-card">
-            <button className="fz-btn" onClick={() => downloadInvite(listing)}>Add to calendar</button>
+            <button className="fz-btn" onClick={() => downloadInvite(current)}>Add to calendar</button>
             <a className="fz-btn" href={`sms:?&body=${encodeURIComponent(`${listing.title} ${window.location.href}`)}`}>Invite by text</a>
             <a className="fz-btn" href={`mailto:?subject=${encodeURIComponent(listing.title)}&body=${encodeURIComponent(window.location.href)}`}>Invite by email</a>
             <a className="fz-btn" href={`https://maps.google.com/?q=${encodeURIComponent((inRoom && listing.address) || listing.area)}`} target="_blank" rel="noreferrer">Directions</a>
@@ -231,14 +265,16 @@ function FancyPage({ listing }: { listing: FancyListing }) {
         <p role="status" className="fz-note">{notice}</p>
 
         <section className="fz-card">
-          <div><strong>Hosted by</strong>
+          <div><strong>Hosted by {s.hostName}</strong>
             <div className="fz-faces" style={{ marginTop: 8 }}>
               {Array.from({ length: listing.hosts }, (_, i) => <span key={i} className="fz-face" title={`Host ${i + 1}`}>👑</span>)}
             </div>
           </div>
           <div><strong>{listing.area}</strong><p className="fz-soft">{inRoom ? listing.address || 'Ask the host for the address.' : 'RSVP for full location'}</p></div>
           {s.showCount && <strong>{left > 0 ? `${left}/${s.capacity} spots left` : s.waitlist ? 'Full. Waitlist is open.' : 'Full'}</strong>}
-          <p>{listing.description}</p>
+          <p style={{ whiteSpace: 'pre-line' }}>{s.description}</p>
+          {webLink(s.link) && <a className="fz-btn" href={webLink(s.link)} target="_blank" rel="noreferrer">Open link</a>}
+          {webLink(s.music) && <a className="fz-btn" href={webLink(s.music)} target="_blank" rel="noreferrer">Play the music</a>}
           {s.payHandle && <a className="fz-btn" href={`https://venmo.com/u/${encodeURIComponent(s.payHandle.replace('@', ''))}`} target="_blank" rel="noreferrer">Chip in on Venmo</a>}
         </section>
 
@@ -265,14 +301,14 @@ function FancyPage({ listing }: { listing: FancyListing }) {
           </section>
         )}
 
-        <div className="fz-row fz-rsvp">
+        {s.rsvps && <div className="fz-row fz-rsvp">
           <button className={`fz-btn ${me?.status === 'going' ? 'is-on' : ''}`} onClick={() => openRsvp('going')}><span>❤️</span><span>{left === 0 && !inRoom && s.waitlist ? 'Waitlist' : 'Going'}</span></button>
           {s.allowMaybe && <button className={`fz-btn ${me?.status === 'maybe' ? 'is-on' : ''}`} onClick={() => openRsvp('maybe')}><span>🤔</span><span>Maybe</span></button>}
           <button className={`fz-btn ${me?.status === 'no' ? 'is-on' : ''}`} onClick={() => openRsvp('no')}><span>💔</span><span>Can't go</span></button>
-        </div>
+        </div>}
         {me && <button className="fz-btn" onClick={() => { set({ me: null }); setNotice('RSVP removed.'); }}>Remove my RSVP</button>}
 
-        <section className="fz-card">
+        {s.rsvps && <section className="fz-card">
           <h2>Pick your spot</h2>
           <p className="fz-soft">{listing.setMinutes} minutes each. Times are estimates.</p>
           <div className="fz-slots">
@@ -283,7 +319,7 @@ function FancyPage({ listing }: { listing: FancyListing }) {
               </button>
             ))}
           </div>
-        </section>
+        </section>}
 
         {!canSee ? (
           <section className="fz-card fz-lock">
@@ -321,9 +357,18 @@ function FancyPage({ listing }: { listing: FancyListing }) {
         {host && (
           <section className="fz-card">
             <h2>Host view</h2>
+            <label>Title<input type="text" value={s.title} onChange={(e) => set({ title: e.target.value })} /></label>
+            <label>Start (year-month-day T time)<input type="text" value={s.start} onChange={(e) => set({ start: e.target.value })} /></label>
+            <label>Description<textarea rows={4} value={s.description} onChange={(e) => set({ description: e.target.value })} /></label>
+            <label>Host name shown<input type="text" value={s.hostName} onChange={(e) => set({ hostName: e.target.value })} /></label>
+            <label>Link<input type="text" placeholder="https://" value={s.link} onChange={(e) => set({ link: e.target.value })} /></label>
+            <label>Music link<input type="text" placeholder="https://" value={s.music} onChange={(e) => set({ music: e.target.value })} /></label>
+            <label>Custom background color<input type="color" value={s.color || '#4a0f0d'} onChange={(e) => set({ color: e.target.value })} /></label>
+            {check('RSVPs on', 'rsvps')}
+            {check('Repeats weekly', 'weekly')}
             <label>Send a text blast<textarea value={blast} onChange={(e) => setBlast(e.target.value)} /></label>
             <button className="fz-btn" onClick={() => { if (!blast.trim()) return; post(blast.trim(), { who: 'Host', blast: true }); setBlast(''); setNotice('Posted to the page. No texts are sent in the preview.'); }}>Send blast</button>
-            <label>Theme<select value={s.theme} onChange={(e) => set({ theme: e.target.value as State['theme'] })}>
+            <label>Theme<select value={s.theme} onChange={(e) => set({ theme: e.target.value as State['theme'], color: '' })}>
               <option value="oxblood">Oxblood</option><option value="royal">Comediq blue</option><option value="midnight">Midnight</option><option value="cream">Cream</option>
             </select></label>
             <label>Title font<select value={s.font} onChange={(e) => set({ font: e.target.value as State['font'] })}>
@@ -341,6 +386,7 @@ function FancyPage({ listing }: { listing: FancyListing }) {
             <label>Page password<input type="text" value={s.password} onChange={(e) => set({ password: e.target.value })} /></label>
             <label>Time poll, one option per line<textarea value={s.poll.join('\n')} onChange={(e) => set({ poll: e.target.value ? e.target.value.split('\n') : [], votes: [] })} /></label>
             <button className="fz-btn" onClick={share}>Copy co-host link</button>
+            <button className="fz-btn" onClick={() => downloadCsv(`${listing.slug}-guests.csv`, [['name', 'rsvp', 'spot', 'attendees', 'answer'], ...(me ? [[me.name, me.status, String(me.slot ?? ''), String(me.party), me.answer]] : [])])}>Export guest list</button>
             {me && (
               <div className="fz-post">
                 <p><strong>{me.name}</strong> · {me.status}{me.slot ? ` · #${me.slot}` : ''}{me.answer ? ` · ${me.answer}` : ''}</p>
