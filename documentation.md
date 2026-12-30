@@ -5881,3 +5881,8 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 - **Crew** added on Crew & ads get Show and a read-only Lineup.
 - **Everyone else** has to sign in and then sees only the Show tab: title, venue, time, image and the lineup names with Instagram handles. No ticket buyers, no money, no editing.
 - This is enforced in the database, not just hidden in the page: `get_show_page` returns `role` from `show_role()`; lineup and crew tables only let producers edit and crew read; the `show-orders` function (ticket buyers) returns 403 unless `show_role` is `producer`. Tested Dec 30 as a random signed-in user: role empty, 0 crew rows, 0 lineup rows readable.
+
+### Dropdown arrows with breathing room (Dec 30, 2026)
+- Every plain dropdown (`<select>`) on the site now draws its own chevron 14px in from the right edge with 40px of right padding, so the arrow never touches the border (global rule at the bottom of `src/index.css`; light chevron on dark surfaces). Dropdowns that already draw their own arrow (`appearance-none`, `.mq-select`) keep theirs; the menu's city and theme dropdowns got a little more room too.
+- Historical mics filters: the three dropdowns and the Map/List button are now the same size (two per row on phones, 180px each on wider screens). "Running now and past" now reads "Now and past" so it fits.
+- CLAUDE.md has the rule: dropdown arrows never touch the edge.
