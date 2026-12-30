@@ -120,7 +120,7 @@ export const v3listing = {
  * `font-dmsans` Tailwind family.
  */
 export const V3_DISPLAY_STYLE = {
-  fontFamily: "Archivo, 'DM Sans', system-ui, sans-serif",
+  fontFamily: "Archivo, 'Instrument Sans', system-ui, sans-serif",
   fontStretch: "112%",
   fontWeight: 800,
   letterSpacing: "-0.03em",

@@ -5825,3 +5825,9 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 - On computers (720px and up) the hero is centered: the question, the two Perform/Laugh cards side by side, and the note below all line up in the middle. The note is one flowing paragraph that only wraps when it runs out of room.
 - On phones the note splits into four lines with no periods: "Built for NYC by a working comedian", "Adam Malev (@malevcomedy)" (Instagram link), "and expanding to other comedy cities", "DM Questions to @comediqapp or email bookings@comediq.com".
 - The "15k+ visitors a month" badge is now the Comediq Q logo shape, filled white with a black outline (`src/components/new/LogoBadge.tsx`). The old starburst is still in `Starburst.tsx`, just not used here.
+
+### Two fonts, scrollable ticker, hero copy (Dec 30, 2026)
+- **Fonts:** the site now uses just two. Archivo is the Comediq font (the logo's font): every big headline is Archivo heavy and wide, like the wordmark, including "Every comedian you love..." and the headings on the older pages (they used a squished 68% cut, now 110%). Instrument Sans is the body text everywhere, same as the app. Geist, DM Sans, Bricolage, Fredoka and Nunito were swapped out and no longer load.
+- **Ticker:** no mic icon on each chip. It is a real scroll box now: swipe or scroll it yourself. A small loop in `TonightTicker.tsx` keeps it drifting and pauses while you touch, hover or focus it, plus a couple of seconds after.
+- **Hero copy:** "What are you going to do tonight?", Laugh says "Find a comedy show", and on phones "or email bookings@comediq.com" is its own line.
+- **Badge:** the Q-logo badge has no black outline, just white with a soft shadow.

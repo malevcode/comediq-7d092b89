@@ -25,7 +25,7 @@ const WrappedShareCard = ({
       style={{ 
         aspectRatio: '9/16',
         padding: '5%',
-        fontFamily: 'Fredoka, sans-serif'
+        fontFamily: 'Instrument Sans, sans-serif'
       }}
     >
       {/* Top Section: Header + 2025 */}

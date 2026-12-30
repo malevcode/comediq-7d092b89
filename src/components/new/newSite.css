@@ -25,7 +25,7 @@
   min-height: 100vh;
   background: var(--nq-paper);
   color: var(--nq-ink);
-  font-family: "Geist", "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  font-family: "Instrument Sans", "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -170,10 +170,10 @@
   border-radius: 20px; border: 2px solid var(--nq-ink);
   padding: 20px; display: flex; flex-direction: column;
   overflow-y: auto;
-  font-family: "Geist", "Instrument Sans", sans-serif;
+  font-family: "Instrument Sans", "Instrument Sans", sans-serif;
 }
 .nq-menu-panel a.nq-menu-link { display: flex; align-items: baseline; gap: 14px; min-height: 56px; padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2); font-family: "Archivo", sans-serif; font-weight: 700; font-size: clamp(2.25rem, 10vw, 3.25rem); letter-spacing: -0.03em; line-height: 1.05; color: var(--nq-white); }
-.nq-menu-panel a.nq-menu-link span { font-family: "Geist", sans-serif; font-size: 0.875rem; font-weight: 500; letter-spacing: 0; color: rgba(255, 255, 255, 0.8); }
+.nq-menu-panel a.nq-menu-link span { font-family: "Instrument Sans", sans-serif; font-size: 0.875rem; font-weight: 500; letter-spacing: 0; color: rgba(255, 255, 255, 0.8); }
 .nq-menu-close { align-self: flex-end; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 11px; border: 2px solid var(--nq-white); background: transparent; color: var(--nq-white); font: inherit; font-weight: 600; cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
   .nq-menu-panel[data-state="open"] { animation: nq-menu-in 260ms var(--ease-drawer); }
@@ -1182,3 +1182,14 @@ section:not(.nq-on-dark) > .nq-wrap > .nq-mic-keys b { color: #1E4894; }
   .nq-logo-badge svg { transition: transform 300ms var(--ease-out); }
   .nq-logo-badge:hover svg { transform: rotate(-6deg); }
 }
+
+/* Dec 30, 2026: the ticker is a real scroll box (swipe or scroll it); the
+   loop in TonightTicker.tsx moves it, not a CSS animation. */
+.nq-ticker.nq-ticker-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.nq-ticker.nq-ticker-scroll::-webkit-scrollbar { display: none; }
+.nq-ticker.nq-ticker-scroll .nq-ticker-track { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .nq-ticker.nq-ticker-scroll .nq-ticker-row[aria-hidden] { display: none; } }
+
+/* Headlines on glassy pages use the Comediq wordmark font: Archivo 800, wide. */
+.nq h1, .nq h2, .nq .nq-display, .nq .nq-manifesto-words { font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; font-weight: 800; font-stretch: 110%; }
+.nq h3 { font-weight: 700; font-stretch: 105%; }

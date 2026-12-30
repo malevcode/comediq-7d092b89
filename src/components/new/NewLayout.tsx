@@ -12,7 +12,7 @@ import { useFinePointer, useReducedMotion } from "./motion";
 import "./newSite.css";
 
 const FONTS =
-  "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400;500;600&display=swap";
+  "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:wght@400;500;600;700&display=swap";
 
 /** Top nav: the same four tabs as the Comediq app's bottom bar. */
 export const NAV_ITEMS = [

@@ -406,7 +406,7 @@ const MicDetailModal = ({ mic, onClose, onAddToSchedule }: MicDetailModalProps) 
             <h2
               className="mt-2.5 text-[26px] leading-[1.05]"
               style={{
-                fontFamily: "Archivo, 'DM Sans', system-ui, sans-serif",
+                fontFamily: "Archivo, 'Instrument Sans', system-ui, sans-serif",
                 fontStretch: "112%",
                 fontWeight: 800,
                 letterSpacing: "-0.03em",

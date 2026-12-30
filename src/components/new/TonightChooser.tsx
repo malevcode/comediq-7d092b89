@@ -13,7 +13,7 @@ import { ArrowRight } from "lucide-react";
  */
 const TonightChooser = () => (
   <div className="nq-choose" role="group" aria-labelledby="nq-choose-q">
-    <h2 id="nq-choose-q" className="nq-choose-q">What are you doing tonight?</h2>
+    <h2 id="nq-choose-q" className="nq-choose-q">What are you going to do tonight?</h2>
     <div className="nq-choose-grid">
       <Link to="/perform" className="nq-choice nq-choice-perform">
         <span className="nq-choice-text">
@@ -25,7 +25,7 @@ const TonightChooser = () => (
       <Link to="/laugh" className="nq-choice nq-choice-laugh">
         <span className="nq-choice-text">
           <span className="nq-choice-word">Laugh</span>
-          <span className="nq-choice-sub">Find a show</span>
+          <span className="nq-choice-sub">Find a comedy show</span>
         </span>
         <ArrowRight className="nq-choice-arrow" aria-hidden="true" />
       </Link>
