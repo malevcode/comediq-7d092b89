@@ -925,3 +925,16 @@
 /* A solid base colour under the sky. The sky still paints on top (it sits at
    z-index -1 inside this isolated box), and text checks see a real colour. */
 .mq.mq-surface { background-color: var(--mq-bg); }
+
+/* Dec 30, 2026: only the mic (or show) name is bold; everything else is
+   regular weight and a size smaller, so the name is what you read first. */
+.mq .mq-tiny { font-weight: 500; font-size: 10.5px; }
+.mq .mq-when { font-weight: 500; font-size: 12.5px; }
+.mq .mq-price-big { font-weight: 500; font-size: 18px; }
+.mq .mq-price-note { font-weight: 400; font-size: 11.5px; }
+.mq .mq-price[data-fallback="true"] .mq-price-note { font-weight: 400; font-size: 12px; }
+.mq .mq-name { font-weight: 800; font-size: 18px; }
+.mq .mq-l3 { font-size: 12.5px; }
+.mq .mq-where, .mq .mq-handle-link, .mq .mq-flagword { font-weight: 400; }
+.mq .mq-reg { font-weight: 600; font-size: 15px; }
+@media (min-width: 1024px) { .mq .mq-price-big { font-size: 20px; } }

@@ -5806,3 +5806,7 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 - **Wordmark** everywhere is "Comediq" with a capital C and no ® (it is not a registered mark), in the wordmark font: Archivo ExtraBold at 110% width. On blue, the logo is the cream Q with no box (`/landing/logo-mark.png`).
 - **Display font** on the glassy pages, the login page and LaughPass is Archivo (slightly wide, 105%) instead of Bricolage Grotesque. Body text stays DM Sans / Geist.
 - The small mic tile in front of section labels is gone.
+
+## Mic and show cards: only the name is bold (Dec 30, 2026)
+
+- On every mic and show card, the name is the only bold text. Time, price, venue, @handle and the tiny Confirm/Report are regular weight and a size smaller (overrides at the bottom of `src/components/mic/micListTheme.css`). The app card got the same change (comediq-app `MicListView.tsx`).
