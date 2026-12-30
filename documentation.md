@@ -5779,3 +5779,7 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 - **Numbers** are five equal tiles. Visitors a month (15,000+) is the only typed-in number. Cities is the length of the city list in `useMicListCity.ts`. Mics actively listed, rooms with mics running, and inactive or cancelled mics come live from the Supabase function `mic_list_counts()` (migration `20261230200000_mic_list_counts.sql`, add-only, returns counts only). The inactive tile links to `/historical-mics`.
 - **Glass top bar on every page:** `src/components/PageHeader.tsx` is now the glass bar (logo, Perform, Map, Laugh, Profile, Get the app; menu on phones and for admins). The old navy bar is kept in `PageHeaderClassic.tsx`. Pages that never had a bar (Profile, Free mics, Beginner mics, neighborhood pages, Historical mics, Cancelled, LaughPass, NYE) get it from `GlassHeaderForBarePages` in `App.tsx`. The v3 pages (`/v3/...`, `/manage`, `/sets`) still use their own bar.
 - **Login page** (`/auth`) shows one of the three designs from the design board (Big mic, Skyline, The Q), a different one on each visit, saved on the device (`src/components/auth/LoginArt.tsx`, art in `public/login/`). The old login page is kept in `AuthClassic.tsx`.
+## Summarize Section: 2026-12-30 (NYE confirmation email)
+
+- `nye-confirm-emails` now includes the Grisly Pear house rules. `?rules=1` sends that version once to everyone, only through Resend.
+- The Resend key is still rejected, so nothing was sent by that test. Plan: send from bookings@comediq.com instead.
