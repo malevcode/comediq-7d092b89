@@ -30,3 +30,10 @@
 ## UI work
 
 - Read `docs/ui-guidelines.md` before changing anything people see.
+- **IMPORTANT: boxes that sit next to each other must be the same size.**
+  Inputs, cards, buttons and chips in the same row get the same width and
+  height, and their edges line up (labels that wrap must not push one box
+  lower than its neighbour; a `$` or icon goes inside the box, not beside it
+  stealing width). Mismatched boxes are the fastest way to make Comediq look
+  like AI slop instead of professional software, so check every row of
+  boxes on a 390px phone screenshot before shipping.
