@@ -5727,6 +5727,9 @@ The code change: `viewMode` in `src/pages/OpenMics.tsx` starts at `'list'`.
 ### Summarize
 - Perform opens the list, the map is one tap away, and the menu settings take up a single line.
 
+## NiceStrangers sales function (Dec 30, 2026)
+
+`nice-sales` hands NiceStrangers ticket orders to nicestrangers.com/sales. No login: you need the secret link. Only a scrambled copy (hash) of the secret is in the code.
 ## 2026-12-30: Perform tab, app-style map, no Vote strip, smaller Mic of the Day
 
 - **Vote strip removed.** "Vote! by hitting like on good mics" (`MicOfTheMonthBar`) is no longer rendered in `src/App.tsx`. The file is still there in case the contest comes back.

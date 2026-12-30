@@ -83,3 +83,7 @@ verify_jwt = true
 [functions.show-orders]
 enabled = true
 verify_jwt = false
+
+[functions.nice-sales]
+enabled = true
+verify_jwt = false
