@@ -572,7 +572,7 @@ export default function OpenMicsDetailedList({
     <div className="mq mq-list" data-mq-theme={theme}>
       {/* Keep the list still while the featured mic or sponsor request resolves.
           Long content remains scrollable rather than expanding the reserved spot. */}
-      {(showSponsor || showMicOfDay) && <div data-testid="featured-mic-slot" className="h-[160px] md:h-[144px] shrink-0 overflow-y-auto">{(() => {
+      {(showSponsor || showMicOfDay) && <div data-testid="featured-mic-slot" className="min-h-[90px] shrink-0">{(() => {
         const sponsor = showSponsor ? (
           <SponsorCard placement="mic_list" className={sponsorClass} />
         ) : null;

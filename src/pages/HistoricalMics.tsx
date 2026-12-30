@@ -66,9 +66,10 @@ const VIEW_MODE_KEY = "comediq.historicalMics.viewMode";
 
 function readSavedViewMode(): "list" | "map" {
   try {
-    return localStorage.getItem(VIEW_MODE_KEY) === "map" ? "map" : "list";
+    // Dec 30, 2026: the map is the default; list only if someone picked it.
+    return localStorage.getItem(VIEW_MODE_KEY) === "list" ? "list" : "map";
   } catch {
-    return "list";
+    return "map";
   }
 }
 
@@ -367,17 +368,86 @@ export default function HistoricalMics() {
           Listing dates before March 2026 come from our original sheet and are approximate.
         </p>
 
-        {/* Dec 30, 2026: everything from /cancelled lives here too, so one page
-            answers "is it on?" and "what used to be on?". */}
-        <div className="mt-8 max-w-2xl" style={{ color: v3colors.ink }}>
-          <h2 style={{ ...V3_DISPLAY_STYLE, fontSize: 26, color: v3colors.ink }}>Is that mic still on?</h2>
-          <p className="mb-6 mt-1 text-base" style={{ color: v3colors.muted }}>
-            Skipping this week, not confirmed, ended and cancelled, with when and why.
-          </p>
-          <MicStatusSections />
-        </div>
+        {/* Dec 30, 2026: the map comes first, right after the intro. Filters
+            sit under it and still narrow what it shows. */}
+        {viewMode === "map" && (
+          <>
+          {/* The graveyard's headstone. Centred and capped on desktop so the
+              arch stays a sensible half circle; full width on a phone. */}
+          <div className="mx-auto mt-5 w-full" style={{ maxWidth: 640 }}>
+            <div style={{ height: 620 }}>
+              <HistoricalVenueMap
+                venues={visible}
+                shape="tombstone"
+                selectedSlug={selectedSlug}
+                onSelect={setSelectedSlug}
+                onDeselect={() => setSelectedSlug(null)}
+              />
+            </div>
+          </div>
 
-        <h2 className="mt-4" style={{ ...V3_DISPLAY_STYLE, fontSize: 26, color: v3colors.ink }}>
+          {selectedVenue && (
+            <div
+              className="mx-auto mt-3 flex w-full flex-wrap items-center gap-3 rounded-2xl bg-white px-4 py-3"
+              style={{ maxWidth: 640, border: `1px solid ${v3colors.border}` }}
+            >
+              <span className="text-base font-semibold" style={{ color: v3colors.ink }}>
+                {selectedVenue.name}
+              </span>
+              <span className="text-sm" style={{ color: v3colors.muted }}>
+                {selectedVenue.currently_running ? "Running now" : "No current mic"}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedSlug(null)}
+                className="ml-auto text-sm font-semibold underline underline-offset-2"
+                style={{ color: v3colors.royal }}
+              >
+                Show all venues
+              </button>
+            </div>
+          )}
+
+          {/* What the colours mean. Counts included because they say plainly
+              how much of the map is unconfirmed rather than leaving someone to
+              guess from the picture. */}
+          <ul
+            data-testid="venue-map-key"
+            className="mx-auto mt-3 flex w-full flex-wrap gap-x-4 gap-y-2"
+            style={{ maxWidth: 640 }}
+          >
+            {ACTIVITY_ORDER.map((key) => {
+              const style = ACTIVITY_STYLE[key];
+              const count = visible.filter(
+                (row) => row.latitude !== null && venueActivity(row) === key,
+              ).length;
+              return (
+                <li key={key} className="flex items-center gap-2 text-sm">
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-4 w-4 shrink-0 rounded-full"
+                    style={{
+                      background: style.bg,
+                      border: `1.5px solid ${
+                        key === "inactive" ? v3colors.border : style.bg
+                      }`,
+                    }}
+                  />
+                  <span style={{ color: v3colors.bodyInk }}>
+                    {style.label}
+                    <span style={{ color: v3colors.mutedSoft }}> ({count})</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-2 text-xs" style={{ color: v3colors.mutedSoft }}>
+            A venue Comediq runs itself keeps the Q mark, with its status as a ring around it.
+          </p>
+          </>
+        )}
+
+        <h2 className="mt-8" style={{ ...V3_DISPLAY_STYLE, fontSize: 26, color: v3colors.ink }}>
           Every venue that has had comedy
         </h2>
 
@@ -513,82 +583,7 @@ export default function HistoricalMics() {
           </p>
         )}
 
-        {viewMode === "map" ? (
-          <>
-          {/* The graveyard's headstone. Centred and capped on desktop so the
-              arch stays a sensible half circle; full width on a phone. */}
-          <div className="mx-auto mt-5 w-full" style={{ maxWidth: 640 }}>
-            <div style={{ height: 620 }}>
-              <HistoricalVenueMap
-                venues={visible}
-                shape="tombstone"
-                selectedSlug={selectedSlug}
-                onSelect={setSelectedSlug}
-                onDeselect={() => setSelectedSlug(null)}
-              />
-            </div>
-          </div>
-
-          {selectedVenue && (
-            <div
-              className="mx-auto mt-3 flex w-full flex-wrap items-center gap-3 rounded-2xl bg-white px-4 py-3"
-              style={{ maxWidth: 640, border: `1px solid ${v3colors.border}` }}
-            >
-              <span className="text-base font-semibold" style={{ color: v3colors.ink }}>
-                {selectedVenue.name}
-              </span>
-              <span className="text-sm" style={{ color: v3colors.muted }}>
-                {selectedVenue.currently_running ? "Running now" : "No current mic"}
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedSlug(null)}
-                className="ml-auto text-sm font-semibold underline underline-offset-2"
-                style={{ color: v3colors.royal }}
-              >
-                Show all venues
-              </button>
-            </div>
-          )}
-
-          {/* What the colours mean. Counts included because they say plainly
-              how much of the map is unconfirmed rather than leaving someone to
-              guess from the picture. */}
-          <ul
-            data-testid="venue-map-key"
-            className="mx-auto mt-3 flex w-full flex-wrap gap-x-4 gap-y-2"
-            style={{ maxWidth: 640 }}
-          >
-            {ACTIVITY_ORDER.map((key) => {
-              const style = ACTIVITY_STYLE[key];
-              const count = visible.filter(
-                (row) => row.latitude !== null && venueActivity(row) === key,
-              ).length;
-              return (
-                <li key={key} className="flex items-center gap-2 text-sm">
-                  <span
-                    aria-hidden="true"
-                    className="inline-block h-4 w-4 shrink-0 rounded-full"
-                    style={{
-                      background: style.bg,
-                      border: `1.5px solid ${
-                        key === "inactive" ? v3colors.border : style.bg
-                      }`,
-                    }}
-                  />
-                  <span style={{ color: v3colors.bodyInk }}>
-                    {style.label}
-                    <span style={{ color: v3colors.mutedSoft }}> ({count})</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mt-2 text-xs" style={{ color: v3colors.mutedSoft }}>
-            A venue Comediq runs itself keeps the Q mark, with its status as a ring around it.
-          </p>
-          </>
-        ) : (
+        {viewMode !== "map" && (
           <div className="mt-5 flex flex-col gap-3">
             {!isLoading && visible.length === 0 && (
               <p className="text-base" style={{ color: v3colors.muted }}>
@@ -611,6 +606,17 @@ export default function HistoricalMics() {
             ))}
           </div>
         )}
+
+        {/* Dec 30, 2026: everything from /cancelled lives here too, so one page
+            answers "is it on?" and "what used to be on?". */}
+        <div className="mt-12" style={{ color: v3colors.ink }}>
+          <h2 style={{ ...V3_DISPLAY_STYLE, fontSize: 26, color: v3colors.ink }}>Is that mic still on?</h2>
+          <p className="mb-6 mt-1 text-base" style={{ color: v3colors.muted }}>
+            Skipping this week, not confirmed, ended and cancelled, with when and why.
+          </p>
+          <MicStatusSections />
+        </div>
+
       </div>
     </div>
   );

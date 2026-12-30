@@ -32,7 +32,7 @@ import { useMicRatings, type SharedMicRatingData } from "@/hooks/useMicRatings";
 import { useMicSkipNight } from "@/hooks/useMicSkipNight";
 import { makeLinksClickable } from "@/utils/makeLinksClickable";
 import { formatTimeRange, formatStageTime, formatCost } from "@/utils/micFormat";
-import { parseMicPrice, formatSets, joinBits, getMicMapUrl, formatDayShort, formatTimeSpan } from "@/utils/micRowFormat";
+import { parseMicPrice, formatStage, joinBits, getMicMapUrl, formatDayShort, formatTimeSpan } from "@/utils/micRowFormat";
 import { linkManager } from "@/utils/linkManager";
 import { micPath, venuePath, formatVerified } from "@/lib/seoShared";
 import { isComediqSignupMic } from "@/utils/venues";
@@ -148,7 +148,8 @@ export default function MicRowTight({
   const signUpUrl = extractFirstUrl(mic.signUpInstructions);
   const mapUrl = getMicMapUrl(mic.location, mic.venueName);
   const price = parseMicPrice(mic.cost);
-  const sets = formatSets(mic.stageTime);
+  // Stage time sits under the price now (Dec 30, 2026), as "5 min".
+  const stage = formatStage(mic.stageTime);
   const place = [mic.venueName, mic.neighborhood].map((s) => (s || "").trim()).filter(Boolean).join(", ");
   const verified = formatVerified(mic.lastVerifiedAt);
   const unconfirmed = isUnconfirmed(mic);
@@ -158,7 +159,7 @@ export default function MicRowTight({
   const showNote = Boolean(price.note) && (price.fallback ? price.note.length <= 16 : price.note.length <= 12);
   const flagText = skippedThisWeek ? "Skipping this week" : unconfirmed ? "Unconfirmed" : "";
   const freq = mic.frequency && mic.frequency !== "weekly" && FREQUENCY_LABELS[mic.frequency] ? FREQUENCY_LABELS[mic.frequency] : "";
-  const whenLine = joinBits(freq, formatDayShort(mic.day), mic.startTime ? formatTimeSpan(mic.startTime, mic.latestEndTime) : "Time TBA", sets);
+  const whenLine = joinBits(freq, formatDayShort(mic.day), mic.startTime ? formatTimeSpan(mic.startTime, mic.latestEndTime) : "Time TBA");
 
   // Swipe: right opens Confirm, left opens Report (same dialogs as the buttons).
   const cardRef = useRef<HTMLDivElement>(null);
@@ -278,6 +279,7 @@ export default function MicRowTight({
           {price.big && <span className="mq-price-big">{price.big}</span>}
           {showNote && <span className="mq-price-note">{price.note}</span>}
           {!price.big && !showNote && <span className="mq-price-note">{price.fallback ? "Cost in details" : ""}</span>}
+          {stage && <span className="mq-price-stage">{stage}</span>}
         </p>
       </div>
 
@@ -417,7 +419,7 @@ export default function MicRowTight({
               aria-expanded={expanded}
               aria-controls={detailsId}
             >
-              Sign-up info
+              Register
             </button>
           )}
         </div>

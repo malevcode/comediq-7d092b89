@@ -454,3 +454,21 @@ form :where(
   --ring: 219 66% 35%;
 }
 .cq-sky-page .bg-card { box-shadow: 0 1px 2px rgba(12, 29, 61, 0.06), 0 12px 32px rgba(12, 29, 61, 0.08); }
+
+/* Historical mics, skipping this week (Dec 30, 2026): one line per mic,
+   details open from the row or all at once with "Show all details". */
+.cq-skip-row details { border: 1px solid #d9d4ca; border-radius: 12px; background: #fff; }
+.cq-skip-line { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; cursor: pointer; list-style: none; }
+.cq-skip-line::-webkit-details-marker { display: none; }
+.cq-skip-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.cq-skip-name { font-weight: 700; text-decoration: underline; text-decoration-color: #1a5fb4; text-underline-offset: 3px; }
+.cq-skip-ig { color: #1e4894; text-decoration: underline; text-underline-offset: 2px; }
+.cq-skip-more { flex: none; font-size: 12px; font-weight: 600; color: #1e4894; }
+.cq-skip-row details[open] .cq-skip-more { opacity: 0.6; }
+.cq-skip-body { padding: 0 12px 10px; display: grid; gap: 2px; }
+.cq-skip-all { min-height: 40px; padding: 0 14px; margin: 4px 0 4px; border-radius: 10px; border: 1px solid #1e4894; background: #fff; color: #1e4894; font-weight: 700; font-size: 14px; cursor: pointer; }
+.cq-skip-all[aria-pressed="true"] { background: #1e4894; color: #fff; }
+.cq-skip-row { min-width: 0; border: 1px solid #d9d4ca; border-radius: 12px; background: #fff; overflow: hidden; }
+.cq-skip-more { flex: none; min-height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #c9d3e6; background: #fff; color: #1e4894; font-size: 12px; font-weight: 700; cursor: pointer; }
+.cq-skip-more[aria-expanded="true"] { background: #eef3fb; }
+.cq-skip-more { min-height: 36px; min-width: 64px; }

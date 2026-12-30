@@ -174,28 +174,31 @@ const Numbers = () => {
           <SectionLabel>By the numbers</SectionLabel>
           <h2 id="nq-numbers-home" className="nq-dl" data-reveal="head">Counted, not guessed.</h2>
         </div>
-        {/* Dec 30, 2026: visitors is one thin wide box (the only typed-in number);
-            the other four are live squares that make one bigger square. */}
+        {/* Dec 30, 2026: visitors is the biggest number on the page (the only
+            typed-in number); the other four are small live rectangles in a 2 by 2 block. */}
         <div className="nq-numbers" data-stagger>
           <dl className="nq-glass nq-numbers-wide" data-reveal="card">
             <dt className="nq-b nq-muted">monthly visitors</dt>
-            <dd><Counter value={15000} className="nq-counter" /></dd>
+            <dd><Counter value={15000} className="nq-counter nq-counter-hero" /></dd>
           </dl>
           <div className="nq-numbers-grid">
             <dl className="nq-glass nq-numbers-sq" data-reveal="card">
-              <dt className="nq-b nq-muted">{counts?.city_names?.length ? `cities: ${counts.city_names.join(", ")}` : "cities"}</dt>
+              <dt className="nq-b nq-muted">
+                <span className="nq-numbers-label">cities</span>
+                {counts?.city_names?.length ? <span className="nq-numbers-sub">{counts.city_names.join(", ")}</span> : null}
+              </dt>
               <dd>{live(counts?.active_cities)}</dd>
             </dl>
             <dl className="nq-glass nq-numbers-sq" data-reveal="card">
-              <dt className="nq-b nq-muted">mics actively listed</dt>
+              <dt className="nq-b nq-muted"><span className="nq-numbers-label">mics actively listed</span></dt>
               <dd>{live(counts?.active_mics)}</dd>
             </dl>
             <dl className="nq-glass nq-numbers-sq" data-reveal="card">
-              <dt className="nq-b nq-muted">rooms with mics running</dt>
+              <dt className="nq-b nq-muted"><span className="nq-numbers-label">rooms with mics running</span></dt>
               <dd>{live(counts?.active_rooms)}</dd>
             </dl>
             <dl className="nq-glass nq-numbers-sq nq-numbers-link" data-reveal="card">
-              <dt className="nq-b nq-muted"><Link to="/historical-mics">inactive or cancelled mics <ArrowRight size={14} aria-hidden="true" /></Link></dt>
+              <dt className="nq-b nq-muted"><Link to="/historical-mics" className="nq-numbers-label">inactive or cancelled mics <ArrowRight size={14} aria-hidden="true" /></Link></dt>
               <dd>{live(counts?.inactive_mics)}</dd>
             </dl>
           </div>
