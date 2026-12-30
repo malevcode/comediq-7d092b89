@@ -5875,3 +5875,9 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 - Saves to `app_beta_signups_v3` (name, email, phone, roles, plus an `answers` column with each role's answers). Migration `20261230250000_app_beta_signups_v3.sql`. To read:
   `select created_at, roles, name, email, phone, answers from app_beta_signups_v3 order by created_at desc;`
 - The previous version of the page is kept as `NewBetaRolesClassic.tsx` (not routed). Rows from earlier versions stay in v1 and v2.
+
+### Show pages (/s/:slug): who sees what (checked Dec 30, 2026)
+- **Producers** (admins, or whoever submitted the show) get Show, Lineup (editable), Tickets and Crew & ads, plus a note saying only they see those.
+- **Crew** added on Crew & ads get Show and a read-only Lineup.
+- **Everyone else** has to sign in and then sees only the Show tab: title, venue, time, image and the lineup names with Instagram handles. No ticket buyers, no money, no editing.
+- This is enforced in the database, not just hidden in the page: `get_show_page` returns `role` from `show_role()`; lineup and crew tables only let producers edit and crew read; the `show-orders` function (ticket buyers) returns 403 unless `show_role` is `producer`. Tested Dec 30 as a random signed-in user: role empty, 0 crew rows, 0 lineup rows readable.
