@@ -5861,3 +5861,7 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 - **Numbers:** 15,000 monthly visitors is now the biggest number on the page; the four live numbers are small rectangles in a 2 by 2 block, and cities reads as three lines (3 / cities / NYC, LA, Hudson Valley).
 - **Rooms strip:** each room shows its day and start time in tiny blue type above the name, and tapping it opens that mic's page.
 - **Why the Supabase tests "fail":** every database test here ends with `raise exception 'TEST RESULTS ...'` on purpose. Raising an error makes Postgres throw away everything the test did, so test rows never stay in the database (the add-only rule). The numbers in the error message are the test's answer.
+
+### Beta form for fans and producers too (Dec 30, 2026)
+- `/new/beta` (Get the app) now starts with "I am a..." checkboxes: Comedian, Comedy fan, Comedy producer (pick any mix). Everyone gives email and phone. Comedians also get the stand-up questions (years, sets a week, money spent or earned), fans get "comedy shows you go to a month", producers get "your show's name or Instagram". Those extra questions only show when that box is ticked.
+- New sign-ups go to `app_beta_signups_v2` (new table beside the old one, which keeps its comedian-only rows). Migration `20261230240000_app_beta_signups_v2.sql`. To read: `select created_at, roles, email, phone, years_standup, sets_per_week, shows_per_month, producer_show from app_beta_signups_v2 order by created_at desc;`

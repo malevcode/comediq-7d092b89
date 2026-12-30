@@ -1290,3 +1290,15 @@ html.cq-has-fb .nq-fb-spacer { height: 60px; }
 .nq-venue-chip small { font-size: 0.6875rem; line-height: 1.1; font-weight: 600; color: var(--nq-blue); letter-spacing: 0.01em; }
 .nq-venue-chip span { line-height: 1.15; }
 .nq-venue-chip:hover, .nq-venue-chip:focus-visible { background: rgba(30, 72, 148, 0.08); }
+
+/* Beta form, Dec 30, 2026: "I am a..." picker first, the widest row. */
+.nq-beta-roles { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
+.nq-beta-roles legend { padding: 0; margin-bottom: 10px; font-weight: 700; font-size: 1.0625rem; }
+.nq-beta-hint { font-weight: 400; font-size: 0.875rem; color: #4a5568; }
+.nq-beta-role-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 479.98px) { .nq-beta-role-row { grid-template-columns: 1fr; } }
+.nq-beta-role { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid #d9d4ca; background: #fff; cursor: pointer; font-weight: 600; }
+.nq-beta-role input { width: 20px; height: 20px; accent-color: #1e4894; flex: none; }
+.nq-beta-role[data-on] { border-color: #1e4894; background: #eef3fb; color: #1e4894; }
+.nq-beta-role:focus-within { outline: 2px solid #1e4894; outline-offset: 2px; }
+.nq-beta-role input { color-scheme: light; }
