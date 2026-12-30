@@ -540,7 +540,7 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
       <>
         {/* Count line. The Light / Dark choice moved to settings (site menu and
             /profile) on 2026-12-29; MicListThemeToggle is kept but not shown here. */}
-        <div className="mq-panel mb-4 flex items-center justify-between gap-3 rounded-xl px-3 py-2">
+        <div className="mq-panel mb-2 flex items-center justify-between gap-3 rounded-xl px-3 py-2">
           <p className="mq-muted text-sm">
             Showing {Math.min(visibleCount, micsToShow.length)} of {micsToShow.length}
             {tabName === "next" ? " upcoming" : tabName === "liked" ? " liked" : tabName === "new" ? " new" : ""} open mic
@@ -778,7 +778,7 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
         {viewMode === 'list' ? (
           <>
       {/* Cream (or deep blue) from right under the header, so no dark strip shows above the list. */}
-      <div className={`mq mq-surface max-w-none ${embedded ? 'pt-0' : 'page-content-offset'} pb-0`} data-mq-theme={listTheme}>
+      <div className={`mq mq-surface max-w-none ${embedded ? 'pt-0' : 'page-content-offset-flush'} pb-0`} data-mq-theme={listTheme}>
         <SkyBackdrop />
       <div className="max-w-7xl mx-auto px-4">
         {/* Key/Legend */}

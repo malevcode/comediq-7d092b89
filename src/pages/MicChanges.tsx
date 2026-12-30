@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
@@ -7,8 +7,10 @@ import HistoricalVenueMap from "@/components/venue/HistoricalVenueMap";
 import { fetchVenueHistory, venueHistoryQueryKey } from "@/api/venueHistory";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSavedMics } from "@/hooks/useSavedMics";
-import { fetchGraveyard, fetchOverReports, fetchStatusBoard, fetchTaggedUnconfirmed, type OverReport } from "@/api/micStatus";
+import { fetchGraveyard, fetchOverReports, fetchStatusBoard, fetchTaggedUnconfirmed, type OverReport, type StatusBoard } from "@/api/micStatus";
 import { CancelForm, DeadMic, placeLine } from "@/components/mic/DeadMic";
+import { useNewSiteMics } from "@/components/new/micData";
+import { parseInstagramHandle, instagramWebUrl } from "@/utils/instagramHandle";
 
 /**
  * /cancelled, in the order a comic needs it: off this week, not confirmed,
@@ -137,6 +139,39 @@ function OlderMics() {
  * ended, cancelled (with when and why), where they were, and what changed.
  * Also shown on /historical-mics (Dec 30, 2026).
  */
+type SkipMic = StatusBoard["skipping"][number];
+
+/** One skipping mic on one line; "Details" opens the rest (Dec 30, 2026). */
+function SkipRow({ mic, handle, saved, allOpen }: { mic: SkipMic; handle?: string; saved: boolean; allOpen: boolean }) {
+  const [open, setOpen] = useState(allOpen);
+  useEffect(() => setOpen(allOpen), [allOpen]);
+  const id = `skip-${mic.id}`;
+  return (
+    <li className="cq-skip-row list-none">
+      <div className="cq-skip-line">
+        <span className="cq-skip-text">
+          {mic.slug ? <Link to={`/mic/${mic.slug}`} className="cq-skip-name">{mic.name}</Link> : <span className="cq-skip-name">{mic.name}</span>}
+          {mic.time && <span> · {mic.time}</span>}
+          {mic.venue && <span> · {mic.venue}</span>}
+          {handle && (
+            <> · <a href={instagramWebUrl(handle)} target="_blank" rel="noopener noreferrer" className="cq-skip-ig">@{handle}</a></>
+          )}
+        </span>
+        <button type="button" className="cq-skip-more" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)}>
+          {open ? "Hide" : "Details"}
+        </button>
+      </div>
+      {open && (
+        <div className="cq-skip-body" id={id}>
+          <p className="text-sm opacity-75">{placeLine(mic)}</p>
+          <p className="text-[15px]">{mic.by_host ? mic.reason : "A comic reported this one off. The host has not said."}</p>
+          {saved && <p className="text-sm opacity-75">You saved this mic.</p>}
+        </div>
+      )}
+    </li>
+  );
+}
+
 export const MicStatusSections = () => {
   const { isAdmin } = useAuth();
   const { isMicSaved } = useSavedMics();
@@ -161,18 +196,35 @@ export const MicStatusSections = () => {
     [cancelledAll],
   );
 
+  // Dec 30, 2026: skipping rows are one line (name, time, venue, host's
+  // Instagram) side by side; the rest opens from "Details". "Show all details"
+  // opens every row at once. The host handle comes from the mic list file
+  // (mics.json), matched by slug, so it costs no extra database read.
+  const [allOpen, setAllOpen] = useState(false);
+  const { mics } = useNewSiteMics();
+  const handleBySlug = useMemo(() => {
+    const map = new Map<string, string>();
+    mics.forEach((m) => { const h = parseInstagramHandle(m.instagramHandle); if (m.slug && h) map.set(m.slug, h); });
+    return map;
+  }, [mics]);
+
   const byDate = (rows: typeof skipping) =>
     [...new Set(rows.map((mic) => mic.date))].map((date) => (
       <div key={date} className="mt-5">
         <h3 className="text-base font-bold">{date === today ? "Today" : date === addDays(today, 1) ? "Tomorrow" : shortDate(date)}</h3>
-        <ul className="m-0 divide-y p-0">
-          {savedFirst(rows.filter((mic) => mic.date === date), (mic) => mic.id).map((mic) => (
-            <li key={mic.id} className="list-none py-3">
-              <MicName name={mic.name} slug={mic.slug} saved={isMicSaved(mic.id)} />
-              <p className="text-sm opacity-75">{placeLine({ ...mic, day: null })}</p>
-              <p className="text-[15px]">{mic.by_host ? mic.reason : "A comic reported this one off. The host has not said."}</p>
-            </li>
-          ))}
+        <ul className="m-0 mt-2 grid gap-2 p-0 sm:grid-cols-2">
+          {savedFirst(rows.filter((mic) => mic.date === date), (mic) => mic.id).map((mic) => {
+            const handle = mic.slug ? handleBySlug.get(mic.slug) : undefined;
+            return (
+              <SkipRow
+                key={mic.id}
+                mic={mic}
+                handle={handle}
+                saved={isMicSaved(mic.id)}
+                allOpen={allOpen}
+              />
+            );
+          })}
         </ul>
       </div>
     ));
@@ -187,10 +239,13 @@ export const MicStatusSections = () => {
               {isAdmin && <OverReports />}
 
               <Section title="Skipping this week" intro="These mics are still going. They're just off on these nights.">
+                <button type="button" className="cq-skip-all" onClick={() => setAllOpen((v) => !v)} aria-pressed={allOpen}>
+                  {allOpen ? "Hide all details" : "Show all details"}
+                </button>
                 {thisWeek.length === 0 && <p>No skips in the next seven days.</p>}
                 {byDate(thisWeek)}
                 {later.length > 0 && (
-                  <details className="mt-5">
+                  <details className="mt-5" key={`later-${allOpen}`} open={allOpen || undefined}>
                     <summary className="min-h-[44px] cursor-pointer font-semibold">Already skipping next week ({later.length})</summary>
                     {byDate(later)}
                   </details>

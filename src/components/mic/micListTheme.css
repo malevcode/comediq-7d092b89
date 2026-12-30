@@ -944,3 +944,24 @@
    now holds still and the clouds skip the blur filter (their radial
    gradients are already soft), so it looks the same and costs almost nothing. */
 .nq-sky-cloud, .mq-sky-cloud { animation: none !important; filter: none !important; will-change: auto !important; transform: none !important; }
+
+/* Dec 30, 2026: price is no longer bold; stage time ("3-5 min") sits right
+   under it in the same plain weight as the day and time line. */
+.mq .mq-price-big { font-family: "Instrument Sans", "Helvetica Neue", sans-serif; font-weight: 500; font-size: 15px; font-stretch: 100%; line-height: 1.2; }
+@media (min-width: 1024px) { .mq .mq-price-big { font-size: 15px; } }
+.mq .mq-price-stage { display: block; margin-top: 2px; font-weight: 500; font-size: 12.5px; line-height: 1.2; color: var(--mq-ink); white-space: nowrap; }
+/* Confirm and Report: a darker grey (still readable on the blue cards). */
+.mq .mq-tiny { color: #4a5568; }
+.mq[data-mq-theme="dark"] .mq .mq-tiny, .mq[data-mq-theme="dark"] .mq-tiny { color: #c3cad6; }
+/* Smaller action row: like, map, Instagram, calendar, more, Register. */
+.mq .mq-icons { gap: 5px; }
+.mq .mq-btn.mq-ic2 { min-width: 34px; height: 34px; min-height: 34px; padding: 0 7px; border-radius: 10px; font-size: 12px; }
+.mq .mq-btn.mq-ic2 svg { width: 16px; height: 16px; }
+.mq .mq-ic2-blank { width: 34px; height: 34px; }
+.mq .mq-btn-primary.mq-reg,
+.mq .mq-btn.mq-reg-quiet { min-height: 34px; height: 34px; border-radius: 10px; font-size: 14px; padding: 0 12px; box-shadow: none; }
+.mq .mq-reg-cell > * { max-width: 120px; }
+.mq .mq-price { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; column-gap: 4px; }
+.mq .mq-price .mq-price-note { margin-left: 0; margin-top: 0; }
+.mq .mq-price .mq-price-stage { flex-basis: 100%; text-align: right; }
+@media (min-width: 768px) { .mq .mq-price { justify-content: flex-start; } .mq .mq-price .mq-price-stage { text-align: left; } }

@@ -94,6 +94,11 @@ export function formatSets(stageTime?: string | null): string {
   return "";
 }
 
+/** Dec 30, 2026: stage time on its own, without "sets": "5 minutes" -> "5 min", "3-5" -> "3-5 min". */
+export function formatStage(stageTime?: string | null): string {
+  return formatSets(stageTime).replace(/ sets$/, "");
+}
+
 /** Joins the parts that exist with " · ", so there is never a stray separator. */
 export function joinBits(...parts: Array<string | null | undefined | false>): string {
   return parts.map((p) => (typeof p === "string" ? p.trim() : "")).filter(Boolean).join(" · ");
