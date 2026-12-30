@@ -38,7 +38,7 @@ const GetTheApp = ({ className = "nq-btn nq-nav-cta", onClick }: { className?: s
 );
 
 const Brand = () => (
-  <Link to="/new" className="nq-brand" aria-label="Comediq, new site home">
+  <Link to="/" className="nq-brand" aria-label="Comediq home">
     <img src="/brand/comediq-q-logo.png" alt="" width={30} height={30} />
     <span>
       comediq<sup aria-hidden="true">®</sup>
@@ -72,7 +72,7 @@ const Nav = () => {
                 <X size={20} aria-hidden="true" /> Close
               </Dialog.Close>
               <nav aria-label="Menu" style={{ marginTop: 24 }}>
-                <Link className="nq-menu-link" to="/new" onClick={() => setOpen(false)}>
+                <Link className="nq-menu-link" to="/" onClick={() => setOpen(false)}>
                   Home
                 </Link>
                 {NAV_ITEMS.map((item, i) => (
@@ -351,7 +351,7 @@ function usePageTransitions(reduce: boolean) {
       if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
       const url = new URL(a.href, window.location.href);
       if (url.origin !== window.location.origin) return;
-      if (!(url.pathname === "/new" || url.pathname.startsWith("/new/"))) return;
+      if (!(url.pathname === "/" || url.pathname === "/new" || url.pathname.startsWith("/new/"))) return;
       if (url.pathname === window.location.pathname) return;
       e.preventDefault();
       const to = url.pathname + url.search + url.hash;

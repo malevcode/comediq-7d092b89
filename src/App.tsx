@@ -21,6 +21,7 @@ import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 import { logVisitOncePerDay } from "@/utils/visitorLog";
 import BottomNavigation from "./components/BottomNavigation";
+import PageHeader from "./components/PageHeader";
 import ScrollToTop from "./components/ScrollToTop";
 import AddMic from "./pages/AddMic";
 import ListingV2 from "./pages/ListingV2";
@@ -242,12 +243,32 @@ function isV3Path(pathname: string) {
 }
 
 /** The new site under /new brings its own nav and curtain footer. */
-const isNewSitePath = (pathname: string) => pathname === "/new" || pathname.startsWith("/new/");
+const isNewSitePath = (pathname: string) =>
+  pathname === "/" || pathname === "/beta" || pathname === "/new" || pathname.startsWith("/new/");
+
+/**
+ * Pages that never had a top bar get the glass bar here (Dec 30, 2026), plus
+ * a spacer so their content starts below it. Pages that render <PageHeader />
+ * themselves are not listed, so nothing shows twice.
+ */
+const BARE_PAGE_PREFIXES = ["/profile", "/free-mics", "/beginner-friendly", "/neighborhoods/", "/historical-mics", "/cancelled", "/showtn", "/nye"];
+function GlassHeaderForBarePages() {
+  const { pathname } = useLocation();
+  const path = pathname.toLowerCase();
+  if (!BARE_PAGE_PREFIXES.some((p) => path === p || (p.endsWith("/") ? path.startsWith(p) : path.startsWith(p + "/") || path === p))) return null;
+  return (
+    <>
+      <PageHeader />
+      <div aria-hidden="true" style={{ height: "var(--nav-height, 76px)" }} />
+    </>
+  );
+}
 
 function BottomNavigationWrapper() {
   const location = useLocation();
   if (isV3Path(location.pathname)) return null;
-  if (isNewSitePath(location.pathname)) return null; // the new site has its own nav and footer
+  // The glassy pages keep the app-style bottom bar on phones only; the glass top bar covers computers.
+  if (isNewSitePath(location.pathname)) return <div className="cq-nav-phone-only"><BottomNavigation /></div>;
   return <BottomNavigation />;
 }
 
@@ -333,6 +354,7 @@ function AppShell() {
         <ComedianOnboardingDialog />
         <div className={isSubscriber ? "subscriber-layout relative z-10 pb-0" : "non-subscriber-layout relative z-10 pb-0"}>
           <CanonicalTag />
+          <GlassHeaderForBarePages />
           <Suspense fallback={null}>
           <Routes>
             {/* ----------------------------------------------------------------
@@ -355,7 +377,9 @@ function AppShell() {
                 pages so the website looks the way regulars know it. Perform
                 opens on the list; its Map toggle shows the new map. The v3
                 versions stay at /v3, /v3/map and /v3/profile. */}
-            <Route path="/" element={<Index />} />
+            {/* Dec 30, 2026: the glassy home is the front page; the old one is kept at /home-classic. */}
+            <Route path="/" element={<NewHome />} />
+            <Route path="/home-classic" element={<Index />} />
             <Route path="/new" element={<NewHome />} />
             <Route path="/new/work" element={<NewWork />} />
             <Route path="/new/work/:slug" element={<NewMic />} />

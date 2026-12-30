@@ -5771,3 +5771,11 @@ comediq.com/admin/tickets shows Comediq sales only. NiceStrangers has its own pa
 The Grisly Pear asked for their house rules on our ticket page. They are now in `NYE_SHOW.details` in `src/pages/NYE.tsx`. Goes live when Publish is clicked in Lovable.
 
 Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get only Stripe's plain receipt, not our email.
+
+## Glass home is the front page, glass bar everywhere, rotating login (Dec 30, 2026)
+
+- **comediq.com (`/`) is now the glassy home page** (`src/pages/new/NewHome.tsx`). The old home is kept at `/home-classic`. Logged-in or not, everyone lands here. On phones it has the app-style bottom bar too (hidden on computers, where the glass top bar does the job).
+- **Home sections, top to bottom:** Perform/Laugh cards with the stage and ribbon; a moving strip of tonight's New York mics (`TonightTicker.tsx`, start time and venue, tap one to open it); the manifesto (new wording, Adam's name links to @malevcomedy); the photo reel; Numbers; Four ways in; Mic of the Month; FAQ. Problem cards, the Tonight grid and How it works are still in the file but not shown.
+- **Numbers** are five equal tiles. Visitors a month (15,000+) is the only typed-in number. Cities is the length of the city list in `useMicListCity.ts`. Mics actively listed, rooms with mics running, and inactive or cancelled mics come live from the Supabase function `mic_list_counts()` (migration `20261230200000_mic_list_counts.sql`, add-only, returns counts only). The inactive tile links to `/historical-mics`.
+- **Glass top bar on every page:** `src/components/PageHeader.tsx` is now the glass bar (logo, Perform, Map, Laugh, Profile, Get the app; menu on phones and for admins). The old navy bar is kept in `PageHeaderClassic.tsx`. Pages that never had a bar (Profile, Free mics, Beginner mics, neighborhood pages, Historical mics, Cancelled, LaughPass, NYE) get it from `GlassHeaderForBarePages` in `App.tsx`. The v3 pages (`/v3/...`, `/manage`, `/sets`) still use their own bar.
+- **Login page** (`/auth`) shows one of the three designs from the design board (Big mic, Skyline, The Q), a different one on each visit, saved on the device (`src/components/auth/LoginArt.tsx`, art in `public/login/`). The old login page is kept in `AuthClassic.tsx`.

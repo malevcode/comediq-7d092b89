@@ -16,6 +16,9 @@ import VenueTicker from "@/components/new/VenueTicker";
 import MicProgress from "@/components/new/MicProgress";
 import FaqList from "@/components/new/FaqList";
 import PhotoReel from "@/components/new/PhotoReel";
+import TonightTicker from "@/components/new/TonightTicker";
+import { useMicCounts } from "@/components/new/useMicCounts";
+import { MIC_LIST_CITIES } from "@/hooks/useMicListCity";
 import { MicGlyph, SectionLabel } from "@/components/new/MicGlyph";
 import { costText, leadPrice, money } from "@/components/new/money";
 import {
@@ -149,7 +152,11 @@ const HowItWorks = () => (
 );
 
 const Numbers = () => {
-  const { mics, stats, isLoading } = useNewSiteMics();
+  const { mics } = useNewSiteMics();
+  const { data: counts, isLoading } = useMicCounts();
+  // Live from Supabase; visitors a month is the only typed-in number.
+  const live = (n: number | undefined) =>
+    isLoading || n === undefined ? <span className="nq-counter nq-num">…</span> : <Counter value={n} className="nq-counter" />;
   return (
     <section className="nq-paper" aria-labelledby="nq-numbers-home" style={{ padding: pad(60, 100) }}>
       <div className="nq-wrap" style={{ padding: 0, display: "grid", gap: "clamp(28px, 4vw, 44px)" }}>
@@ -157,22 +164,29 @@ const Numbers = () => {
           <SectionLabel>By the numbers</SectionLabel>
           <h2 id="nq-numbers-home" className="nq-dl" data-reveal="head">Counted, not guessed.</h2>
         </div>
-        <dl className="nq-counters" data-stagger>
-          <div className="nq-glass-blue" data-reveal="card">
-            <dt className="nq-b">visitors a month</dt>
+        <dl className="nq-counters nq-counters-5" data-stagger>
+          <div className="nq-glass" data-reveal="card">
+            <dt className="nq-b nq-muted">visitors a month</dt>
             <dd><Counter value={15000} suffix="+" className="nq-counter" /></dd>
           </div>
           <div className="nq-glass" data-reveal="card">
-            <dt className="nq-b nq-muted">mics on the list right now</dt>
-            <dd>{isLoading ? <span className="nq-counter nq-num">…</span> : <Counter value={stats.mics} className="nq-counter" />}</dd>
+            <dt className="nq-b nq-muted">cities: NYC, Hudson Valley, LA, Austin</dt>
+            <dd><Counter value={MIC_LIST_CITIES.length} className="nq-counter" /></dd>
           </div>
           <div className="nq-glass" data-reveal="card">
-            <dt className="nq-b nq-muted">different rooms</dt>
-            <dd>{isLoading ? <span className="nq-counter nq-num">…</span> : <Counter value={stats.venues} className="nq-counter" />}</dd>
+            <dt className="nq-b nq-muted">mics actively listed</dt>
+            <dd>{live(counts?.active_mics)}</dd>
           </div>
           <div className="nq-glass" data-reveal="card">
-            <dt className="nq-b nq-muted">scenes: NYC, Hudson Valley, LA, Austin</dt>
-            <dd><Counter value={4} className="nq-counter" /></dd>
+            <dt className="nq-b nq-muted">rooms with mics running</dt>
+            <dd>{live(counts?.active_rooms)}</dd>
+          </div>
+          <div className="nq-glass nq-counter-link" data-reveal="card">
+            <dt className="nq-b nq-muted">
+              inactive or cancelled mics{" "}
+              <Link to="/historical-mics" className="nq-link">See them <ArrowRight size={16} aria-hidden="true" /></Link>
+            </dt>
+            <dd>{live(counts?.inactive_mics)}</dd>
           </div>
         </dl>
       </div>
@@ -270,20 +284,19 @@ const NewHome = () => {
         noindex
       />
       <Hero />
-      <Manifesto text="Every comic you *love* started with five shaky minutes at an open mic. Go get *yours.*">
+      <TonightTicker mics={mics} />
+      <Manifesto text="Every comedian you *love* started with 5 shaky minutes at an *Open* *Mic.*">
         <div style={{ display: "grid", gap: 20, maxWidth: 680, justifySelf: "end" }} data-reveal>
           <p className="nq-bl">
-            Comediq started in June 2024 as a Google Sheet kept by Adam Malev, a working NYC comedian who gets up 4 to 5 nights a week. Now it is where comics find mics, sign up and track their sets, and where audiences find shows, with 15,000+ visitors a month.
+            Comediq started in June 2024 as a Google Sheet made and maintained by{" "}
+            <a href="https://instagram.com/malevcomedy" target="_blank" rel="noopener noreferrer" style={{ color: "var(--nq-blue)", fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 4 }}>Adam Malev (@malevcomedy)</a>, a working NYC
+            comedian who gets on 2 to 3 stages a night, 4 to 5 nights a week. Now it is where comedians find mics, sign up for mics, track their sets, and
+            where audiences find shows.
           </p>
-          <Link to="/new/about" className="nq-link nq-ts" style={{ justifySelf: "start" }}>
-            Meet the founder <ArrowRight size={22} aria-hidden="true" />
-          </Link>
         </div>
       </Manifesto>
       <PhotoReel />
-      <Problems />
-      <Tonight />
-      <HowItWorks />
+      {/* Problems, Tonight and HowItWorks are kept above, unused (Dec 30, 2026 plan). */}
       <Numbers />
       <section className="nq-paper" aria-labelledby="nq-ways" style={{ padding: pad(60, 180) }}>
         <div className="nq-wrap" style={{ padding: 0, display: "grid", gap: "clamp(36px, 4.4vw, 56px)" }}>
