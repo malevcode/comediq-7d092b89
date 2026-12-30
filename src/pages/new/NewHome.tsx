@@ -18,7 +18,7 @@ import MicProgress from "@/components/new/MicProgress";
 import FaqList from "@/components/new/FaqList";
 import PhotoReel from "@/components/new/PhotoReel";
 import TonightTicker from "@/components/new/TonightTicker";
-import { useMicCounts } from "@/components/new/useMicCounts";
+import { useMicCountsV2 } from "@/components/new/useMicCounts";
 import { MIC_LIST_CITIES } from "@/hooks/useMicListCity";
 import { MicGlyph, SectionLabel } from "@/components/new/MicGlyph";
 import { costText, leadPrice, money } from "@/components/new/money";
@@ -162,7 +162,7 @@ const HowItWorks = () => (
 
 const Numbers = () => {
   const { mics } = useNewSiteMics();
-  const { data: counts, isLoading } = useMicCounts();
+  const { data: counts, isLoading } = useMicCountsV2();
   // Live from Supabase; visitors a month is the only typed-in number.
   const live = (n: number | undefined) =>
     isLoading || n === undefined ? <span className="nq-counter nq-num">…</span> : <Counter value={n} className="nq-counter" />;
@@ -173,31 +173,32 @@ const Numbers = () => {
           <SectionLabel>By the numbers</SectionLabel>
           <h2 id="nq-numbers-home" className="nq-dl" data-reveal="head">Counted, not guessed.</h2>
         </div>
-        <dl className="nq-counters nq-counters-5" data-stagger>
-          <div className="nq-glass" data-reveal="card">
-            <dt className="nq-b nq-muted">visitors a month</dt>
-            <dd><Counter value={15000} suffix="+" className="nq-counter" /></dd>
+        {/* Dec 30, 2026: visitors is one thin wide box (the only typed-in number);
+            the other four are live squares that make one bigger square. */}
+        <div className="nq-numbers" data-stagger>
+          <dl className="nq-glass nq-numbers-wide" data-reveal="card">
+            <dt className="nq-b nq-muted">monthly visitors</dt>
+            <dd><Counter value={15000} className="nq-counter" /></dd>
+          </dl>
+          <div className="nq-numbers-grid">
+            <dl className="nq-glass nq-numbers-sq" data-reveal="card">
+              <dt className="nq-b nq-muted">{counts?.city_names?.length ? `cities: ${counts.city_names.join(", ")}` : "cities"}</dt>
+              <dd>{live(counts?.active_cities)}</dd>
+            </dl>
+            <dl className="nq-glass nq-numbers-sq" data-reveal="card">
+              <dt className="nq-b nq-muted">mics actively listed</dt>
+              <dd>{live(counts?.active_mics)}</dd>
+            </dl>
+            <dl className="nq-glass nq-numbers-sq" data-reveal="card">
+              <dt className="nq-b nq-muted">rooms with mics running</dt>
+              <dd>{live(counts?.active_rooms)}</dd>
+            </dl>
+            <dl className="nq-glass nq-numbers-sq nq-numbers-link" data-reveal="card">
+              <dt className="nq-b nq-muted"><Link to="/historical-mics">inactive or cancelled mics <ArrowRight size={14} aria-hidden="true" /></Link></dt>
+              <dd>{live(counts?.inactive_mics)}</dd>
+            </dl>
           </div>
-          <div className="nq-glass" data-reveal="card">
-            <dt className="nq-b nq-muted">cities: NYC, Hudson Valley, LA, Austin</dt>
-            <dd><Counter value={MIC_LIST_CITIES.length} className="nq-counter" /></dd>
-          </div>
-          <div className="nq-glass" data-reveal="card">
-            <dt className="nq-b nq-muted">mics actively listed</dt>
-            <dd>{live(counts?.active_mics)}</dd>
-          </div>
-          <div className="nq-glass" data-reveal="card">
-            <dt className="nq-b nq-muted">rooms with mics running</dt>
-            <dd>{live(counts?.active_rooms)}</dd>
-          </div>
-          <div className="nq-glass nq-counter-link" data-reveal="card">
-            <dt className="nq-b nq-muted">
-              inactive or cancelled mics{" "}
-              <Link to="/historical-mics" className="nq-link">See them <ArrowRight size={16} aria-hidden="true" /></Link>
-            </dt>
-            <dd>{live(counts?.inactive_mics)}</dd>
-          </div>
-        </dl>
+        </div>
       </div>
       <div style={{ marginTop: "clamp(36px, 5vw, 56px)" }}>
         <VenueTicker mics={mics} />
@@ -294,7 +295,7 @@ const NewHome = () => {
       />
       <Hero />
       <TonightTicker mics={mics} />
-      <Manifesto text="Every comedian you *love* started with 5 shaky minutes at an *Open* *Mic.*">
+      <Manifesto text="Every comedian you *LOVE* started with 5 shaky minutes at an *Open* *Mic*">
         <div style={{ display: "grid", gap: 20, maxWidth: 680, justifySelf: "end" }} data-reveal>
           <p className="nq-bl">
             Comediq started in June 2024 as a Google Sheet made and maintained by{" "}

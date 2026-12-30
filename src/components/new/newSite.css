@@ -1199,3 +1199,71 @@ section:not(.nq-on-dark) > .nq-wrap > .nq-mic-keys b { color: #1E4894; }
    now holds still and the clouds skip the blur filter (their radial
    gradients are already soft), so it looks the same and costs almost nothing. */
 .nq-sky-cloud, .mq-sky-cloud { animation: none !important; filter: none !important; will-change: auto !important; transform: none !important; }
+
+/* Menu panel, Dec 30, 2026: no numbers, everything centered. */
+.nq-menu-panel nav { text-align: center; }
+.nq-menu-panel a.nq-menu-link { justify-content: center; }
+.nq-menu-panel > div:last-child { justify-items: center; text-align: center; }
+
+/* Home page, Dec 30, 2026: all text centered on phones and computers. */
+.nq[data-path="/"] .nq-main { text-align: center; }
+.nq[data-path="/"] .nq-manifesto-words { justify-content: center; margin-left: auto; margin-right: auto; }
+.nq[data-path="/"] .nq-main .nq-wrap { justify-items: center; }
+.nq[data-path="/"] .nq-head { justify-items: center; }
+.nq[data-path="/"] .nq-head > * { margin-left: auto; margin-right: auto; }
+.nq[data-path="/"] .nq-hero-copy { justify-items: center; text-align: center; margin-left: auto; margin-right: auto; }
+.nq[data-path="/"] .nq-choice-text { text-align: left; }
+.nq[data-path="/"] .nq-tonight-chip, .nq[data-path="/"] details > div { text-align: left; }
+
+/* "Do you like our icy redesign?" bar under the nav (FeedbackBar.tsx). */
+.nq-fb {
+  pointer-events: auto; max-width: 1440px; margin: 8px auto 0; position: relative;
+  padding: 8px 8px 8px 16px; border-radius: 14px; color: var(--nq-ink);
+  background: linear-gradient(135deg, rgba(255,255,255,0.94), rgba(255,255,255,0.82)) padding-box,
+              linear-gradient(135deg, rgba(255,255,255,0.95), rgba(143,194,245,0.55) 55%, rgba(30,72,148,0.25)) border-box;
+  border: 1px solid transparent; box-shadow: 0 6px 18px rgba(12, 29, 61, 0.08);
+}
+.nq-fb-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.nq-fb-q { font-weight: 600; font-size: 0.9375rem; }
+.nq-fb-btns { display: inline-flex; align-items: center; gap: 6px; }
+.nq-fb-thumb { display: inline-grid; place-items: center; width: 44px; height: 40px; border-radius: 10px; background: #fff; border: 1px solid #d9d4ca; color: var(--nq-blue); cursor: pointer; }
+.nq-fb-thumb:hover { background: rgba(30, 72, 148, 0.08); }
+.nq-fb-x { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 0; background: transparent; color: #4a5568; cursor: pointer; border-radius: 8px; }
+.nq-fb-x-corner { position: absolute; top: 4px; right: 4px; }
+.nq-fb-form { display: grid; gap: 8px; padding-right: 8px; }
+.nq-fb-form textarea { width: 100%; resize: vertical; min-height: 72px; padding: 10px 12px; border-radius: 10px; border: 1px solid #d9d4ca; background: #fff; font: inherit; color: var(--nq-ink); }
+.nq-fb-form textarea:focus { outline: 2px solid #1e4894; outline-offset: 1px; }
+.nq-fb-submit { justify-self: end; min-height: 44px; padding: 0 20px; border-radius: 10px; border: 0; background: var(--nq-blue); color: #fff; font-weight: 700; cursor: pointer; }
+.nq-fb-submit:disabled { opacity: 0.7; }
+.nq-fb-done { display: grid; gap: 4px; padding: 4px 40px 4px 0; }
+.nq-fb-sub { font-size: 0.875rem; color: #3b4658; }
+.nq-fb-signin { font-weight: 700; color: var(--nq-blue); text-decoration: underline; }
+/* Room in the page for the bar while it shows. */
+.nq-fb-spacer { height: 0; }
+html.cq-has-fb .nq-fb-spacer { height: 60px; }
+/* The bar lives in the page flow right under the fixed nav: the top margin
+   clears the nav, the negative bottom margin gives that space back, so the
+   hero below moves down only by the bar's own height. */
+.nq-fb-wrap { position: relative; z-index: 40; padding: 0 var(--nq-pad-x); margin-top: 78px; margin-bottom: -70px; text-align: left; }
+.nq-fb-wrap .nq-fb { margin-top: 0; }
+@media (min-width: 1024px) { .nq-fb-wrap .nq-fb { max-width: 760px; } }
+
+/* Home numbers, Dec 30, 2026: one thin wide box on top, then four squares
+   making one bigger square. */
+.nq-numbers { margin: 0 auto; width: 100%; max-width: 620px; display: grid; gap: 12px; }
+.nq-numbers dd { margin: 0; }
+.nq-numbers .nq-counter { color: var(--nq-blue); }
+.nq-numbers-wide { display: flex; align-items: baseline; justify-content: center; gap: 12px; padding: 14px 20px; border-radius: 16px; }
+.nq-numbers-wide .nq-counter { font-size: clamp(1.75rem, 4vw, 2.5rem); }
+.nq-numbers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.nq-numbers-sq { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px; border-radius: 20px; text-align: center; color: inherit; text-decoration: none; }
+.nq-numbers-sq dt { font-size: clamp(0.8125rem, 2.6vw, 1rem); line-height: 1.3; }
+.nq-numbers-link:hover { box-shadow: 0 8px 24px rgba(12, 29, 61, 0.12); }
+.nq-numbers-link dt svg { display: inline; vertical-align: -2px; }
+.nq-numbers dl { margin: 0; }
+.nq-numbers-link { position: relative; }
+.nq-numbers-link a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.nq-numbers-link a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.nq-numbers-wide { flex-direction: row-reverse; }
+.nq-numbers-sq { flex-direction: column-reverse; }
+.nq[data-path="/"] .nq-section-label { justify-self: center; justify-content: center; }

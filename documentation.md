@@ -5837,3 +5837,12 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 - **Fix 1:** the clouds now hold still and skip the blur filter (they are soft gradients already, so it looks the same). The home page now runs at a smooth 60.
 - **Fix 2:** the site used to download the code for all 43 pages up front (4.6 MB of script). Now each page's code loads only when someone opens that page (`lazy()` in `App.tsx`), so the home page downloads about 1 MB.
 - **Supabase:** the mic list comes from `mics.json` on the website host, not Supabase. Supabase data per page view measured at: home 7 KB, Perform 28 KB, Open mics 19 KB, Laugh 5 KB, Historical mics 207 KB (the one heavy page).
+
+### Feedback bar, centered home, new numbers (Dec 30, 2026)
+- **"Do you like our icy redesign?"** A glass bar under the top nav on the glassy pages (`src/components/new/FeedbackBar.tsx`). Tap thumbs up or down and the vote saves right away, signed in or not, along with details about the visit (page, device, screen, language, time zone, where they came from; plus user id, email, phone and name if signed in). A text box then opens in place; Submit adds the note. It then says the feedback was submitted and, if they are not signed in, invites them to sign in to keep track of the mics and shows they like. Once done or closed it stays hidden on that browser.
+  - Table `site_feedback` (anyone can add a row, only admins can read). The note is added through `add_site_feedback_text`, which only fills an empty note on a row from the last day. Migration `20261230220000_site_feedback.sql`.
+  - To read it: `select created_at, vote, feedback, user_email, meta from site_feedback order by created_at desc;`
+- **Menu:** no numbers, everything centered.
+- **Home:** all text centered. Manifesto reads "Every comedian you LOVE started with 5 shaky minutes at an Open Mic" with no period.
+- **Tickers:** both strips (tonight's mics and the rooms strip) have no mic icons and can be swiped or scrolled. Shared loop: `useAutoScroll.ts`.
+- **Numbers:** 15,000 monthly visitors in one thin wide box (the only typed-in number), then four live squares in a 2 by 2 block: cities with active mics (with their names), mics listed, rooms running, inactive or cancelled (links to /historical-mics). They come from `mic_list_counts_v2()` (new, beside the old function). Small towns roll up into their scene: Island Park and Montclair count as NYC, Upstate NY as Hudson Valley, Riverside and Rancho Cucamonga as LA. Austin has no active mics, so it shows 3 cities until it does.
