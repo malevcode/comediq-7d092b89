@@ -5816,3 +5816,7 @@ Open issue: the `RESEND_API_KEY` secret is rejected (401), so NYE buyers get onl
 - The hero is just "What are you doing tonight?", the Perform card ("Find an open mic") and the Laugh card ("Find a show"), with no icons, then one note: built for NYC by Adam Malev (@malevcomedy, links to Instagram), expanding to other comedy cities, questions to @comediqapp or bookings@comediq.com (all links).
 - The "Open mics and comedy shows" label is gone.
 - The stage picture (`StageScene.tsx`) is hidden, not deleted: the file and its import stay, so it can go back in `NewHome.tsx` or be used elsewhere.
+
+## Mic of the Day bar, one line (Dec 30, 2026)
+
+- The open Mic of the Day bar on Perform has the title and the "Submit your bid" button on one row, then one line under it: "Hosts: Get your mic pinned to let everyone find yours 1st" (`MOTD_HOST_PITCH` in `src/config/micOfTheDay.ts`). The small corner word "Mic of the Day" was dropped since the title says it.

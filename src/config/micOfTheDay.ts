@@ -15,8 +15,7 @@ export const MOTD_FALLBACK_CONFIG = {
 
 export type MotdConfig = typeof MOTD_FALLBACK_CONFIG;
 
-export const MOTD_HOST_PITCH =
-  "Hosts: claim your mic to be the pinned Mic of the Day for everyone to find first";
+export const MOTD_HOST_PITCH = "Hosts: Get your mic pinned to let everyone find yours 1st";
 
 /** 1500 -> "$15.00" (money always shows cents, 2026-12-29). */
 export const motdDollars = (cents: number) => `$${(Math.round(cents) / 100).toFixed(2)}`;
