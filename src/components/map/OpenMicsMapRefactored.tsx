@@ -164,7 +164,8 @@ const DARK_MAP_STYLE = 'mapbox://styles/mapbox/dark-v11';
  * it. This replaces following the system's light or dark setting on the map.
  * Set to false for the previous streets-v12 / dark-v11 looks, kept above.
  */
-const USE_GAME_MAP = true;
+// Off (Adam, 2026-12-30): the mic map uses the plain light streets map, like the app.
+const USE_GAME_MAP = false;
 const GAME_MAP_STYLES = {
   day: gameMapStyle('day') as unknown as mapboxgl.Style,
   night: gameMapStyle('night') as unknown as mapboxgl.Style,

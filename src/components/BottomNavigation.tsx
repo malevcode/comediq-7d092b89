@@ -94,16 +94,16 @@ const BottomNavigation = () => {
   const isHost = role === "host" || role === "showrunner";
   const path = location.pathname;
   const onList = LIST_PATHS.includes(path) || path.startsWith("/open-mics/");
-  const viewParam = new URLSearchParams(location.search).get("view");
-  const mapOn = onList && (viewParam === "map" || (viewParam !== "list" && readSavedMap()));
 
   const tabs = [
-    { key: "home", label: "Home", to: "/", glyph: <HomeGlyph />, active: path === "/" || (onList && !mapOn) },
-    { key: "map", label: "Map", to: "/open-mics?view=map", glyph: <MapGlyph />, active: mapOn || path === "/shows/map" },
+    { key: "home", label: "Home", to: "/", glyph: <HomeGlyph />, active: path === "/" },
+    // Perform (Adam, 2026-12-30): opens the mic list; the map is the Map/List toggle on that page.
+    { key: "map", label: "Perform", to: "/open-mics?view=list", glyph: <MapGlyph />, active: onList || path === "/shows/map" },
     { key: "laugh", label: "Laugh", to: "/laugh", glyph: <LaughGlyph />, active: path === "/laugh" || path === "/audience-shows" },
-    isHost
-      ? { key: "stats", label: "Dashboard", to: "/host-dashboard", glyph: <StatsGlyph />, active: path === "/host-dashboard" }
-      : { key: "stats", label: "Leaderboard", to: "/leaderboard", glyph: <StatsGlyph />, active: path === "/leaderboard" },
+    // No Mic of the Month (leaderboard) tab (Adam, 2026-12-30). Hosts keep their dashboard.
+    ...(isHost
+      ? [{ key: "stats", label: "Dashboard", to: "/host-dashboard", glyph: <StatsGlyph />, active: path === "/host-dashboard" }]
+      : []),
     { key: "profile", label: "Profile", to: "/profile", glyph: null, active: path === "/profile" },
   ];
   const activeIndex = tabs.findIndex((t) => t.active);
@@ -193,13 +193,5 @@ const BottomNavigation = () => {
     </div>
   );
 };
-
-function readSavedMap(): boolean {
-  try {
-    return localStorage.getItem("comediq.openMics.viewMode") === "map";
-  } catch {
-    return false;
-  }
-}
 
 export default BottomNavigation;

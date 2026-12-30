@@ -77,7 +77,6 @@ import Search from "./pages/Search";
 import SiteFooter from "./components/SiteFooter";
 import SubscriptionSuccessBanner from "./components/SubscriptionSuccessBanner";
 import OfflineBanner from "./components/OfflineBanner";
-import MicOfTheMonthBar from "./components/MicOfTheMonthBar";
 import ProgressTrackerPage from "./pages/ProgressTracker";
 import { TabProvider } from "@/contexts/TabContext";
 import AdminInterface from "./pages/AdminInterface";
@@ -329,7 +328,6 @@ function AppShell() {
         <div className="pointer-events-none fixed inset-0 z-0 bg-white/5 dark:bg-black/40" />
         <ScrollToTop />
         <OfflineBanner />
-        <MicOfTheMonthBar />
         <SubscriptionSuccessBanner />
         <ComedianOnboardingDialog />
         <div className={isSubscriber ? "subscriber-layout relative z-10 pb-0" : "non-subscriber-layout relative z-10 pb-0"}>
