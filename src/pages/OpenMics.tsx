@@ -51,20 +51,6 @@ const VIEW_MODE_KEY = "comediq.openMics.viewMode";
 
 type ViewMode = "list" | "map";
 
-/**
- * The visitor's last list/map choice, defaulting to the list.
- *
- * Anything unexpected in storage means list: a first visit, a cleared
- * browser, or private mode where reading localStorage throws outright.
- */
-function readSavedViewMode(): ViewMode {
-  try {
-    return localStorage.getItem(VIEW_MODE_KEY) === "map" ? "map" : "list";
-  } catch {
-    return "list";
-  }
-}
-
 function saveViewMode(mode: ViewMode) {
   try {
     localStorage.setItem(VIEW_MODE_KEY, mode);
@@ -88,10 +74,10 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
   const [showInlineCard, setShowInlineCard] = useState(false);
   // The toggle swaps the whole page over to the map-first view rather than
   // expanding a panel inside the list.
-  // The list is the default view, and the last choice is remembered so a
-  // visitor who prefers the map is not sent back to the list every time.
-  // First visit, or unreadable storage, means list.
-  const [viewMode, setViewMode] = useState<'list' | 'map'>(() => readSavedViewMode());
+  // Perform always opens on the list (Adam, 2026-12-30). The map is one tap
+  // away (the Map button, or the bottom nav's ?view=map). The last choice is
+  // no longer used to pick the starting view.
+  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
   const [mapOpened, setMapOpened] = useState(viewMode === 'map');
   useEffect(() => {
     if (viewMode === 'map') setMapOpened(true);

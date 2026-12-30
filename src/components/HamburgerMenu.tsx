@@ -5,8 +5,7 @@ import { Home, MicVocal, Eye, User, Book, Menu, Plus, Trophy, Instagram, LogOut 
 import { useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { MIC_OF_THE_MONTH_LABEL, micOfTheMonthCta } from "@/config/micOfTheMonth";
-import { AppearanceSetting } from "@/components/settings/AppearanceSetting";
-import { CitySetting } from "@/components/settings/CitySetting";
+import { MenuSettingsRow } from "@/components/settings/MenuSettingsRow";
 
 /**
  * Comedy club redesign (Oct 2026): a flat list, not expandable sections.
@@ -86,9 +85,8 @@ const HamburgerMenu = () => {
 
         <div className="flex flex-col gap-3 px-1 pb-9 pt-5">
           {/* Settings: the mic list's Light / Dark / Match my device (moved here from the list, 2026-12-29). */}
-          <h2 className="m-0 text-[17px] font-bold text-comediq-cream" id="menu-settings-heading">Settings</h2>
-          <CitySetting idPrefix="menu-city" />
-          <AppearanceSetting idPrefix="menu-appearance" className="mb-2" />
+          <h2 className="m-0 text-[13px] font-semibold text-[#D2DCF0]" id="menu-settings-heading">Settings</h2>
+          <MenuSettingsRow />
           {user ? (
             <button
               type="button"

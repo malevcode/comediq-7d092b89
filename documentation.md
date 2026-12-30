@@ -5713,3 +5713,16 @@ Every list of mics or shows now uses the same card, colors and button spot, so n
 - An empty icon slot (no Instagram, no calendar) keeps its space, so the main button is the same width on every card.
 - Old cards kept, unused: `AudienceShowCardClassic.tsx`, `PinnedShowCardClassic.tsx`.
 - Pinned shows have two new fields in `src/config/pinnedShows.ts`: `whenShort` (top line) and `priceShort`, plus optional `calendar`.
+
+## 2026-12-30: Perform opens the list, and smaller menu settings
+
+**Perform always opens the mic list.** `/open-mics` used to remember your last view (list or map). Anyone who opened the map once landed on the map every time after that. Now the page always starts on the list:
+- The Map button switches to the map.
+- The bottom nav's `?view=map` still opens the map directly.
+
+The code change: `viewMode` in `src/pages/OpenMics.tsx` starts at `'list'`.
+
+**Phone menu settings are one line of two small dropdowns:** City and Appearance, in `src/components/settings/MenuSettingsRow.tsx`. These replace the big select and three big buttons. Both dropdowns use the same saved values as before, and /profile and the desktop Settings popover still use the full-size versions.
+
+### Summarize
+- Perform opens the list, the map is one tap away, and the menu settings take up a single line.
