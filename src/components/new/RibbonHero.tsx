@@ -151,7 +151,7 @@ const RibbonHero = () => {
 
       // The word, printed along the band.
       const size = half * 1.28;
-      ctx.font = `800 ${size}px "Bricolage Grotesque", "Archivo", sans-serif`;
+      ctx.font = `800 ${size}px "Archivo", sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       const chars = `${WORD}  `.split("");
@@ -275,7 +275,7 @@ const RibbonHero = () => {
     onScroll();
     start();
     // Redraw once the display font arrives, so the word is not drawn in a fallback face.
-    document.fonts?.load('800 64px "Bricolage Grotesque"').then(() => draw()).catch(() => undefined);
+    document.fonts?.load('800 64px "Archivo"').then(() => draw()).catch(() => undefined);
 
     return () => {
       stop();

@@ -41,7 +41,7 @@ const Brand = () => (
   <Link to="/" className="nq-brand" aria-label="Comediq home">
     <img src="/brand/comediq-q-logo.png" alt="" width={30} height={30} />
     <span>
-      comediq<sup aria-hidden="true">®</sup>
+      Comediq
     </span>
   </Link>
 );

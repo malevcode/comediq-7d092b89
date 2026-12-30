@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { List, Map as MapIcon, Search } from "lucide-react";
 
+import { MicStatusSections } from "@/pages/MicChanges";
 import SEO from "@/components/SEO";
 import HistoricalVenueMap from "@/components/venue/HistoricalVenueMap";
 import VenueDealForm from "@/components/venue/VenueDealForm";
@@ -365,10 +366,20 @@ export default function HistoricalMics() {
         <p className="mt-1 max-w-2xl text-sm" style={{ color: v3colors.mutedSoft }}>
           Listing dates before March 2026 come from our original sheet and are approximate.
         </p>
-        <p className="mt-1 max-w-2xl text-sm" style={{ color: v3colors.bodyInk }}>
-          Mics that just ended or got cancelled are on{" "}
-          <Link to="/cancelled" className="font-semibold underline">Is that mic still on?</Link>
-        </p>
+
+        {/* Dec 30, 2026: everything from /cancelled lives here too, so one page
+            answers "is it on?" and "what used to be on?". */}
+        <div className="mt-8 max-w-2xl" style={{ color: v3colors.ink }}>
+          <h2 style={{ ...V3_DISPLAY_STYLE, fontSize: 26, color: v3colors.ink }}>Is that mic still on?</h2>
+          <p className="mb-6 mt-1 text-base" style={{ color: v3colors.muted }}>
+            Skipping this week, not confirmed, ended and cancelled, with when and why.
+          </p>
+          <MicStatusSections />
+        </div>
+
+        <h2 className="mt-4" style={{ ...V3_DISPLAY_STYLE, fontSize: 26, color: v3colors.ink }}>
+          Every venue that has had comedy
+        </h2>
 
         {/* Filters */}
         <div className="mt-5 flex flex-col gap-3">

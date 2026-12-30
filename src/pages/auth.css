@@ -98,7 +98,7 @@
 /*
  * Dec 30, 2026: light login. The form sits in a cream card on the sky
  * backdrop, so fields are white with a thin warm-grey edge and a plain blue
- * edge on focus, no glow. Headings use the brand font (Bricolage Grotesque),
+ * edge on focus, no glow. Headings use the brand font (Archivo),
  * same as the glass top bar and the home page.
  */
 .cq-auth.cq-auth {
@@ -131,7 +131,7 @@
   background-color: transparent !important;
 }
 .cq-auth.cq-auth :where(h1, h2) {
-  font-family: "Bricolage Grotesque", Archivo, sans-serif;
-  font-stretch: normal;
-  letter-spacing: -0.03em;
+  font-family: "Archivo", sans-serif;
+  font-stretch: 105%;
+  letter-spacing: -0.02em;
 }

@@ -34,9 +34,7 @@ export const MicGlyph = ({ size = 18, className, style, strokeWidth = 1.75 }: { 
  */
 export const SectionLabel = ({ children, tone = "light" }: { children: ReactNode; tone?: "light" | "dark" }) => (
   <p className={`nq-section-label${tone === "dark" ? " nq-section-label-dark" : ""}`}>
-    <span className="nq-section-label-mark">
-      <MicGlyph size={16} />
-    </span>
+    {/* The little mic tile in front was removed Dec 30, 2026. */}
     {children}
   </p>
 );
