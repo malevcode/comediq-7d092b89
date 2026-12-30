@@ -7,16 +7,27 @@ import { supabase } from "@/integrations/supabase/client";
 
 /**
  * "Get the app" lands here until the app is live on the App Store.
- * Comics leave their email, phone and a few numbers about their stand-up,
- * and we email them a beta link. Rows go to public.app_beta_signups
- * (insert-only for visitors, readable by admins).
+ * Dec 30, 2026: visitors first tick what they are (comedian, comedy fan,
+ * comedy producer; any mix). Everyone leaves email and phone; comedians also
+ * get the stand-up numbers, fans get shows a month, producers get their show.
+ * Rows go to public.app_beta_signups_v2 (insert-only for visitors, readable
+ * by admins). The old app_beta_signups table stays as it was.
  *
  * Inverse pyramid: email is the widest and biggest field, each row after it
  * is narrower and smaller.
  */
 type Status = "idle" | "missing" | "sending" | "done" | "error";
+type Role = "comedian" | "fan" | "producer";
+const ROLES: { value: Role; label: string }[] = [
+  { value: "comedian", label: "Comedian" },
+  { value: "fan", label: "Comedy fan" },
+  { value: "producer", label: "Comedy producer" },
+];
 
 const BetaForm = () => {
+  const [roles, setRoles] = useState<Role[]>([]);
+  const [showsMonth, setShowsMonth] = useState("");
+  const [producerShow, setProducerShow] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [years, setYears] = useState("");
@@ -25,26 +36,36 @@ const BetaForm = () => {
   const [direction, setDirection] = useState<"spent" | "earned">("spent");
   const [status, setStatus] = useState<Status>("idle");
 
+  const isComic = roles.includes("comedian");
+  const isFan = roles.includes("fan");
+  const isProducer = roles.includes("producer");
+  const toggleRole = (r: Role) => setRoles((cur) => (cur.includes(r) ? cur.filter((x) => x !== r) : [...cur, r]));
+
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const cleanEmail = email.trim().toLowerCase();
     const yearsN = Number(years);
     const setsN = Number(sets);
     const amountN = Number(amount || 0);
+    const showsN = Number(showsMonth || 0);
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail);
     const phoneOk = phone.replace(/\D/g, "").length >= 7;
-    if (!emailOk || !phoneOk || years === "" || sets === "" || !(yearsN >= 0) || !(setsN >= 0) || !(amountN >= 0)) {
+    const comicOk = !isComic || (years !== "" && sets !== "" && yearsN >= 0 && setsN >= 0 && amountN >= 0);
+    if (roles.length === 0 || !emailOk || !phoneOk || !comicOk || !(showsN >= 0)) {
       setStatus("missing");
       return;
     }
     setStatus("sending");
-    const { error } = await supabase.from("app_beta_signups" as never).insert({
+    const { error } = await supabase.from("app_beta_signups_v2" as never).insert({
+      roles,
       email: cleanEmail,
       phone: phone.trim(),
-      years_standup: Math.min(80, Math.round(yearsN * 10) / 10),
-      sets_per_week: Math.min(50, Math.round(setsN)),
-      weekly_amount_cents: Math.min(10000000, Math.round(amountN * 100)),
-      amount_direction: direction,
+      years_standup: isComic ? Math.min(80, Math.round(yearsN * 10) / 10) : null,
+      sets_per_week: isComic ? Math.min(50, Math.round(setsN)) : null,
+      weekly_amount_cents: isComic ? Math.min(10000000, Math.round(amountN * 100)) : null,
+      amount_direction: isComic ? direction : null,
+      shows_per_month: isFan && showsMonth !== "" ? Math.min(100, Math.round(showsN)) : null,
+      producer_show: isProducer && producerShow.trim() ? producerShow.trim().slice(0, 200) : null,
       source: "new-site",
     } as never);
     setStatus(error ? "error" : "done");
@@ -64,6 +85,17 @@ const BetaForm = () => {
 
   return (
     <form className="nq-form nq-beta-form" onSubmit={onSubmit} noValidate>
+      <fieldset className="nq-beta-roles">
+        <legend>I am a... <span className="nq-beta-hint">(pick all that fit)</span></legend>
+        <div className="nq-beta-role-row">
+          {ROLES.map((r) => (
+            <label key={r.value} className="nq-beta-role" data-on={roles.includes(r.value) || undefined}>
+              <input type="checkbox" checked={roles.includes(r.value)} onChange={() => toggleRole(r.value)} />
+              <span>{r.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <div className="nq-field nq-f1">
         <label htmlFor="beta-email">Email</label>
         <input id="beta-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" placeholder="you@email.com" required aria-required="true" />
@@ -72,6 +104,8 @@ const BetaForm = () => {
         <label htmlFor="beta-phone">Phone number</label>
         <input id="beta-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" inputMode="tel" placeholder="(555) 123-4567" required aria-required="true" />
       </div>
+      {isComic && (
+        <>
       <div className="nq-f3 nq-beta-pair">
         <div className="nq-field">
           <label htmlFor="beta-years">Years doing stand-up</label>
@@ -94,6 +128,20 @@ const BetaForm = () => {
         </div>
       </div>
 
+        </>
+      )}
+      {isFan && (
+        <div className="nq-field nq-f3">
+          <label htmlFor="beta-shows">Comedy shows you go to a month</label>
+          <input id="beta-shows" type="number" min={0} max={100} step={1} inputMode="numeric" value={showsMonth} onChange={(e) => setShowsMonth(e.target.value)} placeholder="2" />
+        </div>
+      )}
+      {isProducer && (
+        <div className="nq-field nq-f3">
+          <label htmlFor="beta-show">Your show's name or Instagram</label>
+          <input id="beta-show" type="text" maxLength={200} value={producerShow} onChange={(e) => setProducerShow(e.target.value)} placeholder="@yourshow" />
+        </div>
+      )}
       <p className="nq-b nq-beta-note">
         We will email you a link to beta test the new Comediq app, and you will get to give feedback directly to Adam, the comic who builds it.
       </p>
@@ -103,7 +151,11 @@ const BetaForm = () => {
         </button>
         <p className="nq-label" role="status" aria-live="polite" style={{ color: status === "missing" || status === "error" ? "#8A1C1C" : "var(--nq-blue)" }}>
           {status === "missing"
-            ? "Add a real email, a phone number, your years and how often you get up."
+            ? roles.length === 0
+              ? "Pick comedian, comedy fan or comedy producer first."
+              : isComic
+                ? "Add a real email, a phone number, your years and how often you get up."
+                : "Add a real email and a phone number."
             : status === "error"
               ? "That did not go through. Try again in a minute."
               : ""}
@@ -115,13 +167,13 @@ const BetaForm = () => {
 
 const NewBeta = () => (
   <NewLayout>
-    <SEO title="Get the Comediq app" description="Sign up to beta test the new Comediq app for comedians." noindex />
+    <SEO title="Get the Comediq app" description="Sign up to beta test the new Comediq app, for comedians, comedy fans and show producers." noindex />
     <section className="nq-skytop" style={{ padding: "clamp(120px, 12.5vw, 160px) var(--nq-pad-x) clamp(72px, 9.4vw, 120px)" }}>
       <div className="nq-wrap" style={{ padding: 0, display: "grid", gap: "clamp(28px, 4vw, 44px)", maxWidth: 760 }}>
         <div style={{ display: "grid", gap: 14 }}>
           <SectionLabel>The Comediq app</SectionLabel>
           <h1 className="nq-dxl">Test the app first.</h1>
-          <p className="nq-bl">The new Comediq app is almost out. Tell us a little about your stand-up and we will send you the beta.</p>
+          <p className="nq-bl">The new Comediq app is almost out. Comedians, comedy fans and show producers: tell us a little about you and we will send you the beta.</p>
         </div>
         <div className="nq-order nq-on-light nq-beta-card" data-reveal="card">
           <BetaForm />
