@@ -59,8 +59,8 @@ const NYE_SHOW = {
   /** Dec 30, 2026: the night's lineup, shown to everyone on this page. */
   lineup: [
     { role: 'Host', name: 'Ari Shield', instagram: '' },
-    { role: 'Comedian', name: 'Liz Glazer', instagram: '' },
-    { role: 'Comedian', name: 'Eitan Levine', instagram: '' },
+    { role: 'Comedian', name: 'Liz Glazer', instagram: 'lizglazer' },
+    { role: 'Comedian', name: 'Eitan Levine', instagram: 'eitanthegoalie' },
     { role: 'Comedian', name: 'Adam Malev', instagram: 'adammalev' },
     { role: 'Comedian', name: 'Dovi Neuburger', instagram: 'dovineuburger' },
   ],
@@ -209,6 +209,9 @@ export default function NYE() {
           ))}
         </ul>
         <p className="mt-2 text-sm" style={{ color: '#5B6680' }}>Lineup subject to change.</p>
+        <a href="/playbill" className="mt-3 inline-block font-bold underline" style={{ color: '#0C1D3D' }}>
+          Read the playbill: comediq.com/playbill
+        </a>
       </section>
 
       {buying && (

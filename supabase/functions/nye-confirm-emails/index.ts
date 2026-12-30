@@ -28,7 +28,7 @@ const siteUrl = Deno.env.get('SITE_URL') ?? 'https://comediq.com'
 
 const EVENT = 'nye-2026-grisly-pear'
 const RECEIPT_DETAILS =
-  "NYE: Neuburger, Malev, & Friends. Thu 12/31/26, 7 PM (arrive by 6:45) at the Grisly Pear Midtown, 243 W 54th St. 21+, 2 drink/item minimum per guest. Give your name at the door."
+  "NYE: Neuburger, Malev, & Friends. Thu 12/31/26, 7 PM (arrive by 6:45) at the Grisly Pear Midtown, 243 W 54th St. 21+, 2 drink/item minimum per guest. Give your name at the door. Lineup: comediq.com/playbill"
 const TIER_LABEL: Record<string, string> = {
   ga: 'General admission',
   mg: 'Ticket + meet & greet',
@@ -51,6 +51,7 @@ function emailHtml(o: { name: string; tier: string; qty: number; total: string; 
     <tr><td style="padding-right:16px;color:#555">Paid</td><td>${esc(o.total)}</td></tr>
   </table>
   <p style="font-size:16px;line-height:1.5;margin:16px 0">Just give your name at the door. No printout needed.</p>
+  <p style="font-size:16px;line-height:1.5;margin:16px 0"><b>The lineup:</b> meet the comedians in the playbill at <a href="${siteUrl}/playbill">comediq.com/playbill</a>.</p>
   <p style="font-size:16px;line-height:1.5;margin:16px 0 4px"><b>House rules from the Grisly Pear</b></p>
   <ul style="font-size:15px;line-height:1.6;margin:0;padding-left:20px">
     <li>The show is at the Grisly Pear <b>MIDTOWN</b>.</li>
