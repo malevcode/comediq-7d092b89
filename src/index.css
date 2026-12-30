@@ -418,3 +418,39 @@ form :where(
   button:not(:disabled) { transition-property: color, background-color, border-color, opacity, box-shadow, transform, scale; transition-duration: 150ms; transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
   button:not(:disabled):active { scale: 0.97; }
 }
+
+/* Light sky backdrop (Dec 30, 2026), same as the glassy pages: Track sets,
+   LaughPass, NYE, Add a listing and the login page. */
+.cq-sky-page {
+  min-height: 100vh;
+  color: #0C1D3D;
+  background: linear-gradient(180deg, #a9d2f7 0%, #d6eafc 30%, #eef6fd 62%, #f7f1e6 100%) fixed;
+}
+.cq-sky-card {
+  border-radius: 20px;
+  border: 1px solid rgba(30, 72, 148, 0.14);
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 1px 2px rgba(12, 29, 61, 0.06), 0 12px 32px rgba(12, 29, 61, 0.10);
+}
+/* Shared components inside a sky page draw in light colours. */
+.cq-sky-page {
+  --background: 0 0% 100%;
+  --foreground: 219 67% 14%;
+  --card: 0 0% 100%;
+  --card-foreground: 219 67% 14%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 219 67% 14%;
+  --primary: 219 66% 35%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 216 60% 96%;
+  --secondary-foreground: 219 67% 14%;
+  --muted: 216 60% 96%;
+  --muted-foreground: 222 24% 38%;
+  --accent: 216 60% 94%;
+  --accent-foreground: 219 67% 14%;
+  --border: 219 40% 20% / 0.12;
+  --input: 219 40% 20% / 0.18;
+  --ring: 219 66% 35%;
+}
+.cq-sky-page .bg-card { box-shadow: 0 1px 2px rgba(12, 29, 61, 0.06), 0 12px 32px rgba(12, 29, 61, 0.08); }

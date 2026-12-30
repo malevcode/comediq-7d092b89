@@ -7,12 +7,15 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import HamburgerMenu from "@/components/HamburgerMenu";
+import { useLightPage } from "@/hooks/useLightPage";
 import SEO from "@/components/SEO";
 
 export default function ProgressTrackerPage() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [showInstructions, setShowInstructions] = useState(false);
+  useLightPage();
+
   return (
     <>
       <SEO
@@ -21,7 +24,7 @@ export default function ProgressTrackerPage() {
         url="https://comediq.com/track-sets"
         noindex={true}
       />
-      <div className="pb-20">
+      <div className="cq-sky-page pb-28">
         <PageHeader title="Progress Tracker" subtitle="Track your comedy journey and improve your craft" />
       
       {/* Instructions dropdown styled to match Show Scheduler */}
@@ -49,7 +52,7 @@ export default function ProgressTrackerPage() {
           )}
         </button>
       </div>
-      <PerformanceTracker />
+      <div className="px-4"><PerformanceTracker /></div>
       </div>
     </>
   );

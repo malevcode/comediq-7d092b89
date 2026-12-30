@@ -502,3 +502,41 @@
     transform: rotate(360deg);
   }
 }
+
+/*
+ * Dec 30, 2026: light version on the sky backdrop (.lf-light), matching the
+ * glassy pages. White fields with a thin edge, navy text, royal buttons.
+ * The dark rules above are kept; these only apply with .lf-light.
+ */
+.lf-root.lf-light { background: linear-gradient(180deg, #a9d2f7 0%, #d6eafc 30%, #eef6fd 62%, #f7f1e6 100%) fixed; color: #0c1d3d; }
+.lf-root.lf-light a, .lf-root.lf-light .field-link, .lf-root.lf-light .text-link { color: #1e4894; }
+.lf-root.lf-light .icon-button { border-color: rgba(30, 72, 148, 0.25); color: #0c1d3d; background: rgba(255, 255, 255, 0.6); }
+.lf-root.lf-light .icon-button--ghost { border-color: transparent; background: none; }
+.lf-root.lf-light .step-dot { background: rgba(12, 29, 61, 0.15); }
+.lf-root.lf-light .step-dot--done, .lf-root.lf-light .step-dot--on { background: #1e4894; }
+.lf-root.lf-light .field-label { color: #0c1d3d; }
+.lf-root.lf-light .field-optional, .lf-root.lf-light .field-hint, .lf-root.lf-light .cal-wd, .lf-root.lf-light .cal-key { color: #5b6680; }
+.lf-root.lf-light .field-error { color: #b42318; }
+.lf-root.lf-light .text-input { background: #ffffff; color: #0c1d3d; border: 1px solid #d9d4ca; }
+.lf-root.lf-light .text-input::placeholder { color: #7a8399; }
+.lf-root.lf-light .text-input:focus { border-color: #1e4894; }
+.lf-root.lf-light .text-input--error, .lf-root.lf-light .chip-group--error { border-color: #b42318; }
+.lf-root.lf-light .chip-group { background: #ffffff; border: 1px solid #d9d4ca; }
+.lf-root.lf-light .chip { color: #0c1d3d; }
+.lf-root.lf-light .chip--on { background: #1e4894; color: #ffffff; }
+.lf-root.lf-light .checkbox-card, .lf-root.lf-light .choice-card, .lf-root.lf-light .venue-results, .lf-root.lf-light .cal {
+  background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(30, 72, 148, 0.14); color: #0c1d3d;
+  box-shadow: 0 1px 2px rgba(12, 29, 61, 0.06), 0 12px 32px rgba(12, 29, 61, 0.08);
+}
+.lf-root.lf-light .venue-option { color: #0c1d3d; border-top-color: rgba(12, 29, 61, 0.08); }
+.lf-root.lf-light .switch { background: rgba(12, 29, 61, 0.2); }
+.lf-root.lf-light .switch--on { background: #1e4894; }
+.lf-root.lf-light .checkbox { border-color: rgba(12, 29, 61, 0.4); }
+.lf-root.lf-light .checkbox--on { background: #1e4894; border-color: #1e4894; }
+.lf-root.lf-light .primary-button, .lf-root.lf-light .primary-button--publish { background: #1e4894; color: #ffffff; }
+.lf-root.lf-light .preview-card { background: #ffffff; border-color: rgba(30, 72, 148, 0.14); color: #0c1d3d; }
+.lf-root.lf-light .cal-nav { background: #eef3fb; color: #0c1d3d; }
+.lf-root.lf-light .cal-day { color: #0c1d3d; }
+.lf-root.lf-light .cal-day--on { background: #1e4894; color: #ffffff; }
+.lf-root.lf-light .cal-day--sched { background: rgba(30, 72, 148, 0.12); color: #1e4894; }
+.lf-root.lf-light .cal-day--skip { background: rgba(180, 35, 24, 0.1); color: #b42318; }
