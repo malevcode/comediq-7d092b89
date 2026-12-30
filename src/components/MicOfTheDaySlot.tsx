@@ -150,19 +150,17 @@ export function MicOfTheDaySlot({
   const when = isToday ? "Today's" : isTomorrow ? "Tomorrow's" : `${motdShortDate(day.date)}:`;
   return (
     <div className={panelClass}>
-      {/* Small corner word like a card's Confirm / Report, not a slanted sticker (Adam, 2026-12-30). */}
-      <span className="absolute right-3 top-2 text-[11px] font-semibold text-white/80">Mic of the Day</span>
-      <p className="pr-24 text-sm font-bold leading-snug">{when} Mic of the Day is open</p>
-      <div className="mt-1 flex items-end gap-3">
-        <p className="min-w-0 flex-1 text-xs text-white/75">
-          {MOTD_HOST_PITCH}
-          {day.price_cents! === 0 && <span className="block">{motdPriceLine(day.price_cents!, false)}</span>}
-        </p>
+      {/* Dec 30, 2026: title and button on one row, then the pitch on one line under it.
+          The corner "Mic of the Day" word is dropped; the title already says it. */}
+      <div className="flex items-center justify-between gap-3">
+        <p className="min-w-0 text-[13px] font-bold leading-snug">{when} Mic of the Day is open</p>
         {/* Same size and place as a mic card's Register button. */}
         <button type="button" className="mq-btn-primary mq-reg shrink-0" onClick={() => openClaim(day.date)}>
           {day.price_cents! > 0 ? 'Submit your bid' : 'Claim it'}
         </button>
       </div>
+      <p className="mt-1.5 truncate text-xs text-white/75" title={MOTD_HOST_PITCH}>{MOTD_HOST_PITCH}</p>
+      {day.price_cents! === 0 && <p className="text-xs text-white/75">{motdPriceLine(day.price_cents!, false)}</p>}
       {outbidNote}
       {dialog}
     </div>
