@@ -29,7 +29,7 @@ import './playbill.css';
 
 type Person = { kind: 'person'; role: string; name: string; instagram: string; bio: string[]; site?: { label: string; url: string }; video?: { label: string; url: string } };
 type Ad = { kind: 'ad'; sponsor: string; tagline: string; body: string; cta: string; url: string; image?: string };
-type Info = { kind: 'cover' | 'tonight' | 'pass' | 'links' | 'back' };
+type Info = { kind: 'cover' | 'tonight' | 'pass' | 'party' | 'links' | 'back' };
 type Page = Person | Ad | Info;
 
 /** Fill this in when the kosher business sends its details. Empty sponsor hides the sponsor page. */
@@ -41,6 +41,23 @@ const AD: Ad = {
   cta: '',
   url: '',
 };
+
+/** Off the bill as of Dec 31, 2026. Kept so the page can be put back. */
+export const ARCHIVED: Person[] = [
+  {
+    kind: 'person',
+    role: 'Comedian',
+    name: 'Liz Glazer',
+    instagram: 'lizglazer',
+    site: { label: 'dearlizglazer.com', url: 'https://www.dearlizglazer.com' },
+    bio: [
+      'Liz Glazer is an award-winning stand-up comedian, actor and writer.',
+      'Before comedy she was an attorney and a tenured law professor at Hofstra Law, and she walked away from tenure to do stand-up.',
+      'She has performed stand-up on The Tonight Show, and her sets on Don’t Tell Comedy and Nate Bargatze’s The Showcase have millions of views.',
+      'Her special, “Do You Know Who I’m Not?”, is streaming free on YouTube.',
+    ],
+  },
+];
 
 const PAGES: Page[] = [
   { kind: 'cover' },
@@ -57,19 +74,6 @@ const PAGES: Page[] = [
       'He also produces comedy shows in New York.',
     ],
   },
-  {
-    kind: 'person',
-    role: 'Comedian',
-    name: 'Liz Glazer',
-    instagram: 'lizglazer',
-    site: { label: 'dearlizglazer.com', url: 'https://www.dearlizglazer.com' },
-    bio: [
-      'Liz Glazer is an award-winning stand-up comedian, actor and writer.',
-      'Before comedy she was an attorney and a tenured law professor at Hofstra Law, and she walked away from tenure to do stand-up.',
-      'She has performed stand-up on The Tonight Show, and her sets on Don’t Tell Comedy and Nate Bargatze’s The Showcase have millions of views.',
-      'Her special, “Do You Know Who I’m Not?”, is streaming free on YouTube.',
-    ],
-  },
   { kind: 'pass' },
   ...(AD.sponsor ? [AD] : []),
   {
@@ -82,6 +86,17 @@ const PAGES: Page[] = [
     bio: [
       'Ami Kozak is a stand-up comedian who headlines clubs, theaters and festivals.',
       'His videos have millions of views, and he hosts the podcast Ami’s House.',
+    ],
+  },
+  {
+    kind: 'person',
+    role: 'Comedian',
+    name: 'Daniel Geneen',
+    instagram: '',
+    bio: [
+      'Daniel Geneen is a Toronto-born stand-up comedian and video creator based in New York City.',
+      'He is a regular at the Comedy Cellar.',
+      'He makes the Emmy-nominated YouTube show Dan Does.',
     ],
   },
   {
@@ -120,6 +135,7 @@ const PAGES: Page[] = [
       'He is also a producer, and co-produced tonight’s show.',
     ],
   },
+  { kind: 'party' },
   { kind: 'links' },
   { kind: 'back' },
 ];
@@ -168,6 +184,7 @@ const SCHEDULE = [
   ['6:45 PM', 'Please be seated by now'],
   ['7:00 PM', 'Showtime'],
   ['8:30 PM', 'Show ends, then meet & greet for those tickets'],
+  ['After', 'After party at Seventeen, 453 W 17th St'],
 ];
 
 function Tonight() {
@@ -183,7 +200,22 @@ function Tonight() {
   );
 }
 
+const PARTY_URL = 'https://spkeasy.com/event/EVE-7ZFGOK?t=adammalev';
+
+function Party() {
+  return (
+    <div className="pb-page-body pb-ad">
+      <p className="pb-kicker">After the show</p>
+      <h2 className="pb-name">Dovi &amp; Adam’s after party</h2>
+      <p className="pb-sub">Seventeen (formerly 1 OAK)</p>
+      <p className="pb-bio">453 W 17th St. Tonight, 8 PM to 4 AM. 21+ with photo ID. Open bar tickets from $125.00, 9 PM to 2 AM.</p>
+      <a className="pb-ad-cta" href={PARTY_URL} target="_blank" rel="noreferrer">Get party tickets</a>
+    </div>
+  );
+}
+
 const LINKS = [
+  ['After party tickets', 'https://spkeasy.com/event/EVE-7ZFGOK?t=adammalev'],
   ['Tickets', '/nye'],
   ['More comedy shows', '/laugh'],
   ['Dovi on Instagram', 'https://instagram.com/dovineuburger'],
@@ -277,6 +309,7 @@ function renderPage(p: Page, edits: Record<string, PlaybillEdit>, signedIn: bool
   if (p.kind === 'tonight') return <Tonight />;
   if (p.kind === 'links') return <Links signedIn={signedIn} />;
   if (p.kind === 'pass') return <PassPage />;
+  if (p.kind === 'party') return <Party />;
   return p.kind === 'cover' ? <Cover /> : <Back />;
 }
 
@@ -360,7 +393,7 @@ export default function Playbill() {
     <main className="pb-root">
       <SEO
         title="Playbill: Neuburger, Malev, & Friends NYE Comedy Show | Comediq"
-        description="Meet tonight's comedians: host Ari Shield with Liz Glazer, Ami Kozak, Eitan Levine, Adam Malev and Dovi Neuburger."
+        description="Meet tonight's comedians: host Ari Shield with Ami Kozak, Daniel Geneen, Eitan Levine, Adam Malev and Dovi Neuburger."
         image="https://comediq.com/events/nye-2026-poster-v3.jpg"
       />
       <header className="pb-band">
