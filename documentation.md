@@ -6002,3 +6002,5 @@ Three buttons under the book jump to Tonight, Comedians or Links.
 Added schedule, links, jump buttons, comedian websites, and photos for Adam and Dovi. Later on Dec 31: added Ami Kozak, photos for everyone (cropped from the posters), a new flyer (`nye-2026-poster-v3.jpg`), and made the yellow bar a rounded card as wide as the top menu. The sponsor is still needed.
 
 - Dec 31: the door list password box on /admin/tickets now shows what you type, so nobody guesses at typos at the door.
+
+- Dec 31: Ami Kozak's playbill page leads with his stand-up and links his YouTube clip (the `video` field on a person in Playbill.tsx).
