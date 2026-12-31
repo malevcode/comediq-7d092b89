@@ -43,7 +43,20 @@ const TIERS: Record<string, { name: string; cents: number; base: string; fee: st
 // time it is needed (a coupon plus its code), so adding one is one line here.
 const PROMOS: Record<string, number> = { ADAM10: 10 } // code -> percent off
 
+// Comps: a fixed amount off, usable a set number of times. Never 100% off,
+// because a buyer can raise the quantity to 10 and get them all free.
+const COMPS: Record<string, { cents: number; uses: number }> = {
+  DOVICOMP: { cents: TIERS.ga.cents, uses: 1 }, // one free general ticket
+}
+
 async function ensurePromos() {
+  for (const [code, { cents, uses }] of Object.entries(COMPS)) {
+    // No `active` filter: a used-up code must not be made again.
+    const found = await stripe.promotionCodes.list({ code, limit: 1 })
+    if (found.data[0]) continue
+    const coupon = await stripe.coupons.create({ amount_off: cents, currency: 'usd', duration: 'once', name: `${code} (comp)` })
+    await stripe.promotionCodes.create({ coupon: coupon.id, code, max_redemptions: uses, metadata: { event: EVENT } })
+  }
   for (const [code, pct] of Object.entries(PROMOS)) {
     const found = await stripe.promotionCodes.list({ code, active: true, limit: 1 })
     if (found.data[0]) continue
