@@ -6,14 +6,17 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
  * login (Dec 30, 2026). Used by /admin/tickets so door staff can check
  * people in without an admin account. Read only.
  *
- * POST { password, slug? }   slug defaults to "nye"
+ * POST { password, slug?, money? }   slug defaults to "nye"
+ *
+ * Money needs money: true and the money password (TICKET_MONEY_PASSWORD, or
+ * "epstein"). Without it every `paid` comes back as 0, never the real amount.
  *
  * Password: TICKET_DOOR_PASSWORD (Supabase secret) if set, otherwise the
  * SHA-256 below, which is "nye" lowercased. Case and spaces don't matter.
  * A wrong password waits a second before answering, to slow down guessing.
  *
  * Only what the door needs comes back: name on the list, name on the card,
- * ticket count, ticket type, amount paid and whether it was refunded.
+ * ticket count, ticket type and whether it was refunded.
  * No emails: a short shared password should not hand out contact details.
  * Admins see everything (emails included) on the signed-in view.
  */
@@ -23,6 +26,7 @@ const cors = {
 }
 
 const DEFAULT_HASH = '94be861f636938ad0aa7ced4fc4562c7f8389a06d917d1f5b1be614678a638ae'
+const MONEY_HASH = '21b5d62444736672de7530a48155d19d8d2eb2406f168dc9c31afe4058d85b99'
 
 async function sha256(text: string) {
   const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))
@@ -41,10 +45,11 @@ Deno.serve(async (req) => {
   const json = (body: unknown, status = 200) => Response.json(body, { status, headers: cors })
 
   try {
-    const { password, slug = 'nye' } = await req.json().catch(() => ({}))
+    const { password, slug = 'nye', money = false } = await req.json().catch(() => ({}))
     const given = String(password ?? '').trim().toLowerCase()
-    const custom = Deno.env.get('TICKET_DOOR_PASSWORD')
-    const expected = custom ? await sha256(custom.trim().toLowerCase()) : DEFAULT_HASH
+    const custom = Deno.env.get(money ? 'TICKET_MONEY_PASSWORD' : 'TICKET_DOOR_PASSWORD')
+    const fallback = money ? MONEY_HASH : DEFAULT_HASH
+    const expected = custom ? await sha256(custom.trim().toLowerCase()) : fallback
     if (!given || !same(await sha256(given), expected)) {
       await new Promise((r) => setTimeout(r, 1000))
       return json({ error: 'Wrong password' }, 401)
@@ -78,7 +83,8 @@ Deno.serve(async (req) => {
           card_name: s.customer_details?.name ?? '',
           tickets: items.reduce((n, li) => n + (li.quantity ?? 0), 0) || 1,
           tier: s.metadata?.tier === 'mg' ? 'Meet & greet' : s.metadata?.tier === 'ga' ? 'General' : items[0]?.description ?? '',
-          paid: ((charge?.amount_captured ?? 0) - (charge?.amount_refunded ?? 0)) / 100,
+          // 0 rather than missing, so an older copy of the page does not crash.
+          paid: money ? ((charge?.amount_captured ?? 0) - (charge?.amount_refunded ?? 0)) / 100 : 0,
           refunded: Boolean(charge?.refunded),
         })
       }

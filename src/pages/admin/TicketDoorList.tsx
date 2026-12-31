@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 
 import { supabase } from '@/integrations/supabase/client';
 
@@ -6,8 +7,8 @@ import { supabase } from '@/integrations/supabase/client';
  * Door list behind a shared password (Dec 30, 2026), for people at the door
  * who are not admins. Type the password (NYE) and the NYE ticket list loads
  * from the ticket-door edge function, which checks the password itself, so
- * nothing loads without it. Shows names, ticket counts, ticket type and
- * amount paid; no emails. The password is kept for this browser tab only.
+ * nothing loads without it. Shows names, ticket counts and ticket type; no
+ * emails and no money (that is /admin/tickets/money, its own password). The password is kept for this browser tab only.
  */
 interface DoorOrder {
   id: string;
@@ -20,7 +21,6 @@ interface DoorOrder {
 }
 
 const KEY = 'comediq-door-password';
-const money = (n: number) => `$${n.toFixed(2)}`;
 
 export default function TicketDoorList() {
   const [password, setPassword] = useState(() => {
@@ -82,7 +82,7 @@ export default function TicketDoorList() {
       <div className="mx-auto max-w-xl">
         <h1 className="text-2xl font-bold" style={{ color: '#0C1D3D' }}>{data.title ?? 'Door list'}</h1>
         <p className="mt-2 text-lg font-bold" style={{ color: '#0C1D3D' }}>
-          {live.reduce((n, o) => n + o.tickets, 0)} people · {live.length} orders · {money(live.reduce((n, o) => n + o.paid, 0))}
+          {live.reduce((n, o) => n + o.tickets, 0)} people · {live.length} orders
         </p>
         <input
           aria-label="Search names"
@@ -99,13 +99,16 @@ export default function TicketDoorList() {
                 <p className="font-bold">{o.name || o.card_name || 'No name'}</p>
                 {o.card_name && o.card_name !== o.name && <p className="text-sm" style={{ color: '#4A5878' }}>Card: {o.card_name}</p>}
                 <p className="text-sm" style={{ color: '#4A5878' }}>
-                  {o.tier}{o.tier ? ' · ' : ''}{money(o.paid)}{o.refunded ? ' · Refunded' : ''}
+                  {o.tier}{o.refunded ? ' · Refunded' : ''}
                 </p>
               </div>
               <span className="shrink-0 text-xl font-bold">×{o.tickets}</span>
             </li>
           ))}
         </ul>
+        <Link to="/admin/tickets/money" className="mt-4 inline-block font-bold underline" style={{ color: '#1E4894' }}>
+          Money
+        </Link>
       </div>
     </main>
   );
