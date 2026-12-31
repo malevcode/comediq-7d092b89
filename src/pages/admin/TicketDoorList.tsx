@@ -20,6 +20,7 @@ interface DoorOrder {
   promo: string;
   email: string;
   stripe_fee: number;
+  waitlist?: boolean;
 }
 interface Door { title: string | null; full: boolean; revenue: number; orders: DoorOrder[] }
 
@@ -89,13 +90,13 @@ export default function TicketDoorList() {
     );
   }
 
-  const live = data.orders.filter((o) => !o.refunded);
+  const live = data.orders.filter((o) => !o.refunded && !o.waitlist);
   const collected = data.orders.reduce((n, o) => n + o.paid, 0);
   const stripeFees = data.orders.reduce((n, o) => n + o.stripe_fee, 0);
   const q = search.trim().toLowerCase();
   const shown = data.orders
     .filter((o) => `${o.name} ${o.card_name}`.toLowerCase().includes(q))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => Number(a.waitlist) - Number(b.waitlist) || a.name.localeCompare(b.name));
 
   return (
     <main className="cq-sky-page min-h-screen px-5 pb-28 pt-24">
@@ -120,7 +121,7 @@ export default function TicketDoorList() {
                 {o.card_name && o.card_name !== o.name && <p className="text-sm" style={{ color: '#4A5878' }}>Card: {o.card_name}</p>}
                 {o.email && <p className="break-all text-sm" style={{ color: '#4A5878' }}>{o.email}</p>}
                 <p className="text-sm" style={{ color: '#4A5878' }}>
-                  {o.tier}{o.promo ? ` · ${o.promo}` : ''}{data.full ? ` · ${money(o.paid)}` : ''}{o.refunded ? ' · Refunded' : ''}
+                  {o.tier}{o.promo ? ` · ${o.promo}` : ''}{data.full ? ` · ${money(o.paid)}` : ''}{o.refunded ? ' · Refunded' : ''}{o.waitlist ? ' · WAITLIST (card hold)' : ''}
                 </p>
               </div>
               <span className="shrink-0 text-xl font-bold">×{o.tickets}</span>
