@@ -5978,3 +5978,12 @@ Replaces the separate money page. **comediq.com/admin/tickets**, guest list firs
 - Added the seat limit, the low ticket notice, the sold out waitlist and its email.
 
 - Dec 31: on the password ticket list, meet & greet buyers are listed first, waitlist last.
+
+### Personal tickets at comediq.com/myticket (Dec 31, 2026), explained simply
+- Every order gets a secret code. Its link `comediq.com/myticket?t=<code>` shows the buyer's name, how many people it admits, a ticket number and a QR code.
+- The code is worked out from the Stripe order (`my-ticket` function), so nothing is saved anywhere.
+- The door still checks **names**. The door list shows the same ticket number. The QR only reopens the ticket; there is no scanner.
+- `comediq.com/myticket?demo=1` shows a made-up sample.
+
+### Summarize
+- Added the ticket page, its function, and ticket numbers on the door list.

@@ -21,6 +21,7 @@ interface DoorOrder {
   email: string;
   stripe_fee: number;
   waitlist?: boolean;
+  number?: string;
 }
 interface Door { title: string | null; full: boolean; revenue: number; orders: DoorOrder[] }
 
@@ -124,7 +125,7 @@ export default function TicketDoorList() {
                 {o.card_name && o.card_name !== o.name && <p className="text-sm" style={{ color: '#4A5878' }}>Card: {o.card_name}</p>}
                 {o.email && <p className="break-all text-sm" style={{ color: '#4A5878' }}>{o.email}</p>}
                 <p className="text-sm" style={{ color: '#4A5878' }}>
-                  {o.tier}{o.promo ? ` · ${o.promo}` : ''}{data.full ? ` · ${money(o.paid)}` : ''}{o.refunded ? ' · Refunded' : ''}{o.waitlist ? ' · WAITLIST (card hold)' : ''}
+                  {o.number ? `#${o.number} · ` : ''}{o.tier}{o.promo ? ` · ${o.promo}` : ''}{data.full ? ` · ${money(o.paid)}` : ''}{o.refunded ? ' · Refunded' : ''}{o.waitlist ? ' · WAITLIST (card hold)' : ''}
                 </p>
               </div>
               <span className="shrink-0 text-xl font-bold">×{o.tickets}</span>
