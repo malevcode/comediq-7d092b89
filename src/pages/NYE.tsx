@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import NyeCheckout from '@/components/NyeCheckout';
@@ -65,14 +65,10 @@ const NYE_SHOW = {
     { role: 'Comedian', name: 'Adam Malev', instagram: 'adammalev' },
     { role: 'Comedian', name: 'Dovi Neuburger', instagram: 'dovineuburger' },
   ],
+  /** Sold out (Dec 31, 2026): the meet & greet waitlist is the only option. */
   tickets: [
     {
-      label: 'General admission',
-      price: '$40.00',
-      url: `${CHECKOUT_BASE}?tier=ga`,
-    },
-    {
-      label: 'Ticket + meet & greet',
+      label: 'Meet & greet waitlist',
       price: '$65.00',
       url: `${CHECKOUT_BASE}?tier=mg`,
     },
@@ -101,15 +97,6 @@ export default function NYE() {
   const [buying, setBuying] = useState<(typeof NYE_SHOW.tickets)[number] | null>(null);
 
   const waitlisted = params.get('waitlist') === '1';
-  const [seats, setSeats] = useState<{ left: number | null; soldOut: boolean } | null>(null);
-
-  useEffect(() => {
-    fetch(`${CHECKOUT_BASE}?status=1`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then(setSeats)
-      .catch(() => setSeats(null)); // no banner if the count cannot load
-  }, []);
-
   useLightPage();
 
   return (
@@ -117,7 +104,7 @@ export default function NYE() {
     <div className="mx-auto max-w-xl px-5 pb-28 pt-8 font-dmsans">
       <SEO
         title="NYE Comedy Show: Neuburger, Malev, & Friends | Comediq"
-        description="New Year's Eve stand-up with Dovi Neuburger, Adam Malev, & friends at the Grisly Pear Midtown. Tickets from $40."
+        description="New Year's Eve stand-up with Dovi Neuburger, Adam Malev, & friends at the Grisly Pear Midtown. Sold out. Meet & greet waitlist only."
         image="https://comediq.com/events/nye-2026-poster-v3.jpg"
       />
 
@@ -133,7 +120,7 @@ export default function NYE() {
         <div className="mt-6 rounded-3xl bg-white p-5" role="status" style={{ border: '1px solid rgba(30,72,148,.2)' }}>
           <p className="text-2xl font-bold" style={{ color: '#0C1D3D' }}>You're on the waitlist</p>
           <p className="mt-1.5 text-base" style={{ color: '#4A5878' }}>
-            Your card has a hold, not a charge. We might add a 9 PM show we can fit you into. If we do, we will announce it the day of. No seat, no charge.
+            Your card has a hold, not a charge. You are only charged if we can give you a seat. No seat, no charge.
           </p>
         </div>
       )}
@@ -196,8 +183,7 @@ export default function NYE() {
         before the ball drops.{' '}
         <InstagramName name="Dovi Neuburger" handle={NYE_SHOW.doviInstagram} /> and{' '}
         <InstagramName name="Adam Malev" handle={NYE_SHOW.adamInstagram} /> bring their best material of the
-        year, plus special guest comedians from Dovi's Comedy Jewniverse. Small room, big night. Grab
-        your seats early.
+        year, plus special guest comedians from Dovi's Comedy Jewniverse. Small room, big night.
       </p>
 
       <ul className="mt-4 space-y-1.5 text-base" style={{ color: '#4A5878' }}>
@@ -243,15 +229,12 @@ export default function NYE() {
         />
       )}
 
-      {seats?.soldOut ? (
-        <p className="mt-6 text-xl font-bold" style={{ color: '#0C1D3D' }}>
-          Sold out. Join the waitlist: we put a hold on your card, and might add a 9 PM show.
-        </p>
-      ) : seats?.left != null ? (
-        <p className="mt-6 text-xl font-bold" style={{ color: '#0C1D3D' }}>
-          {seats.left === 10 ? '10 tickets left' : 'Fewer than 10 tickets left'}
-        </p>
-      ) : null}
+      <p className="mt-6 text-xl font-bold" style={{ color: '#0C1D3D' }}>
+        The show is sold out.
+      </p>
+      <p className="mt-1.5 text-base" style={{ color: '#4A5878' }}>
+        You can join the meet &amp; greet waitlist. We put a hold on your card and only charge it if we can give you a seat.
+      </p>
 
       <div className={buying ? 'hidden' : 'mt-6 flex flex-col gap-3'}>
         {NYE_SHOW.tickets.map((ticket) => (
@@ -266,7 +249,7 @@ export default function NYE() {
             className="flex h-16 items-center justify-between gap-3 whitespace-nowrap rounded-full px-6 text-lg font-bold"
             style={{ background: v3colors.royal, color: '#FFFFFF' }}
           >
-            <span>{seats?.soldOut ? 'Waitlist' : ticket.label}{seats?.soldOut && ticket.url.endsWith('mg') ? ' + meet & greet' : ''}</span>
+            <span>{ticket.label}</span>
             <span>{ticket.price}</span>
           </a>
         ))}
