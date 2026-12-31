@@ -20,7 +20,7 @@ import './playbill.css';
  * checked Dec 30, 2026. Edit PAGES below to change anything.
  */
 
-type Person = { kind: 'person'; role: string; name: string; instagram: string; bio: string[]; site?: { label: string; url: string } };
+type Person = { kind: 'person'; role: string; name: string; instagram: string; bio: string[]; site?: { label: string; url: string }; video?: { label: string; url: string } };
 type Ad = { kind: 'ad'; sponsor: string; tagline: string; body: string; cta: string; url: string; image?: string };
 type Info = { kind: 'cover' | 'tonight' | 'links' | 'back' };
 type Page = Person | Ad | Info;
@@ -70,10 +70,10 @@ const PAGES: Page[] = [
     name: 'Ami Kozak',
     instagram: 'amikozak_official',
     site: { label: 'amikozak.com', url: 'https://www.amikozak.com/comedy' },
+    video: { label: '▶ Watch his stand-up on YouTube', url: 'https://youtu.be/3ksapsgZDUA' },
     bio: [
-      'Ami Kozak is a comedian, musician and impressionist whose videos have millions of views.',
-      'He hosts the podcast Ami’s House.',
-      'He also sings and plays bass in the band Distant Cousins.',
+      'Ami Kozak is a stand-up comedian who headlines clubs, theaters and festivals.',
+      'His videos have millions of views, and he hosts the podcast Ami’s House.',
     ],
   },
   {
@@ -189,6 +189,9 @@ function PersonPage({ p }: { p: Person }) {
       {p.bio.map((line) => (
         <p key={line} className="pb-bio">{line}</p>
       ))}
+      {p.video && (
+        <a className="pb-ig" href={p.video.url} target="_blank" rel="noreferrer">{p.video.label}</a>
+      )}
       {p.instagram && (
         <a className="pb-ig" href={`https://instagram.com/${p.instagram}`} target="_blank" rel="noreferrer">
           Follow @{p.instagram} on Instagram
