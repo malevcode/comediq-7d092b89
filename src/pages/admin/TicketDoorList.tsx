@@ -73,7 +73,7 @@ export default function TicketDoorList() {
           <label htmlFor="door-pw" className="font-semibold" style={{ color: '#0C1D3D' }}>Password</label>
           <input
             id="door-pw"
-            type="password"
+            type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false}
             autoComplete="off"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
