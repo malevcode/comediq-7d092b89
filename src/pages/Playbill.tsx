@@ -20,9 +20,9 @@ import './playbill.css';
  * checked Dec 30, 2026. Edit PAGES below to change anything.
  */
 
-type Person = { kind: 'person'; role: string; name: string; instagram: string; bio: string[] };
-type Ad = { kind: 'ad'; sponsor: string; tagline: string; body: string; cta: string; url: string };
-type Info = { kind: 'cover' | 'back' };
+type Person = { kind: 'person'; role: string; name: string; instagram: string; bio: string[]; site?: { label: string; url: string } };
+type Ad = { kind: 'ad'; sponsor: string; tagline: string; body: string; cta: string; url: string; image?: string };
+type Info = { kind: 'cover' | 'tonight' | 'links' | 'back' };
 type Page = Person | Ad | Info;
 
 /** Fill this in when the kosher business sends its details. Empty sponsor shows the "ad space" page. */
@@ -37,11 +37,13 @@ const AD: Ad = {
 
 const PAGES: Page[] = [
   { kind: 'cover' },
+  { kind: 'tonight' },
   {
     kind: 'person',
     role: 'Your host',
     name: 'Ari Shield',
     instagram: '',
+    site: { label: 'Listen to The Ari Shield Show', url: 'https://www.buzzsprout.com/1895698/episodes' },
     bio: [
       'Ari Shield is a New York stand-up comedian and your host for the night.',
       'He hosts The Ari Shield Show, a podcast where he sits down with comedians from around the city.',
@@ -53,6 +55,7 @@ const PAGES: Page[] = [
     role: 'Comedian',
     name: 'Liz Glazer',
     instagram: 'lizglazer',
+    site: { label: 'dearlizglazer.com', url: 'https://www.dearlizglazer.com' },
     bio: [
       'Liz Glazer is an award-winning stand-up comedian, actor and writer.',
       'Before comedy she was an attorney and a tenured law professor at Hofstra Law, and she walked away from tenure to do stand-up.',
@@ -77,7 +80,8 @@ const PAGES: Page[] = [
     kind: 'person',
     role: 'Comedian',
     name: 'Adam Malev',
-    instagram: 'malevcomedy',
+    instagram: 'adammalev',
+    site: { label: 'adammalev.com', url: 'https://adammalev.com' },
     bio: [
       'Adam Malev is a working New York comedian who gets on two to three stages a night, four to five nights a week.',
       'He left financial services consulting at EY to do comedy full time.',
@@ -96,6 +100,7 @@ const PAGES: Page[] = [
       'He is also a producer, and co-produced tonight’s show.',
     ],
   },
+  { kind: 'links' },
   { kind: 'back' },
 ];
 
@@ -111,9 +116,62 @@ function Cover() {
   );
 }
 
+/** Photos live in public/events/nye/first-last.jpg. A missing file just hides. */
+function Photo({ name }: { name: string }) {
+  return (
+    <img
+      className="pb-photo"
+      src={`/events/nye/${name.toLowerCase().replace(/ /g, '-')}.jpg`}
+      alt={name}
+      onError={(e) => { e.currentTarget.style.display = 'none'; }}
+    />
+  );
+}
+
+const SCHEDULE = [
+  ['6:30 PM', 'Doors open'],
+  ['6:45 PM', 'Please be seated by now'],
+  ['7:00 PM', 'Showtime'],
+  ['8:30 PM', 'Show ends, then meet & greet for those tickets'],
+];
+
+function Tonight() {
+  return (
+    <div className="pb-page-body">
+      <p className="pb-kicker">The night</p>
+      <h2 className="pb-name">Tonight</h2>
+      {SCHEDULE.map(([time, what]) => (
+        <p key={time} className="pb-row"><strong>{time}</strong><span>{what}</span></p>
+      ))}
+      <p className="pb-bio">21+ only. 2 drink/item minimum per guest.</p>
+    </div>
+  );
+}
+
+const LINKS = [
+  ['Tickets', '/nye'],
+  ['More comedy shows', '/laugh'],
+  ['Dovi on Instagram', 'https://instagram.com/dovineuburger'],
+  ['Adam on Instagram', 'https://instagram.com/adammalev'],
+  ['Producers and venue: door list', '/admin/tickets'],
+];
+
+function Links() {
+  return (
+    <div className="pb-page-body">
+      <p className="pb-kicker">Keep going</p>
+      <h2 className="pb-name">Links</h2>
+      {LINKS.map(([label, url]) => (
+        <a key={url} className="pb-link" href={url}>{label}</a>
+      ))}
+    </div>
+  );
+}
+
 function PersonPage({ p }: { p: Person }) {
   return (
     <div className="pb-page-body">
+      <Photo name={p.name} />
       <p className="pb-kicker">{p.role}</p>
       <h2 className="pb-name">{p.name}</h2>
       {p.bio.map((line) => (
@@ -123,6 +181,9 @@ function PersonPage({ p }: { p: Person }) {
         <a className="pb-ig" href={`https://instagram.com/${p.instagram}`} target="_blank" rel="noreferrer">
           Follow @{p.instagram} on Instagram
         </a>
+      )}
+      {p.site && (
+        <a className="pb-ig" href={p.site.url} target="_blank" rel="noreferrer">{p.site.label}</a>
       )}
     </div>
   );
@@ -141,6 +202,7 @@ function AdPage({ ad }: { ad: Ad }) {
   return (
     <div className="pb-page-body pb-ad">
       <p className="pb-kicker">A word from our sponsor</p>
+      {ad.image && <img className="pb-ad-img" src={ad.image} alt={ad.sponsor} />}
       <h2 className="pb-name">{ad.sponsor}</h2>
       {ad.tagline && <p className="pb-sub">{ad.tagline}</p>}
       {ad.body && <p className="pb-bio">{ad.body}</p>}
@@ -166,6 +228,8 @@ function Back() {
 function renderPage(p: Page) {
   if (p.kind === 'ad') return <AdPage ad={p} />;
   if (p.kind === 'person') return <PersonPage p={p} />;
+  if (p.kind === 'tonight') return <Tonight />;
+  if (p.kind === 'links') return <Links />;
   return p.kind === 'cover' ? <Cover /> : <Back />;
 }
 
@@ -256,6 +320,14 @@ export default function Playbill() {
         <button type="button" className="pb-arrow" onClick={() => go('next')} disabled={index === PAGES.length - 1 || Boolean(turn)} aria-label="Next page">
           <ChevronRight size={22} aria-hidden="true" />
         </button>
+      </nav>
+
+      <nav className="pb-jumps" aria-label="Jump to">
+        {[['Tonight', 'tonight'], ['Comedians', 'person'], ['Links', 'links']].map(([label, kind]) => (
+          <button key={kind} type="button" className="pb-jump" disabled={Boolean(turn)} onClick={() => setIndex(PAGES.findIndex((p) => p.kind === kind))}>
+            {label}
+          </button>
+        ))}
       </nav>
     </main>
   );

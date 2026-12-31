@@ -5987,3 +5987,16 @@ Replaces the separate money page. **comediq.com/admin/tickets**, guest list firs
 
 ### Summarize
 - Added the ticket page, its function, and ticket numbers on the door list.
+
+## comediq.com/playbill (NYE booklet, organized Dec 31, 2026)
+
+It is a little book you swipe. Pages: cover, tonight's schedule, one page per comedian, the sponsor ad, links, goodbye.
+Three buttons under the book jump to Tonight, Comedians or Links.
+
+- **Change words:** edit `PAGES`, `SCHEDULE` or `LINKS` in `src/pages/Playbill.tsx`.
+- **Add a photo:** save it as `public/events/nye/first-last.jpg` (like `liz-glazer.jpg`). No code needed.
+- **Add the sponsor:** fill in `AD` at the top of the same file.
+- **Private stuff:** the public book only links to `/admin/tickets`, which asks for a password.
+
+### Summarize
+Added schedule, links, jump buttons, comedian websites, and photos for Adam and Dovi. Ari, Liz and Eitan photos and the sponsor are still needed.
