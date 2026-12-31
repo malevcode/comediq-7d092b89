@@ -5999,4 +5999,4 @@ Three buttons under the book jump to Tonight, Comedians or Links.
 - **Private stuff:** the public book only links to `/admin/tickets`, which asks for a password.
 
 ### Summarize
-Added schedule, links, jump buttons, comedian websites, and photos for Adam and Dovi. Ari, Liz and Eitan photos and the sponsor are still needed.
+Added schedule, links, jump buttons, comedian websites, and photos for Adam and Dovi. Later on Dec 31: added Ami Kozak, photos for everyone (cropped from the posters), a new flyer (`nye-2026-poster-v3.jpg`), and made the yellow bar a rounded card as wide as the top menu. The sponsor is still needed.

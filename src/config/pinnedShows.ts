@@ -90,7 +90,7 @@ export const PINNED_SHOWS: PinnedShow[] = [
       { name: "Dovi Neuburger", instagram: "dovineuburger" },
       { name: "Adam Malev", instagram: "adammalev" },
     ],
-    image: "/events/nye-2026-poster-v2.jpg",
+    image: "/events/nye-2026-poster-v3.jpg",
     imageAlt: "Flyer: Neuburger, Malev, & Friends Comedy Show, New Year's Eve at the Grisly Pear Midtown",
     primary: { label: "Get tickets", href: "/nye" },
     showUntil: "2027-01-01",
