@@ -40,6 +40,15 @@ function same(a: string, b: string) {
   return diff === 0
 }
 
+async function ticketCode(sessionId: string) {
+  const enc = new TextEncoder()
+  const key = await crypto.subtle.importKey(
+    'raw', enc.encode(Deno.env.get('STRIPE_SECRET_KEY') ?? ''), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'],
+  )
+  const bytes = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(`ticket:${sessionId}`)))
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 24)
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const json = (body: unknown, status = 200) => Response.json(body, { status, headers: cors })
@@ -91,7 +100,10 @@ Deno.serve(async (req) => {
         const paid = ((charge?.amount_captured ?? 0) - (charge?.amount_refunded ?? 0)) / 100
         revenue += paid / FEE_RATE
         const balance = (charge?.balance_transaction ?? null) as Stripe.BalanceTransaction | null
+        const code = await ticketCode(s.id)
         orders.push({
+          number: code.slice(0, 6).toUpperCase(),
+          ticket: full ? code : '',
           id: s.id,
           name: s.custom_fields?.find((f) => f.key === 'door_name')?.text?.value || s.customer_details?.name || '',
           card_name: s.customer_details?.name ?? '',

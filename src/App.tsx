@@ -31,6 +31,7 @@ const ListingV2 = lazy(() => import("./pages/ListingV2"));
 const MalevAndFriends = lazy(() => import("./pages/MalevAndFriends"));
 const NYE = lazy(() => import("./pages/NYE"));
 const Playbill = lazy(() => import("./pages/Playbill"));
+const MyTicket = lazy(() => import("./pages/MyTicket"));
 const ShowPage = lazy(() => import('./pages/ShowPage'));
 const ShowTN = lazy(() => import("./pages/ShowTN"));
 const MicRoutes = lazy(() => import("./pages/MicRoutes"));
@@ -254,7 +255,7 @@ const isNewSitePath = (pathname: string) =>
  * a spacer so their content starts below it. Pages that render <PageHeader />
  * themselves are not listed, so nothing shows twice.
  */
-const BARE_PAGE_PREFIXES = ["/profile", "/free-mics", "/beginner-friendly", "/neighborhoods/", "/historical-mics", "/cancelled", "/showtn", "/nye", "/playbill"];
+const BARE_PAGE_PREFIXES = ["/profile", "/free-mics", "/beginner-friendly", "/neighborhoods/", "/historical-mics", "/cancelled", "/showtn", "/nye", "/playbill", "/myticket"];
 function GlassHeaderForBarePages() {
   const { pathname } = useLocation();
   const path = pathname.toLowerCase();
@@ -267,8 +268,8 @@ function GlassHeaderForBarePages() {
   );
 }
 
-/** /fancy is a full-screen event page with no site chrome. */
-const isFancyPath = (pathname: string) => /^\/fancy(\/|$)/i.test(pathname);
+/** /fancy and /myticket are full-screen pages with no site chrome. */
+const isFancyPath = (pathname: string) => /^\/(fancy|myticket)(\/|$)/i.test(pathname);
 
 function BottomNavigationWrapper() {
   const location = useLocation();
@@ -460,6 +461,7 @@ function AppShell() {
             {/* New Year's Eve show. The flyer points at Comediq.com/NYE. */}
             <Route path="/NYE" element={<NYE />} />
             <Route path="/playbill" element={<Playbill />} />
+            <Route path="/myticket" element={<MyTicket />} />
             <Route path="/s/:slug" element={<ShowPage />} />
             {/* ShowTN / LaughPass: a copy of showtn.com on comediq.com. */}
             <Route path="/showtn" element={<ShowTN />} />
