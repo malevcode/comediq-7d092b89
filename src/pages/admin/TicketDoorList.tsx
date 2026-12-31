@@ -1,3 +1,4 @@
+import { useLightPage } from '@/hooks/useLightPage';
 import { useState, type FormEvent } from 'react';
 
 import { supabase } from '@/integrations/supabase/client';
@@ -43,6 +44,8 @@ function downloadCsv(rows: DoorOrder[]) {
 const KEY = 'comediq-door-password';
 
 export default function TicketDoorList() {
+  // The site defaults to dark, which paints typed form text white. On this white card that hid it.
+  useLightPage();
   const [password, setPassword] = useState(() => {
     try { return sessionStorage.getItem(KEY) ?? ''; } catch { return ''; }
   });
