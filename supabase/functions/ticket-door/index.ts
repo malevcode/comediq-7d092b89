@@ -2,23 +2,20 @@ import Stripe from 'npm:stripe@17.7.0'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 /**
- * The door list for one show, unlocked with a door password instead of a
- * login (Dec 30, 2026). Used by /admin/tickets so door staff can check
- * people in without an admin account. Read only.
+ * The door list for one show, unlocked with a shared password instead of a
+ * login. Used by /admin/tickets. Read only.
  *
- * POST { password, slug?, money? }   slug defaults to "nye"
+ * POST { password, slug? }   slug defaults to "nye"
  *
- * Money needs money: true and the money password (TICKET_MONEY_PASSWORD, or
- * "epstein"). Without it every `paid` comes back as 0, never the real amount.
+ * Two passwords (case and spaces don't matter):
+ *   "nye"  names, ticket count, ticket type, promo code, refunded, and total
+ *          ticket revenue WITHOUT the 10% processing fee. No emails, no fees.
+ *   "eps"  everything: what each order paid, fees, Stripe's cut, and emails.
+ * Override with the Supabase secrets TICKET_DOOR_PASSWORD / TICKET_MONEY_PASSWORD.
+ * A wrong password waits a second before answering.
  *
- * Password: TICKET_DOOR_PASSWORD (Supabase secret) if set, otherwise the
- * SHA-256 below, which is "nye" lowercased. Case and spaces don't matter.
- * A wrong password waits a second before answering, to slow down guessing.
- *
- * Only what the door needs comes back: name on the list, name on the card,
- * ticket count, ticket type and whether it was refunded.
- * No emails: a short shared password should not hand out contact details.
- * Admins see everything (emails included) on the signed-in view.
+ * A three letter password is easy to guess, so emails stop being sent after
+ * EMAILS_UNTIL. Signed-in admins still see them.
  */
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -26,7 +23,10 @@ const cors = {
 }
 
 const DEFAULT_HASH = '94be861f636938ad0aa7ced4fc4562c7f8389a06d917d1f5b1be614678a638ae'
-const MONEY_HASH = '21b5d62444736672de7530a48155d19d8d2eb2406f168dc9c31afe4058d85b99'
+const MONEY_HASH = 'c769ea32e57f7d992dcae0cf676669bdf253e3ef985c83bf6ca0ab38f2497cdd'
+const EMAILS_UNTIL = Date.parse('2027-01-03T00:00:00-05:00')
+// Ticket prices are charged with a 10% processing fee on top.
+const FEE_RATE = 1.1
 
 async function sha256(text: string) {
   const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))
@@ -45,12 +45,15 @@ Deno.serve(async (req) => {
   const json = (body: unknown, status = 200) => Response.json(body, { status, headers: cors })
 
   try {
-    const { password, slug = 'nye', money = false } = await req.json().catch(() => ({}))
+    const { password, slug = 'nye' } = await req.json().catch(() => ({}))
     const given = String(password ?? '').trim().toLowerCase()
-    const custom = Deno.env.get(money ? 'TICKET_MONEY_PASSWORD' : 'TICKET_DOOR_PASSWORD')
-    const fallback = money ? MONEY_HASH : DEFAULT_HASH
-    const expected = custom ? await sha256(custom.trim().toLowerCase()) : fallback
-    if (!given || !same(await sha256(given), expected)) {
+    const hash = given ? await sha256(given) : ''
+    const matches = async (secret: string, fallback: string) => {
+      const custom = Deno.env.get(secret)
+      return same(hash, custom ? await sha256(custom.trim().toLowerCase()) : fallback)
+    }
+    const full = await matches('TICKET_MONEY_PASSWORD', MONEY_HASH)
+    if (!full && !(await matches('TICKET_DOOR_PASSWORD', DEFAULT_HASH))) {
       await new Promise((r) => setTimeout(r, 1000))
       return json({ error: 'Wrong password' }, 401)
     }
@@ -64,33 +67,51 @@ Deno.serve(async (req) => {
     if (!bts?.stripe_event) return json({ title: null, orders: [], connected: false })
 
     const orders = []
+    let revenue = 0
     for (const name of ['STRIPE_SECRET_KEY', 'STRIPE_KEY_NICESTRANGERS']) {
       const key = Deno.env.get(name)
       if (!key) continue
       const stripe = new Stripe(key)
+      const codes: Record<string, string> = {}
+      for await (const p of stripe.promotionCodes.list({ limit: 100 })) codes[p.id] = p.code
       for await (const s of stripe.checkout.sessions.list({
         status: 'complete',
         limit: 100,
-        expand: ['data.line_items', 'data.payment_intent.latest_charge'],
+        expand: [
+          'data.line_items',
+          'data.payment_intent.latest_charge.balance_transaction',
+          'data.total_details.breakdown',
+        ],
       })) {
         const pi = s.payment_intent as Stripe.PaymentIntent | null
         if ((s.metadata?.event || pi?.metadata?.event) !== bts.stripe_event) continue
         const charge = (pi?.latest_charge ?? null) as Stripe.Charge | null
         const items = s.line_items?.data ?? []
+        const paid = ((charge?.amount_captured ?? 0) - (charge?.amount_refunded ?? 0)) / 100
+        revenue += paid / FEE_RATE
+        const balance = (charge?.balance_transaction ?? null) as Stripe.BalanceTransaction | null
         orders.push({
           id: s.id,
           name: s.custom_fields?.find((f) => f.key === 'door_name')?.text?.value || s.customer_details?.name || '',
           card_name: s.customer_details?.name ?? '',
           tickets: items.reduce((n, li) => n + (li.quantity ?? 0), 0) || 1,
           tier: s.metadata?.tier === 'mg' ? 'Meet & greet' : s.metadata?.tier === 'ga' ? 'General' : items[0]?.description ?? '',
+          promo: (s.total_details?.breakdown?.discounts ?? [])
+            .map((d) => {
+              const id = d.discount.promotion_code
+              return typeof id === 'string' ? codes[id] ?? id : id?.code ?? ''
+            })
+            .join(', '),
           // 0 rather than missing, so an older copy of the page does not crash.
-          paid: money ? ((charge?.amount_captured ?? 0) - (charge?.amount_refunded ?? 0)) / 100 : 0,
+          paid: full ? paid : 0,
+          stripe_fee: full ? (balance?.fee ?? 0) / 100 : 0,
+          email: full && Date.now() < EMAILS_UNTIL ? s.customer_details?.email ?? '' : '',
           refunded: Boolean(charge?.refunded),
         })
       }
     }
     const title = (bts as { audience_shows?: { title?: string } | null }).audience_shows?.title ?? null
-    return json({ title, orders, connected: true })
+    return json({ title, orders, full, revenue: Math.round(revenue * 100) / 100, connected: true })
   } catch (error) {
     console.error('ticket-door failed', error)
     return json({ error: 'Could not load the door list. Try again in a minute.' }, 500)

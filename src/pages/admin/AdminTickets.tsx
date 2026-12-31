@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
 
 import SEO from '@/components/SEO';
 import { useAuth } from '@/contexts/AuthContext';
@@ -11,8 +10,7 @@ import TicketDoorList from './TicketDoorList';
  * Comediq ticket sales from Stripe. Data comes from the ticket-sales edge function.
  * Dec 30, 2026: anyone who is not an admin gets the password-protected door
  * list (TicketDoorList, password NYE) instead of "Not authorized".
- * The guest list shows no money. /admin/tickets/money (TicketMoney) asks for a
- * second password and renders this with `money`.
+ * One page: guest list first, then the money report.
  */
 
 interface Order {
@@ -39,9 +37,8 @@ const cells = (o: Order) => [
 // A leading = + - @ would run as a formula when the file is opened in a spreadsheet.
 const csvCell = (v: unknown) => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
 
-function downloadCsv(rows: Order[], money: boolean) {
-  const keep = (r: unknown[]) => r.filter((_, i) => money || COLUMNS[i] !== 'Paid');
-  const text = [COLUMNS, ...rows.map(cells)].map((r) => keep(r).map(csvCell).join(',')).join('\n');
+function downloadCsv(rows: Order[]) {
+  const text = [COLUMNS, ...rows.map(cells)].map((r) => r.map(csvCell).join(',')).join('\n');
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
   link.download = 'ticket-sales.csv';
@@ -80,7 +77,7 @@ function Breakdown({ title, rows, group }: { title: string; rows: Order[]; group
   );
 }
 
-export default function AdminTickets({ money: showMoney = false }: { money?: boolean }) {
+export default function AdminTickets() {
   const { isAdmin, loading } = useAuth();
   const [event, setEvent] = useState('all');
 
@@ -106,10 +103,7 @@ export default function AdminTickets({ money: showMoney = false }: { money?: boo
   return (
     <main className="min-h-screen bg-white text-blue-950 p-4 pb-24 pt-24">
       <SEO title="Ticket sales" description="Admin ticket sales" noindex />
-      <Link to={showMoney ? '/admin/tickets' : '/admin/tickets/money'} className="font-bold underline">
-        {showMoney ? 'Guest list' : 'Money'}
-      </Link>
-      <h1 className="text-2xl font-black my-3">{showMoney ? 'Ticket sales' : 'Guest list'}</h1>
+      <h1 className="text-2xl font-black my-3">Guest list</h1>
       {isLoading && <p>Loading from Stripe...</p>}
       {error && <p>Could not load sales: {(error as Error).message}</p>}
       {data?.problems.map((p) => <p key={p} className="mb-2 font-bold">{p}</p>)}
@@ -123,54 +117,49 @@ export default function AdminTickets({ money: showMoney = false }: { money?: boo
           <option value="all">Every event</option>
           {events.map((e) => <option key={e} value={e}>{e}</option>)}
         </select>
-        <button onClick={() => downloadCsv(visible, showMoney)} className="rounded bg-blue-700 text-white px-3 font-bold">
+        <button onClick={() => downloadCsv(visible)} className="rounded bg-blue-700 text-white px-3 font-bold">
           CSV
         </button>
       </div>
 
-      {!showMoney ? (
-        <>
-          <p className="text-lg font-bold mb-2">{sold.reduce((n, o) => n + o.tickets, 0)} people, {sold.length} orders</p>
-          {[...sold].sort((a, b) => a.name.localeCompare(b.name)).map((o) => (
-            <div key={o.id} className="flex justify-between gap-3 border-b border-blue-100 py-2">
-              <div className="min-w-0">
-                <p className="font-bold">{o.name || 'No name'}</p>
-                <p className="text-sm break-all">{o.email}</p>
-              </div>
-              <span className="text-xl font-bold">×{o.tickets}</span>
-            </div>
-          ))}
-        </>
-      ) : (
-        <>
-          <p className="text-lg font-bold mb-4">
-            {sold.reduce((n, o) => n + o.tickets, 0)} tickets, {money(sold.reduce((n, o) => n + o.paid, 0))} before Stripe fees
-          </p>
-
-          <Breakdown title="By day" rows={sold} group={day} />
-          <Breakdown title="By price per ticket" rows={sold} group={(o) => money(o.paid / o.tickets)} />
-          <Breakdown title="By promo code" rows={sold} group={(o) => o.promo || 'none'} />
-          <Breakdown title="By how they found us" rows={sold} group={(o) => o.found || 'not asked'} />
-
-          <h2 className="font-bold mb-1">Every order</h2>
-          <div className="overflow-x-auto">
-            <table className="text-sm whitespace-nowrap">
-              <thead>
-                <tr className="text-left border-b border-blue-200">
-                  {COLUMNS.map((c) => <th key={c} className="pr-3">{c}</th>)}
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((o) => (
-                  <tr key={o.id} className="border-b border-blue-100">
-                    {cells(o).map((v, i) => <td key={i} className="pr-3">{v}</td>)}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      <p className="text-lg font-bold mb-2">{sold.reduce((n, o) => n + o.tickets, 0)} people, {sold.length} orders</p>
+      {[...sold].sort((a, b) => a.name.localeCompare(b.name)).map((o) => (
+        <div key={o.id} className="flex justify-between gap-3 border-b border-blue-100 py-2">
+          <div className="min-w-0">
+            <p className="font-bold">{o.name || 'No name'}</p>
+            <p className="text-sm break-all">{o.email}</p>
+            {o.promo && <p className="text-sm">{o.promo}</p>}
           </div>
-        </>
-      )}
+          <span className="text-xl font-bold">×{o.tickets}</span>
+        </div>
+      ))}
+      <h2 className="text-2xl font-black mt-6 mb-2">Money</h2>
+      <p className="text-lg font-bold mb-4">
+        {sold.reduce((n, o) => n + o.tickets, 0)} tickets, {money(sold.reduce((n, o) => n + o.paid, 0))} before Stripe fees
+      </p>
+
+      <Breakdown title="By day" rows={sold} group={day} />
+      <Breakdown title="By price per ticket" rows={sold} group={(o) => money(o.paid / o.tickets)} />
+      <Breakdown title="By promo code" rows={sold} group={(o) => o.promo || 'none'} />
+      <Breakdown title="By how they found us" rows={sold} group={(o) => o.found || 'not asked'} />
+
+      <h2 className="font-bold mb-1">Every order</h2>
+      <div className="overflow-x-auto">
+        <table className="text-sm whitespace-nowrap">
+          <thead>
+            <tr className="text-left border-b border-blue-200">
+              {COLUMNS.map((c) => <th key={c} className="pr-3">{c}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((o) => (
+              <tr key={o.id} className="border-b border-blue-100">
+                {cells(o).map((v, i) => <td key={i} className="pr-3">{v}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </main>
   );
 }
