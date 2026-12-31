@@ -5921,3 +5921,32 @@ Host view can also edit the title, time, description, host name, links, music li
 ### Summarize Section: 2026-12-30 (/fancy)
 - Read the live Partiful listing for "so chill mic" and built the same page at /fancy as a preview, plus a pick-your-spot lineup.
 - Next step: show the host. If she says yes, make signups real with new (add-only) Supabase tables.
+
+## Fancy listing, round 2 (2026-12-31, explained simply)
+
+**What changed:** /fancy now copies the things a Partiful *host* sees, not just the guest page.
+There are two pages: `/fancy/so-chill-mic` and `/fancy/zodiaco-remixes`.
+
+**Where the pieces live**
+- `src/config/fancyListings.ts`: one card of facts per event. Add a card, get a page.
+- `src/pages/Fancy.tsx`: the page you look at (guest view, host view, edit mode).
+- `src/pages/fancy/Settings.tsx`: the host's "Event Settings" list.
+- `src/pages/fancy/Sheet.tsx`: the panel that slides up from the bottom.
+- `src/pages/fancy/state.ts`: what the page remembers, plus small helper math.
+- `scripts/prerender-head.mjs`: makes the flyer show up when you text the link.
+
+**How it remembers things:** like a notebook inside *your* phone's browser. Nobody else sees it.
+
+**Money:** if a host types a Venmo, Cash App, PayPal or GoFundMe name, the Pay buttons open
+that real app. The money goes straight to the host. Comediq takes nothing and cannot check it
+arrived, so the guest ticks "I sent the payment".
+
+**Still pretend:** texts, reminders, other guests, mutuals, the password lock, and co-host
+accounts. Selling checked tickets (Stripe) is not built.
+
+### Summarize Section: 2026-12-31 (/fancy round 2)
+- Added from Adam's screenshots: share cards, guest list tabs, Interested, Your RSVP card,
+  photo Capture and Upload, comment reactions, host bar, edit mode with fonts and extra
+  sections, theme and effect pickers, Event Settings, Chip In payments, questionnaire.
+- Added the Zodiaco Remixes party as a second page.
+- Clicked through at 390, 820 and 1280 wide with no errors and no sideways scroll.
