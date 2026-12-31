@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import NyeCheckout from '@/components/NyeCheckout';
@@ -99,6 +99,16 @@ export default function NYE() {
   const sessionId = params.get('session_id');
   const [buying, setBuying] = useState<(typeof NYE_SHOW.tickets)[number] | null>(null);
 
+  const waitlisted = params.get('waitlist') === '1';
+  const [seats, setSeats] = useState<{ left: number | null; soldOut: boolean } | null>(null);
+
+  useEffect(() => {
+    fetch(`${CHECKOUT_BASE}?status=1`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setSeats)
+      .catch(() => setSeats(null)); // no banner if the count cannot load
+  }, []);
+
   useLightPage();
 
   return (
@@ -118,7 +128,16 @@ export default function NYE() {
         className="w-full rounded-3xl"
       />
 
-      {paid && (
+      {paid && waitlisted && (
+        <div className="mt-6 rounded-3xl bg-white p-5" role="status" style={{ border: '1px solid rgba(30,72,148,.2)' }}>
+          <p className="text-2xl font-bold" style={{ color: '#0C1D3D' }}>You're on the waitlist</p>
+          <p className="mt-1.5 text-base" style={{ color: '#4A5878' }}>
+            Your card has a hold, not a charge. We might add a 9 PM show we can fit you into. If we do, we will announce it the day of. No seat, no charge.
+          </p>
+        </div>
+      )}
+
+      {paid && !waitlisted && (
         <div
           className="mt-6 rounded-3xl p-5"
           role="status"
@@ -223,6 +242,16 @@ export default function NYE() {
         />
       )}
 
+      {seats?.soldOut ? (
+        <p className="mt-6 text-xl font-bold" style={{ color: '#0C1D3D' }}>
+          Sold out. Join the waitlist: we put a hold on your card, and might add a 9 PM show.
+        </p>
+      ) : seats?.left != null ? (
+        <p className="mt-6 text-xl font-bold" style={{ color: '#0C1D3D' }}>
+          {seats.left === 10 ? '10 tickets left' : 'Fewer than 10 tickets left'}
+        </p>
+      ) : null}
+
       <div className={buying ? 'hidden' : 'mt-6 flex flex-col gap-3'}>
         {NYE_SHOW.tickets.map((ticket) => (
           <a
@@ -236,7 +265,7 @@ export default function NYE() {
             className="flex h-16 items-center justify-between gap-3 whitespace-nowrap rounded-full px-6 text-lg font-bold"
             style={{ background: v3colors.royal, color: '#FFFFFF' }}
           >
-            <span>{ticket.label}</span>
+            <span>{seats?.soldOut ? 'Waitlist' : ticket.label}{seats?.soldOut && ticket.url.endsWith('mg') ? ' + meet & greet' : ''}</span>
             <span>{ticket.price}</span>
           </a>
         ))}

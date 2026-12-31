@@ -13,6 +13,9 @@ import Stripe from 'npm:stripe@17.7.0'
  * If Resend fails, it falls back to Stripe's own receipt email instead
  * (receipt_email on the payment), so a buyer always gets something.
  *
+ * Waitlist card holds (metadata.waitlist) get their own email once, marked
+ * `waitlist_email_sent`. Resend only: Stripe sends no receipt for a hold.
+ *
  * GET ?dry=1 lists who would be emailed (no emails sent).
  * GET ?rules=1 emails every buyer who has not had the version with the Grisly
  * Pear house rules. Resend only (no Stripe receipt fallback), marked
@@ -75,7 +78,36 @@ Deno.serve(async (req) => {
 
   try {
     for await (const s of stripe.checkout.sessions.list({ created: { gte: since }, limit: 100 })) {
-      if (s.metadata?.event !== EVENT || s.payment_status !== 'paid') continue
+      if (s.metadata?.event !== EVENT) continue
+      if (s.metadata?.waitlist) {
+        const to = s.customer_details?.email
+        if (rules || resend || s.status !== 'complete' || !to || typeof s.payment_intent !== 'string') continue
+        const held = await stripe.paymentIntents.retrieve(s.payment_intent)
+        if (held.status !== 'requires_capture' || held.metadata?.waitlist_email_sent) continue
+        if (dry) {
+          results.push({ session: s.id, status: 'would send waitlist email' })
+          continue
+        }
+        const sent = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            from: fromEmail,
+            to,
+            subject: "You're on the NYE waitlist",
+            html: `<p>The 7 PM show is sold out, so you are on the waitlist. Your card has a hold, not a charge.</p><p>We might add a 9 PM show we can fit you into. If we do, we will announce it the day of.</p><p>No seat, no charge.</p><p>Comediq</p>`,
+          }),
+        })
+        if (!sent.ok) {
+          console.error('resend waitlist email failed', s.id, sent.status, await sent.text())
+          results.push({ session: s.id, status: 'waitlist email not sent' })
+          continue
+        }
+        await stripe.paymentIntents.update(held.id, { metadata: { ...held.metadata, waitlist_email_sent: new Date().toISOString() } })
+        results.push({ session: s.id, status: 'sent (waitlist)' })
+        continue
+      }
+      if (s.payment_status !== 'paid') continue
       const email = s.customer_details?.email
       const piId = typeof s.payment_intent === 'string' ? s.payment_intent : null
       if (!email || !piId) {

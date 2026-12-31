@@ -85,6 +85,7 @@ Deno.serve(async (req) => {
       })) {
         const pi = s.payment_intent as Stripe.PaymentIntent | null
         if ((s.metadata?.event || pi?.metadata?.event) !== bts.stripe_event) continue
+        if (pi?.status === 'canceled') continue // a released card hold
         const charge = (pi?.latest_charge ?? null) as Stripe.Charge | null
         const items = s.line_items?.data ?? []
         const paid = ((charge?.amount_captured ?? 0) - (charge?.amount_refunded ?? 0)) / 100
@@ -107,6 +108,7 @@ Deno.serve(async (req) => {
           stripe_fee: full ? (balance?.fee ?? 0) / 100 : 0,
           email: full && Date.now() < EMAILS_UNTIL ? s.customer_details?.email ?? '' : '',
           refunded: Boolean(charge?.refunded),
+          waitlist: pi?.status === 'requires_capture' || Boolean(s.metadata?.waitlist),
         })
       }
     }

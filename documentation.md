@@ -5966,3 +5966,13 @@ Replaces the separate money page. **comediq.com/admin/tickets**, guest list firs
 - **EPS:** all of that plus emails (until Jan 3), what each order paid, processing and Stripe fees, net, and a CSV.
 - Signed-in admins skip the password and see the guest list, then the money report.
 - The old money page is archived as `src/pages/admin/TicketMoney.tsx.archived`.
+
+### 70 ticket limit and waitlist (Dec 31, 2026), explained simply
+- The 7 PM show has 70 seats on comediq.com/nye. At 60 sold the page says "10 tickets left", then "Fewer than 10".
+- At 70 it says sold out. New buyers only get a card **hold** (the money is set aside, not taken) and are told a 9 PM show might be added.
+- To give someone a seat: Stripe dashboard, Payments, open the uncaptured payment, **Capture**. To let them go: **Cancel** (or do nothing, the hold expires by itself).
+- The limit is `CAP` in `nye-checkout`. Tickets sold on the Grisly Pear's own site are not counted.
+- The waitlist email is in `nye-confirm-emails`. It needs a working `RESEND_API_KEY`.
+
+### Summarize
+- Added the seat limit, the low ticket notice, the sold out waitlist and its email.
