@@ -42,7 +42,7 @@ const NYE_SHOW = {
   when: "New Year's Eve, Thursday, Dec 31, 2026",
   where: 'The Grisly Pear Midtown, 243 W 54th St',
   mapUrl: 'https://maps.google.com/?q=Grisly+Pear+Midtown+243+W+54th+St+New+York',
-  flyer: '/events/nye-2026-poster-v2.jpg',
+  flyer: '/events/nye-2026-poster-v3.jpg',
   /** Instagram handles without the @. A blank one shows the name with no link. */
   adamInstagram: 'adammalev',
   doviInstagram: 'dovineuburger',
@@ -60,6 +60,7 @@ const NYE_SHOW = {
   lineup: [
     { role: 'Host', name: 'Ari Shield', instagram: '' },
     { role: 'Comedian', name: 'Liz Glazer', instagram: 'lizglazer' },
+    { role: 'Comedian', name: 'Ami Kozak', instagram: 'amikozak_official' },
     { role: 'Comedian', name: 'Eitan Levine', instagram: 'eitanthegoalie' },
     { role: 'Comedian', name: 'Adam Malev', instagram: 'adammalev' },
     { role: 'Comedian', name: 'Dovi Neuburger', instagram: 'dovineuburger' },
@@ -117,7 +118,7 @@ export default function NYE() {
       <SEO
         title="NYE Comedy Show: Neuburger, Malev, & Friends | Comediq"
         description="New Year's Eve stand-up with Dovi Neuburger, Adam Malev, & friends at the Grisly Pear Midtown. Tickets from $40."
-        image="https://comediq.com/events/nye-2026-poster-v2.jpg"
+        image="https://comediq.com/events/nye-2026-poster-v3.jpg"
       />
 
       <img

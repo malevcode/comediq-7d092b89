@@ -66,6 +66,18 @@ const PAGES: Page[] = [
   AD,
   {
     kind: 'person',
+    role: 'Comedian · Just added',
+    name: 'Ami Kozak',
+    instagram: 'amikozak_official',
+    site: { label: 'amikozak.com', url: 'https://www.amikozak.com/comedy' },
+    bio: [
+      'Ami Kozak is a comedian, musician and impressionist whose videos have millions of views.',
+      'He hosts the podcast Ami’s House.',
+      'He also sings and plays bass in the band Distant Cousins.',
+    ],
+  },
+  {
+    kind: 'person',
     role: 'Comedian',
     name: 'Eitan Levine',
     instagram: 'eitanthegoalie',
@@ -290,8 +302,8 @@ export default function Playbill() {
     <main className="pb-root">
       <SEO
         title="Playbill: Neuburger, Malev, & Friends NYE Comedy Show | Comediq"
-        description="Meet tonight's comedians: host Ari Shield with Liz Glazer, Eitan Levine, Adam Malev and Dovi Neuburger."
-        image="https://comediq.com/events/nye-2026-poster-v2.jpg"
+        description="Meet tonight's comedians: host Ari Shield with Liz Glazer, Ami Kozak, Eitan Levine, Adam Malev and Dovi Neuburger."
+        image="https://comediq.com/events/nye-2026-poster-v3.jpg"
       />
       <header className="pb-band">
         <span>Run Of Show</span>
