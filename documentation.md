@@ -6013,3 +6013,5 @@ Added schedule, links, jump buttons, comedian websites, and photos for Adam and 
 
 ### Summarize
 Comedians can fix their own playbill page, and the playbill now sells LaughPass.
+
+- Dec 31: typed text on the door list password box was white on white (the site defaults to dark mode). The door list now uses `useLightPage()` like other light pages. Use it on any new light page that has a form.
