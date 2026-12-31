@@ -83,3 +83,7 @@ verify_jwt = true
 [functions.show-orders]
 enabled = true
 verify_jwt = false
+
+[functions.laughpass-monthly]
+enabled = true
+verify_jwt = false

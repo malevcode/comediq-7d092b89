@@ -6004,3 +6004,12 @@ Added schedule, links, jump buttons, comedian websites, and photos for Adam and 
 - Dec 31: the door list password box on /admin/tickets now shows what you type, so nobody guesses at typos at the door.
 
 - Dec 31: Ami Kozak's playbill page leads with his stand-up and links his YouTube clip (the `video` field on a person in Playbill.tsx).
+
+## Playbill editing and LaughPass (Dec 31, 2026)
+- A comedian signs in on Comediq. If the name on their account (or their stage name) matches a name on the playbill, their page shows an **Edit my page** button.
+- They can change their name, blurb, Instagram, picture and up to 3 links. Saves go to the `playbill_edits` table and appear right away.
+- The first account to save a page keeps it. To undo a bad edit, set `hidden = true` on that row; the page goes back to the original text.
+- The LaughPass page sends people to the `laughpass-monthly` function, which opens a Stripe checkout for $20.00 a month (1 show a month). Stripe is the member list.
+
+### Summarize
+Comedians can fix their own playbill page, and the playbill now sells LaughPass.

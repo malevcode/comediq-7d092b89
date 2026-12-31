@@ -52,3 +52,15 @@
 .pb-link { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px; border: 1px solid #d9d4ca; background: #fff; color: #1e4894; font-weight: 700; text-decoration: none; text-align: center; }
 .pb-jumps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 460px; margin: 12px auto 0; }
 .pb-jump { height: 48px; border-radius: 14px; border: 1px solid #d9d4ca; background: #fff; color: #0c1d3d; font: 600 1rem "Instrument Sans", sans-serif; cursor: pointer; }
+
+/* A comedian editing their own page. */
+.pb-edit-open { display: block; width: 100%; max-width: 460px; margin: 12px auto 0; }
+.pb-edit { display: grid; gap: 12px; max-width: 460px; margin: 12px auto 0; padding: 16px; border-radius: 16px; background: #fffaf0; border: 1px solid #e4dccb; }
+.pb-edit label { display: grid; gap: 4px; font-weight: 600; font-size: 0.875rem; }
+.pb-edit input, .pb-edit textarea { width: 100%; min-width: 0; border: 1px solid #d9d4ca; border-radius: 12px; background: #fff; color: #0c1d3d; padding: 0 12px; height: 48px; font-size: 1rem; font-weight: 400; }
+.pb-edit textarea { height: auto; padding: 10px 12px; }
+.pb-edit input[type="file"] { padding-top: 11px; font-size: 0.875rem; }
+.pb-edit-link { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.pb-edit-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pb-edit-save { background: #1e4894; border-color: #1e4894; color: #fff; }
+.pb-edit-error { margin: 0; color: #9b1c1c; font-weight: 600; }

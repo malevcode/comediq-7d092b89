@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import SEO from '@/components/SEO';
+import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
+import PlaybillEditor, { PlaybillEdit } from './PlaybillEditor';
 import { useLightPage } from '@/hooks/useLightPage';
 import './playbill.css';
 
@@ -14,7 +17,11 @@ import './playbill.css';
  *
  * The comedians are listed without their running order (alphabetical by
  * last name after the host), so nobody can tell who goes up when.
- * The ad sits between the first comedian page and the second, as sold.
+ * The LaughPass ad sits between the first comedian page and the second; a
+ * sponsor ad, once filled in, follows it.
+ *
+ * A signed-in comedian whose name matches can edit their own page. Their
+ * changes are stored in the playbill_edits table and laid over PAGES.
  *
  * Bios are written from public sources (club, festival and press bios),
  * checked Dec 30, 2026. Edit PAGES below to change anything.
@@ -22,10 +29,10 @@ import './playbill.css';
 
 type Person = { kind: 'person'; role: string; name: string; instagram: string; bio: string[]; site?: { label: string; url: string }; video?: { label: string; url: string } };
 type Ad = { kind: 'ad'; sponsor: string; tagline: string; body: string; cta: string; url: string; image?: string };
-type Info = { kind: 'cover' | 'tonight' | 'links' | 'back' };
+type Info = { kind: 'cover' | 'tonight' | 'pass' | 'links' | 'back' };
 type Page = Person | Ad | Info;
 
-/** Fill this in when the kosher business sends its details. Empty sponsor shows the "ad space" page. */
+/** Fill this in when the kosher business sends its details. Empty sponsor hides the sponsor page. */
 const AD: Ad = {
   kind: 'ad',
   sponsor: '',
@@ -63,7 +70,8 @@ const PAGES: Page[] = [
       'Her special, “Do You Know Who I’m Not?”, is streaming free on YouTube.',
     ],
   },
-  AD,
+  { kind: 'pass' },
+  ...(AD.sponsor ? [AD] : []),
   {
     kind: 'person',
     role: 'Comedian · Just added',
@@ -128,16 +136,31 @@ function Cover() {
   );
 }
 
+const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+
 /** Photos live in public/events/nye/first-last.jpg. A missing file just hides. */
-function Photo({ name }: { name: string }) {
+function Photo({ name, url }: { name: string; url?: string | null }) {
   return (
     <img
+      key={url ?? name}
       className="pb-photo"
-      src={`/events/nye/${name.toLowerCase().replace(/ /g, '-')}.jpg`}
+      src={url || `/events/nye/${slugOf(name)}.jpg`}
       alt={name}
       onError={(e) => { e.currentTarget.style.display = 'none'; }}
     />
   );
+}
+
+/** What a page shows: the comedian's own edits if they saved any, else the text above. */
+function shown(p: Person, e?: PlaybillEdit): PlaybillEdit {
+  return e ?? {
+    slug: slugOf(p.name),
+    name: p.name,
+    bio: p.bio.join('\n'),
+    instagram: p.instagram,
+    photo_url: null,
+    links: [p.video, p.site].filter((l): l is { label: string; url: string } => Boolean(l)),
+  };
 }
 
 const SCHEDULE = [
@@ -168,7 +191,7 @@ const LINKS = [
   ['Producers and venue: door list', '/admin/tickets'],
 ];
 
-function Links() {
+function Links({ signedIn }: { signedIn: boolean }) {
   return (
     <div className="pb-page-body">
       <p className="pb-kicker">Keep going</p>
@@ -176,44 +199,52 @@ function Links() {
       {LINKS.map(([label, url]) => (
         <a key={url} className="pb-link" href={url}>{label}</a>
       ))}
+      {!signedIn && <a className="pb-link" href="/auth?next=/playbill">Comedians: sign in to edit your page</a>}
     </div>
   );
 }
 
-function PersonPage({ p }: { p: Person }) {
+function PersonPage({ p, edit }: { p: Person; edit?: PlaybillEdit }) {
+  const v = shown(p, edit);
+  const name = v.name || p.name;
   return (
     <div className="pb-page-body">
-      <Photo name={p.name} />
+      <Photo name={p.name} url={v.photo_url} />
       <p className="pb-kicker">{p.role}</p>
-      <h2 className="pb-name">{p.name}</h2>
-      {p.bio.map((line) => (
-        <p key={line} className="pb-bio">{line}</p>
+      <h2 className="pb-name">{name}</h2>
+      {(v.bio ?? '').split('\n').filter(Boolean).map((line, i) => (
+        <p key={i} className="pb-bio">{line}</p>
       ))}
-      {p.video && (
-        <a className="pb-ig" href={p.video.url} target="_blank" rel="noreferrer">{p.video.label}</a>
-      )}
-      {p.instagram && (
-        <a className="pb-ig" href={`https://instagram.com/${p.instagram}`} target="_blank" rel="noreferrer">
-          Follow @{p.instagram} on Instagram
+      {v.instagram && (
+        <a className="pb-ig" href={`https://instagram.com/${v.instagram}`} target="_blank" rel="noreferrer">
+          Follow @{v.instagram} on Instagram
         </a>
       )}
-      {p.site && (
-        <a className="pb-ig" href={p.site.url} target="_blank" rel="noreferrer">{p.site.label}</a>
-      )}
+      {v.links.filter((l) => l.url.startsWith('https://')).map((l, i) => (
+        <a key={i} className="pb-ig" href={l.url} target="_blank" rel="noreferrer">{l.label}</a>
+      ))}
+    </div>
+  );
+}
+
+const PASS_URL = 'https://wwqoztrqprqksdubjwgj.supabase.co/functions/v1/laughpass-monthly';
+
+function PassPage() {
+  const joined = new URLSearchParams(window.location.search).has('laughpass');
+  return (
+    <div className="pb-page-body pb-ad">
+      <p className="pb-kicker">Comediq LaughPass</p>
+      <h2 className="pb-name">See a show every month</h2>
+      <p className="pb-sub">$20.00 a month</p>
+      <p className="pb-bio">One comedy show every month. Renews monthly until cancelled. To cancel, email bookings@comediq.com.</p>
+      {joined
+        ? <p className="pb-sub">You’re in. See you at a show.</p>
+        : <a className="pb-ad-cta" href={PASS_URL}>Get LaughPass</a>}
     </div>
   );
 }
 
 function AdPage({ ad }: { ad: Ad }) {
-  if (!ad.sponsor) {
-    return (
-      <div className="pb-page-body pb-ad">
-        <p className="pb-kicker">A word from our sponsor</p>
-        <h2 className="pb-name">Ad space</h2>
-        <p className="pb-bio">This page is reserved for tonight’s sponsor, a local kosher business.</p>
-      </div>
-    );
-  }
   return (
     <div className="pb-page-body pb-ad">
       <p className="pb-kicker">A word from our sponsor</p>
@@ -240,11 +271,12 @@ function Back() {
   );
 }
 
-function renderPage(p: Page) {
+function renderPage(p: Page, edits: Record<string, PlaybillEdit>, signedIn: boolean) {
   if (p.kind === 'ad') return <AdPage ad={p} />;
-  if (p.kind === 'person') return <PersonPage p={p} />;
+  if (p.kind === 'person') return <PersonPage p={p} edit={edits[slugOf(p.name)]} />;
   if (p.kind === 'tonight') return <Tonight />;
-  if (p.kind === 'links') return <Links />;
+  if (p.kind === 'links') return <Links signedIn={signedIn} />;
+  if (p.kind === 'pass') return <PassPage />;
   return p.kind === 'cover' ? <Cover /> : <Back />;
 }
 
@@ -257,10 +289,32 @@ export default function Playbill() {
   const [turn, setTurn] = useState<{ from: number; to: number; dir: 'next' | 'prev' } | null>(null);
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const start = useRef<{ x: number; y: number } | null>(null);
+  const { user } = useAuth();
+  const [edits, setEdits] = useState<Record<string, PlaybillEdit>>({});
+  const [mine, setMine] = useState<string[]>([]);
+  const [editing, setEditing] = useState(false);
+
+  useEffect(() => {
+    // The table is newer than the generated types.
+    (supabase as any).from('playbill_edits').select('slug,name,bio,instagram,photo_url,links').eq('hidden', false)
+      .then(({ data }: { data: PlaybillEdit[] | null }) => setEdits(Object.fromEntries((data ?? []).map((r) => [r.slug, r]))));
+  }, []);
+
+  useEffect(() => {
+    if (!user) return setMine([]);
+    supabase.from('profiles').select('stage_name').eq('user_id', user.id).maybeSingle().then(({ data }) => {
+      const m = user.user_metadata;
+      setMine([m.full_name, m.name, data?.stage_name].filter((n): n is string => typeof n === 'string').map(slugOf));
+    });
+  }, [user]);
+
+  const page = PAGES[index];
+  const own = page.kind === 'person' && mine.includes(slugOf(page.name)) ? page : null;
 
   const go = useCallback(
     (dir: 'next' | 'prev') => {
       if (turn) return;
+      setEditing(false);
       const to = dir === 'next' ? index + 1 : index - 1;
       if (to < 0 || to >= PAGES.length) return;
       if (reduce) {
@@ -277,13 +331,14 @@ export default function Playbill() {
   );
 
   useEffect(() => {
+    if (editing) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') go('next');
       if (e.key === 'ArrowLeft') go('prev');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go]);
+  }, [go, editing]);
 
   const onPointerDown = (e: React.PointerEvent) => {
     start.current = { x: e.clientX, y: e.clientY };
@@ -319,13 +374,25 @@ export default function Playbill() {
         aria-roledescription="playbill"
         aria-label={`Page ${index + 1} of ${PAGES.length}`}
       >
-        <section className="pb-page" aria-live="polite">{renderPage(PAGES[under])}</section>
+        <section className="pb-page" aria-live="polite">{renderPage(PAGES[under], edits, Boolean(user))}</section>
         {top !== null && turn && (
           <section className={`pb-page pb-turning pb-turn-${turn.dir}`} aria-hidden="true">
-            {renderPage(PAGES[top])}
+            {renderPage(PAGES[top], edits, Boolean(user))}
           </section>
         )}
       </div>
+
+      {own && user && (editing ? (
+        <PlaybillEditor
+          key={slugOf(own.name)}
+          userId={user.id}
+          start={shown(own, edits[slugOf(own.name)])}
+          onClose={() => setEditing(false)}
+          onSaved={(row) => { setEdits((all) => ({ ...all, [row.slug]: row })); setEditing(false); }}
+        />
+      ) : (
+        <button type="button" className="pb-jump pb-edit-open" onClick={() => setEditing(true)}>Edit my page</button>
+      ))}
 
       <nav className="pb-controls" aria-label="Turn pages">
         <button type="button" className="pb-arrow" onClick={() => go('prev')} disabled={index === 0 || Boolean(turn)} aria-label="Previous page">
@@ -339,7 +406,7 @@ export default function Playbill() {
 
       <nav className="pb-jumps" aria-label="Jump to">
         {[['Tonight', 'tonight'], ['Comedians', 'person'], ['Links', 'links']].map(([label, kind]) => (
-          <button key={kind} type="button" className="pb-jump" disabled={Boolean(turn)} onClick={() => setIndex(PAGES.findIndex((p) => p.kind === kind))}>
+          <button key={kind} type="button" className="pb-jump" disabled={Boolean(turn)} onClick={() => { setEditing(false); setIndex(PAGES.findIndex((p) => p.kind === kind)); }}>
             {label}
           </button>
         ))}
