@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
             from: fromEmail,
             to,
             subject: "You're on the NYE waitlist",
-            html: `<p>The 7 PM show is sold out, so you are on the waitlist. Your card has a hold, not a charge.</p><p>We might add a 9 PM show we can fit you into. If we do, we will announce it the day of.</p><p>No seat, no charge.</p><p>Comediq</p>`,
+            html: `<p>The 7 PM show is sold out, so you are on the waitlist. Your card has a hold, not a charge.</p><p>We will only charge it if we can give you a seat.</p><p>No seat, no charge.</p><p>Comediq</p>`,
           }),
         })
         if (!sent.ok) {

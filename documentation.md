@@ -6017,3 +6017,9 @@ Comedians can fix their own playbill page, and the playbill now sells LaughPass.
 - Dec 31: typed text on the door list password box was white on white (the site defaults to dark mode). The door list now uses `useLightPage()` like other light pages. Use it on any new light page that has a form.
 
 - Dec 31, 6 PM: Liz Glazer is off the bill (her page is kept in `ARCHIVED` in Playbill.tsx), Daniel Geneen is added, and there is a new after party page: Seventeen (formerly 1 OAK), 453 W 17th St, tickets on spkeasy.
+
+## NYE sold out (Dec 31, 2026)
+
+The venue said the room is full. comediq.com/nye now says "sold out" and offers one thing: a meet & greet waitlist spot ($65.00 plus fee). It is a card hold, not a charge. The checkout itself (`nye-checkout`) also refuses anything else, so old links cannot buy a ticket. All talk of a 9 PM show is removed.
+
+**Summary of this change:** page, home listing, link preview, checkout and waitlist email all say sold out.
