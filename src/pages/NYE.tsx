@@ -59,8 +59,8 @@ const NYE_SHOW = {
   /** Dec 30, 2026: the night's lineup, shown to everyone on this page. */
   lineup: [
     { role: 'Host', name: 'Ari Shield', instagram: '' },
-    { role: 'Comedian', name: 'Liz Glazer', instagram: 'lizglazer' },
     { role: 'Comedian', name: 'Ami Kozak', instagram: 'amikozak_official' },
+    { role: 'Comedian', name: 'Daniel Geneen', instagram: '' },
     { role: 'Comedian', name: 'Eitan Levine', instagram: 'eitanthegoalie' },
     { role: 'Comedian', name: 'Adam Malev', instagram: 'adammalev' },
     { role: 'Comedian', name: 'Dovi Neuburger', instagram: 'dovineuburger' },
