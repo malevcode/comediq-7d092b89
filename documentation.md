@@ -5955,3 +5955,7 @@ accounts. Selling checked tickets (Stripe) is not built.
 - **/admin/tickets** is the guest list: names and ticket counts, no money. Door password **NYE** (admins are signed in and also see emails).
 - **/admin/tickets/money** asks for the password **Epstein**, then shows the money. The `ticket-door` function only sends real amounts when that password is right.
 - For admins the money password is a screen lock: their account can already read the sales.
+
+### DOVICOMP comp code (Dec 31, 2026)
+- **DOVICOMP** at the comediq.com/nye checkout takes $44.00 off, once. That is one free general ticket. Extra tickets on the same order are full price.
+- Comps live in the `COMPS` list in `supabase/functions/nye-checkout/index.ts`. Do not use a 100% off code: it would make every ticket in the order free.
