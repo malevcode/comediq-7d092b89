@@ -1,23 +1,39 @@
 /**
- * Listings shown on /fancy. Add one object per mic and it gets /fancy/<slug>.
+ * Listings shown on /fancy. Add one object per event and it gets /fancy/<slug>.
  * No real guest names, faces or phone numbers ever go in this file.
  */
+export type ThemeName = 'oxblood' | 'royal' | 'midnight' | 'cream' | 'clouds';
+export type EffectName = 'none' | 'lights' | 'fireflies' | 'confetti' | 'snow';
+export type EmojiStyle = 'thumbs' | 'hearts' | 'party' | 'plain';
+
 export interface FancyListing {
   slug: string;
   title: string;
   /** ISO start time with offset. */
   start: string;
+  /** Length in minutes; 0 means no end time is shown. */
   minutes: number;
   area: string;
-  /** Shown after RSVP. */
-  address?: string;
-  poster?: string;
+  address: string;
+  hideLocation: boolean;
+  poster: string;
   description: string;
+  hostName: string;
   hosts: number;
+  /** 0 means no limit. */
   capacity: number;
   going: number;
+  maybe: number;
+  interested: number;
+  mutuals: number;
+  /** Numbered comedy spots; 0 turns the lineup off. */
   setMinutes: number;
-  theme: 'oxblood' | 'royal' | 'midnight' | 'cream';
+  theme: ThemeName;
+  effect: EffectName;
+  emoji: EmojiStyle;
+  allowMaybe: boolean;
+  allowInterested: boolean;
+  music: string;
 }
 
 export const FANCY_LISTINGS: FancyListing[] = [
@@ -28,15 +44,50 @@ export const FANCY_LISTINGS: FancyListing[] = [
     minutes: 90,
     area: 'Brooklyn, NY',
     address: 'Commune, 415 Classon Ave, Brooklyn, NY', // printed on the host's flyer
+    hideLocation: true,
     // The host's own public flyer (the link-preview image of her listing).
-    poster:
-      'https://partiful.imgix.net/external/user/bOZl3BEXa7aTFX4JMzwnJEImxMe2/yDD-rwnIR0Wat22oWXqRH?w=1000&h=1250&fit=clip',
+    poster: 'https://partiful.imgix.net/external/user/bOZl3BEXa7aTFX4JMzwnJEImxMe2/yDD-rwnIR0Wat22oWXqRH?w=1000&h=1250&fit=clip',
     description:
       'We keep our mic short and sweet so everyone can stick around and support each other. We’re capping it at 15 spots (5 min each), so please only sign up if you can attend and stay for the full 1.5 hours.',
+    hostName: '',
     hosts: 3,
     capacity: 15,
     going: 13,
+    maybe: 0,
+    interested: 0,
+    mutuals: 0,
     setMinutes: 5,
     theme: 'oxblood',
+    effect: 'lights',
+    emoji: 'hearts',
+    allowMaybe: false,
+    allowInterested: false,
+    music: '',
+  },
+  {
+    slug: 'zodiaco-remixes',
+    title: 'Zodíaco Remixes release party',
+    start: '2027-01-02T17:00:00-05:00',
+    minutes: 0,
+    area: 'Brooklyn, NY',
+    address: 'Batata, 3021 Fort Hamilton Pkwy, Brooklyn, NY',
+    hideLocation: false,
+    poster: '/events/zodiaco-remixes.jpg',
+    description:
+      'Come meet some nice strangers and listen to good music at Dylu’s Zodíaco Remixes release party 🎶\n\nThe release party will be hosted at Batata with a special pop up food menu. See you January 2nd at 5:00 PM',
+    hostName: 'Nice Strangers',
+    hosts: 3,
+    capacity: 0,
+    going: 23,
+    maybe: 3,
+    interested: 1,
+    mutuals: 6,
+    setMinutes: 0,
+    theme: 'clouds',
+    effect: 'fireflies',
+    emoji: 'thumbs',
+    allowMaybe: true,
+    allowInterested: true,
+    music: 'https://open.spotify.com/album/5kVlaishQjnCHNXlRBcMNr',
   },
 ];

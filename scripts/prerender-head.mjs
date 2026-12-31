@@ -35,6 +35,12 @@ export const PAGES = [
   { path: "/NYE", ...NYE_PREVIEW },
   { path: "/nye", ...NYE_PREVIEW },
   { path: "/showtn", title: "LaughPass: Find a Show Tonight in NYC", description: "LaughPass: Find a show tonight in NYC. Your monthly pass to the best stand-up comedy. Free weeknight shows, half-off weekends, and a community of comedy lovers.", canonical: "/showtn" },
+  // /fancy preview listings: rich link previews, hidden from search.
+  ...[
+    ["/fancy", "RSVP to so chill mic", "https://partiful.imgix.net/external/user/bOZl3BEXa7aTFX4JMzwnJEImxMe2/yDD-rwnIR0Wat22oWXqRH?w=1000&h=1250&fit=clip"],
+    ["/fancy/so-chill-mic", "RSVP to so chill mic", "https://partiful.imgix.net/external/user/bOZl3BEXa7aTFX4JMzwnJEImxMe2/yDD-rwnIR0Wat22oWXqRH?w=1000&h=1250&fit=clip"],
+    ["/fancy/zodiaco-remixes", "RSVP to Zodíaco Remixes release party", `${ORIGIN}/events/zodiaco-remixes.jpg`],
+  ].map(([path, title, image]) => ({ path, title, image, description: "RSVP on Comediq.", noindex: true })),
   { path: "/setbuild-privacy", title: "SetBuild Privacy Policy", description: "Read the SetBuild privacy policy for stand-up recordings, transcripts and analysis, including data storage and deletion requests.", noindex: true },
 ];
 
