@@ -5976,3 +5976,5 @@ Replaces the separate money page. **comediq.com/admin/tickets**, guest list firs
 
 ### Summarize
 - Added the seat limit, the low ticket notice, the sold out waitlist and its email.
+
+- Dec 31: on the password ticket list, meet & greet buyers are listed first, waitlist last.

@@ -94,16 +94,19 @@ export default function TicketDoorList() {
   const collected = data.orders.reduce((n, o) => n + o.paid, 0);
   const stripeFees = data.orders.reduce((n, o) => n + o.stripe_fee, 0);
   const q = search.trim().toLowerCase();
+  // Meet & greet buyers first, then everyone else, then the waitlist.
+  const rank = (o: DoorOrder) => (o.waitlist ? 2 : o.tier === 'Meet & greet' ? 0 : 1);
+  const greet = live.filter((o) => o.tier === 'Meet & greet').reduce((n, o) => n + o.tickets, 0);
   const shown = data.orders
     .filter((o) => `${o.name} ${o.card_name}`.toLowerCase().includes(q))
-    .sort((a, b) => Number(a.waitlist) - Number(b.waitlist) || a.name.localeCompare(b.name));
+    .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
 
   return (
     <main className="cq-sky-page min-h-screen px-5 pb-28 pt-24">
       <div className="mx-auto max-w-xl">
         <h1 className="text-2xl font-bold" style={{ color: '#0C1D3D' }}>{data.title ?? 'Door list'}</h1>
         <p className="mt-2 text-lg font-bold" style={{ color: '#0C1D3D' }}>
-          {live.reduce((n, o) => n + o.tickets, 0)} people · {live.length} orders
+          {live.reduce((n, o) => n + o.tickets, 0)} people · {live.length} orders · {greet} meet &amp; greet (listed first)
         </p>
         <input
           aria-label="Search names"
