@@ -5959,3 +5959,10 @@ accounts. Selling checked tickets (Stripe) is not built.
 ### DOVICOMP comp code (Dec 31, 2026)
 - **DOVICOMP** at the comediq.com/nye checkout takes $44.00 off, once. That is one free general ticket. Extra tickets on the same order are full price.
 - Comps live in the `COMPS` list in `supabase/functions/nye-checkout/index.ts`. Do not use a 100% off code: it would make every ticket in the order free.
+
+### One ticket page, two passwords (Dec 31, 2026)
+Replaces the separate money page. **comediq.com/admin/tickets**, guest list first:
+- **NYE:** names, ticket count, ticket type, promo code, and ticket revenue without the 10% processing fee.
+- **EPS:** all of that plus emails (until Jan 3), what each order paid, processing and Stripe fees, net, and a CSV.
+- Signed-in admins skip the password and see the guest list, then the money report.
+- The old money page is archived as `src/pages/admin/TicketMoney.tsx.archived`.

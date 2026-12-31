@@ -1,14 +1,13 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 
 import { supabase } from '@/integrations/supabase/client';
 
 /**
- * Door list behind a shared password (Dec 30, 2026), for people at the door
- * who are not admins. Type the password (NYE) and the NYE ticket list loads
- * from the ticket-door edge function, which checks the password itself, so
- * nothing loads without it. Shows names, ticket counts and ticket type; no
- * emails and no money (that is /admin/tickets/money, its own password). The password is kept for this browser tab only.
+ * /admin/tickets for anyone who is not a signed-in admin. A shared password
+ * loads the list from the ticket-door function, which checks it, so nothing
+ * loads without it. The guest list is always first, money below it.
+ * NYE: names, counts, type, promo code, ticket revenue without fees.
+ * EPS: also emails, what each order paid, fees and a CSV.
  */
 interface DoorOrder {
   id: string;
@@ -18,6 +17,25 @@ interface DoorOrder {
   tier: string;
   paid: number;
   refunded: boolean;
+  promo: string;
+  email: string;
+  stripe_fee: number;
+}
+interface Door { title: string | null; full: boolean; revenue: number; orders: DoorOrder[] }
+
+const money = (n: number) => `$${n.toFixed(2)}`;
+
+function downloadCsv(rows: DoorOrder[]) {
+  const cell = (v: unknown) => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+  const text = [
+    ['Name', 'Card name', 'Email', 'Tickets', 'Type', 'Promo', 'Paid', 'Refunded'],
+    ...rows.map((o) => [o.name, o.card_name, o.email, o.tickets, o.tier, o.promo, money(o.paid), o.refunded ? 'yes' : '']),
+  ].map((r) => r.map(cell).join(',')).join('\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  link.download = 'nye-guests.csv';
+  link.click();
+  URL.revokeObjectURL(link.href);
 }
 
 const KEY = 'comediq-door-password';
@@ -26,7 +44,7 @@ export default function TicketDoorList() {
   const [password, setPassword] = useState(() => {
     try { return sessionStorage.getItem(KEY) ?? ''; } catch { return ''; }
   });
-  const [data, setData] = useState<{ title: string | null; orders: DoorOrder[] } | null>(null);
+  const [data, setData] = useState<Door | null>(null);
   const [status, setStatus] = useState<'idle' | 'loading' | 'wrong' | 'error'>('idle');
   const [search, setSearch] = useState('');
 
@@ -41,7 +59,7 @@ export default function TicketDoorList() {
       return;
     }
     try { sessionStorage.setItem(KEY, password); } catch { /* storage off */ }
-    setData(res as { title: string | null; orders: DoorOrder[] });
+    setData(res as Door);
     setStatus('idle');
   };
 
@@ -72,6 +90,8 @@ export default function TicketDoorList() {
   }
 
   const live = data.orders.filter((o) => !o.refunded);
+  const collected = data.orders.reduce((n, o) => n + o.paid, 0);
+  const stripeFees = data.orders.reduce((n, o) => n + o.stripe_fee, 0);
   const q = search.trim().toLowerCase();
   const shown = data.orders
     .filter((o) => `${o.name} ${o.card_name}`.toLowerCase().includes(q))
@@ -98,17 +118,38 @@ export default function TicketDoorList() {
               <div className="min-w-0">
                 <p className="font-bold">{o.name || o.card_name || 'No name'}</p>
                 {o.card_name && o.card_name !== o.name && <p className="text-sm" style={{ color: '#4A5878' }}>Card: {o.card_name}</p>}
+                {o.email && <p className="break-all text-sm" style={{ color: '#4A5878' }}>{o.email}</p>}
                 <p className="text-sm" style={{ color: '#4A5878' }}>
-                  {o.tier}{o.refunded ? ' · Refunded' : ''}
+                  {o.tier}{o.promo ? ` · ${o.promo}` : ''}{data.full ? ` · ${money(o.paid)}` : ''}{o.refunded ? ' · Refunded' : ''}
                 </p>
               </div>
               <span className="shrink-0 text-xl font-bold">×{o.tickets}</span>
             </li>
           ))}
         </ul>
-        <Link to="/admin/tickets/money" className="mt-4 inline-block font-bold underline" style={{ color: '#1E4894' }}>
-          Money
-        </Link>
+        <section className="mt-4 rounded-2xl bg-white p-4" style={{ border: '1px solid #d9d4ca', color: '#0C1D3D' }}>
+          <h2 className="text-lg font-bold">Money</h2>
+          {(data.full
+            ? [
+                ['Ticket revenue, before fees', data.revenue],
+                ['Processing fees charged', collected - data.revenue],
+                ['Total collected', collected],
+                ['Stripe fees', stripeFees],
+                ['Net after Stripe', collected - stripeFees],
+              ]
+            : [['Ticket revenue, before fees', data.revenue]]
+          ).map(([label, value]) => (
+            <p key={label} className="flex justify-between gap-3 py-1">
+              <span>{label}</span>
+              <span className="font-bold tabular-nums">{money(value as number)}</span>
+            </p>
+          ))}
+          {data.full && (
+            <button type="button" onClick={() => downloadCsv(data.orders)} className="mt-3 h-12 w-full rounded-xl font-bold text-white" style={{ background: '#1E4894' }}>
+              Download CSV
+            </button>
+          )}
+        </section>
       </div>
     </main>
   );
