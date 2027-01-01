@@ -139,7 +139,7 @@ export default function ComedianOnboardingDialog() {
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && snooze()}>
-      <DialogContent className="max-w-sm rounded-2xl">
+      <DialogContent className="max-h-[90dvh] max-w-sm overflow-y-auto rounded-2xl">
         <div>
           <h2 className="text-xl font-bold">Welcome to Comediq</h2>
           <p className="mt-1 text-sm text-[#07111f]/60 dark:text-white/60">

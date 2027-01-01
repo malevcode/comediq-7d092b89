@@ -5,6 +5,7 @@
 
 import { supabase } from '@/integrations/supabase/client';
 import { generateShowDates, weekdayName, type ShowRepeat } from '@/utils/showRecurrence';
+import { todayInNewYork } from '@/config/pinnedShows';
 
 export interface AudienceShow {
   id: string;
@@ -103,7 +104,7 @@ export async function fetchAudienceShows(filters?: AudienceShowFilters): Promise
     .eq('status', 'active')
     .eq('is_active', true)
     .eq('is_recurring', false) // Only show instances, not templates
-    .gte('show_date', new Date().toISOString().split('T')[0])
+    .gte('show_date', todayInNewYork())
     .or(sourceFilter)
     .order('show_date', { ascending: true })
     .order('show_time', { ascending: true });
@@ -178,7 +179,7 @@ export async function fetchFeaturedShows(): Promise<AudienceShow[]> {
     .eq('verified', true)
     .eq('status', 'active')
     .eq('is_featured', true)
-    .gte('show_date', new Date().toISOString().split('T')[0])
+    .gte('show_date', todayInNewYork())
     .or(sourceFilter)
     .order('show_date', { ascending: true })
     .limit(5);
