@@ -98,6 +98,7 @@ export function mapSupabaseRow(row: any): OpenMic {
     city: row.city || "",
     signupEnabled: row.signup_enabled || false,
     isComediqRun: row.is_comediq_run || false,
+    showId: row.show_id || undefined,
     mapIconUrl: row.map_icon_url || undefined,
     tags: Array.isArray(row.tags) ? row.tags : undefined,
     description: row.description || undefined,
@@ -129,7 +130,7 @@ export function mapSupabaseRow(row: any): OpenMic {
 // for all four at once would fail for everyone. Each one is dropped from the
 // select if the database says it does not know it, and the mic list carries on
 // without that field rather than breaking.
-const OPTIONAL_COLUMNS = ["is_comediq_run", "map_icon_url", "tags", "description"] as const;
+const OPTIONAL_COLUMNS = ["is_comediq_run", "map_icon_url", "tags", "description", "show_id"] as const;
 
 async function selectMics(
   build: (columns: string) => PromiseLike<{ data: any[] | null; error: any }>,

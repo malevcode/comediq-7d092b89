@@ -67,6 +67,7 @@ const COLUMNS = [
   "map_icon_url",
   "tags",
   "description",
+  "show_id",
 ].join(",");
 
 const OUT_PATH = join(process.cwd(), "public", "mics.json");
@@ -97,6 +98,7 @@ function mapRow(row) {
     city: row.city || "",
     signupEnabled: row.signup_enabled || false,
     isComediqRun: row.is_comediq_run || undefined,
+    showId: row.show_id || undefined,
     mapIconUrl: row.map_icon_url || undefined,
     tags: Array.isArray(row.tags) && row.tags.length > 0 ? row.tags : undefined,
     description: row.description || undefined,

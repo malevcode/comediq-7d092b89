@@ -6029,3 +6029,14 @@ The venue said the room is full. comediq.com/nye now says "sold out" and offers 
 Type an email that does not end in `.com` (like `name@gmail.coms`) and the site says "Please use an email that ends in .com" and will not send the form. The rule lives in one file, `src/lib/comOnlyEmail.ts`. Signing in on `/auth` still allows older .edu or .org accounts, but typos like `.coms` are refused there too. Stripe's own checkout page is not covered, because Stripe controls it.
 
 **Summary of this change:** one site-wide guard on every email box.
+
+## Show mics (Jan 1, 2027)
+
+A **show mic** is a show that turns into an open mic when it ends. We recommend 1 hour of show, then 1 hour of mic.
+
+1. The person who listed the show taps **Add the mic after my show** (after publishing, or from Manage).
+2. The database (`make_show_mic`) creates a normal mic that starts when the show ends, with Comediq sign-up on. The mic remembers its show (`show_id`) and the show remembers its mic (`show_mic_id`).
+3. On Perform it says "Show mic" and sits first among mics with the same start time.
+4. **Submit as Mic of the Day** (`show_mic_of_the_day`) pins it free if nobody else holds that date.
+
+**Summary of this change:** one button turns a show into a show mic. Needs migration `20270101200000_show_mics.sql`.
