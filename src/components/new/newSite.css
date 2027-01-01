@@ -1328,3 +1328,9 @@ html.cq-has-fb .nq-fb-spacer { height: 60px; }
 .nq .nq-beta-money select { height: 52px; min-height: 52px; }
 /* Every checkbox chip in a group is the same size, whatever its label length. */
 .nq-beta-check-grid, .nq-beta-role-row { grid-auto-rows: 1fr; }
+
+/* Jan 1, 2027: Chrome on a Mac left parts of the home page unpainted (half a
+   nav bar, blank bands). Frosted-glass blur is costly to draw, most of all over
+   the moving mic, so the new site has none, and the nav is close to solid. */
+.nq, .nq *, .nq *::before, .nq *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.nq .nq-nav-bar { background: rgba(255, 255, 255, 0.97); }
