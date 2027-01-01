@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { resolvedVenue, type ListingForm, type ListingKind } from "@/utils/listingForm";
+import { isFreePrice, resolvedVenue, type ListingForm, type ListingKind } from "@/utils/listingForm";
 import { micRowFromForm, type MicChangeRequest } from "@/utils/micRowMapping";
 import { addPromoCode } from "@/api/showEditing";
 
@@ -73,6 +73,10 @@ export interface PublishResult {
 async function publishShow(form: ListingForm): Promise<PublishResult> {
   const venue = resolvedVenue(form);
 
+  // "n/a" and the like are not links, so they are not saved as one.
+  const link = form.ticket.trim();
+  const ticketUrl = !link.includes(".") ? null : /^https?:\/\//i.test(link) ? link : `https://${link}`;
+
   const { data, error } = await db.rpc("publish_show", {
     p: {
       title: form.name.trim(),
@@ -87,8 +91,8 @@ async function publishShow(form: ListingForm): Promise<PublishResult> {
       // already formatted string.
       show_time: form.start.trim() || null,
       doors_time: form.doors.trim() || null,
-      ticket_url: form.ticket.trim() || null,
-      ticket_price: form.cost === "Paid" ? form.price.trim() || null : "Free",
+      ticket_url: ticketUrl,
+      ticket_price: isFreePrice(form.price) ? "Free" : form.price.trim(),
       description: form.desc.trim() || null,
       image_url: form.bannerSeed || null,
       instagram_handle: form.ig.trim() || null,
