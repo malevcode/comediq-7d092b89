@@ -182,6 +182,11 @@ function OpenMicDetailedCard({ mic, onAddToCalendar, onOpenMic, forceExpanded, o
           </div>
         </div>
         {mic.isComediqRun && <ComediqSticker className="my-1" />}
+        {mic.showId && (
+          <span className="mb-1 block text-center text-[11px] font-semibold text-[#1E4894] dark:text-[#8FC2F5]">
+            Show mic: a show, then this open mic
+          </span>
+        )}
         {/* Mics taking signups here are featured: the Q and one plain line,
             no badge shape. They also sort first within a start time. */}
         {isComediqSignupMic(mic) && (

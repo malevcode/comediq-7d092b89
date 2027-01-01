@@ -47,6 +47,9 @@ interface OpenMicsProps {
 }
 
 /** Where the list/map choice is remembered. */
+/** Show mics likely have an audience, so they lead their start time. */
+const showMicFirst = (a: { showId?: string }, b: { showId?: string }) => Number(!!b.showId) - Number(!!a.showId);
+
 const VIEW_MODE_KEY = "comediq.openMics.viewMode";
 
 type ViewMode = "list" | "map";
@@ -487,12 +490,12 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
           (timeToMinutes(a.startTime) ?? Number.MAX_SAFE_INTEGER) -
           (timeToMinutes(b.startTime) ?? Number.MAX_SAFE_INTEGER);
         // Same start time: the mics taking signups here go first.
-        return byTime !== 0 ? byTime : comediqSignupFirst(a, b);
+        return byTime !== 0 ? byTime : showMicFirst(a, b) || comediqSignupFirst(a, b);
       });
     } else {
       filtered.sort((a, b) => {
         const byNext = getNextOccurrence(a).getTime() - getNextOccurrence(b).getTime();
-        return byNext !== 0 ? byNext : comediqSignupFirst(a, b);
+        return byNext !== 0 ? byNext : showMicFirst(a, b) || comediqSignupFirst(a, b);
       });
       // Mics nobody has confirmed in 60+ days are listed after the confirmed ones, not hidden.
       if (tabType === "next") filtered = confirmedFirst(filtered);

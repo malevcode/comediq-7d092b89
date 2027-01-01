@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { ShowMicButton } from "@/components/shows/ShowMicButton";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { Calendar, Check, ChevronDown, MapPin, Search, X } from "lucide-react";
 
@@ -386,6 +387,7 @@ export default function V3AddListing() {
           </article>
 
           <div className="mt-6 flex flex-col items-center gap-3">
+            {kind === "show" && publishedId && <ShowMicButton showId={publishedId} />}
             {kind === "show" ? (
               <button type="button" className="primary-button" onClick={() => navigate("/laugh")}>
                 See it on the Laugh tab

@@ -52,6 +52,8 @@ export interface OpenMic {
   signupEnabled: boolean;
   /** Comediq runs this mic itself. Shows the "By Comediq" sticker. */
   isComediqRun?: boolean;
+  /** Set on show mics: the show this mic follows. */
+  showId?: string;
   otherRules: string;
   coverImageUrl?: string;
   /**

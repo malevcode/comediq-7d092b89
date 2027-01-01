@@ -149,6 +149,11 @@ export function AudienceShowDetailModal({ show, isOpen, onClose }: AudienceShowD
             </Button>
           </div>
         </DialogHeader>
+        {(show as { show_mic_id?: string | null }).show_mic_id && (
+          <a className="block font-bold underline" href={`/v3/mic/${(show as { show_mic_id?: string }).show_mic_id}`}>
+            This show becomes an open mic. Comics, sign up here.
+          </a>
+        )}
 
         {/* Image */}
         {show.image_url && (
