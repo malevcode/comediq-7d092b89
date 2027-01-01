@@ -6105,3 +6105,16 @@ the way and fixed two small ticket mistakes found next to it.
 - **Known gap:** those points land in `user_points`, but the profile page reads `profiles.points_balance` and `points_ledger`, so they do not show yet.
 
 **Summary:** walked through the flow with Adam and locked the point-giving function.
+
+## Tonight's shows, NYE card, small phones (2027-01-01)
+
+- The Laugh tab now decides "today" by New York time. Before, it used London-style
+  time, so a show vanished at 7pm on its own night.
+- The sold out New Year's Eve card stopped showing (`showUntil` is Dec 31).
+  Nothing was deleted; `/nye` still works.
+- The first-time Welcome popup now scrolls on small phones.
+- Tested adding a mic and a show on two phone sizes with a fake login and a
+  blocked database. Both published.
+
+**Summarize Section:** Adding a mic or show works on a phone, and tonight's show
+stays up tonight.

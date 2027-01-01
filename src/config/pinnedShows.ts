@@ -92,7 +92,7 @@ export const PINNED_SHOWS: PinnedShow[] = [
     image: "/events/nye-2026-poster-v3.jpg",
     imageAlt: "Flyer: Neuburger, Malev, & Friends Comedy Show, New Year's Eve at the Grisly Pear Midtown",
     primary: { label: "Sold out: waitlist", href: "/nye" },
-    showUntil: "2027-01-01",
+    showUntil: "2026-12-31",
     sameAs: { date: "2026-12-31", venues: ["Grisly Pear Midtown"] },
   },
   {
