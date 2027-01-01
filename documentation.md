@@ -6040,3 +6040,9 @@ A **show mic** is a show that turns into an open mic when it ends. We recommend 
 4. **Submit as Mic of the Day** (`show_mic_of_the_day`) pins it free if nobody else holds that date.
 
 **Summary of this change:** one button turns a show into a show mic. Needs migration `20270101200000_show_mics.sql`.
+
+## Home page painting fix (Jan 1, 2027)
+
+Frosted glass means the computer has to re-blur whatever is behind a box every time it moves. Too much of that and Chrome can leave holes in the page. So the new site (`.nq` in `src/components/new/newSite.css`) turns the blur off and makes the top bar almost solid.
+
+**Summary:** Adam saw a half-drawn top bar and blank stripes. We could not reproduce it on our own copy, so this removes the most likely cause. If it still happens after Publish, look next at the sticky sky (`NewSky.tsx`) and the scrolling photo rows.
