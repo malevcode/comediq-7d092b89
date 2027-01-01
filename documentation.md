@@ -6097,3 +6097,11 @@ On computers the round phone menu is hidden on Open Mics, because the top bar al
 
 **Summarize Section:** A menu was covering a button. We moved the menu out of
 the way and fixed two small ticket mistakes found next to it.
+## Confirm, report and points (Jan 1, 2027)
+
+- **Confirm** saves a row in `mic_confirm_taps` and refreshes the mic's "Last confirmed" date.
+- **Report** saves a row in `mic_reports` (read on the admin page). "Not running" also adds a flag in `mic_flags`; two people in one month takes the mic off the list.
+- **Points** from both go through `award_mic_point`, which now only the server can call.
+- **Known gap:** those points land in `user_points`, but the profile page reads `profiles.points_balance` and `points_ledger`, so they do not show yet.
+
+**Summary:** walked through the flow with Adam and locked the point-giving function.
