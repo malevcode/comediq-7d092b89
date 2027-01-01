@@ -6064,3 +6064,20 @@ live under the round "..." button.
 ### Summarize Section: 2027-01-01 (/fancy round 3)
 - Adam saw a long blank load and a page that did not look like the original.
 - Rebuilt the layout from the live page at computer and phone widths. Added the instant first paint.
+
+## Map like the app, and lined-up mic cards (2027-01-01, explained simply)
+
+**Map:** one full-screen map on every device, like the app. Filter, Map / List and Locate sit on
+top, then Tonight / This week / All mics. Tap a circle to see that room's mics. There is no bottom
+drawer and no side list (`src/pages/OpenMics.tsx`). The old drawer and side-list files are still in
+the repo, just not used on this page.
+
+**Cards:** price is always first, stage time second, any cost note third, in a fixed-width column
+(`src/components/mic/micListTheme.css`). The full cost note and the "Verified" date now show on the card.
+Dislike, Skipping this week and Share are still under the "..." button.
+
+On computers the round phone menu is hidden on Open Mics, because the top bar already does its job.
+
+### Summarize Section: 2027-01-01 (map and cards)
+- Adam asked: fix the covered map, make it look like the app, compare with the old cards, line up $ and stage time.
+- Checked at 390, 820 and 1210 wide: price, stage time and Register each share one position.

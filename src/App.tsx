@@ -277,6 +277,8 @@ function BottomNavigationWrapper() {
   if (isV3Path(location.pathname)) return null;
   // The glassy pages keep the app-style bottom bar on phones only; the glass top bar covers computers.
   if (isNewSitePath(location.pathname)) return <div className="cq-nav-phone-only"><BottomNavigation /></div>;
+  // Open mics on a computer has the top bar, so the phone menu would only cover it.
+  if (location.pathname.startsWith("/open-mics")) return <div className="cq-nav-phone-only"><BottomNavigation /></div>;
   return <BottomNavigation />;
 }
 

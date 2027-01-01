@@ -155,8 +155,8 @@ export default function MicRowTight({
   const unconfirmed = isUnconfirmed(mic);
   const detailsId = `mic-details-${mic.id}`;
   const igHandle = parseInstagramHandle(mic.instagramHandle);
-  // The small cost note rides on line 1 only when it is short; the full text is in details.
-  const showNote = Boolean(price.note) && (price.fallback ? price.note.length <= 16 : price.note.length <= 12);
+  // The whole cost note shows on the card (2027-01-01), under the price and stage time.
+  const showNote = Boolean(price.note);
   const flagText = skippedThisWeek ? "Skipping this week" : unconfirmed ? "Unconfirmed" : "";
   const freq = mic.frequency && mic.frequency !== "weekly" && FREQUENCY_LABELS[mic.frequency] ? FREQUENCY_LABELS[mic.frequency] : "";
   const whenLine = joinBits(freq, formatDayShort(mic.day), mic.startTime ? formatTimeSpan(mic.startTime, mic.latestEndTime) : "Time TBA");
@@ -278,7 +278,6 @@ export default function MicRowTight({
         <p className="mq-price" data-fallback={price.fallback ? "true" : undefined} title={formatCost(mic.cost)}>
           {price.big && <span className="mq-price-big">{price.big}</span>}
           {showNote && <span className="mq-price-note">{price.note}</span>}
-          {!price.big && !showNote && <span className="mq-price-note">{price.fallback ? "Cost in details" : ""}</span>}
           {stage && <span className="mq-price-stage">{stage}</span>}
         </p>
       </div>
@@ -331,6 +330,7 @@ export default function MicRowTight({
         )}
         {flagText && <span className="mq-flagword" data-kind={skippedThisWeek ? "skip" : undefined}>{flagText}</span>}
       </div>
+      {verified && !unconfirmed && <p className="mq-verified">Verified {verified}</p>}
 
       <div className="mq-acts">
         {/* One line of icon buttons, Register at the end. Icons only; every one has

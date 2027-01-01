@@ -965,3 +965,25 @@
 .mq .mq-price .mq-price-note { margin-left: 0; margin-top: 0; }
 .mq .mq-price .mq-price-stage { flex-basis: 100%; text-align: right; }
 @media (min-width: 768px) { .mq .mq-price { justify-content: flex-start; } .mq .mq-price .mq-price-stage { text-align: left; } }
+
+/* 2027-01-01: price and stage time sit in the same spot on every card. The price
+   column has a fixed width: $ first, stage time second, any cost note third. */
+.mq .mq-price { flex-direction: column; align-items: flex-start; gap: 2px; width: 108px; text-align: left; align-self: flex-start; }
+.mq .mq-price-big { order: 0; }
+.mq .mq-price-stage { order: 1; margin-top: 0; }
+.mq .mq-price-note { order: 2; display: block; white-space: normal; margin: 0; line-height: 1.25; }
+.mq .mq-price[data-fallback="true"] .mq-price-note { order: 0; font-size: 15px; font-weight: 500; line-height: 1.2; }
+.mq .mq-verified { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--mq-muted); }
+/* Like keeps one width with or without a count, so nothing beside it shifts. */
+.mq .mq-icons > button.mq-ic2:first-child { width: 48px; padding: 0; }
+@media (min-width: 1024px) {
+  .mq .mq-row { grid-template-columns: minmax(0, 1fr) 388px; grid-template-areas: "l1 acts" "name acts" "l3 acts" "ver acts" "expand expand" "extra extra"; }
+  .mq .mq-verified { grid-area: ver; }
+  /* Lines 1 to 4 share one left column; price is its own column beside them. */
+  .mq .mq-l1 { display: contents; }
+  .mq .mq-when { grid-area: l1; }
+  .mq .mq-row { grid-template-columns: minmax(0, 1fr) 160px 388px; grid-template-areas: "l1 price acts" "name price acts" "l3 price acts" "ver price acts" "expand expand expand" "extra extra extra"; }
+  .mq .mq-price { grid-area: price; width: 160px; align-self: center; }
+  .mq .mq-acts { justify-content: flex-end; }
+  .mq .mq-reg-cell { flex: 0 0 160px; }
+}
