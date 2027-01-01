@@ -50,6 +50,10 @@ interface OpenMicsMapProps {
    * comedian's Tonight map it is only featured if it is actually on tonight.
    */
   featuredMicIds?: ReadonlySet<string>;
+  /** The app's look: no legend, zoom buttons or Recenter. The page draws its own controls. */
+  appControls?: boolean;
+  /** Bump this number to center the map on the person. */
+  locateNonce?: number;
 }
 
 type MicFeatureProperties = {
@@ -378,6 +382,8 @@ const OpenMicsMapRefactored = ({
   highlightedVenueKey = null,
   hidePreviewCard = false,
   featuredMicIds: featuredMicIdsProp,
+  appControls = false,
+  locateNonce = 0,
 }: OpenMicsMapProps) => {
   const { resolvedTheme } = useTheme();
   const mapShellRef = useRef<HTMLDivElement | null>(null);
@@ -957,6 +963,12 @@ const OpenMicsMapRefactored = ({
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
   }, []);
 
+  // The page's own Locate button (app look) asks for a recenter by bumping locateNonce.
+  useEffect(() => {
+    if (locateNonce) recenterOnUserLocation();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locateNonce]);
+
   const toggleFullscreen = useCallback(async () => {
     const shell = mapShellRef.current;
     if (!shell) return;
@@ -1039,7 +1051,7 @@ const OpenMicsMapRefactored = ({
             : "relative w-full h-96 rounded-lg overflow-hidden border border-border bg-white fullscreen:h-screen fullscreen:w-screen fullscreen:rounded-none fullscreen:border-0"
         }
       >
-        {mapReady && (
+        {mapReady && !appControls && (
           <>
             <div className="absolute top-2 left-2 z-10">
               <div className="flex items-center gap-1 mb-1 text-xs text-muted-foreground opacity-100">
@@ -1094,7 +1106,7 @@ const OpenMicsMapRefactored = ({
         {selectedVenue && !hidePreviewCard && (
           <div
             className="absolute inset-x-0 z-20 px-3 font-dmsans"
-            style={variant === 'full' ? { top: 84 } : { bottom: 12 }}
+            style={variant === 'full' ? { top: appControls ? 124 : 84 } : { bottom: 12 }}
           >
             <div className="mx-auto max-w-md">
               <VenueEventCards
@@ -1107,7 +1119,7 @@ const OpenMicsMapRefactored = ({
           </div>
         )}
 
-        {mapReady && (
+        {mapReady && !appControls && (
           <MapControls
             onRecenter={recenterOnUserLocation}
             onToggleFullscreen={toggleFullscreen}
@@ -1123,6 +1135,7 @@ const OpenMicsMapRefactored = ({
 };
 
 const arePropsEqual = (prevProps: OpenMicsMapProps, nextProps: OpenMicsMapProps) => {
+  if (prevProps.locateNonce !== nextProps.locateNonce) return false;
   if (prevProps.mics.length !== nextProps.mics.length) return false;
   for (let i = 0; i < prevProps.mics.length; i++) {
     if (prevProps.mics[i].uniqueIdentifier !== nextProps.mics[i].uniqueIdentifier) return false;

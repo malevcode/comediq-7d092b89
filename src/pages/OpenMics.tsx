@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import SkyBackdrop from "@/components/mic/SkyBackdrop";
 import { comediqSignupFirst } from "@/utils/venues";
 import { confirmedFirst } from "@/utils/micConfirmation";
-import { Search, HelpCircle, LogIn, Plus, Map, List, ChevronDown } from "lucide-react";
+import { Search, HelpCircle, LogIn, Plus, Map, Navigation, List, ChevronDown } from "lucide-react";
 import SEO from "@/components/SEO";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -33,11 +33,12 @@ import PageHeader from "@/components/PageHeader";
 import HamburgerMenu from "@/components/HamburgerMenu";
 import OpenMicsLoadingScreen from "@/components/OpenMicsLoadingScreen";
 import { OpenMicsMapRefactored } from "@/components/map";
-import MapSplitView from "@/components/map/MapSplitView";
-import { useIsDesktop } from "@/hooks/useIsDesktop";
+import { MapScopeToggle } from "@/components/map/MapScopeToggle";
+import { useMapScope } from "@/hooks/useMapScope";
+import { useMicSkips } from "@/hooks/useMicSkips";
+import { useFeaturedMicIds } from "@/hooks/useFeaturedMicIds";
+import { visibleMapMics } from "@/utils/mapAudience";
 import MicDetailModal from "@/components/MicDetailModal";
-import { DiscoverySheet } from "@/components/discovery/DiscoverySheet";
-import { DiscoveryFeed } from "@/components/discovery/DiscoveryFeed";
 
 
 
@@ -85,11 +86,10 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
   useEffect(() => {
     if (viewMode === 'map') setMapOpened(true);
   }, [viewMode]);
-  // Desktop (>= 1024px) gets the split view; phone and tablet keep the
-  // full-bleed map. See docs/design/storytime-redesign/WEB_AND_HOST_PLAN.md.
-  const isDesktop = useIsDesktop();
-  const [selectedMicId, setSelectedMicId] = useState<string | null>(null);
-  const [sheetExpanded, setSheetExpanded] = useState(false);
+  const [locateNonce, setLocateNonce] = useState(0);
+  const [mapScope, setMapScope] = useMapScope();
+  const { skips: mapSkips } = useMicSkips();
+  const featuredIds = useFeaturedMicIds();
 
   const { data: openMics = [], isPending: isLoading, error } = useOpenMics();
   const queryClient = useQueryClient();
@@ -131,11 +131,6 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
       setSearchParams(searchParams, { replace: true });
     }
   }, [searchParams, setSearchParams]);
-
-  // Expand the bottom sheet whenever the inline add-mic form opens so it's visible
-  useEffect(() => {
-    if (showInlineCard) setSheetExpanded(true);
-  }, [showInlineCard]);
 
   const boroughs = ["All", "Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island", "Inland Empire"];
   const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -608,70 +603,6 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
   };
 
 
-  // Map-first home screen: same filtered lists as renderMicContent, segmented
-  // into dayparts via DiscoveryFeed instead of a flat list.
-  const renderDiscoveryContent = (filteredMics: OpenMic[], tabName: string) => {
-    const micsToShow = filteredMics;
-
-    return (
-      <>
-        <div className="mb-3">
-          <p className="text-xs text-gray-500">
-            Showing {Math.min(visibleCount, micsToShow.length)} of {micsToShow.length}
-            {tabName === "next" ? " upcoming" : tabName === "liked" ? " liked" : tabName === "new" ? " new" : ""} open mic
-            {micsToShow.length !== 1 ? "s" : ""}
-            {tabName !== "next" && tabName !== "liked" && tabName !== "new" ? ` on ${tabName}` : ""}
-            {tabName === "new" ? " added in the last 30 days" : ""}
-          </p>
-        </div>
-
-        <DiscoveryFeed
-          mics={micsToShow}
-          visibleCount={visibleCount}
-          setVisibleCount={setVisibleCount}
-          selectedMicId={selectedMicId}
-        />
-
-        {micsToShow.length === 0 && (
-          <div className="text-center py-12">
-            <div className="text-4xl mb-3">🎤</div>
-            <p className="text-muted-foreground font-medium">
-              {tabName === "liked"
-                ? "No liked open mics yet"
-                : tabName === "new"
-                  ? "No new mics added in the last 30 days"
-                  : filters.frequency && filters.frequency !== 'all'
-                    ? `No ${FREQUENCY_LABELS[filters.frequency as MicFrequency] || ''} mics scheduled right now`
-                    : `No ${tabName === "next" ? "upcoming " : ""}open mics found${
-                        tabName !== "next" && tabName !== "liked" ? ` for ${tabName}` : ""
-                      }`}
-            </p>
-            <p className="text-sm text-muted-foreground mt-1">
-              {tabName === "liked"
-                ? "Start liking mics to see them here!"
-                : tabName === "new"
-                  ? "New mics appear here for 30 days after being added."
-                  : filters.frequency && filters.frequency !== 'all'
-                    ? "Try checking the Weekly list or clearing your filters."
-                    : "Try adjusting your filters."}
-            </p>
-            {tabName !== "liked" && (
-              <Button
-                onClick={() => {
-                  setSearchTerm("");
-                  setFilters({ costRange: [0, maxCost], timeOfDay: [], borough: "All", neighborhood: "All", city: filters.city, frequency: 'all', micStatus: 'all' });
-                }}
-                variant="outline"
-                className="mt-4 text-sm"
-              >
-                Clear All Filters
-              </Button>
-            )}
-          </div>
-        )}
-      </>
-    );
-  };
 
   const { addMic, isSubmitting: isSubmittingMic } = useAddMic();
 
@@ -726,6 +657,17 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
     ? "grid grid-cols-10"
     : "grid grid-cols-9";
   const loggedOutMobileTabClass = "";
+
+  const mapMics = visibleMapMics({
+    role: "comedian",
+    scope: mapScope,
+    mics: viewMode === 'map' ? getFilteredMics("next") : [],
+    shows: [],
+    featuredMicIds: featuredIds,
+    ownMicIds: new Set<string>(),
+    skips: mapSkips,
+    now,
+  });
 
   const { theme: listTheme } = useMicListTheme();
 
@@ -990,130 +932,61 @@ const OpenMics = ({ embedded = false }: OpenMicsProps) => {
             Map view opens and then kept alive, hidden while the list shows. */}
         {mapOpened && (
           <div style={{ display: viewMode === 'map' ? undefined : 'none' }}>
-            {/* Desktop map: list on the left, map on the right, per
-                docs/design/storytime-redesign-v3/WebMap.dc.html. The phone
-                keeps the full-bleed map with the bottom sheet below. */}
-            {isDesktop ? (
-              <div className="fixed inset-x-0 z-0" style={{ top: 'var(--page-top-offset)', bottom: 0 }}>
-                <MapSplitView
-                  mics={getActiveTabMics()}
-                  onMicSelect={(mic) => {
-                    setSelectedMicId(mic.uniqueIdentifier);
-                    setSheetExpanded(true);
-                  }}
-                  listHeader={
-                    <div className="relative">
-                      <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-400" />
-                      <Input
-                        placeholder="Search venues..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-8"
-                      />
-                    </div>
-                  }
-                />
-                <div className="absolute right-4 top-4 z-40">{viewToggleButton}</div>
-              </div>
-            ) : (
-            <div className="fixed inset-x-0 z-0" style={{ top: 'var(--page-top-offset)', bottom: 0 }}>
+            {/* The app's map (Adam, 2026-01-01): full screen, Filter, Map / List and
+                Locate on top, Tonight / This week / All mics under them. Tap a
+                bubble for its mics. No drawer and no side list, at any size. */}
+            <div className="cq-app-map fixed inset-x-0 z-0" style={{ top: 'var(--page-top-offset)', bottom: 0 }}>
+              <style>{`.cq-app-map .mapboxgl-ctrl-top-right{display:none}`}</style>
               <OpenMicsMapRefactored
                 variant="full"
-                mics={getActiveTabMics()}
-                onMicSelect={(mic) => {
-                  setSelectedMicId(mic.uniqueIdentifier);
-                  setSheetExpanded(true);
-                }}
+                appControls
+                locateNonce={locateNonce}
+                mics={mapMics.mics}
+                featuredMicIds={mapMics.featuredMicIds}
+                onMicSelect={setSelectedMic}
               />
 
-              {/* App-style controls over the map (Adam, 2026-12-30): a Filter
-                  pill and a Map / List switch. City and Add a mic live in the
-                  menu, and Search is the bottom nav's round button. */}
-              <div className="absolute inset-x-3 top-3 z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-                <div className="justify-self-start">
-                <MicFilters
-                  filters={filters}
-                  onFiltersChange={handleFiltersChange}
-                  maxCost={maxCost}
-                  boroughs={boroughs}
-                  neighborhoods={neighborhoods}
-                  cities={cities.map(c => c.value)}
-                  triggerClassName="inline-flex h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-bold text-[#0C1D3D] shadow-[0_6px_20px_rgba(8,20,43,0.18)] data-[on=true]:bg-[#1E4894] data-[on=true]:text-white [&_svg]:h-4 [&_svg]:w-4"
-                />
-                </div>
-                <div className="flex rounded-full bg-white p-1 shadow-[0_6px_20px_rgba(8,20,43,0.18)]" role="group" aria-label="Map or list">
-                  <span className="inline-flex h-9 items-center rounded-full bg-[#1E4894] px-5 text-sm font-bold text-white" aria-current="true">Map</span>
+              <div className="pointer-events-none absolute inset-x-3 top-3 z-30 mx-auto flex max-w-md flex-col items-center gap-2">
+                <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2">
+                  <div className="pointer-events-auto justify-self-start">
+                    <MicFilters
+                      filters={filters}
+                      onFiltersChange={handleFiltersChange}
+                      maxCost={maxCost}
+                      boroughs={boroughs}
+                      neighborhoods={neighborhoods}
+                      cities={cities.map(c => c.value)}
+                      triggerClassName="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#0C1D3D] shadow-[0_6px_20px_rgba(8,20,43,0.18)] data-[on=true]:bg-[#1E4894] data-[on=true]:text-white [&_span]:sr-only [&_svg]:h-5 [&_svg]:w-5"
+                    />
+                  </div>
+                  <div className="pointer-events-auto flex rounded-full bg-white p-1 shadow-[0_6px_20px_rgba(8,20,43,0.18)]" role="group" aria-label="Map or list">
+                    <span className="inline-flex h-9 items-center rounded-full bg-[#1E4894] px-6 text-sm font-bold text-white" aria-current="true">Map</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        saveViewMode('list');
+                        setViewMode('list');
+                        const params = new URLSearchParams(searchParams);
+                        params.set('view', 'list');
+                        setSearchParams(params, { replace: true });
+                      }}
+                      className="inline-flex h-9 items-center rounded-full px-6 text-sm font-bold text-[#0C1D3D]"
+                    >
+                      List
+                    </button>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      saveViewMode('list');
-                      setViewMode('list');
-                      const params = new URLSearchParams(searchParams);
-                      params.set('view', 'list');
-                      setSearchParams(params, { replace: true });
-                    }}
-                    className="inline-flex h-9 items-center rounded-full px-5 text-sm font-bold text-[#0C1D3D]"
+                    aria-label="Locate me"
+                    onClick={() => setLocateNonce((n) => n + 1)}
+                    className="pointer-events-auto inline-flex h-11 w-11 items-center justify-center justify-self-end rounded-full bg-white text-[#1E4894] shadow-[0_6px_20px_rgba(8,20,43,0.18)]"
                   >
-                    List
+                    <Navigation aria-hidden="true" className="h-5 w-5" />
                   </button>
                 </div>
+                <MapScopeToggle value={mapScope} onChange={setMapScope} floating />
               </div>
             </div>
-            )}
-
-            <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-              <DiscoverySheet
-                expanded={sheetExpanded}
-                onToggleExpanded={() => setSheetExpanded((e) => !e)}
-                header={
-                  <TabsList className={`grid w-full ${user ? "grid-cols-10" : "grid-cols-9"} h-9 gap-1`}>
-                    <TabsTrigger value="next" className="text-xs py-1 px-1">
-                      Next
-                    </TabsTrigger>
-                    <TabsTrigger value="new" className="text-xs py-1 px-0.5">
-                      New
-                    </TabsTrigger>
-                    {user && (
-                      <TabsTrigger value="liked" className="text-xs py-1 px-1">
-                        ❤️
-                      </TabsTrigger>
-                    )}
-                    {daysOfWeek.map((day) => (
-                      <TabsTrigger key={day} value={day} className="text-xs py-1 px-1">
-                        {day.slice(0, 3)}
-                      </TabsTrigger>
-                    ))}
-                  </TabsList>
-                }
-              >
-                <TabsContent value="next" className="mt-2">
-                  {showInlineCard && (
-                    <EditableMicCard
-                      onSave={async (data) => { await handleRequestMic(data); setShowInlineCard(false); }}
-                      onCancel={() => setShowInlineCard(false)}
-                      isSubmitting={isSubmittingMic}
-                    />
-                  )}
-                  {renderDiscoveryContent(getFilteredMics("next"), "next")}
-                </TabsContent>
-
-                <TabsContent value="new" className="mt-2">
-                  {renderDiscoveryContent(getNewMics(), "new")}
-                </TabsContent>
-
-                {user && (
-                  <TabsContent value="liked" className="mt-2">
-                    {renderDiscoveryContent(getFilteredMics("liked"), "liked")}
-                  </TabsContent>
-                )}
-
-                {daysOfWeek.map((day) => (
-                  <TabsContent key={day} value={day} className="mt-2">
-                    {renderDiscoveryContent(getFilteredMics("day", day), day)}
-                  </TabsContent>
-                ))}
-              </DiscoverySheet>
-            </Tabs>
           </div>
         )}
       </div>
