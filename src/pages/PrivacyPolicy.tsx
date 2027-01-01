@@ -39,6 +39,8 @@ const PrivacyPolicy = () => {
                   <li>Profile information (stage name, bio, social links)</li>
                   <li>Performance history and show tracking data</li>
                   <li>Open mic signups and attendance records</li>
+                  <li>Your answers to our beta sign-up and app welcome questions, such as favorite comedians, whether you are a comedian, fan or producer, and, if you choose to share it, what you earn or spend on comedy</li>
+                  <li>A once-a-day visit count for your device or browser, linked to your account when you are signed in</li>
                   <li>Your approximate location, if you allow it, to show nearby open mics on the map</li>
                   <li>Video and audio of your set if you use the Record feature in the Comediq app</li>
                   <li>Payment information if you subscribe to Full Pass (handled by Stripe, see below)</li>
@@ -65,6 +67,7 @@ const PrivacyPolicy = () => {
                   <li>Show nearby open mics on the map, using your location only on your device unless noted otherwise below</li>
                   <li>Transcribe sets you record in the app and suggest clips or jokes from that transcript</li>
                   <li>Process Full Pass subscription payments</li>
+                  <li>Understand who uses Comediq and decide what to build next</li>
                 </ul>
               </div>
 
