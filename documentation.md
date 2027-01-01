@@ -6118,3 +6118,15 @@ the way and fixed two small ticket mistakes found next to it.
 
 **Summarize Section:** Adding a mic or show works on a phone, and tonight's show
 stays up tonight.
+
+## Big Chuckles: flyer, Fancy page, guest list (2027-01-01)
+
+- Shows listed by a host now show their flyer on the Laugh tab card.
+- `/fancy/big-chuckles` is a party-style page for Rene's night. Its RSVP
+  buttons are still a preview (saved only on that phone). The two blue buttons
+  at the top go to the real show and mic.
+- Real show reservations now save (the database rules were never turned on).
+- The host sees who reserved under Manage, then the show. Mic sign-ups are on
+  the mic's own page under "Tonight's list".
+
+**Summarize Section:** Rene got a flyer, a pretty page, and a real guest list.

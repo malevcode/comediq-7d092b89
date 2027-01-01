@@ -39,6 +39,7 @@ export const PAGES = [
   ...[
     ["/fancy", "RSVP to so chill mic", "https://partiful.imgix.net/external/user/bOZl3BEXa7aTFX4JMzwnJEImxMe2/yDD-rwnIR0Wat22oWXqRH?w=1000&h=1250&fit=clip"],
     ["/fancy/so-chill-mic", "RSVP to so chill mic", "https://partiful.imgix.net/external/user/bOZl3BEXa7aTFX4JMzwnJEImxMe2/yDD-rwnIR0Wat22oWXqRH?w=1000&h=1250&fit=clip"],
+    ["/fancy/big-chuckles", "RSVP to Big Chuckles @ Tip Top", `${ORIGIN}/events/big-chuckles-tip-top-2027-01-01.jpg`],
     ["/fancy/zodiaco-remixes", "RSVP to Zodíaco Remixes release party", `${ORIGIN}/events/zodiaco-remixes.jpg`],
   ].map(([path, title, image]) => ({
     path, title, image, description: "RSVP on Comediq.", noindex: true,

@@ -26,7 +26,8 @@ export type State = {
 
 export const initial = (l: FancyListing): State => ({
   me: null,
-  posts: [
+  // Sample activity only on the demo listings that arrive with sample guests.
+  posts: l.going === 0 ? [] : [
     { id: 2, who: 'Host', text: 'Sample text blast: see you there, doors open a little early.', blast: true, reactions: {}, replies: [] },
     { id: 1, who: 'Sample guest', text: 'updated their RSVP to Going', reactions: {}, replies: [] },
   ],

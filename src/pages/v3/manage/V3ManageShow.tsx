@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ShowMicButton } from '@/components/shows/ShowMicButton';
+import { ShowGuestList } from '@/components/shows/ShowGuestList';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Pencil } from 'lucide-react';
@@ -361,6 +362,10 @@ export default function V3ManageShow() {
 
         <div className="mt-5">
           <ShowMicButton showId={id} />
+        </div>
+
+        <div className="mt-5">
+          <ShowGuestList showId={id} />
         </div>
 
         {/* ------------------------------ venue ------------------------------ */}

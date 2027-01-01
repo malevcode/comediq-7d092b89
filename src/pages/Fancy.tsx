@@ -316,6 +316,7 @@ function FancyPage({ listing }: { listing: FancyListing }) {
                 {s.costMode !== 'off' && <p className="fz-fact">{s.costMode === 'fixed' ? `${money(s.cost)} per person` : `Pay what you can${s.cost ? `, suggested ${money(s.cost)}` : ''}`}</p>}
               </div>
 
+              {listing.links?.map((l) => <Link key={l.href} className="fz-btn fz-wide" to={l.href}>{l.label}</Link>)}
               <p style={{ whiteSpace: 'pre-line' }}>{s.description}</p>
               {s.sections.map((x) => (
                 <div key={x.id}>
