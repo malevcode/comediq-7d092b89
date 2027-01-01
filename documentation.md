@@ -6023,3 +6023,9 @@ Comedians can fix their own playbill page, and the playbill now sells LaughPass.
 The venue said the room is full. comediq.com/nye now says "sold out" and offers one thing: a meet & greet waitlist spot ($65.00 plus fee). It is a card hold, not a charge. The checkout itself (`nye-checkout`) also refuses anything else, so old links cannot buy a ticket. All talk of a 9 PM show is removed.
 
 **Summary of this change:** page, home listing, link preview, checkout and waitlist email all say sold out.
+
+## Emails must end in .com (Dec 31, 2026)
+
+Type an email that does not end in `.com` (like `name@gmail.coms`) and the site says "Please use an email that ends in .com" and will not send the form. The rule lives in one file, `src/lib/comOnlyEmail.ts`. Signing in on `/auth` still allows older .edu or .org accounts, but typos like `.coms` are refused there too. Stripe's own checkout page is not covered, because Stripe controls it.
+
+**Summary of this change:** one site-wide guard on every email box.
