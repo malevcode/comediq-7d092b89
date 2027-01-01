@@ -39,7 +39,7 @@ export const initial = (l: FancyListing): State => ({
   plusMax: 4, plusNamesRequired: false, mutualInvites: true, deadline: '',
   costMode: 'off', cost: 0, venmo: '', cashapp: '', paypal: '', gofundme: '',
   questions: [],
-  audience: 'public', password: '',
+  audience: l.audience || 'public', password: '',
   showGuests: true, showCount: true, showTimes: true, hideLocation: l.hideLocation,
   album: true, guestUploads: true, reminders: true, weekly: false, cancelled: false,
 });
@@ -53,7 +53,7 @@ export const EMOJI: Record<EmojiStyle, Record<'going' | 'maybe' | 'no', string>>
 export const LABEL: Record<Status, string> = { going: 'Going', maybe: 'Maybe', interested: 'Interested', no: "Can't go", wait: 'Waitlist' };
 
 export const FONTS: Array<{ id: string; label: string; family: string; google?: string }> = [
-  { id: 'classic', label: 'Classic', family: "'Bricolage Grotesque', system-ui, sans-serif" },
+  { id: 'classic', label: 'Classic', family: "Archivo, 'Helvetica Neue', sans-serif" },
   { id: 'eclectic', label: 'Eclectic', family: "'Fraunces', Georgia, serif", google: 'Fraunces:wght@800' },
   { id: 'fancy', label: 'Fancy', family: "'Great Vibes', cursive", google: 'Great+Vibes' },
   { id: 'digital', label: 'Digital', family: "'VT323', monospace", google: 'VT323' },

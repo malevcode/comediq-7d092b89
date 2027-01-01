@@ -9,7 +9,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Calendar, Camera, Compass, Crown, Globe, Home, ImagePlus, Instagram, Link as LinkIcon, Megaphone, MessageCircle, MoreHorizontal, Music, Pencil, PlusSquare, Send, Settings as Gear, Share, Share2, User, UserPlus, Users, ChevronLeft } from 'lucide-react';
+import { Calendar, Camera, Compass, Crown, Globe, Home, ImagePlus, Instagram, Link as LinkIcon, Megaphone, MessageCircle, MoreHorizontal, Music, Pencil, PlusSquare, Send, Settings as Gear, Share, Share2, User, UserPlus, Users, Lock, MapPin } from 'lucide-react';
 import { FANCY_LISTINGS, type EffectName, type FancyListing, type ThemeName } from '@/config/fancyListings';
 import { Sheet } from './fancy/Sheet';
 import { Settings, type Panel } from './fancy/Settings';
@@ -26,7 +26,7 @@ const THEMES: Array<[ThemeName, string]> = [['oxblood', 'Oxblood'], ['royal', 'C
 const EFFECTS: Array<[EffectName, string]> = [['none', 'None'], ['lights', 'Lights'], ['fireflies', 'Fireflies'], ['confetti', 'Confetti'], ['snow', 'Snow']];
 
 function FancyPage({ listing }: { listing: FancyListing }) {
-  const key = `comediq.fancy.v2.${listing.slug}`;
+  const key = `comediq.fancy.v3.${listing.slug}`;
   const [s, setS] = useState<State>(() => {
     try {
       return { ...initial(listing), ...JSON.parse(localStorage.getItem(key) || '{}') };
@@ -72,6 +72,8 @@ function FancyPage({ listing }: { listing: FancyListing }) {
   const canSee = !!me && me.status !== 'no';
   const showAddress = !s.hideLocation || counted || host;
   const location = showAddress ? s.address || s.area : s.area;
+  const past = start.getTime() + (s.minutes || 180) * 60000 < Date.now();
+  const time = (d: Date) => clock(d).replace(/\s/g, '').toLowerCase();
   const closed = s.cancelled || !s.rsvps || (!!s.deadline && new Date(s.deadline).getTime() < Date.now());
   const emoji = EMOJI[s.emoji] || EMOJI.thumbs;
   const url = window.location.href.split('#')[0];
@@ -166,7 +168,7 @@ function FancyPage({ listing }: { listing: FancyListing }) {
 
   const poster = (
     <div className="fz-posterbox">
-      {s.poster && <img className="fz-poster" src={s.poster} alt={`Flyer for ${s.title}`} />}
+      {s.poster && <img className="fz-poster" src={s.poster} alt={`Flyer for ${s.title}`} fetchPriority="high" />}
       {editing && (
         <label className="fz-icon fz-pencil" aria-label="Change the flyer">
           <Pencil size={20} />
@@ -191,23 +193,29 @@ function FancyPage({ listing }: { listing: FancyListing }) {
         </div>
       )}
 
-      <main className="fz-wrap">
-        <div className="fz-bar">
-          {editing ? <span /> : <Link className="fz-icon" to="/perform" aria-label="Back to all mics"><ChevronLeft size={22} /></Link>}
-          {editing ? (
-            <button className="fz-btn fz-primary" onClick={() => setEditing(false)}>Done</button>
-          ) : (
-            <div className="fz-actions">
-              <button className={`fz-icon ${host ? 'is-on' : ''}`} aria-pressed={host} aria-label="Host view" title="Host view" onClick={() => setHost(!host)}><Crown size={20} /></button>
-              <button className="fz-icon" aria-label="Share" onClick={() => setOpen('share')}><Share2 size={20} /></button>
-              <button className="fz-icon" aria-label="More" onClick={() => setOpen('more')}><MoreHorizontal size={20} /></button>
-            </div>
-          )}
+      <nav className="fz-rail" aria-label="Comediq">
+        <Link to="/" aria-label="Comediq home"><img src="/comediq_white.png" alt="" width={32} height={32} /></Link>
+        <div>
+          <Link to="/" aria-label="Home"><Home size={20} /></Link>
+          <Link to="/perform" aria-label="Explore mics"><Globe size={20} /></Link>
+          <Link to="/add-mic" aria-label="Create a listing"><PlusSquare size={20} /></Link>
+          <Link to="/classic/saved" aria-label="Saved mics"><Calendar size={20} /></Link>
         </div>
-        <p className="fz-note">Preview: nothing is sent. Tap the crown for host view.</p>
-        {s.cancelled && <div className="fz-card"><h2>This event is cancelled</h2></div>}
-        <p role="status" className="fz-note">{notice}</p>
+        <Link to="/profile" aria-label="Profile"><User size={20} /></Link>
+      </nav>
+      <header className="fz-top">
+        <Link className="fz-brand" to="/"><img src="/comediq_white.png" alt="" width={32} height={32} />Comediq</Link>
+        {editing ? (
+          <button className="fz-pill fz-solid" onClick={() => setEditing(false)}>Done</button>
+        ) : (
+          <>
+            <button className={`fz-pill ${host ? 'is-on' : ''}`} aria-pressed={host} onClick={() => setHost(!host)}><Crown size={16} /><span>Host view</span></button>
+            <Link className="fz-pill fz-solid" to="/auth">Login</Link>
+          </>
+        )}
+      </header>
 
+      <main className={editing ? 'fz-wrap' : 'fz-page'}>
         {editing ? (
           <>
             <section className="fz-card">
@@ -263,28 +271,51 @@ function FancyPage({ listing }: { listing: FancyListing }) {
           </>
         ) : (
           <>
-            <p className="fz-tag"><Globe size={16} />{{ public: 'Public Event', link: 'Link Only', private: 'Private Event' }[s.audience]}</p>
-            <h1>{s.title}</h1>
-            {poster}
-            <section>
-              <h2>{dayLabel(start)}</h2>
-              <p className="fz-soft">{clock(start)}{s.minutes ? ` to ${clock(new Date(start.getTime() + s.minutes * 60000))}` : ''}</p>
-              {s.weekly && <p className="fz-soft">Repeats every {start.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/New_York' })}</p>}
-              {s.deadline && <p className="fz-soft">RSVP by {dayLabel(new Date(s.deadline))}, {clock(new Date(s.deadline))}</p>}
-            </section>
-            <button className="fz-btn" onClick={() => { downloadInvite(listing.slug, s, location); setNotice('Open the file to add it with a 2 hour reminder.'); }}><Calendar size={18} />Remind me</button>
+            <div className="fz-head">
+              {s.audience === 'public' && <p className="fz-tag"><Globe size={16} />Public Event</p>}
+              {s.cancelled && <p className="fz-tag">This event is cancelled</p>}
+              <h1>{s.title}</h1>
+            </div>
 
-            <section className="fz-card">
+            <div className="fz-side">
+              {poster}
+              {!me && s.rsvps && !s.cancelled && (
+                <div className="fz-rsvp">
+                  <button onClick={() => openRsvp('going')}><span>{emoji.going}</span>{left === 0 && s.waitlist ? 'Waitlist' : 'Going'}</button>
+                  {s.allowMaybe && <button onClick={() => openRsvp('maybe')}><span>{emoji.maybe}</span>Maybe</button>}
+                  <button onClick={() => openRsvp('no')}><span>{emoji.no}</span>Can't go</button>
+                </div>
+              )}
+              <p role="status" className="fz-note">{notice}</p>
+            </div>
+
+            <div className="fz-info">
               <div>
-                <strong>Hosted by {s.hostName}</strong>
-                <div className="fz-faces">{s.hostList.map((h, i) => <span key={i} className="fz-face" title={h}><Crown size={16} /></span>)}</div>
+                <p className="fz-date">{dayLabel(start)}, {start.toLocaleDateString('en-US', { year: 'numeric', timeZone: 'America/New_York' })}</p>
+                <p className="fz-time">{time(start)}</p>
+                {s.weekly && <p className="fz-soft">Repeats every {start.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/New_York' })}</p>}
+                {s.deadline && <p className="fz-soft">RSVP by {dayLabel(new Date(s.deadline))}, {clock(new Date(s.deadline))}</p>}
+                <button className="fz-round" aria-label="More" onClick={() => setOpen('more')}><MoreHorizontal size={18} /></button>
               </div>
-              <div>
-                <a href={`https://maps.google.com/?q=${encodeURIComponent(location)}`} target="_blank" rel="noreferrer"><strong>{location}</strong></a>
-                {!showAddress && <p className="fz-soft">RSVP for full location</p>}
+
+              <div className="fz-facts">
+                <div>
+                  <p className="fz-fact"><Crown size={16} />Hosted by {s.hostName}</p>
+                  <div className="fz-faces fz-hosts">
+                    {s.hostList.map((h, i) => <span key={i} className="fz-face" title={h}><i><Crown size={10} /></i></span>)}
+                  </div>
+                </div>
+                <div className="fz-fact">
+                  {showAddress ? <MapPin size={16} /> : <Lock size={16} />}
+                  <div>
+                    <a href={`https://maps.google.com/?q=${encodeURIComponent(location)}`} target="_blank" rel="noreferrer"><strong>{location}</strong></a>
+                    {!showAddress && <button className="fz-link" onClick={() => openRsvp('going')}>RSVP for full location</button>}
+                  </div>
+                </div>
+                {s.showCount && s.capacity > 0 && <p className="fz-fact"><Users size={16} />{left > 0 ? `${left}/${s.capacity} spots left` : s.waitlist ? 'Full. Waitlist is open.' : 'Full'}</p>}
+                {s.costMode !== 'off' && <p className="fz-fact">{s.costMode === 'fixed' ? `${money(s.cost)} per person` : `Pay what you can${s.cost ? `, suggested ${money(s.cost)}` : ''}`}</p>}
               </div>
-              {s.showCount && s.capacity > 0 && <strong>{left > 0 ? `${left}/${s.capacity} spots left` : s.waitlist ? 'Full. Waitlist is open.' : 'Full'}</strong>}
-              {s.costMode !== 'off' && <strong>{s.costMode === 'fixed' ? `${money(s.cost)} per person` : `Pay what you can${s.cost ? `, suggested ${money(s.cost)}` : ''}`}</strong>}
+
               <p style={{ whiteSpace: 'pre-line' }}>{s.description}</p>
               {s.sections.map((x) => (
                 <div key={x.id}>
@@ -293,31 +324,30 @@ function FancyPage({ listing }: { listing: FancyListing }) {
                 </div>
               ))}
               {spotifyEmbed(s.music) ? (
-                <iframe title="Music for this event" src={spotifyEmbed(s.music)} width="100%" height="152" loading="lazy" allow="encrypted-media" style={{ border: 0, borderRadius: 12 }} />
+                <iframe title="Music for this event" src={spotifyEmbed(s.music)} width="100%" height="80" loading="lazy" allow="encrypted-media" style={{ border: 0, borderRadius: 12 }} />
               ) : webLink(s.music) && <a className="fz-btn" href={webLink(s.music)} target="_blank" rel="noreferrer"><Music size={18} />Play the music</a>}
-            </section>
 
-            {s.showGuests && (
-              <section>
-                <div className="fz-bar">
-                  <div>
-                    <h2>Guest List</h2>
-                    {s.showCount && <p className="fz-soft">{going} Going{counts.interested ? ` · ${counts.interested} Interested` : ''}{counts.maybe ? ` · ${counts.maybe} Maybe` : ''}</p>}
+              {s.showGuests && (
+                <section>
+                  <div className="fz-bar">
+                    <div>
+                      <h2>Guest List</h2>
+                      {s.showCount && <p className="fz-soft">{going} {past ? 'Went' : 'Going'}{counts.interested ? ` · ${counts.interested} Interested` : ''}{counts.maybe ? ` · ${counts.maybe} Maybe` : ''}</p>}
+                    </div>
+                    <button className="fz-pill" onClick={() => (canSee || host ? setOpen('guests') : openRsvp('going'))}>View all</button>
                   </div>
-                  <button className="fz-btn" onClick={() => (canSee || host ? setOpen('guests') : openRsvp('going'))}>View all</button>
-                </div>
-                {listing.mutuals > 0 && <button className="fz-tag" onClick={() => setOpen('mutuals')}><Users size={16} />{listing.mutuals} Mutuals</button>}
-                <div className="fz-faces">
-                  {Array.from({ length: Math.min(6, listing.going) }, (_, i) => <span key={i} className="fz-face">{canSee || host ? `G${i + 1}` : '?'}</span>)}
-                  {counted && <span className="fz-face" title={me!.name}>{me!.name.slice(0, 2).toUpperCase()}</span>}
-                  {going > 6 && <span className="fz-face">+{going - 6}</span>}
-                </div>
-              </section>
-            )}
+                  {listing.mutuals > 0 && <button className="fz-tag" onClick={() => setOpen('mutuals')}><Users size={16} />{listing.mutuals} Mutuals</button>}
+                  <div className="fz-faces">
+                    {counted && <span className="fz-face" title={me!.name}>{me!.name.slice(0, 2).toUpperCase()}</span>}
+                    {Array.from({ length: Math.min(counted ? 5 : 6, listing.going) }, (_, i) => <span key={i} className="fz-face" />)}
+                    {going > 6 && <span className="fz-face fz-more">+{going - 6}</span>}
+                  </div>
+                </section>
+              )}
 
-            {me ? (
-              <section>
-                <h2>Your RSVP</h2>
+              {me && (
+                <section>
+                  <h2>Your RSVP</h2>
                 <div className="fz-card fz-mine">
                   <button className="fz-emoji" aria-label="Edit your RSVP" onClick={() => openRsvp(me.status === 'wait' ? 'going' : me.status)}>
                     {me.status === 'interested' ? '☆' : me.status === 'wait' ? '⏳' : emoji[me.status]}<Pencil size={14} />
@@ -330,37 +360,23 @@ function FancyPage({ listing }: { listing: FancyListing }) {
                   <button className="fz-icon" aria-label="Send to a friend" onClick={() => setOpen('share')}><Send size={20} /></button>
                 </div>
                 <button className="fz-btn fz-wide" onClick={() => { set({ me: null }); setNotice('RSVP removed.'); }}>Remove my RSVP</button>
-              </section>
-            ) : s.rsvps && (
-              <div className="fz-row fz-rsvp">
-                <button className="fz-btn" onClick={() => openRsvp('going')}><span>{emoji.going}</span><span>{left === 0 && s.waitlist ? 'Waitlist' : 'Going'}</span></button>
-                {s.allowMaybe && <button className="fz-btn" onClick={() => openRsvp('maybe')}><span>{emoji.maybe}</span><span>Maybe</span></button>}
-                <button className="fz-btn" onClick={() => openRsvp('no')}><span>{emoji.no}</span><span>Can't go</span></button>
-              </div>
-            )}
+                </section>
+              )}
 
-            {lineup && (
-              <section className="fz-card">
-                <h2>Pick your spot</h2>
-                <p className="fz-soft">{listing.setMinutes} minutes each. Times are estimates.</p>
-                <div className="fz-slots">
-                  {Array.from({ length: s.capacity }, (_, i) => i + 1).map((n) => (
-                    <button key={n} className={`fz-btn ${me?.slot === n ? 'is-on' : ''}`} disabled={taken(n)} onClick={() => openRsvp('going', n)}>
-                      <span>#{n}</span><small>{me?.slot === n ? 'You' : taken(n) ? 'Taken' : slotTime(n)}</small>
-                    </button>
-                  ))}
+              {!canSee && !host ? (
+                <div className="fz-gate">
+                  <div className="fz-blur" aria-hidden="true">
+                    {Array.from({ length: 5 }, (_, i) => <p key={i}><span className="fz-face" /><span className="fz-line" /></p>)}
+                  </div>
+                  <section className="fz-lock">
+                    <Lock size={40} />
+                    <h2>Restricted Access</h2>
+                    <p>RSVP to view event details and activity</p>
+                    <button onClick={() => openRsvp('going')}>RSVP</button>
+                  </section>
                 </div>
-              </section>
-            )}
-
-            {!canSee && !host ? (
-              <section className="fz-card fz-lock">
-                <h2>🔒 Restricted access</h2>
-                <p className="fz-soft">Only RSVP'd guests can see the activity, photos and who's going.</p>
-                <button className="fz-btn fz-primary" onClick={() => openRsvp('going')}>RSVP</button>
-              </section>
-            ) : (
-              <>
+              ) : (
+                <>
                 {s.album && (
                   <section id="album">
                     <div className="fz-bar">
@@ -407,9 +423,18 @@ function FancyPage({ listing }: { listing: FancyListing }) {
                     </div>
                   ))}
                 </section>
-              </>
-            )}
-            <Link className="fz-btn" to="/perform">Explore more mics</Link>
+                </>
+              )}
+            </div>
+
+            <footer className="fz-foot">
+              <div>
+                <Link className="fz-pill" to="/perform">Explore events</Link>
+                <Link className="fz-pill fz-solid" to="/add-mic">Create a free event</Link>
+              </div>
+              <Link to="/support">Help</Link>
+              <p className="fz-soft">Preview page: RSVPs stay on this device and the host is not told.</p>
+            </footer>
           </>
         )}
       </main>
@@ -436,11 +461,10 @@ function FancyPage({ listing }: { listing: FancyListing }) {
           </div>
         ) : null}
         <nav className="fz-tabs" aria-label="Comediq">
-          <Link to="/" aria-label="Home"><Home size={22} /></Link>
-          <Link to="/classic/saved" aria-label="Saved mics"><Calendar size={22} /></Link>
-          <Link to="/add-mic" aria-label="Create a listing"><PlusSquare size={22} /></Link>
-          <Link to="/perform" aria-label="Explore mics"><Compass size={22} /></Link>
-          <Link to="/profile" aria-label="Profile"><User size={22} /></Link>
+          <Link to="/" aria-label="Home"><Home size={24} /></Link>
+          <Link to="/add-mic" aria-label="Create a listing"><PlusSquare size={24} /></Link>
+          <Link to="/perform" aria-label="Explore mics"><Globe size={24} /></Link>
+          <Link to="/profile" aria-label="Profile"><User size={24} /></Link>
         </nav>
       </div>
 
@@ -460,7 +484,12 @@ function FancyPage({ listing }: { listing: FancyListing }) {
             )}
             {pick === 'going' && party > 1 && <label>Plus one names<input type="text" name="plus" required={s.plusNamesRequired} defaultValue={me?.plusNames} /></label>}
             {s.questions.filter((q) => q.text).map((q) => <label key={q.id}>{q.text}<input type="text" name={`q${q.id}`} required={q.required && pick !== 'no'} defaultValue={me?.answers[q.id]} /></label>)}
-            {pick === 'going' && slot && <p>Your spot: #{slot}, about {slotTime(slot)}</p>}
+            {pick === 'going' && lineup && (
+              <label>Spot (optional)<select value={slot ?? ''} onChange={(e) => setSlot(Number(e.target.value) || null)}>
+                <option value="">Any spot</option>
+                {Array.from({ length: s.capacity }, (_, i) => i + 1).filter((n) => !taken(n)).map((n) => <option key={n} value={n}>#{n}, about {slotTime(n)}</option>)}
+              </select></label>
+            )}
             {pick === 'going' && s.costMode !== 'off' && (
               <div className="fz-card">
                 {s.costMode === 'fixed' ? <strong>Total {money(s.cost * party)}</strong> : (
@@ -473,6 +502,7 @@ function FancyPage({ listing }: { listing: FancyListing }) {
               </div>
             )}
             <button className="fz-btn fz-primary">Continue</button>
+            <p className="fz-soft">Preview: the host does not receive this.</p>
           </form>
         </Sheet>
       )}
@@ -549,6 +579,7 @@ function FancyPage({ listing }: { listing: FancyListing }) {
 
       {open === 'more' && (
         <Sheet title="More" onClose={close}>
+          <button className="fz-btn" onClick={() => setOpen('share')}>Share</button>
           <button className="fz-btn" onClick={() => downloadInvite(listing.slug, s, location)}>Add to calendar</button>
           <a className="fz-btn" href={`https://maps.google.com/?q=${encodeURIComponent(location)}`} target="_blank" rel="noreferrer">Directions</a>
           {host ? (

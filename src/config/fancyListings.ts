@@ -34,6 +34,7 @@ export interface FancyListing {
   allowMaybe: boolean;
   allowInterested: boolean;
   music: string;
+  audience?: 'public' | 'link' | 'private';
 }
 
 export const FANCY_LISTINGS: FancyListing[] = [
@@ -63,6 +64,7 @@ export const FANCY_LISTINGS: FancyListing[] = [
     allowMaybe: false,
     allowInterested: false,
     music: '',
+    audience: 'link', // no "Public Event" chip, same as the original
   },
   {
     slug: 'zodiaco-remixes',

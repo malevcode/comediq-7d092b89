@@ -111,3 +111,72 @@
 @keyframes fz-drift { from{transform:translate(0,0);opacity:.15} to{transform:translate(24px,-36px);opacity:1} }
 @keyframes fz-fall { from{transform:translateY(-100vh) rotate(0)} to{transform:translateY(100vh) rotate(360deg)} }
 @media (prefers-reduced-motion: reduce) { .fz-effect { display:none; } .fz-btn { transition:none; } }
+
+/* Layout matched to the original event page (2026-01-01). */
+.fz { font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.fz.fz-oxblood { background:linear-gradient(90deg, #340a0a 0, #1c0606 30%, #1c0606 70%, #3d0b0b 100%); }
+.fz h1 { font-family:var(--title); font-stretch:118%; font-weight:700; font-size:clamp(2.5rem, 11vw, 3.25rem); line-height:1.15; }
+.fz-top { position:relative; z-index:2; display:flex; justify-content:flex-end; align-items:center; gap:12px; padding:16px; }
+.fz-brand { display:inline-flex; align-items:center; gap:8px; margin-right:auto; font:800 1.4rem Archivo, sans-serif; font-stretch:115%; }
+.fz-pill { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 18px; border-radius:999px; border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.05); color:var(--ink); font-size:.875rem; font-weight:600; }
+.fz-clouds .fz-pill, .fz-cream .fz-pill { border-color:var(--edge); }
+.fz-pill.is-on, .fz-pill.fz-solid { background:var(--btn); color:var(--btn-ink); border-color:var(--btn); }
+.fz-rail { display:none; }
+.fz-page { position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1fr); gap:24px; padding:16px 16px 190px; max-width:600px; margin:0 auto; }
+.fz-head { display:flex; flex-direction:column; align-items:center; gap:16px; text-align:center; }
+.fz-side { display:flex; flex-direction:column; gap:16px; }
+.fz-side .fz-poster { max-width:none; border-radius:2px; }
+.fz-info { display:flex; flex-direction:column; gap:28px; min-width:0; line-height:1.4; }
+.fz-date { font-size:clamp(1.5rem, 6vw, 1.75rem); }
+.fz-time { font-size:1.35rem; color:var(--soft); }
+.fz-round { margin-top:20px; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.05); color:var(--ink); }
+.fz-facts { display:flex; flex-direction:column; gap:22px; }
+.fz-fact { display:flex; align-items:flex-start; gap:10px; }
+.fz-fact > svg { flex:none; margin-top:3px; }
+.fz-fact strong { display:block; }
+.fz-link { display:block; color:var(--ink); text-align:left; }
+.fz-page .fz-faces { display:flex; flex-wrap:nowrap; gap:4px; margin-top:12px; }
+.fz-page .fz-face, .fz-gate .fz-face { width:48px; height:48px; flex:none; border-radius:50%; border:0; display:grid; place-items:center; color:#fff; font-weight:700; font-size:.8rem; background:linear-gradient(135deg, #b08968, #5b3a46); }
+.fz-page .fz-face:nth-child(3n+2) { background:linear-gradient(135deg, #7fa7c9, #2f3f66); }
+.fz-page .fz-face:nth-child(3n) { background:linear-gradient(135deg, #c98fb0, #4a2a5c); }
+.fz-page .fz-face.fz-more { background:rgba(255,255,255,.2); color:var(--ink); }
+.fz-page .fz-hosts { gap:0; padding-left:26px; }
+.fz-hosts .fz-face { position:relative; margin-right:-4px; }
+.fz-hosts .fz-face i { position:absolute; right:-2px; bottom:-2px; width:18px; height:18px; display:grid; place-items:center; border-radius:50%; background:#fff; color:#000; }
+.fz-rsvp { display:flex; justify-content:center; gap:16px; }
+.fz-rsvp button { width:96px; height:96px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border-radius:50%; border:1px solid rgba(255,255,255,.4); background:rgba(0,0,0,.25); color:var(--ink); font-size:.85rem; font-weight:600; }
+.fz-rsvp button span { font-size:2rem; line-height:1; }
+.fz-gate { position:relative; min-height:340px; }
+.fz-blur { filter:blur(9px); opacity:.6; display:flex; flex-direction:column; gap:24px; }
+.fz-blur p { display:flex; align-items:center; gap:16px; }
+.fz-line { height:14px; width:60%; border-radius:8px; background:var(--soft); }
+.fz-gate .fz-lock { position:absolute; left:50%; top:24px; transform:translateX(-50%); width:min(323px, 100%); display:flex; flex-direction:column; align-items:center; gap:12px; padding:28px 22px 22px; border-radius:6px; background:rgba(0,0,0,.88); color:#fff; text-align:center; }
+.fz-lock button { width:100%; min-height:48px; border-radius:4px; background:#fff; color:#000; font-weight:600; }
+.fz-foot { display:flex; flex-direction:column; align-items:center; gap:16px; padding-top:32px; text-align:center; font-size:.85rem; }
+.fz-foot > div { display:flex; gap:12px; }
+.fz-foot .fz-pill { width:170px; padding:0; }
+.fz-effect-lights i { width:56px; height:56px; background:#ffbc4d; filter:blur(4px); }
+.fz-effect-lights i:nth-child(3n) { width:92px; height:92px; filter:blur(10px); }
+.fz-dock .fz-tabs { background:rgba(12,4,6,.92); color:#fff; box-shadow:none; }
+.fz:has(.fz-clouds), .fz-clouds .fz-tabs { color:#0C1D3D; }
+.fz-clouds .fz-dock .fz-tabs { background:rgba(255,255,255,.92); color:#0C1D3D; }
+.fz-side .fz-rsvp { display:none; }
+
+@media (min-width:900px) {
+  .fz-rail { display:flex; position:fixed; z-index:3; left:0; top:0; bottom:0; width:72px; flex-direction:column; align-items:center; justify-content:space-between; padding:20px 0; background:rgba(0,0,0,.35); }
+  .fz-rail div { display:flex; flex-direction:column; gap:16px; }
+  .fz-rail a { width:44px; height:44px; display:grid; place-items:center; }
+  .fz-top { padding:20px 24px 0 96px; }
+  .fz-brand, .fz-dock .fz-tabs, .fz-rsvpbar { display:none !important; }
+  .fz-page { max-width:calc(1030px + 72px); padding:64px 40px 80px 112px; grid-template-columns:minmax(0,404px) minmax(0,412px); grid-template-areas:'head side' 'info side' 'foot foot'; grid-template-rows:auto 1fr auto; column-gap:64px; justify-content:center; align-content:start; }
+  .fz-head { grid-area:head; align-items:flex-start; text-align:left; }
+  .fz .fz-head h1 { text-align:left; font-size:3.5rem; }
+  .fz-side { grid-area:side; align-self:start; position:sticky; top:40px; }
+  .fz-side .fz-rsvp { display:flex; }
+  .fz-info { grid-area:info; }
+  .fz-foot { grid-area:foot; }
+  .fz dialog { margin:auto; border-radius:20px; }
+}
+.fz-pill { white-space:nowrap; flex:none; }
+.fz-head .fz-tag { align-self:auto; }
+@media (max-width:499px) { .fz-top .fz-pill span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } .fz-top .fz-pill { min-width:44px; padding:0 14px; } }
