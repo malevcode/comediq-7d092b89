@@ -6046,3 +6046,21 @@ A **show mic** is a show that turns into an open mic when it ends. We recommend 
 Frosted glass means the computer has to re-blur whatever is behind a box every time it moves. Too much of that and Chrome can leave holes in the page. So the new site (`.nq` in `src/components/new/newSite.css`) turns the blur off and makes the top bar almost solid.
 
 **Summary:** Adam saw a half-drawn top bar and blank stripes. We could not reproduce it on our own copy, so this removes the most likely cause. If it still happens after Publish, look next at the sticky sky (`NewSky.tsx`) and the scrolling photo rows.
+
+## Fancy listing, round 3 (2027-01-01, explained simply)
+
+**Looks:** the guest page now copies the original's layout. On a computer: a thin menu on the
+left, words in one column, the flyer on the right with round RSVP buttons. On a phone: title,
+flyer, then the details, with a small menu at the bottom.
+
+**Speed:** the build writes the title and flyer straight into the page's HTML
+(`scripts/prerender-head.mjs`), so you see something before the app finishes downloading.
+
+**Moved:** "Pick your spot" is now a dropdown inside the RSVP panel. "Remind me" and "Share"
+live under the round "..." button.
+
+**Not copied on purpose:** their logo, their paid fonts, and real people's profile photos.
+
+### Summarize Section: 2027-01-01 (/fancy round 3)
+- Adam saw a long blank load and a page that did not look like the original.
+- Rebuilt the layout from the live page at computer and phone widths. Added the instant first paint.

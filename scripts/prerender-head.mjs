@@ -40,7 +40,11 @@ export const PAGES = [
     ["/fancy", "RSVP to so chill mic", "https://partiful.imgix.net/external/user/bOZl3BEXa7aTFX4JMzwnJEImxMe2/yDD-rwnIR0Wat22oWXqRH?w=1000&h=1250&fit=clip"],
     ["/fancy/so-chill-mic", "RSVP to so chill mic", "https://partiful.imgix.net/external/user/bOZl3BEXa7aTFX4JMzwnJEImxMe2/yDD-rwnIR0Wat22oWXqRH?w=1000&h=1250&fit=clip"],
     ["/fancy/zodiaco-remixes", "RSVP to Zodíaco Remixes release party", `${ORIGIN}/events/zodiaco-remixes.jpg`],
-  ].map(([path, title, image]) => ({ path, title, image, description: "RSVP on Comediq.", noindex: true })),
+  ].map(([path, title, image]) => ({
+    path, title, image, description: "RSVP on Comediq.", noindex: true,
+    // Drawn by the browser before the app downloads, so the screen is never blank.
+    body: `<main style="min-height:100vh;background:#1c0606;color:#fff;text-align:center;padding:72px 16px;font-family:Helvetica,Arial,sans-serif"><h1 style="font-size:40px;font-weight:700;margin:0 0 24px">${title.replace("RSVP to ", "")}</h1><img src="${image}" alt="" fetchpriority="high" style="width:100%;max-width:412px;margin:0 auto;display:block"></main>`,
+  })),
   { path: "/setbuild-privacy", title: "SetBuild Privacy Policy", description: "Read the SetBuild privacy policy for stand-up recordings, transcripts and analysis, including data storage and deletion requests.", noindex: true },
 ];
 
