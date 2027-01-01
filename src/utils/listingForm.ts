@@ -150,6 +150,11 @@ export const LISTING_MESSAGES = {
 
 export type ListingErrors = Partial<Record<keyof typeof LISTING_MESSAGES, string>>;
 
+/** "", "0", "$0.00" and "free" all mean there is no charge. */
+export function isFreePrice(price: string): boolean {
+  return /^(free|\$?0+(\.0+)?)?$/i.test(price.trim());
+}
+
 export function validateListing(kind: ListingKind, form: ListingForm): ListingErrors {
   const errors: ListingErrors = {};
 
@@ -177,7 +182,7 @@ export function validateListing(kind: ListingKind, form: ListingForm): ListingEr
   } else {
     if (!form.date) errors.date = LISTING_MESSAGES.date;
     if (!form.price.trim()) errors.price = LISTING_MESSAGES.price;
-    if (!form.ticket.trim()) errors.ticket = LISTING_MESSAGES.ticket;
+    if (!isFreePrice(form.price) && !form.ticket.trim()) errors.ticket = LISTING_MESSAGES.ticket;
   }
 
   return errors;

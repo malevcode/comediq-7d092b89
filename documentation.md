@@ -6082,6 +6082,21 @@ On computers the round phone menu is hidden on Open Mics, because the top bar al
 - Adam asked: fix the covered map, make it look like the app, compare with the old cards, line up $ and stage time.
 - Checked at 390, 820 and 1210 wide: price, stage time and Register each share one position.
 
+## Add a listing: the covered button (2027-01-01)
+
+**What broke:** on phones, the floating menu at the bottom sat on top of the
+"Preview listing" button, so hosts filled out the form and could not go on.
+
+**Fixed:**
+- The floating menu is hidden on the add-a-listing page on phones
+  (`V3Layout.tsx`). The back and close buttons still get you out.
+- Free shows (price 0) no longer need a ticket link, and words like "n/a" are
+  not saved as a link.
+- The show form was saving every show as "Free", even paid ones. It now saves
+  the price the host typed.
+
+**Summarize Section:** A menu was covering a button. We moved the menu out of
+the way and fixed two small ticket mistakes found next to it.
 ## Confirm, report and points (Jan 1, 2027)
 
 - **Confirm** saves a row in `mic_confirm_taps` and refreshes the mic's "Last confirmed" date.
