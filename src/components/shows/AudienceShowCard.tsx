@@ -48,6 +48,9 @@ export function AudienceShowCard({ show, onClick }: AudienceShowCardProps) {
       when={when}
       price={showPrice(show)}
       title={show.title}
+      // Flyer on the card for shows a host listed here.
+      image={(show as { submitted_by?: string | null }).submitted_by ? show.image_url ?? undefined : undefined}
+      imageAlt={`Flyer for ${show.title}`}
       titleHref={`/laugh?show=${show.id}`}
       onTitle={onClick}
       venue={venue}

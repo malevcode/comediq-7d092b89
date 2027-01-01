@@ -35,6 +35,8 @@ export interface FancyListing {
   allowInterested: boolean;
   music: string;
   audience?: 'public' | 'link' | 'private';
+  /** Buttons to the real Comediq pages, shown above the description. */
+  links?: Array<{ label: string; href: string }>;
 }
 
 export const FANCY_LISTINGS: FancyListing[] = [
@@ -91,5 +93,35 @@ export const FANCY_LISTINGS: FancyListing[] = [
     allowMaybe: true,
     allowInterested: true,
     music: 'https://open.spotify.com/album/5kVlaishQjnCHNXlRBcMNr',
+  },
+  {
+    slug: 'big-chuckles',
+    title: 'Big Chuckles @ Tip Top',
+    start: '2027-01-01T21:00:00-05:00',
+    minutes: 120,
+    area: 'Brooklyn, NY',
+    address: 'Tip Top Bar and Grill, 432 Franklin Ave, Brooklyn, NY 11238',
+    hideLocation: false,
+    poster: '/events/big-chuckles-tip-top-2027-01-01.jpg',
+    description:
+      'An intimate evening of complimentary comedy.\n\nDoors 8 PM. Show 9 to 10 PM. Open mic 10 to 11 PM.',
+    hostName: 'Big Chuckles Productions',
+    hosts: 1,
+    capacity: 0,
+    going: 0,
+    maybe: 0,
+    interested: 0,
+    mutuals: 0,
+    setMinutes: 0,
+    theme: 'oxblood',
+    effect: 'lights',
+    emoji: 'party',
+    allowMaybe: true,
+    allowInterested: true,
+    music: '',
+    links: [
+      { label: 'Reserve a seat for the 9 PM show', href: '/laugh?show=600823e1-b3e0-4d0b-91e3-05561244c61d' },
+      { label: 'Sign up for the 10 PM mic', href: '/v3/mic/8496596f-db71-4059-8a48-4f35d8a76953' },
+    ],
   },
 ];
